@@ -4801,6 +4801,105 @@
       background: rgba(127, 29, 29, 0.45);
       cursor: not-allowed;
     }
+    .party-stardist-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.2);
+      border: 1.5px solid rgba(253, 224, 71, 0.72);
+      color: #fef08a;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .party-curse-badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid rgba(216, 180, 254, 0.8);
+      color: #f3e8ff;
+      font-size: 8.5px;
+      font-weight: 900;
+      vertical-align: middle;
+    }
+    .party-shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin: 8px 0 12px;
+      text-align: center;
+    }
+    .party-shop-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 8px;
+      border-radius: 13px;
+      background: linear-gradient(165deg, rgba(14, 165, 233, 0.16), rgba(15, 23, 42, 0.94));
+      border: 2px solid rgba(56, 189, 248, 0.65);
+      color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .party-shop-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+    }
+    .party-shop-card:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .party-shop-icon { font-size: 26px; line-height: 1; }
+    .party-shop-name { font-size: 10.5px; color: #fef08a; line-height: 1.2; }
+    .party-shop-desc { font-size: 9.5px; color: #cbd5e1; line-height: 1.25; }
+    .party-shop-price {
+      margin-top: 2px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.2);
+      border: 1.5px solid #fde047;
+      color: #fef08a;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .party-target-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .party-target-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(192, 132, 252, 0.55);
+      color: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .party-target-btn:hover {
+      transform: translateY(-1px);
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
+    }
+    body.gb-mode .party-stardist-pill { font-size: 9px; padding: 2px 7px; }
+    body.gb-mode .party-shop-grid { gap: 6px; margin: 5px 0 8px; }
+    body.gb-mode .party-shop-card { padding: 6px 5px; gap: 2px; }
+    body.gb-mode .party-shop-icon { font-size: 20px; }
+    body.gb-mode .party-shop-name { font-size: 9px; }
+    body.gb-mode .party-shop-desc { display: none; }
+    body.gb-mode .party-target-grid { gap: 5px; margin: 5px 0 8px; }
+    body.gb-mode .party-target-btn { padding: 5px 6px; gap: 5px; }
     .lucky-pop-icon {
       font-size: 46px;
       line-height: 1;
@@ -6090,6 +6189,7 @@
             <span id="partyTurnPill" class="party-turn-pill font-arcade">TURN 1 / 5</span>
             <span class="party-board-badge font-arcade">🏝️ Tropical Island</span>
             <span id="partyActiveChip" class="party-active-chip">Rolling...</span>
+            <span id="partyStarDistPill" class="party-stardist-pill font-arcade">⭐ -- to Star</span>
           </div>
           <div class="party-topbar-left">
             <button id="partyCpuSpeedBtn" class="party-skip-btn is-speed-normal font-arcade" type="button" title="Toggle board movement speed (Normal, Medium, Fast)">▶️ Speed: Normal</button>
@@ -6179,6 +6279,23 @@
                   <button id="partyStarSkipBtn" class="btn-secondary font-arcade" type="button">Skip</button>
                   <button id="partyStarBuyBtn" class="btn-primary font-arcade" type="button">Buy Star! (20 🪙)</button>
                 </div>
+              </div>
+            </div>
+            <div id="partyShopOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Item Shop">
+              <div class="party-turnorder-card" style="max-width:430px;">
+                <h3 class="screen-title font-arcade" style="font-size:16px;">🏪 Item Shop</h3>
+                <div id="partyShopOwner" class="party-item-owner"></div>
+                <div id="partyShopGrid" class="party-shop-grid"></div>
+                <p id="partyShopStatus" class="screen-sub" style="margin:0 0 10px;">Buy 1 item (3 🪙 each) or exit!</p>
+                <button id="partyShopExitBtn" class="btn-secondary font-arcade" type="button">Exit Shop</button>
+              </div>
+            </div>
+            <div id="partyTargetOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Pick Player to Curse">
+              <div class="party-turnorder-card" style="max-width:410px;">
+                <h3 class="screen-title font-arcade" style="font-size:15px;">💀 Cursed Dice (D4)</h3>
+                <p class="screen-sub" style="margin:4px 0 6px;">Pick a player to roll a D4 on their next roll!</p>
+                <div id="partyTargetGrid" class="party-target-grid"></div>
+                <button id="partyTargetCancelBtn" class="btn-secondary font-arcade" type="button">Cancel</button>
               </div>
             </div>
           </div>
@@ -26336,6 +26453,34 @@
           badge: 'KEY',
           passive: true,
           desc: 'Opens special locked doors on the map!'
+        },
+        {
+          id: 'reverseDice',
+          name: 'Reverse Dice',
+          icon: '↩️',
+          badge: 'REV D10',
+          desc: 'Roll a D10 and move backwards along the track!'
+        },
+        {
+          id: 'cursedDice',
+          name: 'Cursed Dice',
+          icon: '💀',
+          badge: 'CURSE D4',
+          desc: 'Pick any player (even yourself) to roll a D4 next!'
+        },
+        {
+          id: 'shopWarp',
+          name: 'Shop Warp',
+          icon: '🏪',
+          badge: 'WARP',
+          desc: 'Warp right before a random Item Shop!'
+        },
+        {
+          id: 'starBell',
+          name: 'Star Bell',
+          icon: '🔔',
+          badge: 'MOVE ⭐',
+          desc: 'Moves the Star to the other spot on the board!'
         }
       ];
       const TI_LUCKY_SPACES = new Set([4, 5, 15, 19, 20, 28, 35, 39, 49, 57]);
@@ -26477,18 +26622,34 @@
       ];
 
       const PARTY_STAR_COST = 20;
+      const PARTY_SHOP_PRICE = 3;
       const TI_TOLL_GATES = new Set([31, 61]);
       const TI_STAR_SPOTS = new Set([24, 42]);
+      const TI_SHOP_SPOTS = new Set([13, 58]);
       const TI_STAR_ENTRY = {
         23: { spot: 24, next: 25 },
         41: { spot: 42, next: 43 }
+      };
+      const TI_STAR_PREV_ENTRY = {
+        25: { spot: 24, next: 23 },
+        43: { spot: 42, next: 41 }
+      };
+      const TI_SHOP_ENTRY = {
+        12: { spot: 13, next: 14 },
+        57: { spot: 58, next: 59 }
+      };
+      const TI_SHOP_PREV_ENTRY = {
+        14: { spot: 13, next: 12 },
+        59: { spot: 58, next: 57 }
       };
       const TI_NODES = TI_RAW_NODES.map(([px, py], i) => {
         let next = [];
         if (i >= 0 && i <= 6) next = [i + 1];
         else if (i === 7) next = [8, 32];
+        else if (i === 12) next = [14];
         else if (i === 23) next = [25];
         else if (i === 41) next = [43];
+        else if (i === 57) next = [59];
         else if (i >= 8 && i <= 29) next = [i + 1];
         else if (i === 30) next = [1];
         else if (i === 31) next = [32];
@@ -26500,11 +26661,24 @@
         const pos = pt(px, py);
         const isToll = TI_TOLL_GATES.has(i);
         const isStarSpot = TI_STAR_SPOTS.has(i);
+        const isShopSpot = TI_SHOP_SPOTS.has(i);
         const type = i === 0
           ? 'start'
-          : (isToll ? 'toll' : (isStarSpot ? 'star' : (TI_EVENT_SPACES.has(i) ? 'event' : (TI_LUCKY_SPACES.has(i) ? 'lucky' : (TI_RED_SPACES.has(i) ? 'red' : 'blue')))));
-        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll, isStarSpot, type, next };
+          : (isToll ? 'toll' : (isStarSpot ? 'star' : (isShopSpot ? 'shop' : (TI_EVENT_SPACES.has(i) ? 'event' : (TI_LUCKY_SPACES.has(i) ? 'lucky' : (TI_RED_SPACES.has(i) ? 'red' : 'blue'))))));
+        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll, isStarSpot, isShopSpot, type, next };
       });
+      // Reverse loop map (keeps players cleanly on their island loop, skipping non-spaces)
+      const TI_PREV_NODE = {};
+      for (let i = 1; i < TI_NODES.length; i++) {
+        if (TI_NODES[i].isToll || TI_NODES[i].isStarSpot || TI_NODES[i].isShopSpot) continue;
+        if (i === 1) TI_PREV_NODE[i] = 30;
+        else if (i === 14) TI_PREV_NODE[i] = 12;
+        else if (i === 25) TI_PREV_NODE[i] = 23;
+        else if (i === 32) TI_PREV_NODE[i] = 60;
+        else if (i === 43) TI_PREV_NODE[i] = 41;
+        else if (i === 59) TI_PREV_NODE[i] = 57;
+        else TI_PREV_NODE[i] = i - 1;
+      }
 
       const TI_BRANCHES = {
         7: {
@@ -27088,7 +27262,7 @@
 
         // 8. Space Circles — Start, Blue, Red, and Lucky (31 & 61 are toll blockages, not spaces!)
         TI_NODES.forEach((n) => {
-          if (n.isToll || n.isStarSpot) return;
+          if (n.isToll || n.isStarSpot || n.isShopSpot) return;
           if (n.isStart) {
             ctx.fillStyle = 'rgba(0,0,0,0.28)';
             ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 21, 18, 0, 0, Math.PI * 2); ctx.fill();
@@ -27206,8 +27380,58 @@
           const sn = TI_NODES[p.atStarSpot];
           return { x: sn.x, y: sn.y, groundY: sn.y };
         }
+        if (p.atShopSpot && TI_NODES[p.atShopSpot]) {
+          const sh = TI_NODES[p.atShopSpot];
+          return { x: sh.x, y: sh.y, groundY: sh.y };
+        }
         const n = TI_NODES[p.node] || TI_NODES[0];
         return { x: n.x, y: n.y, groundY: n.y };
+      }
+
+      function getStarDistanceFrom(startNodeId, atStarSpot = false) {
+        if (!partyState) return 0;
+        const starSpot = partyState.starSpot === 42 ? 42 : 24;
+        if (atStarSpot) return 0;
+        const targetEntry = starSpot === 42 ? 41 : 23;
+        if (startNodeId === targetEntry) return 1;
+        const dist = { [startNodeId]: 0 };
+        const q = [startNodeId];
+        while (q.length) {
+          const cur = q.shift();
+          const d = dist[cur];
+          const nexts = (TI_NODES[cur] && TI_NODES[cur].next) || [];
+          for (const nxt of nexts) {
+            if (nxt === targetEntry) return d + 2;
+            if (dist[nxt] === undefined) {
+              dist[nxt] = d + 1;
+              q.push(nxt);
+            }
+          }
+        }
+        return 0;
+      }
+
+      function updatePartyStarDistPill() {
+        const el = $('partyStarDistPill');
+        if (!el || !partyState) return;
+        const p = getPartyActivePlayer();
+        if (!p) return;
+        let dist = 0;
+        let suffix = '';
+        if (partyState.phase === 'branch' && p.isHuman) {
+          const br = TI_BRANCHES[p.node];
+          const idx = partyBranchHover !== -1 ? partyBranchHover : partyState.branchSel;
+          const opt = br && br.options[idx];
+          if (opt) {
+            dist = 1 + getStarDistanceFrom(opt.to, false);
+            suffix = opt.tollGate ? ' (Bridge)' : ' (Loop)';
+          } else {
+            dist = getStarDistanceFrom(p.node, p.atStarSpot === partyState.starSpot);
+          }
+        } else {
+          dist = getStarDistanceFrom(p.node, p.atStarSpot === partyState.starSpot);
+        }
+        el.textContent = `⭐ ${dist} ${dist === 1 ? 'space' : 'spaces'} to Star${suffix}`;
       }
 
       function tracePartyBranch(opt, stepsLeft) {
@@ -27224,11 +27448,13 @@
           rem -= 1;
           if (TI_NODES[cur]) pathNodes.push(TI_NODES[cur]);
         }
+        const starDistFromFork = 1 + getStarDistanceFrom(opt.to, false);
         return {
           pathNodes,
           destNode: TI_NODES[cur] || null,
           hitFork,
           tollGate: opt.tollGate || null,
+          starDistFromFork,
           stepsLeft: Math.max(0, stepsLeft || 0)
         };
       }
@@ -27291,6 +27517,7 @@
           spdBtn.classList.add(`is-speed-${partySpeedMode}`);
           spdBtn.textContent = `${sp.icon} ${sp.label}`;
         }
+        updatePartyStarDistPill();
         const side = $('partySideHud');
         if (!side) return;
         const ordLabels = ['1st', '2nd', '3rd', '4th'];
@@ -27304,7 +27531,7 @@
             <div class="party-player-head">
               <div class="party-p-avatar" style="background:${c.bg};border-color:${PARTY_PLAYER_COLORS[pid]};">${c.svg}</div>
               <div class="party-p-meta">
-                <div class="party-p-name">P${pid + 1} ${c.name}</div>
+                <div class="party-p-name">P${pid + 1} ${c.name}${p.cursedNextRoll ? '<span class="party-curse-badge">💀D4</span>' : ''}</div>
                 <div class="party-p-role">${p.isHuman ? 'HUMAN' : `CPU • ${cpuDifficulty.toUpperCase()}`}</div>
               </div>
               <span class="party-order-tag font-arcade">${ordLabels[orderIdx]}</span>
@@ -27319,6 +27546,7 @@
 
       function renderPartyDock() {
         if (!partyState) return;
+        updatePartyStarDistPill();
         const promptEl = $('partyDockPrompt');
         const btnsEl = $('partyDockBtns');
         if (!promptEl || !btnsEl) return;
@@ -27335,17 +27563,21 @@
         if (partyState.phase === 'roll') {
           const dc = partyState.activeDiceCount || 1;
           const bon = partyState.activeRollBonus || 0;
+          const sides = partyState.activeDiceSides || 10;
+          const isRev = !!partyState.activeReverse;
           const buffParts = [];
+          if (sides === 4) buffParts.push('D4 Cursed');
+          if (isRev) buffParts.push('Reverse');
           if (dc > 1) buffParts.push(`${dc} Dice`);
           if (bon > 0) buffParts.push(`+${bon}`);
-          const buffLbl = buffParts.length ? ` (${buffParts.join(' ')})` : '';
+          const buffLbl = buffParts.length ? ` (${buffParts.join(' • ')})` : '';
           if (p.isHuman) {
             promptEl.innerHTML = `${nameTag}'s turn! Press <strong>Roll Dice${buffLbl}</strong>.`;
-            btnsEl.innerHTML = `<button id="partyRollBtn" class="party-roll-btn font-arcade" type="button">🎲 Roll${dc > 1 ? ` ${dc} Dice` : ' Dice'}${bon > 0 ? ` (+${bon})` : ''}</button>`;
+            btnsEl.innerHTML = `<button id="partyRollBtn" class="party-roll-btn font-arcade" type="button">${isRev ? '↩️' : (sides === 4 ? '💀' : '🎲')} Roll${dc > 1 ? ` ${dc} Dice` : (sides === 4 ? ' D4' : ' Dice')}${isRev ? ' Back' : ''}${bon > 0 ? ` (+${bon})` : ''}</button>`;
             const rb = $('partyRollBtn');
             if (rb) rb.addEventListener('click', triggerPartyRoll);
           } else {
-            promptEl.innerHTML = `${nameTag} is about to roll${dc > 1 ? ` ${dc} dice` : ' the dice'}${bon > 0 ? ` (+${bon})` : ''}…`;
+            promptEl.innerHTML = `${nameTag} is about to roll${buffLbl}…`;
             btnsEl.innerHTML = `<button class="party-roll-btn font-arcade" type="button" disabled>🎲 CPU Rolling…</button>`;
           }
           return;
@@ -27368,7 +27600,12 @@
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#eab308;color:#0f172a;">⭐ ${PARTY_STAR_COST} 🪙</span>`;
           return;
         }
-        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar') {
+        if (partyState.phase === 'shop') {
+          promptEl.innerHTML = `${nameTag} is visiting the <strong>🏪 Item Shop</strong>!`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#0ea5e9;">🏪 Shop</span>`;
+          return;
+        }
+        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toShop') {
           promptEl.innerHTML = `${nameTag} is moving… (<strong>${partyState.stepsLeft}</strong> ${partyState.stepsLeft === 1 ? 'space' : 'spaces'} left)`;
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade">${partyState.stepsLeft} Left</span>`;
           return;
@@ -27443,11 +27680,18 @@
         partyState.diceShow = 1;
         partyState.diceShows = [1, 1, 1];
         partyState.diceRolls = [];
+        const p = getPartyActivePlayer();
         partyState.activeDiceCount = 1;
         partyState.activeRollBonus = 0;
+        partyState.activeReverse = false;
+        partyState.activeDiceSides = (p && p.cursedNextRoll) ? 4 : 10;
+        if (p && p.cursedNextRoll) {
+          p.cursedNextRoll = false;
+          const cp = getPartyPlayerPos(p);
+          spawnPartyFloat(cp.x, cp.y - 44, '💀 CURSED D4!', '#d8b4fe');
+        }
         partyState.usedItemThisTurn = false;
         partyState.diceCycleTimer = 0;
-        const p = getPartyActivePlayer();
         if (p && !p.isHuman) {
           partyState.cpuWait = getPartySpeed().cpuWait;
         }
@@ -27470,7 +27714,8 @@
         if (!p) return;
         const count = Math.max(1, Math.min(3, partyState.activeDiceCount || 1));
         const bonus = partyState.activeRollBonus || 0;
-        const rolls = Array.from({ length: count }, () => Math.floor(Math.random() * 10) + 1);
+        const sides = partyState.activeDiceSides || 10;
+        const rolls = Array.from({ length: count }, () => Math.floor(Math.random() * sides) + 1);
         const total = rolls.reduce((a, b) => a + b, 0) + bonus;
         partyState.diceRolls = rolls;
         partyState.diceShows = [rolls[0] || 1, rolls[1] || 1, rolls[2] || 1];
@@ -27495,19 +27740,23 @@
         if (!mid && bridgeGate === 31) mid = TI_NODES[31];
         if (!mid && bridgeGate === 61) mid = TI_NODES[61];
         if (!mid && p.node === 61 && targetNodeId === 15) mid = TI_TOP_BRIDGE_EXIT;
-        if (!mid && p.node === 23 && targetNodeId === 25) mid = TI_NODES[24];
-        if (!mid && p.node === 41 && targetNodeId === 43) mid = TI_NODES[42];
+        if (!mid && ((p.node === 23 && targetNodeId === 25) || (p.node === 25 && targetNodeId === 23))) mid = TI_NODES[24];
+        if (!mid && ((p.node === 41 && targetNodeId === 43) || (p.node === 43 && targetNodeId === 41))) mid = TI_NODES[42];
+        if (!mid && ((p.node === 12 && targetNodeId === 14) || (p.node === 14 && targetNodeId === 12))) mid = TI_NODES[13];
+        if (!mid && ((p.node === 57 && targetNodeId === 59) || (p.node === 59 && targetNodeId === 57))) mid = TI_NODES[58];
         const baseDur = noHop ? getPartySpeed().glideDur : getPartySpeed().hopDur;
-        const isStarPass = !p.atStarSpot && ((p.node === 23 && targetNodeId === 25) || (p.node === 41 && targetNodeId === 43));
+        const isSpecialPass = (!p.atStarSpot && [23, 25, 41, 43].includes(p.node) && [23, 25, 41, 43].includes(targetNodeId))
+          || (!p.atShopSpot && [12, 14, 57, 59].includes(p.node) && [12, 14, 57, 59].includes(targetNodeId));
         p.atJunctionAnchor = false;
         p.atStarSpot = null;
+        p.atShopSpot = null;
         p.anim = {
           from: { x: curPos.x, y: curPos.groundY },
           mid,
           to: { x: toNode.x, y: toNode.y },
           toNodeId: targetNodeId,
           t: 0,
-          dur: (bridgeGate || isStarPass) ? baseDur * 1.55 : baseDur,
+          dur: (bridgeGate || isSpecialPass) ? baseDur * 1.55 : baseDur,
           noHop
         };
       }
@@ -27519,6 +27768,43 @@
         if (partyState.stepsLeft <= 0) {
           landOnPartySpace(p);
           return;
+        }
+        if (partyState.activeReverse && p.node !== 0) {
+          const rStar = TI_STAR_PREV_ENTRY[p.node];
+          if (rStar && partyState.starSpot === rStar.spot && !p.atStarSpot) {
+            const curPos = getPartyPlayerPos(p);
+            const starNode = TI_NODES[rStar.spot];
+            partyState.phase = 'toStar';
+            p.anim = {
+              from: { x: curPos.x, y: curPos.groundY }, mid: null,
+              to: { x: starNode.x, y: starNode.y },
+              toStarSpot: rStar.spot, nextAfterStar: rStar.next,
+              t: 0, dur: getPartySpeed().glideDur, noHop: true
+            };
+            renderPartyDock();
+            return;
+          }
+          const rShop = TI_SHOP_PREV_ENTRY[p.node];
+          if (rShop && !p.atShopSpot) {
+            const curPos = getPartyPlayerPos(p);
+            const shopNode = TI_NODES[rShop.spot];
+            partyState.phase = 'toShop';
+            p.anim = {
+              from: { x: curPos.x, y: curPos.groundY }, mid: null,
+              to: { x: shopNode.x, y: shopNode.y },
+              toShopSpot: rShop.spot, nextAfterShop: rShop.next,
+              t: 0, dur: getPartySpeed().glideDur, noHop: true
+            };
+            renderPartyDock();
+            return;
+          }
+          const prevId = TI_PREV_NODE[p.node];
+          if (prevId !== undefined) {
+            partyState.phase = 'moving';
+            startHopTo(p, prevId);
+            renderPartyDock();
+            return;
+          }
         }
         const br = TI_BRANCHES[p.node];
         if (br && !p.atJunctionAnchor) {
@@ -27562,10 +27848,103 @@
           renderPartyDock();
           return;
         }
+        const sh = TI_SHOP_ENTRY[p.node];
+        if (sh && !p.atShopSpot) {
+          const curPos = getPartyPlayerPos(p);
+          const shopNode = TI_NODES[sh.spot];
+          partyState.phase = 'toShop';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY }, mid: null,
+            to: { x: shopNode.x, y: shopNode.y },
+            toShopSpot: sh.spot, nextAfterShop: sh.next,
+            t: 0, dur: getPartySpeed().glideDur, noHop: true
+          };
+          renderPartyDock();
+          return;
+        }
         const nextId = TI_NODES[p.node].next[0];
         partyState.phase = 'moving';
         startHopTo(p, nextId);
         renderPartyDock();
+      }
+
+      function sampleShopItems(count = 4) {
+        const pool = PARTY_ITEMS.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, Math.min(count, pool.length));
+      }
+
+      function openPartyShopModal(p, spot, nextNode) {
+        const stock = sampleShopItems(4);
+        partyState.phase = 'shop';
+        partyState.shopModal = { playerId: p.id, spot, nextNode, stock };
+        const owner = $('partyShopOwner');
+        if (owner) {
+          const c = getCharacterById(selectedCharacters[p.id]);
+          owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name} • ${p.coins} 🪙 (${p.items.length}/${PARTY_MAX_ITEMS} items)`;
+        }
+        const grid = $('partyShopGrid');
+        if (grid) {
+          grid.innerHTML = stock.map((it, idx) => {
+            const cantAfford = p.coins < PARTY_SHOP_PRICE;
+            return `<button class="party-shop-card" type="button" data-shop-idx="${idx}" ${cantAfford ? 'disabled' : ''}>
+              <span class="party-shop-icon">${it.icon}</span>
+              <span class="party-shop-name font-arcade">${it.name}</span>
+              <span class="party-shop-desc">${it.desc}</span>
+              <span class="party-shop-price">${PARTY_SHOP_PRICE} 🪙</span>
+            </button>`;
+          }).join('');
+          grid.querySelectorAll('[data-shop-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => buyPartyShopItem(Number(btn.dataset.shopIdx)));
+          });
+        }
+        const status = $('partyShopStatus');
+        if (status) {
+          status.textContent = p.coins < PARTY_SHOP_PRICE
+            ? `Not enough coins (items cost ${PARTY_SHOP_PRICE} 🪙).`
+            : `Buy 1 item (${PARTY_SHOP_PRICE} 🪙 each) or exit!`;
+        }
+        const ov = $('partyShopOverlay');
+        if (ov) ov.classList.remove('hidden');
+        playSelectSound();
+        renderPartyDock();
+      }
+
+      function continueAfterShop(p, nextNode) {
+        if (!partyState || !p) return;
+        const ov = $('partyShopOverlay');
+        if (ov) ov.classList.add('hidden');
+        partyState.shopModal = null;
+        partyState.phase = 'moving';
+        startHopTo(p, nextNode, null, false);
+        renderPartyDock();
+      }
+
+      function buyPartyShopItem(stockIdx) {
+        if (!partyState || !partyState.shopModal) return false;
+        const { playerId, nextNode, stock } = partyState.shopModal;
+        const p = partyState.players[playerId];
+        const it = stock[stockIdx];
+        if (!p || !it || p.coins < PARTY_SHOP_PRICE) { playBackSound(); return false; }
+        p.coins = Math.max(0, p.coins - PARTY_SHOP_PRICE);
+        clampPartyStats(p);
+        const ov = $('partyShopOverlay');
+        if (ov) ov.classList.add('hidden');
+        partyState.shopModal = null;
+        playTone(659, 0.08, 'triangle', 0.06, 880);
+        givePartyItem(p.id, it.id, () => continueAfterShop(p, nextNode));
+        return true;
+      }
+
+      function exitPartyShop() {
+        if (!partyState || !partyState.shopModal) return;
+        const { playerId, nextNode } = partyState.shopModal;
+        const p = partyState.players[playerId];
+        playBackSound();
+        continueAfterShop(p, nextNode);
       }
 
       function openPartyStarModal(p, spot, nextNode) {
@@ -28204,7 +28583,7 @@
           });
         }
 
-        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal) return;
+        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
 
         const p = getPartyActivePlayer();
         if (!p) return;
@@ -28213,11 +28592,12 @@
           partyState.diceCycleTimer += dt;
           if (partyState.diceCycleTimer >= 0.085) {
             partyState.diceCycleTimer = 0;
-            partyState.diceShow = (partyState.diceShow % 10) + 1;
+            const sides = partyState.activeDiceSides || 10;
+            partyState.diceShow = (partyState.diceShow % sides) + 1;
             if (!partyState.diceShows) partyState.diceShows = [1, 1, 1];
-            partyState.diceShows[0] = ((partyState.diceShows[0] + 2) % 10) + 1;
-            partyState.diceShows[1] = ((partyState.diceShows[1] + 5) % 10) + 1;
-            partyState.diceShows[2] = ((partyState.diceShows[2] + 8) % 10) + 1;
+            partyState.diceShows[0] = ((partyState.diceShows[0] + 1) % sides) + 1;
+            partyState.diceShows[1] = ((partyState.diceShows[1] + 2) % sides) + 1;
+            partyState.diceShows[2] = ((partyState.diceShows[2] + 3) % sides) + 1;
           }
           if (!p.isHuman) {
             partyState.cpuWait -= dt;
@@ -28277,6 +28657,28 @@
               // CPUs always buy a Star if they can afford it!
               partyState.starModal = { playerId: p.id, spot, nextNode };
               buyPartyStar();
+            }
+          }
+        } else if (partyState.phase === 'toShop' && p.anim) {
+          p.anim.t += dt / p.anim.dur;
+          if (p.anim.t >= 1) {
+            const spot = p.anim.toShopSpot;
+            const nextNode = p.anim.nextAfterShop;
+            p.anim = null;
+            p.atShopSpot = spot;
+            if (p.isHuman) {
+              openPartyShopModal(p, spot, nextNode);
+            } else {
+              // CPU buys 1 random item when affordable and has room
+              const buyChance = p.items.length === 0 ? 0.8 : 0.45;
+              if (p.coins >= PARTY_SHOP_PRICE && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
+                const stock = sampleShopItems(4);
+                const pick = Math.floor(Math.random() * stock.length);
+                partyState.shopModal = { playerId: p.id, spot, nextNode, stock };
+                buyPartyShopItem(pick);
+              } else {
+                continueAfterShop(p, nextNode);
+              }
             }
           }
         } else if (partyState.phase === 'moving' && p.anim) {
@@ -28356,6 +28758,43 @@
           ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r * (0.7 + 0.5 * (1 - alpha)), 0, Math.PI * 2); ctx.fill();
         });
         ctx.globalAlpha = 1;
+
+        // Dynamic Item Shop stalls at 13 & 58 (not spaces!)
+        [13, 58].forEach((sid) => {
+          const sn = TI_NODES[sid];
+          ctx.save();
+          ctx.translate(sn.x, sn.y);
+          // Shadow
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+          ctx.beginPath(); ctx.roundRect(-17, -11, 36, 29, 6); ctx.fill();
+          // Stall body
+          ctx.fillStyle = '#fef3c7';
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-17, -12, 34, 26, 5); ctx.fill(); ctx.stroke();
+          // Striped awning roof
+          for (let ai = 0; ai < 4; ai++) {
+            ctx.fillStyle = ai % 2 === 0 ? '#0284c7' : '#f8fafc';
+            ctx.fillRect(-18 + ai * 9, -18, 9, 10);
+          }
+          ctx.strokeStyle = '#0c4a6e';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-18, -18, 36, 10);
+          // Bag icon
+          ctx.font = '14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🎒', 0, 3);
+          // SHOP pill underneath
+          ctx.font = '900 8px system-ui, sans-serif';
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(-19, 12, 38, 13, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillText('SHOP', 0, 19);
+          ctx.restore();
+        });
 
         // Dynamic Star Spots at 24 & 42 (not spaces! Active spot glows with bobbing 5-point star)
         const drawStarShape = (c, cx, cy, outerR, innerR, pts = 5) => {
@@ -28530,8 +28969,10 @@
                 if (prevId === 61 && nd.id === 15) {
                   ctx.lineTo(TI_TOP_BRIDGE_EXIT.x, TI_TOP_BRIDGE_EXIT.y);
                 }
+                if (prevId === 12 && nd.id === 14) ctx.lineTo(TI_NODES[13].x, TI_NODES[13].y);
                 if (prevId === 23 && nd.id === 25) ctx.lineTo(TI_NODES[24].x, TI_NODES[24].y);
                 if (prevId === 41 && nd.id === 43) ctx.lineTo(TI_NODES[42].x, TI_NODES[42].y);
+                if (prevId === 57 && nd.id === 59) ctx.lineTo(TI_NODES[58].x, TI_NODES[58].y);
                 ctx.lineTo(nd.x, nd.y);
                 prevId = nd.id;
               });
@@ -28670,11 +29111,12 @@
               ctx.translate(dx, dyDie);
               ctx.fillStyle = 'rgba(0,0,0,0.32)';
               ctx.fillRect(-size / 2 + 2, -size / 2 + 4, size, size);
+              const isCursed = (partyState.activeDiceSides || 10) === 4;
               const dg = ctx.createLinearGradient(0, -size / 2, 0, size / 2);
-              dg.addColorStop(0, isRolled ? '#fef08a' : '#ffffff');
-              dg.addColorStop(1, isRolled ? '#eab308' : '#dbeafe');
+              dg.addColorStop(0, isCursed ? '#e9d5ff' : (isRolled ? '#fef08a' : '#ffffff'));
+              dg.addColorStop(1, isCursed ? '#9333ea' : (isRolled ? '#eab308' : '#dbeafe'));
               ctx.fillStyle = dg;
-              ctx.strokeStyle = isRolled ? '#854d0e' : '#1d4ed8';
+              ctx.strokeStyle = isCursed ? '#3b0764' : (isRolled ? '#854d0e' : '#1d4ed8');
               ctx.lineWidth = 3.2;
               ctx.beginPath();
               ctx.roundRect(-size / 2, -size / 2, size, size, 8);
@@ -28742,6 +29184,7 @@
           const line2 = trace.hitFork ? 'Fork Ahead' : typeLbl;
           const tCost = opt.tollGate ? getTollCost(opt.tollGate) : 0;
           const tLocked = !!(opt.tollGate && active && active.coins < tCost);
+          const lineStar = `⭐ ${trace.starDistFromFork} to Star`;
           const line3 = opt.tollGate ? (tLocked ? `🔒 Need ${tCost}+ 🪙` : `Toll: ${tCost}+ 🪙`) : '';
           ctx.save();
           ctx.font = '900 12px system-ui, sans-serif';
@@ -28749,9 +29192,10 @@
           ctx.font = '800 11.5px system-ui, sans-serif';
           const w2 = ctx.measureText(line2).width;
           ctx.font = '900 11px system-ui, sans-serif';
+          const ws = ctx.measureText(lineStar).width;
           const w3 = line3 ? ctx.measureText(line3).width : 0;
-          const pw = Math.max(w1, w2, w3) + 22;
-          const ph = line3 ? 58 : 42;
+          const pw = Math.max(w1, w2, ws, w3) + 22;
+          const ph = line3 ? 72 : 56;
           let offX = 32, offY = -ph / 2;
           if (opt.dirKeys.includes('up')) { offX = -pw / 2; offY = -ph - 28; }
           else if (opt.dirKeys.includes('down')) { offX = -pw / 2; offY = 28; }
@@ -28771,10 +29215,13 @@
           ctx.fillStyle = '#f8fafc';
           ctx.font = '800 11.5px system-ui, sans-serif';
           ctx.fillText(line2, px + pw / 2, py + 29);
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '900 11px system-ui, sans-serif';
+          ctx.fillText(lineStar, px + pw / 2, py + 45);
           if (line3) {
             ctx.fillStyle = tLocked ? '#fca5a5' : '#fde68a';
             ctx.font = '900 11px system-ui, sans-serif';
-            ctx.fillText(line3, px + pw / 2, py + 46);
+            ctx.fillText(line3, px + pw / 2, py + 61);
           }
           ctx.restore();
         }
@@ -28857,6 +29304,10 @@
           pendingDiscard: null,
           starSpot: 24,
           starModal: null,
+          shopModal: null,
+          targetModal: null,
+          activeDiceSides: 10,
+          activeReverse: false,
           tolls: { 31: 1, 61: 1 },
           tollOpen: { 31: 0, 61: 0 },
           tollModal: null,
@@ -28875,6 +29326,8 @@
             node: 0,
             atJunctionAnchor: false,
             atStarSpot: null,
+            atShopSpot: null,
+            cursedNextRoll: false,
             anim: null
           }))
         };
@@ -28888,6 +29341,10 @@
         if (tollOv) tollOv.classList.add('hidden');
         const starOv = $('partyStarOverlay');
         if (starOv) starOv.classList.add('hidden');
+        const shopOv = $('partyShopOverlay');
+        if (shopOv) shopOv.classList.add('hidden');
+        const targOv = $('partyTargetOverlay');
+        if (targOv) targOv.classList.add('hidden');
         stopPartyTollHold();
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
@@ -28981,6 +29438,15 @@
         const it = itemId ? getPartyItemById(itemId) : null;
         if (!it || it.passive) return false;
 
+        if (it.id === 'cursedDice') {
+          // Open target selector first; only consume if confirmed!
+          partyState.itemMenuOpen = false;
+          const ov = $('partyItemOverlay');
+          if (ov) ov.classList.add('hidden');
+          openPartyTargetModal(p, slotIdx);
+          return true;
+        }
+
         p.items.splice(slotIdx, 1);
         partyState.usedItemThisTurn = true;
         partyState.itemMenuOpen = false;
@@ -29005,6 +29471,41 @@
           spawnPartyPuff(pos.x, pos.y - 16, '#facc15');
           playTone(659, 0.08, 'triangle', 0.07, 988);
           setTimeout(() => playTone(988, 0.12, 'triangle', 0.06, 1319), 70);
+        } else if (it.id === 'reverseDice') {
+          partyState.activeReverse = true;
+          spawnPartyFloat(pos.x, pos.y - 44, '↩️ REVERSE!', '#67e8f9');
+          spawnPartyPuff(pos.x, pos.y - 16, '#22d3ee');
+          playTone(660, 0.08, 'triangle', 0.07, 440);
+        } else if (it.id === 'shopWarp') {
+          const shopEntries = [12, 57];
+          const dest = shopEntries[Math.floor(Math.random() * shopEntries.length)];
+          const oldP = getPartyPlayerPos(p);
+          p.node = dest;
+          p.atJunctionAnchor = false;
+          p.atStarSpot = null;
+          p.atShopSpot = null;
+          p.anim = null;
+          partyState.manualPan = false;
+          const newP = getPartyPlayerPos(p);
+          spawnPartyPuff(oldP.x, oldP.y - 10, '#38bdf8');
+          spawnPartyPuff(newP.x, newP.y - 10, '#fde047');
+          spawnPartyFloat(newP.x, newP.y - 44, '🏪 SHOP WARP!', '#38bdf8');
+          playTone(440, 0.08, 'sine', 0.07, 880);
+          setTimeout(() => playTone(660, 0.12, 'sine', 0.07, 1175), 75);
+        } else if (it.id === 'starBell') {
+          const oldSpot = partyState.starSpot === 42 ? 42 : 24;
+          const newSpot = oldSpot === 24 ? 42 : 24;
+          partyState.starSpot = newSpot;
+          const oldS = TI_NODES[oldSpot];
+          const newS = TI_NODES[newSpot];
+          if (oldS) spawnPartyPuff(oldS.x, oldS.y - 8, '#fde047');
+          if (newS) {
+            spawnPartyPuff(newS.x, newS.y - 8, '#fef08a');
+            spawnPartyFloat(newS.x, newS.y - 42, '⭐ HERE!', '#fef08a');
+          }
+          spawnPartyFloat(pos.x, pos.y - 44, '🔔 STAR MOVED!', '#fde047');
+          playTone(988, 0.12, 'triangle', 0.075, 1047);
+          setTimeout(() => playTone(1319, 0.2, 'triangle', 0.07, 1319), 95);
         } else if (it.id === 'swapRandom') {
           const others = partyState.players.filter((pl) => pl.id !== p.id);
           if (others.length > 0) {
@@ -29104,8 +29605,74 @@
         return false;
       }
 
+      function openPartyTargetModal(p, slotIdx) {
+        partyState.targetModal = { playerId: p.id, slotIdx };
+        const grid = $('partyTargetGrid');
+        if (grid) {
+          grid.innerHTML = partyState.players.map((pl) => {
+            const c = getCharacterById(selectedCharacters[pl.id]);
+            const selfTag = pl.id === p.id ? ' (YOU)' : '';
+            const cTag = pl.cursedNextRoll ? '<span class="party-curse-badge">💀D4</span>' : '';
+            return `<button class="party-target-btn" type="button" data-curse-target="${pl.id}">
+              <div class="party-p-avatar" style="background:${c.bg};border-color:${PARTY_PLAYER_COLORS[pl.id]};width:30px;height:30px;">${c.svg}</div>
+              <div class="party-p-meta">
+                <div class="party-p-name" style="font-size:11px;">P${pl.id + 1} ${c.name}${selfTag}${cTag}</div>
+                <div class="party-p-role">${pl.isHuman ? 'HUMAN' : 'CPU'}</div>
+              </div>
+            </button>`;
+          }).join('');
+          grid.querySelectorAll('[data-curse-target]').forEach((btn) => {
+            btn.addEventListener('click', () => confirmPartyCurseTarget(Number(btn.dataset.curseTarget)));
+          });
+        }
+        const ov = $('partyTargetOverlay');
+        if (ov) ov.classList.remove('hidden');
+        playSelectSound();
+      }
+
+      function cancelPartyTargetModal() {
+        if (!partyState) return;
+        partyState.targetModal = null;
+        const ov = $('partyTargetOverlay');
+        if (ov) ov.classList.add('hidden');
+        playBackSound();
+      }
+
+      function confirmPartyCurseTarget(targetId) {
+        if (!partyState || !partyState.targetModal) return false;
+        const { playerId, slotIdx } = partyState.targetModal;
+        const caster = partyState.players[playerId];
+        const target = partyState.players[targetId];
+        if (!caster || !target || caster.items[slotIdx] !== 'cursedDice') {
+          cancelPartyTargetModal();
+          return false;
+        }
+        caster.items.splice(slotIdx, 1);
+        partyState.usedItemThisTurn = true;
+        partyState.targetModal = null;
+        const ov = $('partyTargetOverlay');
+        if (ov) ov.classList.add('hidden');
+
+        const tp = getPartyPlayerPos(target);
+        if (target.id === caster.id && partyState.phase === 'roll') {
+          // Cursing yourself takes effect right on this roll!
+          partyState.activeDiceSides = 4;
+          spawnPartyFloat(tp.x, tp.y - 44, '💀 CURSED D4!', '#d8b4fe');
+        } else {
+          target.cursedNextRoll = true;
+          spawnPartyFloat(tp.x, tp.y - 44, '💀 NEXT: D4!', '#d8b4fe');
+        }
+        spawnPartyPuff(tp.x, tp.y - 12, '#a855f7');
+        playTone(330, 0.1, 'sawtooth', 0.05, 220);
+        setTimeout(() => playTone(247, 0.14, 'sawtooth', 0.05, 185), 85);
+        renderPartyHud();
+        renderPartyDock();
+        updatePartyToolBtns();
+        return true;
+      }
+
       function openPartyItemMenu() {
-        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.discardOpen || partyState.tollModal || partyState.starModal) return;
+        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
@@ -29152,7 +29719,7 @@
         };
         partyCanvasEl.addEventListener('pointerdown', (ev) => {
           lastPartyDragMoved = false;
-          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
+          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
           partyDrag = { active: true, pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, lastX: ev.clientX, lastY: ev.clientY, moved: false };
           if (partyCanvasEl.setPointerCapture) {
             try { partyCanvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -29212,7 +29779,7 @@
         partyCanvasEl.addEventListener('pointercancel', endPartyDrag);
         partyCanvasEl.addEventListener('click', (ev) => {
           if (lastPartyDragMoved) { lastPartyDragMoved = false; return; }
-          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal) return;
+          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
@@ -29265,6 +29832,8 @@
       bindPartyTollHoldBtn('partyTollIncBtn', 1);
       $('partyStarBuyBtn').addEventListener('click', buyPartyStar);
       $('partyStarSkipBtn').addEventListener('click', skipPartyStar);
+      $('partyShopExitBtn').addEventListener('click', exitPartyShop);
+      $('partyTargetCancelBtn').addEventListener('click', cancelPartyTargetModal);
       $('partyTollCancelBtn').addEventListener('click', cancelPartyTollModal);
       $('partyTollPayBtn').addEventListener('click', () => {
         if (!partyState || !partyState.tollModal) return;
@@ -30290,6 +30859,14 @@
           }
         } else if (currentScreenId === 'screen-party-board') {
           if (!partyState || partyState.discardOpen) return;
+          if (partyState.shopModal) {
+            if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); exitPartyShop(); }
+            return;
+          }
+          if (partyState.targetModal) {
+            if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); cancelPartyTargetModal(); }
+            return;
+          }
           if (partyState.starModal) {
             if (k === 'Enter' || k === ' ') { e.preventDefault(); buyPartyStar(); }
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyStar(); }
@@ -30928,7 +31505,7 @@
         else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
         else if (currentScreenId === 'screen-party-board' && partyState) {
           const ap = getPartyActivePlayer();
-          if (partyState.discardOpen) return;
+          if (partyState.discardOpen || partyState.shopModal || partyState.targetModal) return;
           if (partyState.starModal) { buyPartyStar(); return; }
           if (partyState.tollModal) { const tm = partyState.tollModal; confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount); return; }
           if (partyState.itemMenuOpen) closePartyItemMenu();
@@ -30954,6 +31531,14 @@
         e.preventDefault();
         gbBtnB.classList.add('pressed');
         if (isCountingDown) return;
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.shopModal) {
+          exitPartyShop();
+          return;
+        }
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.targetModal) {
+          cancelPartyTargetModal();
+          return;
+        }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.starModal) {
           skipPartyStar();
           return;
