@@ -26348,8 +26348,19 @@
           ctx.lineWidth = 2.6;
           ctx.stroke();
           // Gloss shine
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-          ctx.beginPath(); ctx.ellipse(n.x - 3.5, n.y - 5, 4.8, 2.5, -0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.beginPath(); ctx.ellipse(n.x - 3.5, n.y - 5.5, 4.6, 2.2, -0.45, 0, Math.PI * 2); ctx.fill();
+          // Space number (1..61) for easy reference
+          const label = String(n.id);
+          ctx.font = `900 ${label.length > 1 ? 10.5 : 11.5}px system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.lineWidth = 3;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(label, n.x, n.y + 0.5);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(label, n.x, n.y + 0.5);
         });
 
         return cv;
@@ -26556,7 +26567,7 @@
         partyState.diceCycleTimer = 0;
         const p = getPartyActivePlayer();
         if (p && !p.isHuman) {
-          partyState.cpuWait = partyCpuFast ? 0.25 : 0.7;
+          partyState.cpuWait = partyCpuFast ? 0.12 : 0.7;
         }
         renderPartyHud();
         renderPartyDock();
@@ -26579,7 +26590,7 @@
         partyState.diceShow = roll;
         partyState.stepsLeft = roll;
         partyState.phase = 'rolled';
-        partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.28 : 0.58;
+        partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.14 : 0.58;
         playTone(587, 0.08, 'triangle', 0.07, 784);
         setTimeout(() => playTone(880, 0.14, 'triangle', 0.06, 1047), 70);
         const pos = getPartyPlayerPos(p);
@@ -26599,7 +26610,7 @@
           to: { x: toNode.x, y: toNode.y },
           toNodeId: targetNodeId,
           t: 0,
-          dur: partyCpuFast && !p.isHuman ? 0.14 : (noHop ? 0.22 : 0.27),
+          dur: partyCpuFast && !p.isHuman ? 0.07 : (noHop ? 0.22 : 0.27),
           noHop
         };
       }
@@ -26623,7 +26634,7 @@
             to: { x: br.anchor.x, y: br.anchor.y },
             toJunction: true,
             t: 0,
-            dur: partyCpuFast && !p.isHuman ? 0.14 : 0.22,
+            dur: partyCpuFast && !p.isHuman ? 0.07 : 0.22,
             noHop: true
           };
           renderPartyDock();
@@ -26632,7 +26643,7 @@
         if (br && p.atJunctionAnchor) {
           partyState.phase = 'branch';
           partyState.branchSel = 0;
-          partyState.cpuWait = partyCpuFast ? 0.25 : 0.72;
+          partyState.cpuWait = partyCpuFast ? 0.12 : 0.72;
           renderPartyDock();
           return;
         }
@@ -26678,7 +26689,7 @@
 
       function landOnPartySpace(p) {
         partyState.phase = 'landed';
-        partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.36 : 0.92;
+        partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.18 : 0.92;
         if (!TI_NODES[p.node].isStart) {
           p.coins += PARTY_BLUE_COINS;
           const pos = getPartyPlayerPos(p);
@@ -26786,7 +26797,7 @@
             p.atJunctionAnchor = true;
             partyState.phase = 'branch';
             partyState.branchSel = 0;
-            partyState.cpuWait = partyCpuFast ? 0.22 : 0.7;
+            partyState.cpuWait = partyCpuFast ? 0.11 : 0.7;
             renderPartyDock();
           }
         } else if (partyState.phase === 'branch' && !p.isHuman) {
@@ -27113,6 +27124,13 @@
       $('partyStartTurnBtn').addEventListener('click', dismissPartyTurnOrder);
       $('partyCpuSpeedBtn').addEventListener('click', () => {
         partyCpuFast = !partyCpuFast;
+        if (partyCpuFast && partyState) {
+          const ap = getPartyActivePlayer();
+          if (ap && !ap.isHuman) {
+            partyState.cpuWait = Math.min(partyState.cpuWait, 0.12);
+            partyState.phaseTimer = Math.min(partyState.phaseTimer, 0.18);
+          }
+        }
         playMoveSound();
         renderPartyHud();
       });
