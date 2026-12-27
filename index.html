@@ -5438,7 +5438,7 @@
             <span class="mg-icon">🎯</span>
             <span class="mg-title font-arcade">Balloon Brawl</span>
             <span class="mg-popover" role="tooltip">
-              <span class="mg-desc">Shoot arrows to pop rival players' 4 balloons! Hide behind the 3 clouds &amp; stay clear of the patrolling bird up top!</span>
+              <span class="mg-desc">Fire gravity arrows left or right to pop rival balloons (4 pops = OUT)! Last 15s: more birds up top &amp; 2 clouds vanish!</span>
               <span class="mg-tag">35s • 4 Balloons</span>
             </span>
           </button>
@@ -6269,7 +6269,7 @@
       <div id="brawlTrialBar" class="trial-bar">
         <div class="trial-info">
           <span class="trial-pill font-arcade">Trial</span>
-          <span class="trial-tip">Aim with D-pad/joystick, hold &amp; release to shoot! Hit rival BALLOONS (4 pops = OUT), hide behind clouds, avoid the top bird!</span>
+          <span class="trial-tip">Move to face left/right, hold &amp; release to arc gravity arrows! Pop rival BALLOONS (4 = OUT) &amp; watch out for top birds!</span>
         </div>
         <button id="brawlTrialNextBtn" class="btn-primary trial-next-btn font-arcade" type="button">Next →</button>
       </div>
@@ -24053,6 +24053,7 @@
       const BRAWL_SPEED = 148;
       const BRAWL_DRAW_RATE = 1.25;
       const BRAWL_FIRE_CD = 0.24;
+      const BRAWL_GRAVITY = 520;
       const BRAWL_PLAYER_R = 15;
       const BRAWL_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
       const BRAWL_BALLOON_OFFSETS = [
@@ -24080,6 +24081,12 @@
         { u: '8', d: '5', l: '4', r: '6', fire: ['9', '7'], label: '8456 + 9' }
       ];
 
+      function getActiveBrawlClouds(st) {
+        // Last 15 seconds: remove left & right clouds, leaving only the center cloud!
+        if (st && !st.isTrial && st.elapsed >= 20) return [BRAWL_CLOUDS[1]];
+        return BRAWL_CLOUDS;
+      }
+
       function pointInBrawlCloud(x, y, c, pad = 0) {
         const rx = c.rx + pad;
         const ry = c.ry + pad;
@@ -24088,21 +24095,21 @@
         return nx * nx + ny * ny <= 1;
       }
 
-      function segHitsBrawlCloud(x1, y1, x2, y2, pad = 0) {
+      function segHitsBrawlCloud(x1, y1, x2, y2, clouds = BRAWL_CLOUDS, pad = 0) {
         const steps = 10;
         for (let i = 1; i <= steps; i++) {
           const t = i / steps;
           const px = x1 + (x2 - x1) * t;
           const py = y1 + (y2 - y1) * t;
-          for (let ci = 0; ci < BRAWL_CLOUDS.length; ci++) {
-            if (pointInBrawlCloud(px, py, BRAWL_CLOUDS[ci], pad)) return true;
+          for (let ci = 0; ci < clouds.length; ci++) {
+            if (pointInBrawlCloud(px, py, clouds[ci], pad)) return true;
           }
         }
         return false;
       }
 
-      function pushOutBrawlClouds(p) {
-        BRAWL_CLOUDS.forEach((c) => {
+      function pushOutBrawlClouds(p, clouds = BRAWL_CLOUDS) {
+        clouds.forEach((c) => {
           const rx = c.rx + BRAWL_PLAYER_R;
           const ry = c.ry + BRAWL_PLAYER_R;
           const dx = p.x - c.cx;
@@ -24115,6 +24122,14 @@
             p.y = c.cy + dy * s;
           }
         });
+      }
+
+      function getBrawlArrowLaunch(ch) {
+        // Soft power -> short arc (~195px), mid -> ~420px, full power -> ~785px across screen!
+        return {
+          spdX: 170 + ch * 495,
+          upVy: -(82 + ch * 115)
+        };
       }
 
       function getBrawlBalloonCoords(p, slotIdx) {
@@ -24165,7 +24180,7 @@
         }
 
         if (byBird) {
-          target.y = Math.min(BRAWL_H - 34, target.y + 20);
+          target.y = Math.min(BRAWL_H - 34, target.y + 22);
           addBrawlPopup(st, bp.x, bp.y - 10, 'CAW! POP!', '#fde047');
         } else {
           addBrawlPopup(st, bp.x, bp.y - 10, 'POP!', BRAWL_COLORS[target.id]);
@@ -24211,21 +24226,17 @@
         if (!p || !p.alive || !p.drawing) return;
         if (!fromCpu && !p.isHuman) return;
         const ch = Math.max(0.08, Math.min(1, p.charge));
-        const spd = 250 + ch * 290;
-        // Quick tap ~185px, halfway ~455px, full power ~775px (crosses entire 720px screen!)
-        const maxDist = 135 + ch * 640;
-        const ang = Math.atan2(p.aimY, p.aimX);
+        const dir = p.facing >= 0 ? 1 : -1;
+        const { spdX, upVy } = getBrawlArrowLaunch(ch);
+        const vx = dir * spdX;
+        const vy = upVy;
         st.arrows.push({
           pid,
-          x: p.x + Math.cos(ang) * 20,
-          y: p.y - 16 + Math.sin(ang) * 16,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          ang,
-          dist: 0,
-          maxDist,
-          falling: false,
-          fallLife: 0.42
+          x: p.x + dir * 20,
+          y: p.y - 14,
+          vx,
+          vy,
+          ang: Math.atan2(vy, vx)
         });
         p.drawing = false;
         p.charge = 0;
@@ -24326,29 +24337,36 @@
         if (!cv || !st) return;
         const ctx = cv.getContext('2d');
         const now = performance.now() / 1000;
+        const inFinale = !st.isTrial && st.elapsed >= 20;
+        const activeClouds = getActiveBrawlClouds(st);
+        const zoneH = inFinale ? 116 : 64;
 
         // Crisp sunlit sky backdrop
         const sky = ctx.createLinearGradient(0, 0, 0, BRAWL_H);
-        sky.addColorStop(0, '#0284c7');
+        sky.addColorStop(0, inFinale ? '#0369a1' : '#0284c7');
         sky.addColorStop(0.58, '#38bdf8');
         sky.addColorStop(1, '#bae6fd');
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, BRAWL_W, BRAWL_H);
 
-        // Top anti-camping bird patrol danger strip
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.17)';
-        ctx.fillRect(0, 0, BRAWL_W, 84);
+        // Top anti-camping bird patrol danger strip (expands for extra birds in last 15s!)
+        ctx.fillStyle = inFinale ? 'rgba(239, 68, 68, 0.24)' : 'rgba(239, 68, 68, 0.16)';
+        ctx.fillRect(0, 0, BRAWL_W, zoneH);
         ctx.save();
-        ctx.strokeStyle = 'rgba(254, 202, 202, 0.72)';
+        ctx.strokeStyle = 'rgba(254, 202, 202, 0.78)';
         ctx.lineWidth = 2;
         ctx.setLineDash([8, 8]);
-        ctx.beginPath(); ctx.moveTo(0, 84); ctx.lineTo(BRAWL_W, 84); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, zoneH); ctx.lineTo(BRAWL_W, zoneH); ctx.stroke();
         ctx.restore();
-        ctx.font = '900 10px system-ui, sans-serif';
+        ctx.font = '900 9.5px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(254, 226, 226, 0.85)';
-        ctx.fillText('BIRD PATROL ZONE — DON\'T CAMP UP TOP!', BRAWL_W / 2, 16);
+        ctx.fillStyle = 'rgba(254, 226, 226, 0.90)';
+        ctx.fillText(
+          inFinale ? 'FINAL 15s! BIRD SWARM — STAY BELOW!' : 'BIRD ZONE — DON\'T CAMP UP TOP!',
+          BRAWL_W / 2,
+          zoneH - 10
+        );
 
         // Soft distant bottom horizon hills
         ctx.fillStyle = 'rgba(14, 165, 233, 0.35)';
@@ -24357,16 +24375,15 @@
         ctx.ellipse(540, BRAWL_H + 18, 280, 62, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 3 arrow-blocking clouds
-        BRAWL_CLOUDS.forEach((c) => drawBrawlCloud(ctx, c));
+        // Active arrow-blocking clouds (3 normally, 1 center cloud in last 15s!)
+        activeClouds.forEach((c) => drawBrawlCloud(ctx, c));
 
-        // Flying & fading falling arrows
+        // Gravity-arcing arrows
         st.arrows.forEach((ar) => {
           const col = BRAWL_COLORS[ar.pid];
           ctx.save();
           ctx.translate(ar.x, ar.y);
           ctx.rotate(ar.ang);
-          if (ar.falling) ctx.globalAlpha = Math.max(0, (ar.fallLife / 0.42) * 0.38);
           // Shaft
           ctx.strokeStyle = '#fef3c7';
           ctx.lineWidth = 3;
@@ -24388,21 +24405,28 @@
           const col = BRAWL_COLORS[p.id];
           const ch = getCharacterById(selectedCharacters[p.id]);
           const blink = p.invuln > 0 && Math.floor(now * 16) % 2 === 0;
+          const dir = p.facing >= 0 ? 1 : -1;
+          const ang = dir === 1 ? 0 : Math.PI;
           ctx.save();
           if (blink) ctx.globalAlpha = 0.45;
 
-          // Subtle aim sightline while moving/charging
-          const ang = Math.atan2(p.aimY, p.aimX);
-          const sightLen = p.drawing ? (38 + p.charge * 64) : 34;
-          ctx.save();
-          ctx.strokeStyle = p.drawing ? 'rgba(254, 240, 138, 0.85)' : `${col}99`;
-          ctx.lineWidth = p.drawing ? 2.4 : 1.6;
-          ctx.setLineDash([4, 5]);
-          ctx.beginPath();
-          ctx.moveTo(p.x + Math.cos(ang) * 18, p.y - 14 + Math.sin(ang) * 14);
-          ctx.lineTo(p.x + Math.cos(ang) * (18 + sightLen), p.y - 14 + Math.sin(ang) * (14 + sightLen));
-          ctx.stroke();
-          ctx.restore();
+          // Dotted gravity-arc preview while charging (shows soft vs strong arc!)
+          if (p.drawing) {
+            const chVal = Math.max(0.08, Math.min(1, p.charge));
+            const { spdX, upVy } = getBrawlArrowLaunch(chVal);
+            const sx = p.x + dir * 20;
+            const sy = p.y - 14;
+            ctx.fillStyle = chVal >= 0.88 ? 'rgba(254, 240, 138, 0.92)' : 'rgba(255, 255, 255, 0.78)';
+            for (let k = 1; k <= 6; k++) {
+              const t = k * 0.085;
+              const px = sx + dir * spdX * t;
+              const py = sy + upVy * t + 0.5 * BRAWL_GRAVITY * t * t;
+              if (py > BRAWL_H || px < 0 || px > BRAWL_W) break;
+              ctx.beginPath();
+              ctx.arc(px, py, Math.max(1.8, 3.6 - k * 0.28), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
 
           // Balloon strings + glossy floating balloons (THESE are the hitbox!)
           BRAWL_BALLOON_OFFSETS.forEach((off, idx) => {
@@ -24443,7 +24467,7 @@
           ctx.textBaseline = 'middle';
           ctx.fillText(ch.emoji, p.x, p.y + 1);
 
-          // Tiny bow orbiting character along aim direction
+          // Tiny bow facing strictly left or right!
           ctx.save();
           ctx.translate(p.x, p.y - 10);
           ctx.rotate(ang);
@@ -24476,8 +24500,8 @@
           ctx.restore();
         });
 
-        // Top patrolling bird
-        drawBrawlBird(ctx, st.bird, now);
+        // Top patrolling bird(s)
+        st.birds.forEach((b) => drawBrawlBird(ctx, b, now));
 
         // Spark bursts
         st.sparks.forEach((sp) => {
@@ -24541,13 +24565,34 @@
           if (st.timer <= 0) { finishBrawlGame(); return; }
         }
 
-        // Top patrolling bird speeds up slightly in the last 15s
-        const birdSpd = st.isTrial ? 115 : (st.elapsed >= 20 ? 228 : 184);
-        st.bird.vx = (st.bird.vx >= 0 ? 1 : -1) * birdSpd;
-        st.bird.x += st.bird.vx * dt;
-        st.bird.y = 56 + Math.sin(st.elapsed * 6) * 5;
-        if (st.bird.x > BRAWL_W - 26) { st.bird.x = BRAWL_W - 26; st.bird.vx = -Math.abs(st.bird.vx); }
-        if (st.bird.x < 26) { st.bird.x = 26; st.bird.vx = Math.abs(st.bird.vx); }
+        // Last 15 seconds twist: remove 2 outer clouds & unleash 2 more top birds!
+        if (!st.isTrial && !st.finaleTriggered && st.elapsed >= 20) {
+          st.finaleTriggered = true;
+          // Poof away left & right clouds
+          addBrawlBurst(st, BRAWL_CLOUDS[0].cx, BRAWL_CLOUDS[0].cy, '#f8fafc', 18);
+          addBrawlBurst(st, BRAWL_CLOUDS[2].cx, BRAWL_CLOUDS[2].cy, '#f8fafc', 18);
+          addBrawlPopup(st, BRAWL_CLOUDS[0].cx, BRAWL_CLOUDS[0].cy, 'POOF!', '#ffffff');
+          addBrawlPopup(st, BRAWL_CLOUDS[2].cx, BRAWL_CLOUDS[2].cy, 'POOF!', '#ffffff');
+          // Speed up top bird & add 2 more birds covering upper section
+          st.birds[0].vx = (st.birds[0].vx >= 0 ? 1 : -1) * 218;
+          st.birds.push(
+            { x: 30, baseY: 56, y: 56, vx: 236, phase: 2.1 },
+            { x: BRAWL_W - 30, baseY: 88, y: 88, vx: -208, phase: 4.2 }
+          );
+          $('brawlPhaseText').textContent = 'FINAL 15s! Bird Swarm & 2 Clouds Gone!';
+          playTone(620, 0.14, 'sawtooth', 0.032, 320);
+        }
+
+        const activeClouds = getActiveBrawlClouds(st);
+        const inFinale = !st.isTrial && st.elapsed >= 20;
+
+        // Patrol all active birds across the top section
+        st.birds.forEach((b) => {
+          b.x += b.vx * dt;
+          b.y = b.baseY + Math.sin(st.elapsed * 6 + b.phase) * 3.5;
+          if (b.x > BRAWL_W - 26) { b.x = BRAWL_W - 26; b.vx = -Math.abs(b.vx); }
+          if (b.x < 26) { b.x = 26; b.vx = Math.abs(b.vx); }
+        });
 
         // Update players
         let hudDirty = false;
@@ -24585,71 +24630,60 @@
               const mag = Math.hypot(mx, my);
               if (mag > 1) { mx /= mag; my /= mag; }
             }
+            if (mx > 0.08) p.facing = 1;
+            else if (mx < -0.08) p.facing = -1;
           } else {
-            // CPU: stay out of top bird lane, dodge arrows, flank clouds, aim at rival balloons!
+            // CPU: stay below bird zone, dodge incoming arrows, align roughly horizontally with target & fire left/right gravity arcs!
             const rivals = st.players.filter((o) => o.id !== p.id && o.alive);
             const target = rivals.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
 
-            // Repel from top patrol bird strip
-            if (p.y < prof.brawlBirdAvoidY) my += 1.35;
+            const avoidY = prof.brawlBirdAvoidY + (inFinale ? 44 : 0);
+            if (p.y < avoidY) my += 1.45;
 
             // Dodge nearby active arrows aimed near our balloon cluster
             st.arrows.forEach((ar) => {
-              if (ar.falling || ar.pid === p.id) return;
+              if (ar.pid === p.id) return;
               const dx = p.x - ar.x;
               const dy = (p.y - 32) - ar.y;
               const dist = Math.hypot(dx, dy);
               if (dist < prof.brawlDodgeR && dist > 1) {
                 const dot = dx * ar.vx + dy * ar.vy;
                 if (dot > 0) {
-                  // Sidestep perpendicular to arrow trajectory
-                  const px = -ar.vy;
-                  const py = ar.vx;
-                  const pLen = Math.max(1, Math.hypot(px, py));
-                  const side = (dx * px + dy * py) >= 0 ? 1 : -1;
-                  mx += (px / pLen) * side * 1.4;
-                  my += (py / pLen) * side * 1.4;
+                  my += dy >= 0 ? 1.25 : -1.25;
+                  mx += Math.sin(st.elapsed * 3 + p.id) * 0.4;
                 }
               }
             });
 
             if (target) {
-              const tbx = target.x;
-              const tby = target.y - 34;
-              const dx = tbx - p.x;
-              const dy = tby - (p.y - 16);
-              const dist = Math.max(1, Math.hypot(dx, dy));
-              const blocked = segHitsBrawlCloud(p.x, p.y - 16, tbx, tby, 8);
+              const dx = target.x - p.x;
+              const dy = (target.y - 26) - (p.y - 14);
+              const absDx = Math.abs(dx);
+              const blocked = segHitsBrawlCloud(p.x, p.y - 14, target.x, target.y - 34, activeClouds, 8);
 
-              if (blocked) {
-                // Strafe around cloud for clean sightline
-                mx += (dx >= 0 ? -0.6 : 0.6) + Math.sin(st.elapsed * 2 + p.id) * 0.7;
-                my += target.y < p.y ? -0.35 : 0.55;
+              // Vertically line up slightly above/level with target so left/right gravity arc lands cleanly
+              if (!blocked) {
+                if (dy > 42) my += 0.65;
+                else if (dy < -42 && p.y > avoidY + 12) my -= 0.65;
+                if (absDx > 480) mx += (dx >= 0 ? 0.55 : -0.55);
+                else if (absDx < 95) mx -= (dx >= 0 ? 0.55 : -0.55);
               } else {
-                // Keep comfortable mid spacing
-                if (dist > 340) { mx += (dx / dist) * 0.65; my += (dy / dist) * 0.45; }
-                else if (dist < 130) { mx -= (dx / dist) * 0.55; my -= (dy / dist) * 0.35; }
-                else { mx += Math.sin(st.elapsed * 1.8 + p.id * 1.7) * 0.45; }
+                // Step down/up around cloud obstacle
+                my += target.y >= p.y ? 0.75 : -0.55;
+                mx += (dx >= 0 ? -0.35 : 0.35);
               }
 
-              // Softly update aim direction towards rival balloon cluster
-              const aimErr = (Math.random() * 2 - 1) * prof.brawlAimErr * 0.35;
-              const baseAng = Math.atan2(dy, dx);
-              const desiredAng = p.drawing ? p.cpuAimAng : baseAng;
-              p.aimX = Math.cos(desiredAng + aimErr * 0.2);
-              p.aimY = Math.sin(desiredAng + aimErr * 0.2);
+              // Strictly face left or right toward rival!
+              if (Math.abs(dx) > 8) p.facing = dx >= 0 ? 1 : -1;
 
               if (!p.drawing && p.cd <= 0) {
                 p.cpuWait -= dt;
-                if (p.cpuWait <= 0 && !blocked) {
-                  const needCh = Math.min(1, Math.max(0.14, (dist - 135) / 640));
-                  p.cpuGoalCharge = Math.min(1, Math.max(0.12, needCh + (Math.random() * 2 - 1) * prof.brawlPowErr));
-                  p.cpuAimAng = baseAng + (Math.random() * 2 - 1) * prof.brawlAimErr;
+                if (p.cpuWait <= 0 && !blocked && Math.abs(dy) < 130) {
+                  const needCh = Math.min(1, Math.max(0.14, (absDx - 120) / 520));
+                  p.cpuGoalCharge = Math.min(1, Math.max(0.10, needCh + (Math.random() * 2 - 1) * prof.brawlPowErr));
                   handleBrawlDown(p.id, true);
                 }
               } else if (p.drawing) {
-                p.aimX = Math.cos(p.cpuAimAng);
-                p.aimY = Math.sin(p.cpuAimAng);
                 if (p.charge >= p.cpuGoalCharge) {
                   handleBrawlRelease(p.id, true);
                   p.cpuWait = prof.brawlShotCd * (0.65 + Math.random() * 0.7);
@@ -24661,55 +24695,46 @@
             if (mag > 1) { mx /= mag; my /= mag; }
           }
 
-          if (p.isHuman && (Math.abs(mx) > 0.1 || Math.abs(my) > 0.1)) {
-            const len = Math.hypot(mx, my);
-            p.aimX = mx / len;
-            p.aimY = my / len;
-          }
-
           const moveSpd = BRAWL_SPEED * (p.isHuman ? 1 : prof.brawlSpeedMult) * (p.drawing ? 0.82 : 1);
           p.x += mx * moveSpd * dt;
           p.y += my * moveSpd * dt;
 
-          // Keep player inside arena bounds & outside the 3 clouds
+          // Keep player inside arena bounds & outside active clouds
           p.x = Math.max(24, Math.min(BRAWL_W - 24, p.x));
           p.y = Math.max(58, Math.min(BRAWL_H - 36, p.y));
-          pushOutBrawlClouds(p);
+          pushOutBrawlClouds(p, activeClouds);
 
-          // Top bird pops balloons of players who camp near the top!
+          // Top patrolling bird(s) pop balloons of anyone venturing into the top section!
           if (p.invuln <= 0) {
-            for (let si = 0; si < 4; si++) {
-              if (!p.slots[si]) continue;
-              const bp = getBrawlBalloonCoords(p, si);
-              if (Math.hypot(st.bird.x - bp.x, st.bird.y - bp.y) <= 23) {
-                popBrawlBalloon(st, p, null, true);
-                break;
+            for (let bi = 0; bi < st.birds.length; bi++) {
+              const bird = st.birds[bi];
+              let popped = false;
+              for (let si = 0; si < 4; si++) {
+                if (!p.slots[si]) continue;
+                const bp = getBrawlBalloonCoords(p, si);
+                if (Math.hypot(bird.x - bp.x, bird.y - bp.y) <= 26) {
+                  popBrawlBalloon(st, p, null, true);
+                  popped = true;
+                  break;
+                }
               }
+              if (popped) break;
             }
           }
         });
 
-        // Update arrows: active arrows stop on clouds & pop rival BALLOONS ONLY (not bodies!)
+        // Update arrows with REAL gravity physics! Active along entire parabolic arc!
         st.arrows = st.arrows.filter((ar) => {
-          if (ar.falling) {
-            ar.vy += 420 * dt;
-            ar.x += ar.vx * dt * 0.35;
-            ar.y += ar.vy * dt;
-            ar.ang = Math.atan2(ar.vy, ar.vx * 0.35);
-            ar.fallLife -= dt;
-            return ar.fallLife > 0;
-          }
-          const stepX = ar.vx * dt;
-          const stepY = ar.vy * dt;
-          ar.x += stepX;
-          ar.y += stepY;
-          ar.dist += Math.hypot(stepX, stepY);
+          ar.vy += BRAWL_GRAVITY * dt;
+          ar.x += ar.vx * dt;
+          ar.y += ar.vy * dt;
+          ar.ang = Math.atan2(ar.vy, ar.vx);
 
-          if (ar.x < -16 || ar.x > BRAWL_W + 16 || ar.y < -16 || ar.y > BRAWL_H + 16) return false;
+          if (ar.x < -24 || ar.x > BRAWL_W + 24 || ar.y > BRAWL_H + 24) return false;
 
-          // Blocked by the 3 cloud walls!
-          for (let ci = 0; ci < BRAWL_CLOUDS.length; ci++) {
-            if (pointInBrawlCloud(ar.x, ar.y, BRAWL_CLOUDS[ci], 3)) {
+          // Blocked by active cloud walls!
+          for (let ci = 0; ci < activeClouds.length; ci++) {
+            if (pointInBrawlCloud(ar.x, ar.y, activeClouds[ci], 3)) {
               addBrawlBurst(st, ar.x, ar.y, '#f8fafc', 6);
               return false;
             }
@@ -24727,12 +24752,6 @@
                 return false;
               }
             }
-          }
-
-          // Out of shot range -> turn transparent & fall inactive!
-          if (ar.dist >= ar.maxDist) {
-            ar.falling = true;
-            ar.vy = Math.max(ar.vy, 40);
           }
           return true;
         });
@@ -24770,7 +24789,7 @@
         $('brawlTimerText').textContent = isTrial ? 'PRACTICE' : `${BRAWL_DURATION_SEC.toFixed(1)}s`;
         $('brawlTimerBar').style.width = '100%';
         $('brawlPhaseText').textContent = isTrial
-          ? 'Practice! Pop Rival Balloons & Hide Behind Clouds!'
+          ? 'Practice! Fire Left/Right Gravity Arrows!'
           : 'Pop Rival Balloons! Avoid the Top Bird!';
 
         renderControlsLegend('brawlControlsLegend', [
@@ -24786,20 +24805,21 @@
           phase: isTrial ? 'play' : 'countdown',
           elapsed: 0,
           timer: BRAWL_DURATION_SEC,
+          finaleTriggered: false,
           arrows: [],
           sparks: [],
           popups: [],
-          bird: { x: BRAWL_W * 0.5, y: 56, vx: isTrial ? 115 : 184 },
+          birds: [
+            { x: BRAWL_W * 0.5, baseY: 26, y: 26, vx: isTrial ? 115 : 185, phase: 0 }
+          ],
           players: Array.from({ length: 4 }, (_, id) => {
             const sp = BRAWL_SPAWNS[id];
-            const ang = Math.atan2(BRAWL_H * 0.5 - sp.y, BRAWL_W * 0.5 - sp.x);
             return {
               id,
               isHuman: id < selectedHumanCount,
               x: sp.x,
               y: sp.y,
-              aimX: Math.cos(ang),
-              aimY: Math.sin(ang),
+              facing: sp.x < BRAWL_W * 0.5 ? 1 : -1,
               slots: [true, true, true, true],
               respawnTimers: [0, 0, 0, 0],
               balloons: 4,
@@ -24812,8 +24832,7 @@
               charge: 0,
               cd: 0,
               cpuWait: prof.brawlShotCd * (0.4 + Math.random() * 0.6),
-              cpuGoalCharge: 0.5,
-              cpuAimAng: ang
+              cpuGoalCharge: 0.5
             };
           })
         };
