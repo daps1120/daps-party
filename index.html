@@ -6164,6 +6164,23 @@
                 </div>
               </div>
             </div>
+            <div id="partyStarOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Buy a Star">
+              <div class="party-turnorder-card" style="max-width:380px;">
+                <h3 class="screen-title font-arcade" style="font-size:17px;">⭐ Get a Star!</h3>
+                <div id="partyStarOwner" class="party-item-owner"></div>
+                <div style="font-size:54px;line-height:1.1;margin:4px 0;filter:drop-shadow(0 0 18px rgba(250,204,21,0.75));">⭐</div>
+                <div class="toll-meta-row">
+                  <span class="toll-meta-pill">Cost: <strong>20</strong> 🪙</span>
+                  <span class="toll-meta-pill">You have: <strong id="partyStarCoins">20</strong> 🪙</span>
+                  <span class="toll-meta-pill">Left: <strong id="partyStarAfter">0</strong> 🪙</span>
+                </div>
+                <p class="screen-sub" style="margin:2px 0 12px;">Limit 1 star per visit — moves to the other side once bought!</p>
+                <div class="toll-actions">
+                  <button id="partyStarSkipBtn" class="btn-secondary font-arcade" type="button">Skip</button>
+                  <button id="partyStarBuyBtn" class="btn-primary font-arcade" type="button">Buy Star! (20 🪙)</button>
+                </div>
+              </div>
+            </div>
           </div>
           <aside id="partySideHud" class="party-side-hud" aria-label="Player Stars and Coins"></aside>
         </div>
@@ -26458,11 +26475,19 @@
         [53.2, 17.5]  // 61 Top bridge -> 15
       ];
 
+      const PARTY_STAR_COST = 20;
       const TI_TOLL_GATES = new Set([31, 61]);
+      const TI_STAR_SPOTS = new Set([24, 42]);
+      const TI_STAR_ENTRY = {
+        23: { spot: 24, next: 25 },
+        41: { spot: 42, next: 43 }
+      };
       const TI_NODES = TI_RAW_NODES.map(([px, py], i) => {
         let next = [];
         if (i >= 0 && i <= 6) next = [i + 1];
         else if (i === 7) next = [8, 32];
+        else if (i === 23) next = [25];
+        else if (i === 41) next = [43];
         else if (i >= 8 && i <= 29) next = [i + 1];
         else if (i === 30) next = [1];
         else if (i === 31) next = [32];
@@ -26473,10 +26498,11 @@
         else if (i === 61) next = [15];
         const pos = pt(px, py);
         const isToll = TI_TOLL_GATES.has(i);
+        const isStarSpot = TI_STAR_SPOTS.has(i);
         const type = i === 0
           ? 'start'
-          : (isToll ? 'toll' : (TI_LUCKY_SPACES.has(i) ? 'lucky' : (TI_RED_SPACES.has(i) ? 'red' : 'blue')));
-        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll, type, next };
+          : (isToll ? 'toll' : (isStarSpot ? 'star' : (TI_LUCKY_SPACES.has(i) ? 'lucky' : (TI_RED_SPACES.has(i) ? 'red' : 'blue'))));
+        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll, isStarSpot, type, next };
       });
 
       const TI_BRANCHES = {
@@ -27061,7 +27087,7 @@
 
         // 8. Space Circles — Start, Blue, Red, and Lucky (31 & 61 are toll blockages, not spaces!)
         TI_NODES.forEach((n) => {
-          if (n.isToll) return;
+          if (n.isToll || n.isStarSpot) return;
           if (n.isStart) {
             ctx.fillStyle = 'rgba(0,0,0,0.28)';
             ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 21, 18, 0, 0, Math.PI * 2); ctx.fill();
@@ -27152,6 +27178,10 @@
         if (p.atJunctionAnchor) {
           const j = TI_BRANCHES[p.node];
           if (j) return { x: j.anchor.x, y: j.anchor.y, groundY: j.anchor.y };
+        }
+        if (p.atStarSpot && TI_NODES[p.atStarSpot]) {
+          const sn = TI_NODES[p.atStarSpot];
+          return { x: sn.x, y: sn.y, groundY: sn.y };
         }
         const n = TI_NODES[p.node] || TI_NODES[0];
         return { x: n.x, y: n.y, groundY: n.y };
@@ -27310,7 +27340,12 @@
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#facc15;color:#0f172a;">🎲 ${partyState.lastRoll}</span>`;
           return;
         }
-        if (partyState.phase === 'moving' || partyState.phase === 'toJunction') {
+        if (partyState.phase === 'starOffer') {
+          promptEl.innerHTML = `${nameTag} reached the <strong>⭐ Star</strong>! Buy for <strong>${PARTY_STAR_COST} 🪙</strong>?`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#eab308;color:#0f172a;">⭐ ${PARTY_STAR_COST} 🪙</span>`;
+          return;
+        }
+        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar') {
           promptEl.innerHTML = `${nameTag} is moving… (<strong>${partyState.stepsLeft}</strong> ${partyState.stepsLeft === 1 ? 'space' : 'spaces'} left)`;
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade">${partyState.stepsLeft} Left</span>`;
           return;
@@ -27437,15 +27472,19 @@
         if (!mid && bridgeGate === 31) mid = TI_NODES[31];
         if (!mid && bridgeGate === 61) mid = TI_NODES[61];
         if (!mid && p.node === 61 && targetNodeId === 15) mid = TI_TOP_BRIDGE_EXIT;
+        if (!mid && p.node === 23 && targetNodeId === 25) mid = TI_NODES[24];
+        if (!mid && p.node === 41 && targetNodeId === 43) mid = TI_NODES[42];
         const baseDur = noHop ? getPartySpeed().glideDur : getPartySpeed().hopDur;
+        const isStarPass = !p.atStarSpot && ((p.node === 23 && targetNodeId === 25) || (p.node === 41 && targetNodeId === 43));
         p.atJunctionAnchor = false;
+        p.atStarSpot = null;
         p.anim = {
           from: { x: curPos.x, y: curPos.groundY },
           mid,
           to: { x: toNode.x, y: toNode.y },
           toNodeId: targetNodeId,
           t: 0,
-          dur: bridgeGate ? baseDur * 1.65 : baseDur,
+          dur: (bridgeGate || isStarPass) ? baseDur * 1.55 : baseDur,
           noHop
         };
       }
@@ -27482,10 +27521,92 @@
           renderPartyDock();
           return;
         }
+        const se = TI_STAR_ENTRY[p.node];
+        if (se && partyState.starSpot === se.spot && !p.atStarSpot) {
+          const curPos = getPartyPlayerPos(p);
+          const starNode = TI_NODES[se.spot];
+          partyState.phase = 'toStar';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY },
+            mid: null,
+            to: { x: starNode.x, y: starNode.y },
+            toStarSpot: se.spot,
+            nextAfterStar: se.next,
+            t: 0,
+            dur: getPartySpeed().glideDur,
+            noHop: true
+          };
+          renderPartyDock();
+          return;
+        }
         const nextId = TI_NODES[p.node].next[0];
         partyState.phase = 'moving';
         startHopTo(p, nextId);
         renderPartyDock();
+      }
+
+      function openPartyStarModal(p, spot, nextNode) {
+        partyState.phase = 'starOffer';
+        partyState.starModal = { playerId: p.id, spot, nextNode };
+        const owner = $('partyStarOwner');
+        if (owner) {
+          const c = getCharacterById(selectedCharacters[p.id]);
+          owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name}`;
+        }
+        const cEl = $('partyStarCoins');
+        const aEl = $('partyStarAfter');
+        if (cEl) cEl.textContent = String(p.coins);
+        if (aEl) aEl.textContent = String(Math.max(0, p.coins - PARTY_STAR_COST));
+        const ov = $('partyStarOverlay');
+        if (ov) ov.classList.remove('hidden');
+        playTone(659, 0.08, 'triangle', 0.07, 988);
+        renderPartyDock();
+      }
+
+      function continueAfterStarSpot(p, nextNode) {
+        if (!partyState || !p) return;
+        const ov = $('partyStarOverlay');
+        if (ov) ov.classList.add('hidden');
+        partyState.starModal = null;
+        partyState.phase = 'moving';
+        startHopTo(p, nextNode, null, false);
+        renderPartyDock();
+      }
+
+      function buyPartyStar() {
+        if (!partyState || !partyState.starModal) return false;
+        const { playerId, spot, nextNode } = partyState.starModal;
+        const p = partyState.players[playerId];
+        if (!p || p.coins < PARTY_STAR_COST || partyState.starSpot !== spot) {
+          skipPartyStar();
+          return false;
+        }
+        p.coins = Math.max(0, p.coins - PARTY_STAR_COST);
+        p.stars += 1;
+        clampPartyStats(p);
+        // Move star immediately to the other side (guarantees 1 star per visit!)
+        const oldPos = TI_NODES[spot];
+        const newSpot = spot === 24 ? 42 : 24;
+        partyState.starSpot = newSpot;
+        const newPos = TI_NODES[newSpot];
+
+        spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
+        spawnPartyFloat(oldPos.x, oldPos.y - 42, '+1 ⭐!', '#fef08a');
+        spawnPartyPuff(newPos.x, newPos.y - 10, '#fef08a');
+        [523, 659, 784, 1047, 1319].forEach((freq, i) => {
+          setTimeout(() => playTone(freq, i === 4 ? 0.28 : 0.09, 'triangle', 0.06, freq * 1.03), i * 65);
+        });
+        renderPartyHud(p.id, '+1 ⭐!', false);
+        continueAfterStarSpot(p, nextNode);
+        return true;
+      }
+
+      function skipPartyStar() {
+        if (!partyState || !partyState.starModal) return;
+        const { playerId, nextNode } = partyState.starModal;
+        const p = partyState.players[playerId];
+        playBackSound();
+        continueAfterStarSpot(p, nextNode);
       }
 
       let partyTollHoldDelay = null;
@@ -28022,7 +28143,7 @@
           });
         }
 
-        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal) return;
+        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal) return;
 
         const p = getPartyActivePlayer();
         if (!p) return;
@@ -28073,6 +28194,28 @@
               }
             } else {
               choosePartyBranch(Math.random() < 0.5 ? 0 : 1);
+            }
+          }
+        } else if (partyState.phase === 'toStar' && p.anim) {
+          p.anim.t += dt / p.anim.dur;
+          if (p.anim.t >= 1) {
+            const spot = p.anim.toStarSpot;
+            const nextNode = p.anim.nextAfterStar;
+            p.anim = null;
+            p.atStarSpot = spot;
+            if (p.coins < PARTY_STAR_COST || partyState.starSpot !== spot) {
+              if (partyState.starSpot === spot) {
+                const spPos = TI_NODES[spot];
+                spawnPartyFloat(spPos.x, spPos.y - 36, `Need ${PARTY_STAR_COST} 🪙`, '#fca5a5');
+                playBackSound();
+              }
+              continueAfterStarSpot(p, nextNode);
+            } else if (p.isHuman) {
+              openPartyStarModal(p, spot, nextNode);
+            } else {
+              // CPUs always buy a Star if they can afford it!
+              partyState.starModal = { playerId: p.id, spot, nextNode };
+              buyPartyStar();
             }
           }
         } else if (partyState.phase === 'moving' && p.anim) {
@@ -28152,6 +28295,77 @@
           ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r * (0.7 + 0.5 * (1 - alpha)), 0, Math.PI * 2); ctx.fill();
         });
         ctx.globalAlpha = 1;
+
+        // Dynamic Star Spots at 24 & 42 (not spaces! Active spot glows with bobbing 5-point star)
+        const drawStarShape = (c, cx, cy, outerR, innerR, pts = 5) => {
+          c.beginPath();
+          for (let i = 0; i < pts * 2; i++) {
+            const rad = i % 2 === 0 ? outerR : innerR;
+            const ang = (i * Math.PI) / pts - Math.PI / 2;
+            const sx = cx + Math.cos(ang) * rad;
+            const sy = cy + Math.sin(ang) * rad;
+            if (i === 0) c.moveTo(sx, sy); else c.lineTo(sx, sy);
+          }
+          c.closePath();
+        };
+        [24, 42].forEach((sid) => {
+          const sn = TI_NODES[sid];
+          const isHere = partyState.starSpot === sid;
+          ctx.save();
+          // Subtle pedestal ring on both star spots
+          ctx.fillStyle = isHere ? 'rgba(250, 204, 21, 0.28)' : 'rgba(15, 23, 42, 0.16)';
+          ctx.beginPath(); ctx.arc(sn.x, sn.y, isHere ? 18 : 13, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = isHere ? 'rgba(253, 224, 71, 0.85)' : 'rgba(148, 163, 184, 0.55)';
+          ctx.lineWidth = 2;
+          if (!isHere) ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (isHere) {
+            const bob = Math.sin(t * 4.5) * 4;
+            const pulse = 1 + Math.sin(t * 5.2) * 0.08;
+            // Halo glow
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.34)';
+            ctx.beginPath(); ctx.arc(sn.x, sn.y - 6 + bob, 22 * pulse, 0, Math.PI * 2); ctx.fill();
+            // 5-point Star
+            ctx.save();
+            ctx.translate(sn.x, sn.y - 6 + bob);
+            ctx.scale(pulse, pulse);
+            const stg = ctx.createRadialGradient(-4, -6, 2, 0, 0, 17);
+            stg.addColorStop(0, '#fef9c3');
+            stg.addColorStop(0.55, '#facc15');
+            stg.addColorStop(1, '#ca8a04');
+            ctx.fillStyle = stg;
+            ctx.strokeStyle = '#713f12';
+            ctx.lineWidth = 2.6;
+            drawStarShape(ctx, 0, 0, 16, 7.5, 5);
+            ctx.fill(); ctx.stroke();
+            // Cute eyes
+            ctx.fillStyle = '#422006';
+            ctx.fillRect(-3.8, -3.5, 2.5, 5);
+            ctx.fillRect(1.5, -3.5, 2.5, 5);
+            ctx.restore();
+            // Price badge
+            const pTxt = `${PARTY_STAR_COST} 🪙`;
+            ctx.font = '900 10px system-ui, sans-serif';
+            const pw = Math.max(38, ctx.measureText(pTxt).width + 10);
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(sn.x - pw / 2, sn.y + 11, pw, 16, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(pTxt, sn.x, sn.y + 19.5);
+          } else {
+            // Muted empty star outline on inactive pedestal
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.65)';
+            ctx.lineWidth = 1.8;
+            drawStarShape(ctx, sn.x, sn.y, 8, 3.8, 5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
 
         // Dynamic Stone Toll Blockers at Bridges 31 & 61 (not spaces!)
         [31, 61].forEach((gid) => {
@@ -28255,6 +28469,8 @@
                 if (prevId === 61 && nd.id === 15) {
                   ctx.lineTo(TI_TOP_BRIDGE_EXIT.x, TI_TOP_BRIDGE_EXIT.y);
                 }
+                if (prevId === 23 && nd.id === 25) ctx.lineTo(TI_NODES[24].x, TI_NODES[24].y);
+                if (prevId === 41 && nd.id === 43) ctx.lineTo(TI_NODES[42].x, TI_NODES[42].y);
                 ctx.lineTo(nd.x, nd.y);
                 prevId = nd.id;
               });
@@ -28578,6 +28794,8 @@
           itemMenuOpen: false,
           discardOpen: false,
           pendingDiscard: null,
+          starSpot: 24,
+          starModal: null,
           tolls: { 31: 1, 61: 1 },
           tollOpen: { 31: 0, 61: 0 },
           tollModal: null,
@@ -28595,6 +28813,7 @@
             items: [],
             node: 0,
             atJunctionAnchor: false,
+            atStarSpot: null,
             anim: null
           }))
         };
@@ -28606,6 +28825,8 @@
         if (luckOv) luckOv.classList.add('hidden');
         const tollOv = $('partyTollOverlay');
         if (tollOv) tollOv.classList.add('hidden');
+        const starOv = $('partyStarOverlay');
+        if (starOv) starOv.classList.add('hidden');
         stopPartyTollHold();
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
@@ -28823,7 +29044,7 @@
       }
 
       function openPartyItemMenu() {
-        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.discardOpen || partyState.tollModal) return;
+        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.discardOpen || partyState.tollModal || partyState.starModal) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
@@ -28870,7 +29091,7 @@
         };
         partyCanvasEl.addEventListener('pointerdown', (ev) => {
           lastPartyDragMoved = false;
-          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
+          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
           partyDrag = { active: true, pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, lastX: ev.clientX, lastY: ev.clientY, moved: false };
           if (partyCanvasEl.setPointerCapture) {
             try { partyCanvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -28930,7 +29151,7 @@
         partyCanvasEl.addEventListener('pointercancel', endPartyDrag);
         partyCanvasEl.addEventListener('click', (ev) => {
           if (lastPartyDragMoved) { lastPartyDragMoved = false; return; }
-          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal) return;
+          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal) return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
@@ -28981,6 +29202,8 @@
       }
       bindPartyTollHoldBtn('partyTollDecBtn', -1);
       bindPartyTollHoldBtn('partyTollIncBtn', 1);
+      $('partyStarBuyBtn').addEventListener('click', buyPartyStar);
+      $('partyStarSkipBtn').addEventListener('click', skipPartyStar);
       $('partyTollCancelBtn').addEventListener('click', cancelPartyTollModal);
       $('partyTollPayBtn').addEventListener('click', () => {
         if (!partyState || !partyState.tollModal) return;
@@ -30006,6 +30229,11 @@
           }
         } else if (currentScreenId === 'screen-party-board') {
           if (!partyState || partyState.discardOpen) return;
+          if (partyState.starModal) {
+            if (k === 'Enter' || k === ' ') { e.preventDefault(); buyPartyStar(); }
+            else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyStar(); }
+            return;
+          }
           if (partyState.tollModal) {
             if (['ArrowLeft','a','ArrowDown','s'].includes(kl)) {
               e.preventDefault();
@@ -30640,6 +30868,7 @@
         else if (currentScreenId === 'screen-party-board' && partyState) {
           const ap = getPartyActivePlayer();
           if (partyState.discardOpen) return;
+          if (partyState.starModal) { buyPartyStar(); return; }
           if (partyState.tollModal) { const tm = partyState.tollModal; confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount); return; }
           if (partyState.itemMenuOpen) closePartyItemMenu();
           else if (partyState.phase === 'lucky' && partyState.lucky && partyState.lucky.state === 'result' && ap && ap.isHuman) finishLuckyWheel();
@@ -30664,6 +30893,10 @@
         e.preventDefault();
         gbBtnB.classList.add('pressed');
         if (isCountingDown) return;
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.starModal) {
+          skipPartyStar();
+          return;
+        }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.tollModal) {
           cancelPartyTollModal();
           return;
