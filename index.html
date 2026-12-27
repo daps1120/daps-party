@@ -4708,6 +4708,49 @@
       font-weight: 900;
     }
     .lucky-result-box.is-hidden-res { opacity: 0.72; color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
+    @keyframes luckyBoomPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.32) rotate(-5deg); }
+      55% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(1.5deg); }
+      78% { opacity: 1; transform: translate(-50%, -50%) scale(0.96) rotate(-0.8deg); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    }
+    .lucky-result-pop {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      min-width: 210px;
+      max-width: 280px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.97) 0%, rgba(30, 41, 59, 0.97) 100%);
+      border: 3.5px solid #fde047;
+      box-shadow: 0 0 34px rgba(250, 204, 21, 0.55), 0 18px 36px rgba(0, 0, 0, 0.78);
+      text-align: center;
+      pointer-events: none;
+      animation: luckyBoomPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .lucky-result-pop.hidden { display: none; }
+    .lucky-pop-icon {
+      font-size: 46px;
+      line-height: 1;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    }
+    .lucky-pop-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fef08a;
+      line-height: 1.2;
+    }
+    .lucky-pop-sub {
+      margin-top: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      line-height: 1.3;
+    }
     .party-stat-pop.is-loss {
       background: #ef4444;
       color: #ffffff;
@@ -4715,6 +4758,10 @@
     body.gb-mode .lucky-wheel-stage { width: 168px; height: 168px; margin: 4px auto 6px; }
     body.gb-mode #partyLuckyCanvas { width: 164px; height: 164px; }
     body.gb-mode .lucky-result-box { min-height: 28px; font-size: 10.5px; padding: 4px 8px; margin: 2px auto 6px; }
+    body.gb-mode .lucky-result-pop { min-width: 168px; max-width: 230px; padding: 10px 12px; border-width: 3px; }
+    body.gb-mode .lucky-pop-icon { font-size: 34px; margin-bottom: 4px; }
+    body.gb-mode .lucky-pop-title { font-size: 12.5px; }
+    body.gb-mode .lucky-pop-sub { font-size: 10px; }
     .title-items-row {
       display: flex;
       justify-content: center;
@@ -6009,6 +6056,7 @@
                 <div class="lucky-wheel-stage">
                   <div class="lucky-pointer" aria-hidden="true"></div>
                   <canvas id="partyLuckyCanvas" width="240" height="240"></canvas>
+                  <div id="partyLuckyPop" class="lucky-result-pop hidden" aria-live="polite"></div>
                 </div>
                 <div id="partyLuckyResult" class="lucky-result-box is-hidden-res">Spinning…</div>
                 <button id="partyLuckyDoneBtn" class="btn-primary font-arcade hidden" type="button">Continue →</button>
@@ -27392,6 +27440,11 @@
           const c = getCharacterById(selectedCharacters[p.id]);
           owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}`;
         }
+        const popEl = $('partyLuckyPop');
+        if (popEl) {
+          popEl.classList.add('hidden');
+          popEl.innerHTML = '';
+        }
         const resEl = $('partyLuckyResult');
         if (resEl) {
           resEl.textContent = 'Spinning…';
@@ -27443,12 +27496,17 @@
         drawLuckyWheel(lk.angle, lk.winIdx);
 
         let resultText = `${opt.icon} ${opt.text}`;
+        let popIcon = opt.icon;
+        let popTitle = opt.label;
+        let popSub = '';
         const pos = getPartyPlayerPos(p);
         if (opt.kind === 'coins') {
           p.coins += opt.amount;
           clampPartyStats(p);
           spawnPartyFloat(pos.x, pos.y - 34, `+${opt.amount} 🪙`, '#fde047');
           renderPartyHud(p.id, `+${opt.amount} 🪙`, false);
+          popTitle = `+${opt.amount} Coins!`;
+          popSub = 'Added to your coins!';
         } else if (opt.kind === 'steal') {
           let totalStolen = 0;
           partyState.players.forEach((other) => {
@@ -27466,16 +27524,31 @@
           clampPartyStats(p);
           spawnPartyFloat(pos.x, pos.y - 34, `+${totalStolen} 🪙`, '#fde047');
           resultText = `😈 Took ${totalStolen} ${totalStolen === 1 ? 'coin' : 'coins'} from other players!`;
+          popTitle = `Stole ${totalStolen} ${totalStolen === 1 ? 'Coin' : 'Coins'}!`;
+          popSub = 'Taken from everyone else!';
           renderPartyHud(p.id, `+${totalStolen} 🪙`, false);
         } else if (opt.kind === 'item') {
           const it = getPartyItemById(opt.itemId);
           resultText = `${it.icon} Got ${it.name}!`;
+          popIcon = it.icon;
+          popTitle = `${it.name}!`;
+          popSub = 'Item won!';
           renderPartyHud();
         } else {
           resultText = `🏝️ Nothing yet! (Board event coming soon)`;
+          popTitle = 'Nothing Yet!';
+          popSub = 'Board event coming soon';
           renderPartyHud();
         }
 
+        const popEl = $('partyLuckyPop');
+        if (popEl) {
+          popEl.innerHTML = `<div class="lucky-pop-icon">${popIcon}</div><div class="lucky-pop-title font-arcade">${popTitle}</div><div class="lucky-pop-sub">${popSub}</div>`;
+          popEl.style.borderColor = opt.color;
+          popEl.classList.add('hidden');
+          void popEl.offsetWidth;
+          popEl.classList.remove('hidden');
+        }
         const resEl = $('partyLuckyResult');
         if (resEl) {
           resEl.textContent = resultText;
@@ -27990,9 +28063,9 @@
         if (branchPreviewToDraw && branchPreviewToDraw.trace && branchPreviewToDraw.trace.destNode) {
           const { opt, trace } = branchPreviewToDraw;
           const dn = trace.destNode;
-          const typeLbl = dn.type === 'red' ? 'Red' : (dn.type === 'lucky' ? '🍀 Lucky' : 'Blue');
+          const typeLbl = dn.type === 'red' ? 'Red Space' : (dn.type === 'lucky' ? 'Lucky Space' : 'Blue Space');
           const line1 = `${trace.stepsLeft} ${trace.stepsLeft === 1 ? 'space' : 'spaces'} left`;
-          const line2 = trace.hitFork ? `To #${dn.id} → Fork` : `Lands on #${dn.id} (${typeLbl})`;
+          const line2 = trace.hitFork ? 'Fork Ahead' : typeLbl;
           ctx.save();
           ctx.font = '900 12px system-ui, sans-serif';
           const w1 = ctx.measureText(line1).width;
