@@ -5671,7 +5671,7 @@
         <div id="boardLineupPreview" class="lineup-compact"></div>
         <div class="board-grid">
           <button id="btnBoardTropical" class="board-card active" type="button" data-board="tropical-island">
-            <span class="board-play-pill font-arcade">5 Turns • Play</span>
+            <span class="board-play-pill font-arcade">Play</span>
             <span class="board-icon-wrap" aria-hidden="true">🏝️</span>
             <span class="board-title font-arcade">Tropical Island</span>
             <span class="board-desc">Two lush islands, bridges, forks &amp; blue coin spaces!</span>
@@ -5680,6 +5680,29 @@
         <div id="boardNotice" class="title-notice hidden" role="status"></div>
         <div class="btn-row">
           <button id="boardBackBtn" class="btn-secondary font-arcade" type="button">← Characters</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-party-turns" class="screen hidden">
+      <div class="cabinet-panel" style="text-align:center;">
+        <div class="screen-header">
+          <h2 class="screen-title font-arcade">🏝️ How Many Turns?</h2>
+          <p class="screen-sub">Pick how many turns to play on Tropical Island!</p>
+        </div>
+        <div id="partyTurnsLineup" class="lineup-compact"></div>
+        <div class="tourney-stepper">
+          <button id="partyTurnsDecBtn" class="tourney-arrow-btn" type="button" aria-label="Decrease turns">◀</button>
+          <div class="tourney-count-box">
+            <div id="partyTurnsNum" class="tourney-count-num font-arcade">5</div>
+            <div class="tourney-count-lbl">Turns</div>
+          </div>
+          <button id="partyTurnsIncBtn" class="tourney-arrow-btn" type="button" aria-label="Increase turns">▶</button>
+        </div>
+        <p class="screen-sub" style="margin-bottom:12px;">Tap ◀ ▶ for ±1 • Hold for ±5 (1–100 turns)</p>
+        <div class="btn-row">
+          <button id="partyTurnsBackBtn" class="btn-secondary font-arcade" type="button">← Boards</button>
+          <button id="partyTurnsStartBtn" class="btn-primary font-arcade" type="button">Start Board →</button>
         </div>
       </div>
     </section>
@@ -7453,6 +7476,7 @@
         if (screenId !== 'screen-tourney-finale' && typeof stopTourneyConfetti === 'function') stopTourneyConfetti();
         if (screenId !== 'screen-party-board' && typeof stopPartyBoardLoop === 'function') stopPartyBoardLoop();
         if (screenId !== 'screen-party-finale' && typeof stopPartyConfetti === 'function') stopPartyConfetti();
+        if (screenId !== 'screen-party-turns' && typeof stopPartyTurnHold === 'function') stopPartyTurnHold();
         if (typeof updateGbLabels === 'function') updateGbLabels();
       }
       function goToTitle() { playBackSound(); showScreen('screen-title'); }
@@ -25829,6 +25853,9 @@
       const PARTY_W = 1024;
       const PARTY_H = 676;
       const PARTY_TOTAL_TURNS = 5;
+      let partyTurnCount = PARTY_TOTAL_TURNS;
+      let partyTurnHoldDelay = null;
+      let partyTurnHoldInterval = null;
       const PARTY_START_COINS = 10;
       const PARTY_START_STARS = 0;
       const PARTY_BLUE_COINS = 3;
@@ -26532,7 +26559,8 @@
       function renderPartyHud(popPlayerId = -1, popText = '') {
         if (!partyState) return;
         const turnPill = $('partyTurnPill');
-        if (turnPill) turnPill.textContent = `TURN ${Math.min(partyState.turn, PARTY_TOTAL_TURNS)} / ${PARTY_TOTAL_TURNS}`;
+        const totT = partyState.totalTurns || partyTurnCount || PARTY_TOTAL_TURNS;
+        if (turnPill) turnPill.textContent = `TURN ${Math.min(partyState.turn, totT)} / ${totT}`;
         const active = getPartyActivePlayer();
         const chip = $('partyActiveChip');
         if (chip && active) {
@@ -26588,12 +26616,12 @@
         }
         if (partyState.phase === 'roll') {
           if (p.isHuman) {
-            promptEl.innerHTML = `${nameTag}'s turn! Press <strong>Roll Dice</strong> (1–10 equally likely).`;
-            btnsEl.innerHTML = `<button id="partyRollBtn" class="party-roll-btn font-arcade" type="button">🎲 Roll Dice (1–10)</button>`;
+            promptEl.innerHTML = `${nameTag}'s turn! Press <strong>Roll Dice</strong>.`;
+            btnsEl.innerHTML = `<button id="partyRollBtn" class="party-roll-btn font-arcade" type="button">🎲 Roll Dice</button>`;
             const rb = $('partyRollBtn');
             if (rb) rb.addEventListener('click', triggerPartyRoll);
           } else {
-            promptEl.innerHTML = `${nameTag} is about to roll the 1–10 dice…`;
+            promptEl.innerHTML = `${nameTag} is about to roll the dice…`;
             btnsEl.innerHTML = `<button class="party-roll-btn font-arcade" type="button" disabled>🎲 CPU Rolling…</button>`;
           }
           return;
@@ -26810,7 +26838,7 @@
         if (partyState.turnIdx >= partyState.turnOrder.length) {
           partyState.turnIdx = 0;
           partyState.turn += 1;
-          if (partyState.turn > PARTY_TOTAL_TURNS) {
+          if (partyState.turn > (partyState.totalTurns || PARTY_TOTAL_TURNS)) {
             showPartyFinale();
             return;
           }
@@ -26828,7 +26856,8 @@
           ? `🏝️ ${getCharacterById(selectedCharacters[champs[0].id]).name} Wins! 🏝️`
           : `🏝️ Tie for 1st Place! 🏝️`;
         $('partyFinaleHeading').textContent = heading;
-        $('partyFinaleSub').textContent = `${PARTY_TOTAL_TURNS} turns complete — most stars wins (coins break ties)!`;
+        const totT = partyState ? (partyState.totalTurns || PARTY_TOTAL_TURNS) : partyTurnCount;
+        $('partyFinaleSub').textContent = `${totT} ${totT === 1 ? 'turn' : 'turns'} complete — most stars wins (coins break ties)!`;
 
         const labels = ['1st', '2nd', '3rd', '4th'];
         // Display 1st at top -> 4th at bottom, revealed bottom-to-top (4th -> 3rd -> 2nd -> 1st)
@@ -27181,8 +27210,10 @@
         }
         partyCpuFast = false;
         partyBranchHover = -1;
+        const chosenTurns = Math.max(1, Math.min(100, partyTurnCount || PARTY_TOTAL_TURNS));
         partyState = {
           board: 'tropical-island',
+          totalTurns: chosenTurns,
           turn: 1,
           turnOrder: order,
           turnIdx: 0,
@@ -27385,9 +27416,78 @@
         });
       });
 
+      function stopPartyTurnHold() {
+        if (partyTurnHoldDelay) { clearTimeout(partyTurnHoldDelay); partyTurnHoldDelay = null; }
+        if (partyTurnHoldInterval) { clearInterval(partyTurnHoldInterval); partyTurnHoldInterval = null; }
+      }
+
+      function updatePartyTurnsStepper() {
+        partyTurnCount = Math.max(1, Math.min(100, partyTurnCount));
+        const numEl = $('partyTurnsNum');
+        if (numEl) numEl.textContent = String(partyTurnCount);
+        const dec = $('partyTurnsDecBtn');
+        const inc = $('partyTurnsIncBtn');
+        if (dec) dec.disabled = partyTurnCount <= 1;
+        if (inc) inc.disabled = partyTurnCount >= 100;
+      }
+
+      function stepPartyTurns(delta) {
+        const prev = partyTurnCount;
+        partyTurnCount = Math.max(1, Math.min(100, partyTurnCount + delta));
+        updatePartyTurnsStepper();
+        if (partyTurnCount !== prev) playMoveSound();
+        else stopPartyTurnHold();
+      }
+
+      function openPartyTurnSelectScreen() {
+        stopPartyTurnHold();
+        renderLineupInto('partyTurnsLineup');
+        updatePartyTurnsStepper();
+        showScreen('screen-party-turns');
+      }
+
+      function bindPartyTurnHoldBtn(btnId, sign) {
+        const btn = $(btnId);
+        if (!btn) return;
+        let pointerUsed = false;
+        const startHold = (e) => {
+          e.preventDefault();
+          pointerUsed = true;
+          stopPartyTurnHold();
+          stepPartyTurns(sign * 1);
+          partyTurnHoldDelay = setTimeout(() => {
+            partyTurnHoldDelay = null;
+            partyTurnHoldInterval = setInterval(() => stepPartyTurns(sign * 5), 180);
+          }, 350);
+        };
+        const endHold = () => stopPartyTurnHold();
+        btn.addEventListener('pointerdown', startHold);
+        btn.addEventListener('pointerup', endHold);
+        btn.addEventListener('pointercancel', endHold);
+        btn.addEventListener('pointerleave', endHold);
+        btn.addEventListener('click', (e) => {
+          if (pointerUsed) { pointerUsed = false; return; }
+          e.preventDefault();
+          stepPartyTurns(sign * 1);
+        });
+      }
+      bindPartyTurnHoldBtn('partyTurnsDecBtn', -1);
+      bindPartyTurnHoldBtn('partyTurnsIncBtn', 1);
+
+      $('partyTurnsBackBtn').addEventListener('click', () => {
+        playBackSound();
+        stopPartyTurnHold();
+        openBoardSelectScreen();
+      });
+      $('partyTurnsStartBtn').addEventListener('click', () => {
+        playSelectSound();
+        stopPartyTurnHold();
+        startTropicalIslandBoard();
+      });
+
       $('btnBoardTropical').addEventListener('click', () => {
         playSelectSound();
-        startTropicalIslandBoard();
+        openPartyTurnSelectScreen();
       });
       $('boardBackBtn').addEventListener('click', () => {
         playBackSound();
@@ -28232,6 +28332,20 @@
             e.preventDefault();
             $('boardBackBtn').click();
           }
+        } else if (currentScreenId === 'screen-party-turns') {
+          if (['ArrowLeft','a','ArrowDown','s'].includes(kl)) {
+            e.preventDefault();
+            stepPartyTurns(e.repeat ? -5 : -1);
+          } else if (['ArrowRight','d','ArrowUp','w'].includes(kl)) {
+            e.preventDefault();
+            stepPartyTurns(e.repeat ? 5 : 1);
+          } else if (k === 'Enter' || k === ' ') {
+            e.preventDefault();
+            $('partyTurnsStartBtn').click();
+          } else if (k === 'Escape' || k === 'Backspace') {
+            e.preventDefault();
+            $('partyTurnsBackBtn').click();
+          }
         } else if (currentScreenId === 'screen-party-board') {
           if (!partyState) return;
           if (partyState.itemMenuOpen) {
@@ -28395,6 +28509,7 @@
         'screen-cpu-difficulty': ['CPU LVL • A/B', true, true, false],
         'screen-character-select': ['CHAR • A/B', true, true, false],
         'screen-board-select': ['BOARD • A/B', true, true, false],
+        'screen-party-turns': ['TURNS • ◀ ▶ A', true, true, false],
         'screen-party-board': ['PARTY • A=ROLL / D-PAD', true, false, false],
         'screen-party-finale': ['RESULTS • A', true, true, false],
         'screen-mg-mode': ['MODE • A/B', true, true, false],
@@ -28441,7 +28556,7 @@
         'screen-trace', 'screen-fire', 'screen-dizzy', 'screen-brawl'
       ]);
       const GB_MENU_SCREENS = new Set([
-        'screen-title', 'screen-player-setup', 'screen-cpu-difficulty', 'screen-character-select', 'screen-board-select', 'screen-party-finale', 'screen-mg-mode', 'screen-tourney-setup', 'screen-tourney-standings', 'screen-tourney-finale', 'screen-minigame-select'
+        'screen-title', 'screen-player-setup', 'screen-cpu-difficulty', 'screen-character-select', 'screen-board-select', 'screen-party-turns', 'screen-party-finale', 'screen-mg-mode', 'screen-tourney-setup', 'screen-tourney-standings', 'screen-tourney-finale', 'screen-minigame-select'
       ]);
 
       function updateGbLabels() {
@@ -28538,6 +28653,12 @@
 
       function fireGbStep(dr, dc, isRepeat = false) {
         if (isCountingDown) return;
+        if (currentScreenId === 'screen-party-turns') {
+          const delta = isRepeat ? 5 : 1;
+          if (Math.abs(dc) >= Math.abs(dr) && dc !== 0) stepPartyTurns(dc < 0 ? -delta : delta);
+          else if (dr !== 0) stepPartyTurns(dr < 0 ? delta : -delta);
+          return;
+        }
         if (GB_MENU_SCREENS.has(currentScreenId)) {
           if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) dispatchKey(dr < 0 ? 'ArrowUp' : 'ArrowDown');
           else if (dc !== 0) dispatchKey(dc < 0 ? 'ArrowLeft' : 'ArrowRight');
