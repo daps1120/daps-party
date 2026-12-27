@@ -4199,6 +4199,18 @@
       border: 1.5px solid rgba(251, 191, 36, 0.72);
       color: #fde68a;
     }
+    .board-play-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(34, 197, 94, 0.24);
+      border: 1.5px solid rgba(74, 222, 128, 0.85);
+      color: #bbf7d0;
+    }
     body.gb-mode .board-grid {
       margin: 8px auto 6px;
       gap: 8px;
@@ -4215,6 +4227,387 @@
     }
     body.gb-mode .board-title { font-size: 12px; }
     body.gb-mode .board-desc { font-size: 10.5px; }
+
+    /* ============================================================
+       TROPICAL ISLAND — PARTY MODE BOARD SCREEN
+       ============================================================ */
+    #screen-party-board .party-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .party-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .party-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .party-turn-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.4);
+    }
+    .party-board-badge {
+      font-size: 12px;
+      color: #fef08a;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .party-active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 230, 0, 0.55);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .party-skip-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .party-skip-btn:hover { background: rgba(245, 158, 11, 0.34); }
+    .party-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 248px;
+      gap: 12px;
+      align-items: start;
+    }
+    .party-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1024 / 676;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid rgba(125, 211, 252, 0.72);
+      background: #0c7c96;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+    #partyBoardCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+    .party-side-hud {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .party-player-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.88));
+      border: 2.5px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .party-player-card.is-active {
+      border-color: #fde047;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.42), 0 8px 18px rgba(0, 0, 0, 0.45);
+      transform: translateX(-3px);
+    }
+    .party-player-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .party-p-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 2.5px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .party-p-avatar svg { width: 28px; height: 28px; display: block; }
+    .party-p-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .party-p-name {
+      font-size: 12px;
+      font-weight: 900;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .party-p-role {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+    }
+    .party-order-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #bae6fd;
+      font-size: 9.5px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .party-player-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .party-stat-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+    .party-stat-box.is-star { color: #fef08a; }
+    .party-stat-box.is-coin { color: #fcd34d; }
+    .party-stat-pop {
+      position: absolute;
+      right: 52px;
+      top: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #facc15;
+      color: #1e293b;
+      font-size: 10.5px;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      animation: partyCoinPop 0.9s ease-out forwards;
+      pointer-events: none;
+      z-index: 4;
+    }
+    @keyframes partyCoinPop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+      20% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-20px) scale(0.95); }
+    }
+    .party-action-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(255, 230, 0, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      min-height: 54px;
+    }
+    .party-dock-prompt {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      flex: 1;
+      min-width: 180px;
+    }
+    .party-dock-prompt strong { color: #fde047; }
+    .party-dock-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .party-roll-btn {
+      padding: 9px 20px;
+      border-radius: 12px;
+      border: 2.5px solid #fef08a;
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #a16207, 0 8px 18px rgba(234, 179, 8, 0.35);
+      transition: transform 0.1s ease;
+    }
+    .party-roll-btn:hover { transform: translateY(-1px); }
+    .party-roll-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #a16207; }
+    .party-roll-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+    .party-branch-btn {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 2px solid rgba(125, 211, 252, 0.72);
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.42), rgba(30, 64, 175, 0.72));
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+    }
+    .party-branch-btn:hover,
+    .party-branch-btn.active {
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.45);
+      transform: translateY(-1px);
+    }
+    .party-turnorder-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 12;
+      padding: 14px;
+    }
+    .party-turnorder-overlay.hidden { display: none; }
+    .party-turnorder-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);
+      border: 3px solid #fde047;
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .party-turnorder-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin: 12px 0 14px;
+    }
+    .party-turnorder-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      text-align: left;
+    }
+    .party-turnorder-rank {
+      font-size: 11px;
+      font-weight: 900;
+      color: #fde047;
+      min-width: 28px;
+    }
+    .party-turnorder-item .party-p-avatar { width: 28px; height: 28px; }
+    .party-turnorder-item .party-p-avatar svg { width: 22px; height: 22px; }
+    .party-finale-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .party-finale-star { color: #fef08a; }
+    .party-finale-coin { color: #fcd34d; }
+
+    @media (max-width: 900px) {
+      .party-main-grid { grid-template-columns: 1fr; }
+      .party-side-hud {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+    }
+    body.gb-mode #screen-party-board .party-shell {
+      gap: 4px;
+    }
+    body.gb-mode .party-topbar {
+      padding: 4px 8px;
+      border-radius: 9px;
+      gap: 6px;
+    }
+    body.gb-mode .party-turn-pill { font-size: 9px; padding: 3px 8px; }
+    body.gb-mode .party-board-badge { font-size: 9.5px; }
+    body.gb-mode .party-active-chip { font-size: 9.5px; padding: 2px 7px; }
+    body.gb-mode .party-skip-btn { font-size: 9px; padding: 2px 7px; }
+    body.gb-mode .party-main-grid {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 4px;
+    }
+    body.gb-mode .party-canvas-wrap {
+      border-width: 2px;
+      border-radius: 10px;
+      max-height: calc(100dvh - 335px);
+      width: auto;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    body.gb-mode .party-side-hud {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+    body.gb-mode .party-player-card {
+      padding: 4px 5px;
+      border-radius: 8px;
+      gap: 2px;
+      border-width: 2px;
+    }
+    body.gb-mode .party-player-card.is-active { transform: none; }
+    body.gb-mode .party-p-avatar { width: 20px; height: 20px; border-width: 1.5px; border-radius: 5px; }
+    body.gb-mode .party-p-avatar svg { width: 16px; height: 16px; }
+    body.gb-mode .party-p-name { font-size: 8.5px; }
+    body.gb-mode .party-p-role { display: none; }
+    body.gb-mode .party-order-tag { font-size: 7.5px; padding: 1px 4px; }
+    body.gb-mode .party-player-stats { gap: 2px; }
+    body.gb-mode .party-stat-box { font-size: 9.5px; padding: 2px 4px; border-radius: 5px; }
+    body.gb-mode .party-action-dock {
+      padding: 5px 8px;
+      border-radius: 10px;
+      min-height: 36px;
+      gap: 6px;
+    }
+    body.gb-mode .party-dock-prompt { font-size: 10px; min-width: 0; }
+    body.gb-mode .party-roll-btn { padding: 6px 12px; font-size: 10px; border-radius: 8px; }
+    body.gb-mode .party-branch-btn { padding: 5px 9px; font-size: 9.5px; border-radius: 8px; }
+    body.gb-mode .party-turnorder-card { padding: 10px; max-width: 340px; }
+    body.gb-mode .party-turnorder-list { gap: 5px; margin: 8px 0 10px; }
+    body.gb-mode .party-turnorder-item { padding: 5px 6px; }
 
     @media (max-width: 640px) {
       .app-shell { padding: 8px 8px 18px; }
@@ -5197,16 +5590,66 @@
         </div>
         <div id="boardLineupPreview" class="lineup-compact"></div>
         <div class="board-grid">
-          <button id="btnBoardYoshi" class="board-card active" type="button" data-board="yoshi-island">
-            <span class="board-soon-pill font-arcade">Coming Soon</span>
+          <button id="btnBoardTropical" class="board-card active" type="button" data-board="tropical-island">
+            <span class="board-play-pill font-arcade">5 Turns • Play</span>
             <span class="board-icon-wrap" aria-hidden="true">🏝️</span>
-            <span class="board-title font-arcade">Yoshi Island</span>
-            <span class="board-desc">Sunny island board — in development!</span>
+            <span class="board-title font-arcade">Tropical Island</span>
+            <span class="board-desc">Two lush islands, bridges, forks &amp; blue coin spaces!</span>
           </button>
         </div>
-        <div id="boardNotice" class="title-notice hidden" role="status">Yoshi Island isn't ready yet — we haven't built it yet! Coming soon.</div>
+        <div id="boardNotice" class="title-notice hidden" role="status"></div>
         <div class="btn-row">
           <button id="boardBackBtn" class="btn-secondary font-arcade" type="button">← Characters</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-party-board" class="screen hidden">
+      <div class="party-shell">
+        <div class="party-topbar">
+          <div class="party-topbar-left">
+            <span id="partyTurnPill" class="party-turn-pill font-arcade">TURN 1 / 5</span>
+            <span class="party-board-badge font-arcade">🏝️ Tropical Island</span>
+            <span id="partyActiveChip" class="party-active-chip">Rolling...</span>
+          </div>
+          <div class="party-topbar-left">
+            <button id="partyCpuSpeedBtn" class="party-skip-btn font-arcade hidden" type="button">⏩ CPU Fast: Off</button>
+            <button id="partyQuitBtn" class="party-skip-btn font-arcade" style="border-color:rgba(148,163,184,0.55);background:rgba(30,41,59,0.85);color:#f1f5f9;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" type="button">← Boards</button>
+          </div>
+        </div>
+        <div class="party-main-grid">
+          <div class="party-canvas-wrap">
+            <canvas id="partyBoardCanvas" width="1024" height="676"></canvas>
+            <div id="partyTurnOrderOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Turn Order">
+              <div class="party-turnorder-card">
+                <h3 class="screen-title font-arcade" style="font-size:16px;">🎲 Turn Order</h3>
+                <p class="screen-sub" style="margin-bottom:4px;">Randomly decided for Tropical Island!</p>
+                <div id="partyTurnOrderList" class="party-turnorder-list"></div>
+                <button id="partyStartTurnBtn" class="btn-primary font-arcade" type="button">Start Game!</button>
+              </div>
+            </div>
+          </div>
+          <aside id="partySideHud" class="party-side-hud" aria-label="Player Stars and Coins"></aside>
+        </div>
+        <div class="party-action-dock">
+          <div id="partyDockPrompt" class="party-dock-prompt">Get ready to roll!</div>
+          <div id="partyDockBtns" class="party-dock-btns"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-party-finale" class="screen hidden">
+      <canvas id="partyConfettiCanvas" class="tourney-confetti-canvas"></canvas>
+      <div class="cabinet-panel finale-panel" style="text-align:center;">
+        <div class="screen-header">
+          <h2 id="partyFinaleHeading" class="screen-title font-arcade finale-title">🏝️ Party Results! 🏝️</h2>
+          <p id="partyFinaleSub" class="screen-sub">5 turns complete — most stars wins (coins break ties)!</p>
+        </div>
+        <div id="partyFinaleList" class="tourney-list"></div>
+        <div class="tourney-actions">
+          <button id="partyFinaleAgainBtn" class="btn-primary font-arcade" type="button">🔄 Play Again</button>
+          <button id="partyFinaleBoardsBtn" class="btn-secondary font-arcade" type="button">🏝️ Boards</button>
+          <button id="partyFinaleTitleBtn" class="btn-secondary font-arcade" type="button">🏠 Title</button>
         </div>
       </div>
     </section>
@@ -6909,6 +7352,8 @@
           if (bn) bn.classList.add('hidden');
         }
         if (screenId !== 'screen-tourney-finale' && typeof stopTourneyConfetti === 'function') stopTourneyConfetti();
+        if (screenId !== 'screen-party-board' && typeof stopPartyBoardLoop === 'function') stopPartyBoardLoop();
+        if (screenId !== 'screen-party-finale' && typeof stopPartyConfetti === 'function') stopPartyConfetti();
         if (typeof updateGbLabels === 'function') updateGbLabels();
       }
       function goToTitle() { playBackSound(); showScreen('screen-title'); }
@@ -25279,14 +25724,1411 @@
         showScreen('screen-minigame-select');
       };
 
-      function showBoardComingSoon() {
-        playBackSound();
-        const bn = $('boardNotice');
-        if (bn) {
-          bn.textContent = "Yoshi Island isn't ready yet — we haven't built it yet! Coming soon.";
-          bn.classList.remove('hidden');
+      // ============================================================
+      // TROPICAL ISLAND — PARTY MODE BOARD ENGINE
+      // ============================================================
+      const PARTY_W = 1024;
+      const PARTY_H = 676;
+      const PARTY_TOTAL_TURNS = 5;
+      const PARTY_START_COINS = 10;
+      const PARTY_START_STARS = 0;
+      const PARTY_BLUE_COINS = 3;
+      const PARTY_PLAYER_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'];
+
+      const pt = (px, py) => ({ x: (px * PARTY_W) / 100, y: (py * PARTY_H) / 100 });
+      const TI_BOTTOM_JUNCTION = pt(43.2, 72.3);
+      const TI_TOP_JUNCTION = pt(61.4, 17.5);
+      const TI_TOP_BRIDGE_EXIT = pt(44.0, 17.5);
+
+      const TI_RAW_NODES = [
+        [16.0, 83.0], // 0  Start pad
+        [22.6, 72.8], // 1  Left island loop starts
+        [25.9, 77.5], // 2
+        [28.2, 83.0], // 3
+        [31.4, 87.3], // 4
+        [35.8, 88.8], // 5
+        [40.2, 86.2], // 6
+        [42.5, 79.5], // 7  Before bottom junction
+        [41.2, 63.7], // 8  Left loop up
+        [38.6, 56.2], // 9
+        [37.1, 48.3], // 10
+        [37.1, 40.3], // 11
+        [40.1, 33.8], // 12
+        [42.9, 30.8], // 13
+        [44.2, 24.4], // 14
+        [39.7, 13.7], // 15 Top-left join
+        [34.4, 13.0], // 16
+        [29.0, 14.0], // 17
+        [24.0, 18.0], // 18
+        [19.8, 23.7], // 19
+        [17.0, 30.8], // 20
+        [16.2, 39.7], // 21
+        [14.5, 47.4], // 22
+        [10.4, 50.4], // 23
+        [5.8,  51.5], // 24
+        [3.7,  58.2], // 25
+        [3.7,  64.9], // 26
+        [5.5,  70.0], // 27
+        [9.9,  71.2], // 28
+        [14.3, 71.2], // 29
+        [18.1, 71.2], // 30 -> loops to 1
+        [55.6, 72.3], // 31 Bottom bridge -> 32
+        [67.8, 71.8], // 32 Right island loop starts
+        [68.8, 79.3], // 33
+        [71.4, 85.8], // 34
+        [75.3, 89.6], // 35
+        [79.3, 92.2], // 36
+        [84.0, 92.7], // 37
+        [87.8, 88.5], // 38
+        [88.8, 82.0], // 39
+        [89.2, 76.0], // 40
+        [90.0, 69.5], // 41
+        [91.8, 63.3], // 42
+        [92.2, 56.3], // 43
+        [90.8, 48.6], // 44
+        [89.8, 42.3], // 45
+        [87.8, 36.2], // 46
+        [85.5, 30.8], // 47
+        [83.6, 25.6], // 48
+        [81.1, 19.6], // 49
+        [79.0, 14.0], // 50
+        [75.0, 10.6], // 51
+        [70.8, 8.7],  // 52
+        [66.6, 8.7],  // 53
+        [62.6, 12.1], // 54 Before top junction
+        [63.6, 25.5], // 55 Right loop down
+        [66.6, 32.3], // 56
+        [68.1, 39.4], // 57
+        [68.6, 47.0], // 58
+        [68.8, 55.2], // 59
+        [68.1, 63.0], // 60 -> loops to 32
+        [53.2, 17.5]  // 61 Top bridge -> 15
+      ];
+
+      const TI_NODES = TI_RAW_NODES.map(([px, py], i) => {
+        let next = [];
+        if (i >= 0 && i <= 6) next = [i + 1];
+        else if (i === 7) next = [8, 31];
+        else if (i >= 8 && i <= 29) next = [i + 1];
+        else if (i === 30) next = [1];
+        else if (i === 31) next = [32];
+        else if (i >= 32 && i <= 53) next = [i + 1];
+        else if (i === 54) next = [61, 55];
+        else if (i >= 55 && i <= 59) next = [i + 1];
+        else if (i === 60) next = [32];
+        else if (i === 61) next = [15];
+        const pos = pt(px, py);
+        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, next };
+      });
+
+      const TI_BRANCHES = {
+        7: {
+          anchor: TI_BOTTOM_JUNCTION,
+          options: [
+            { to: 8,  label: '↑ Left Loop',    short: '↑', arrowPos: { x: TI_BOTTOM_JUNCTION.x - 16, y: TI_BOTTOM_JUNCTION.y - 54 }, angle: -Math.PI / 2 - 0.14, dirKeys: ['up'] },
+            { to: 31, label: '→ Cross Bridge', short: '→', arrowPos: { x: TI_BOTTOM_JUNCTION.x + 62, y: TI_BOTTOM_JUNCTION.y },      angle: 0,                  dirKeys: ['right'] }
+          ]
+        },
+        54: {
+          anchor: TI_TOP_JUNCTION,
+          options: [
+            { to: 61, label: '← Cross Bridge', short: '←', arrowPos: { x: TI_TOP_JUNCTION.x - 56, y: TI_TOP_JUNCTION.y },      angle: Math.PI,            dirKeys: ['left'] },
+            { to: 55, label: '↓ Right Loop',   short: '↓', arrowPos: { x: TI_TOP_JUNCTION.x + 14, y: TI_TOP_JUNCTION.y + 48 }, angle: Math.PI / 2 + 0.22, dirKeys: ['down'] }
+          ]
+        }
+      };
+
+      let partyState = null;
+      let partyRaf = null;
+      let partyBgCanvas = null;
+      let partyLastTime = 0;
+      let partyConfettiRaf = null;
+      let partyCpuFast = false;
+      let partyBranchHover = -1;
+
+      function stopPartyBoardLoop() {
+        if (partyRaf) {
+          cancelAnimationFrame(partyRaf);
+          partyRaf = null;
         }
       }
+
+      function stopPartyConfetti() {
+        if (partyConfettiRaf) {
+          cancelAnimationFrame(partyConfettiRaf);
+          partyConfettiRaf = null;
+        }
+        const cv = $('partyConfettiCanvas');
+        if (cv) {
+          const ctx = cv.getContext('2d');
+          ctx.clearRect(0, 0, cv.width, cv.height);
+        }
+      }
+
+      function launchPartyConfetti() {
+        stopPartyConfetti();
+        const cv = $('partyConfettiCanvas');
+        if (!cv) return;
+        cv.width = window.innerWidth || 960;
+        cv.height = window.innerHeight || 640;
+        const ctx = cv.getContext('2d');
+        const palette = ['#fde047', '#38bdf8', '#4ade80', '#fb923c', '#f472b6', '#ffffff'];
+        const pieces = Array.from({ length: 130 }, (_, i) => ({
+          x: Math.random() * cv.width,
+          y: -Math.random() * cv.height * 0.9 - 10,
+          w: 6 + Math.random() * 8,
+          h: 4 + Math.random() * 10,
+          vx: (Math.random() - 0.5) * 90,
+          vy: 75 + Math.random() * 120,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 8,
+          sway: Math.random() * Math.PI * 2,
+          color: palette[i % palette.length],
+          round: i % 5 === 0
+        }));
+        let last = performance.now();
+        const step = (now) => {
+          if (currentScreenId !== 'screen-party-finale') { stopPartyConfetti(); return; }
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          pieces.forEach((p) => {
+            p.sway += dt * 3.2;
+            p.x += (p.vx + Math.sin(p.sway) * 28) * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vrot * dt;
+            if (p.y > cv.height + 24) { p.y = -18; p.x = Math.random() * cv.width; }
+            if (p.x < -20) p.x = cv.width + 16;
+            if (p.x > cv.width + 20) p.x = -16;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w * 0.42, 0, Math.PI * 2); ctx.fill(); }
+            else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          partyConfettiRaf = requestAnimationFrame(step);
+        };
+        partyConfettiRaf = requestAnimationFrame(step);
+      }
+
+      function drawSmoothPath(ctx, pts, closed = false) {
+        if (pts.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 0; i < (closed ? pts.length : pts.length - 1); i++) {
+          const p0 = pts[(i - 1 + pts.length) % pts.length];
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % pts.length];
+          const p3 = pts[(i + 2) % pts.length];
+          const cp1x = p1.x + (p2.x - (i === 0 && !closed ? p1.x : p0.x)) / 6;
+          const cp1y = p1.y + (p2.y - (i === 0 && !closed ? p1.y : p0.y)) / 6;
+          const cp2x = p2.x - ((i === pts.length - 2 && !closed ? p2.x : p3.x) - p1.x) / 6;
+          const cp2y = p2.y - ((i === pts.length - 2 && !closed ? p2.y : p3.y) - p1.y) / 6;
+          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+        }
+        if (closed) ctx.closePath();
+      }
+
+      function drawWatermelon(ctx, x, y, r, rot = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        // Drop shadow
+        ctx.fillStyle = 'rgba(0, 45, 25, 0.35)';
+        ctx.beginPath(); ctx.ellipse(5, 8, r * 1.02, r * 0.94, 0, 0, Math.PI * 2); ctx.fill();
+        // Body
+        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.32, r * 0.12, 0, 0, r * 1.05);
+        g.addColorStop(0, '#4ade80');
+        g.addColorStop(0.55, '#15803d');
+        g.addColorStop(1, '#064e3b');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        // Stripes
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.clip();
+        ctx.strokeStyle = 'rgba(5, 46, 22, 0.62)';
+        ctx.lineWidth = Math.max(3, r * 0.16);
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.ellipse(i * r * 0.36, 0, r * 0.18, r * 1.15, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+        // Shine
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.32, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawMelon(ctx, x, y, r) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = 'rgba(0, 45, 25, 0.32)';
+        ctx.beginPath(); ctx.arc(5, 8, r * 1.01, 0, Math.PI * 2); ctx.fill();
+        const g = ctx.createRadialGradient(-r * 0.32, -r * 0.3, r * 0.12, 0, 0, r * 1.05);
+        g.addColorStop(0, '#bbf7d0');
+        g.addColorStop(0.55, '#86efac');
+        g.addColorStop(1, '#3f9d63');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        // Cantaloupe net pattern
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.clip();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.lineWidth = 1.6;
+        const step = Math.max(8, r * 0.26);
+        for (let d = -r * 2; d <= r * 2; d += step) {
+          ctx.beginPath(); ctx.moveTo(d, -r); ctx.lineTo(d + r, r); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(d, -r); ctx.lineTo(d - r, r); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawPalmRosette(ctx, x, y, r, rot = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = 'rgba(4, 47, 46, 0.25)';
+        ctx.beginPath(); ctx.arc(5, 7, r * 0.9, 0, Math.PI * 2); ctx.fill();
+        const leaves = 6;
+        for (let i = 0; i < leaves; i++) {
+          ctx.save();
+          ctx.rotate((i * Math.PI * 2) / leaves);
+          const lg = ctx.createLinearGradient(0, 0, r, 0);
+          lg.addColorStop(0, '#bef264');
+          lg.addColorStop(0.5, '#65a30d');
+          lg.addColorStop(1, '#166534');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(r * 0.55, -r * 0.38, r, 0);
+          ctx.quadraticCurveTo(r * 0.55, r * 0.38, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCurvedWhiteArrow(ctx, x, y, len, angle, curve = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Shadow
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.45, 2);
+        ctx.quadraticCurveTo(0, curve + 2, len * 0.36, 2);
+        ctx.stroke();
+        // White shaft
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.45, 0);
+        ctx.quadraticCurveTo(0, curve, len * 0.34, 0);
+        ctx.stroke();
+        // Arrowhead
+        const tx = len * 0.46;
+        const dx = len * 0.34 - 0;
+        const dy = 0 - curve;
+        const ang = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.translate(tx * 0.85, 0);
+        ctx.rotate(ang * 0.55);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.lineTo(-9, -9);
+        ctx.lineTo(-6, 0);
+        ctx.lineTo(-9, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawBranchSign(ctx, x, y, optsAngles) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = '#0f5c78';
+        ctx.fillStyle = '#0f5c78';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        optsAngles.forEach((a) => {
+          const ex = Math.cos(a) * 19;
+          const ey = Math.sin(a) * 19;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(a);
+          ctx.beginPath();
+          ctx.moveTo(7, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        });
+        ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function buildTropicalIslandBg() {
+        const cv = document.createElement('canvas');
+        cv.width = PARTY_W;
+        cv.height = PARTY_H;
+        const ctx = cv.getContext('2d');
+
+        // 1. Ocean & Lagoon Backdrop
+        const ocean = ctx.createRadialGradient(PARTY_W * 0.52, PARTY_H * 0.48, 80, PARTY_W * 0.5, PARTY_H * 0.5, 680);
+        ocean.addColorStop(0, '#5eead4');
+        ocean.addColorStop(0.28, '#22b8cf');
+        ocean.addColorStop(0.68, '#0c8ea6');
+        ocean.addColorStop(1, '#07657d');
+        ctx.fillStyle = ocean;
+        ctx.fillRect(0, 0, PARTY_W, PARTY_H);
+
+        // Soft underwater reefs / coral shadows
+        const corals = [
+          [50, 120, 48, 'rgba(6, 78, 99, 0.35)'], [485, 595, 58, 'rgba(6, 95, 70, 0.28)'],
+          [560, 620, 42, 'rgba(190, 242, 100, 0.20)'], [630, 635, 36, 'rgba(15, 118, 110, 0.28)'],
+          [970, 140, 46, 'rgba(8, 145, 178, 0.32)'], [525, 330, 92, 'rgba(165, 243, 252, 0.26)']
+        ];
+        corals.forEach(([x, y, r, col]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.ellipse(x, y, r * 1.2, r * 0.85, 0.25, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // 2. Shallow turquoise glow rings around islands
+        const drawIslandBlob = (blobs, fill, pad = 0) => {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          blobs.forEach(([x, y, rx, ry, rot = 0]) => {
+            ctx.moveTo(x + rx + pad, y);
+            ctx.ellipse(x, y, rx + pad, ry + pad, rot, 0, Math.PI * 2);
+          });
+          ctx.fill();
+        };
+
+        const leftSand = [
+          [260, 285, 210, 235, -0.18],
+          [165, 455, 145, 115, -0.12],
+          [325, 520, 125, 105, 0.25],
+          [165, 585, 115, 78, 0.08],
+          [335, 120, 130, 82, 0.1]
+        ];
+        const leftGrass = [
+          [285, 290, 162, 195, -0.16],
+          [265, 430, 118, 112, 0.1],
+          [210, 120, 92, 68, -0.15],
+          [355, 135, 86, 62, 0.18]
+        ];
+        const rightSand = [
+          [790, 325, 195, 250, 0.12],
+          [825, 525, 142, 122, -0.18],
+          [775, 125, 150, 96, -0.1],
+          [945, 240, 95, 120, 0.1]
+        ];
+        const rightGrass = [
+          [795, 340, 148, 210, 0.12],
+          [835, 515, 102, 104, -0.12],
+          [795, 140, 112, 78, -0.06],
+          [880, 260, 72, 110, 0.1]
+        ];
+
+        // Water foam halo
+        drawIslandBlob(leftSand, 'rgba(153, 246, 228, 0.36)', 24);
+        drawIslandBlob(rightSand, 'rgba(153, 246, 228, 0.36)', 24);
+        // Center islet foam
+        ctx.fillStyle = 'rgba(153, 246, 228, 0.42)';
+        ctx.beginPath(); ctx.ellipse(548, 305, 76, 82, 0.1, 0, Math.PI * 2); ctx.fill();
+
+        // Warm sandy beaches
+        drawIslandBlob(leftSand, '#d9d59c', 0);
+        drawIslandBlob(rightSand, '#d9d59c', 0);
+        // Bottom-left beach cove patch
+        ctx.fillStyle = '#c8be7c';
+        ctx.beginPath(); ctx.ellipse(152, 578, 72, 52, -0.2, 0, Math.PI * 2); ctx.fill();
+
+        // Center lagoon islet
+        ctx.fillStyle = '#d9d59c';
+        ctx.beginPath(); ctx.ellipse(548, 305, 54, 58, 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3fb85c';
+        ctx.beginPath(); ctx.ellipse(548, 302, 44, 48, 0.08, 0, Math.PI * 2); ctx.fill();
+        drawPalmRosette(ctx, 550, 294, 44, 0.4);
+
+        // Lush jungle grass
+        drawIslandBlob(leftGrass, '#2fa84f', 0);
+        drawIslandBlob(rightGrass, '#2fa84f', 0);
+        // Highlight grass patches
+        drawIslandBlob([
+          [285, 295, 118, 138, -0.15],
+          [795, 345, 112, 148, 0.12]
+        ], '#43be5e', 0);
+
+        // 3. Stylized Fruits & Foliage (no characters/pins!)
+        // Left Island
+        drawWatermelon(ctx, 148, 86, 40, -0.35);
+        drawWatermelon(ctx, 255, 40, 44, 0.2);
+        drawWatermelon(ctx, 245, 326, 62, 0.15);
+        drawWatermelon(ctx, 328, 434, 28, -0.2);
+        // Sliced red watermelon near left-center
+        ctx.save();
+        ctx.translate(328, 244);
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath(); ctx.arc(0, 0, 33, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.arc(0, 0, 29, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#450a0a';
+        for (let i = 0; i < 9; i++) {
+          const a = (i * Math.PI * 2) / 9;
+          ctx.beginPath(); ctx.arc(Math.cos(a) * 16, Math.sin(a) * 16, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        // Banana bunch
+        ctx.save();
+        ctx.translate(322, 174);
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = i === 1 ? '#fde047' : '#eab308';
+          ctx.beginPath();
+          ctx.ellipse(0, i * 11 - 11, 34, 8, -0.08 + i * 0.06, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        drawPalmRosette(ctx, 335, 38, 38, 0.1);
+        drawPalmRosette(ctx, 432, 42, 34, 0.6);
+        drawPalmRosette(ctx, 30, 595, 42, 0.3);
+
+        // Right Island
+        drawMelon(ctx, 872, 48, 42);
+        drawMelon(ctx, 932, 128, 48);
+        drawMelon(ctx, 718, 126, 36);
+        drawMelon(ctx, 808, 266, 62);
+        // Canopy bush bottom right
+        const bushG = ctx.createRadialGradient(812, 488, 14, 822, 502, 76);
+        bushG.addColorStop(0, '#bef264'); bushG.addColorStop(0.6, '#65a30d'); bushG.addColorStop(1, '#166534');
+        ctx.fillStyle = bushG;
+        ctx.beginPath(); ctx.arc(822, 502, 66, 0, Math.PI * 2); ctx.fill();
+        // Grape clusters
+        const drawGrapes = (gx, gy) => {
+          const pts = [[0,0],[12,2],[6,12],[-6,12],[18,12],[0,22],[12,22],[6,32]];
+          pts.forEach(([dx, dy]) => {
+            ctx.fillStyle = '#7e22ce';
+            ctx.beginPath(); ctx.arc(gx + dx, gy + dy, 8.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.beginPath(); ctx.arc(gx + dx - 2.5, gy + dy - 2.5, 2.8, 0, Math.PI * 2); ctx.fill();
+          });
+        };
+        drawGrapes(764, 168);
+        drawGrapes(784, 346);
+        // Citrus oranges
+        [[844, 368, 18], [866, 392, 14], [818, 398, 16]].forEach(([ox, oy, or]) => {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(ox, oy, or, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.beginPath(); ctx.arc(ox - or * 0.3, oy - or * 0.3, or * 0.25, 0, Math.PI * 2); ctx.fill();
+        });
+        drawPalmRosette(ctx, 982, 315, 42, -0.2);
+
+        // 4. Bridges (shadow + stone rails + deck)
+        const drawBridge = (x1, x2, y) => {
+          // Water shadow
+          ctx.fillStyle = 'rgba(3, 55, 71, 0.34)';
+          ctx.fillRect(x1, y - 16, x2 - x1, 46);
+          // Stone border
+          ctx.fillStyle = '#b4b8a8';
+          ctx.fillRect(x1, y - 24, x2 - x1, 48);
+          // Subtle rail posts
+          ctx.fillStyle = '#9aa191';
+          for (let px = x1 + 10; px < x2 - 6; px += 28) {
+            ctx.fillRect(px, y - 27, 8, 7);
+            ctx.fillRect(px, y + 20, 8, 7);
+          }
+          // Cream deck surface
+          ctx.fillStyle = '#f4ecc3';
+          ctx.fillRect(x1, y - 19, x2 - x1, 38);
+        };
+        drawBridge(TI_TOP_BRIDGE_EXIT.x, TI_TOP_JUNCTION.x + 8, TI_TOP_JUNCTION.y);
+        drawBridge(TI_BOTTOM_JUNCTION.x - 4, TI_NODES[32].x + 2, TI_BOTTOM_JUNCTION.y);
+
+        // 5. Cream Sandy Path Ribbon
+        const leftLoopPts = [
+          TI_NODES[1], TI_NODES[2], TI_NODES[3], TI_NODES[4], TI_NODES[5], TI_NODES[6], TI_NODES[7],
+          TI_BOTTOM_JUNCTION,
+          TI_NODES[8], TI_NODES[9], TI_NODES[10], TI_NODES[11], TI_NODES[12], TI_NODES[13], TI_NODES[14],
+          TI_TOP_BRIDGE_EXIT,
+          TI_NODES[15], TI_NODES[16], TI_NODES[17], TI_NODES[18], TI_NODES[19], TI_NODES[20],
+          TI_NODES[21], TI_NODES[22], TI_NODES[23], TI_NODES[24], TI_NODES[25], TI_NODES[26],
+          TI_NODES[27], TI_NODES[28], TI_NODES[29], TI_NODES[30]
+        ];
+        const rightLoopPts = [
+          TI_NODES[32], TI_NODES[33], TI_NODES[34], TI_NODES[35], TI_NODES[36], TI_NODES[37],
+          TI_NODES[38], TI_NODES[39], TI_NODES[40], TI_NODES[41], TI_NODES[42], TI_NODES[43],
+          TI_NODES[44], TI_NODES[45], TI_NODES[46], TI_NODES[47], TI_NODES[48], TI_NODES[49],
+          TI_NODES[50], TI_NODES[51], TI_NODES[52], TI_NODES[53], TI_NODES[54],
+          TI_TOP_JUNCTION,
+          TI_NODES[55], TI_NODES[56], TI_NODES[57], TI_NODES[58], TI_NODES[59], TI_NODES[60]
+        ];
+
+        const strokeRoadPass = (strokeStyle, lineWidth) => {
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = lineWidth;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          drawSmoothPath(ctx, leftLoopPts, true); ctx.stroke();
+          drawSmoothPath(ctx, rightLoopPts, true); ctx.stroke();
+          // Start spur (0 -> 1)
+          ctx.beginPath(); ctx.moveTo(TI_NODES[0].x, TI_NODES[0].y); ctx.lineTo(TI_NODES[1].x, TI_NODES[1].y); ctx.stroke();
+          // Straight bridge overlays
+          ctx.beginPath(); ctx.moveTo(TI_TOP_BRIDGE_EXIT.x, TI_TOP_BRIDGE_EXIT.y); ctx.lineTo(TI_TOP_JUNCTION.x, TI_TOP_JUNCTION.y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(TI_BOTTOM_JUNCTION.x, TI_BOTTOM_JUNCTION.y); ctx.lineTo(TI_NODES[32].x, TI_NODES[32].y); ctx.stroke();
+        };
+
+        strokeRoadPass('rgba(120, 108, 62, 0.36)', 46);
+        strokeRoadPass('#dfd6a2', 41);
+        strokeRoadPass('#f5eeca', 35);
+
+        // 6. Directional White Arrows (matching reference image flow)
+        drawCurvedWhiteArrow(ctx, 102, 434, 42, 0.72, 10);   // far-left down-right
+        drawCurvedWhiteArrow(ctx, 276, 476, 54, 0.88, -10);  // bottom-left curve down-right
+        drawCurvedWhiteArrow(ctx, 368, 286, 46, -1.42, -8);  // left-inner going up
+        drawCurvedWhiteArrow(ctx, 380, 146, 50, Math.PI + 0.14, 10); // top-left going left
+        drawCurvedWhiteArrow(ctx, 212, 232, 52, Math.PI * 0.62, 12); // left coast going down
+        drawCurvedWhiteArrow(ctx, 564, 530, 56, 0, 0);       // bottom bridge -> right
+        drawCurvedWhiteArrow(ctx, 544, 162, 56, Math.PI, 0); // top bridge -> left
+        drawCurvedWhiteArrow(ctx, 742, 314, 52, Math.PI / 2, 0); // right-inner going down
+        drawCurvedWhiteArrow(ctx, 762, 530, 50, 0.85, 10);   // bottom-right curve
+        drawCurvedWhiteArrow(ctx, 868, 316, 48, -Math.PI / 2 - 0.18, 0); // right-outer going up
+        drawCurvedWhiteArrow(ctx, 760, 144, 46, -Math.PI * 0.78, -8); // top-right going up-left
+
+        // 7. Split Junction Decals (on the road at both forks)
+        drawBranchSign(ctx, TI_BOTTOM_JUNCTION.x, TI_BOTTOM_JUNCTION.y, [-Math.PI / 2 - 0.14, 0]);
+        drawBranchSign(ctx, TI_TOP_JUNCTION.x, TI_TOP_JUNCTION.y, [Math.PI, Math.PI / 2 + 0.22]);
+
+        // 8. Space Circles — ALL playable spaces are uniform BLUE circles!
+        TI_NODES.forEach((n) => {
+          if (n.isStart) {
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 21, 18, 0, 0, Math.PI * 2); ctx.fill();
+            const sg = ctx.createRadialGradient(n.x - 5, n.y - 6, 3, n.x, n.y, 20);
+            sg.addColorStop(0, '#86efac');
+            sg.addColorStop(0.6, '#22c55e');
+            sg.addColorStop(1, '#15803d');
+            ctx.fillStyle = sg;
+            ctx.beginPath(); ctx.arc(n.x, n.y, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = '#052e16';
+            ctx.font = '900 8.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('START', n.x, n.y + 0.5);
+            return;
+          }
+          const r = 13.5;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+          ctx.beginPath(); ctx.ellipse(n.x, n.y + 2.5, r + 0.5, r - 1.5, 0, 0, Math.PI * 2); ctx.fill();
+          const bg = ctx.createRadialGradient(n.x - 4, n.y - 5, 2, n.x, n.y, r);
+          bg.addColorStop(0, '#93c5fd');
+          bg.addColorStop(0.45, '#2563eb');
+          bg.addColorStop(1, '#1e3a8a');
+          ctx.fillStyle = bg;
+          ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+          // Gloss shine
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+          ctx.beginPath(); ctx.ellipse(n.x - 3.5, n.y - 5, 4.8, 2.5, -0.45, 0, Math.PI * 2); ctx.fill();
+        });
+
+        return cv;
+      }
+
+      function getPartyPlayerPos(p) {
+        if (p.anim) {
+          const t = Math.min(1, p.anim.t);
+          const { from, mid, to } = p.anim;
+          let x, y;
+          if (mid) {
+            const mt = 1 - t;
+            x = mt * mt * from.x + 2 * mt * t * mid.x + t * t * to.x;
+            y = mt * mt * from.y + 2 * mt * t * mid.y + t * t * to.y;
+          } else {
+            x = from.x + (to.x - from.x) * t;
+            y = from.y + (to.y - from.y) * t;
+          }
+          const hop = p.anim.noHop ? 0 : Math.sin(t * Math.PI) * 22;
+          return { x, y: y - hop, groundY: y };
+        }
+        if (p.atJunctionAnchor) {
+          const j = TI_BRANCHES[p.node];
+          if (j) return { x: j.anchor.x, y: j.anchor.y, groundY: j.anchor.y };
+        }
+        const n = TI_NODES[p.node] || TI_NODES[0];
+        return { x: n.x, y: n.y, groundY: n.y };
+      }
+
+      function getPartyActivePlayer() {
+        if (!partyState) return null;
+        return partyState.players[partyState.turnOrder[partyState.turnIdx]] || null;
+      }
+
+      function partyRankPlayers() {
+        if (!partyState) return [];
+        const sorted = partyState.players.slice().sort((a, b) => {
+          if (b.stars !== a.stars) return b.stars - a.stars;
+          if (b.coins !== a.coins) return b.coins - a.coins;
+          return a.id - b.id;
+        });
+        let rankIdx = 0;
+        return sorted.map((p, idx) => {
+          if (idx > 0 && (p.stars !== sorted[idx - 1].stars || p.coins !== sorted[idx - 1].coins)) {
+            rankIdx = idx;
+          }
+          return { ...p, rankIdx };
+        });
+      }
+
+      function spawnPartyFloat(x, y, text, color = '#fde047') {
+        if (!partyState) return;
+        partyState.floats.push({ x, y, text, color, life: 0, maxLife: 1.05 });
+      }
+
+      function spawnPartyPuff(x, y, color = '#ffffff') {
+        if (!partyState) return;
+        for (let i = 0; i < 7; i++) {
+          const a = (Math.PI * 2 * i) / 7 + Math.random() * 0.4;
+          partyState.puffs.push({
+            x, y,
+            vx: Math.cos(a) * (24 + Math.random() * 20),
+            vy: Math.sin(a) * (14 + Math.random() * 14) - 8,
+            r: 3.5 + Math.random() * 2.5,
+            life: 0, maxLife: 0.42, color
+          });
+        }
+      }
+
+      function renderPartyHud(popPlayerId = -1, popText = '') {
+        if (!partyState) return;
+        const turnPill = $('partyTurnPill');
+        if (turnPill) turnPill.textContent = `TURN ${Math.min(partyState.turn, PARTY_TOTAL_TURNS)} / ${PARTY_TOTAL_TURNS}`;
+        const active = getPartyActivePlayer();
+        const chip = $('partyActiveChip');
+        if (chip && active) {
+          const c = getCharacterById(selectedCharacters[active.id]);
+          chip.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[active.id]};display:inline-block;"></span> P${active.id + 1} ${active.isHuman ? '' : '(CPU) '}${c.name}`;
+        }
+        const cpuBtn = $('partyCpuSpeedBtn');
+        const hasCpu = partyState.players.some((p) => !p.isHuman);
+        if (cpuBtn) {
+          cpuBtn.classList.toggle('hidden', !hasCpu);
+          cpuBtn.textContent = partyCpuFast ? '⏩ CPU Fast: On' : '⏩ CPU Fast: Off';
+        }
+        const side = $('partySideHud');
+        if (!side) return;
+        const ordLabels = ['1st', '2nd', '3rd', '4th'];
+        side.innerHTML = partyState.turnOrder.map((pid, orderIdx) => {
+          const p = partyState.players[pid];
+          const c = getCharacterById(selectedCharacters[pid]);
+          const isAct = partyState.phase !== 'turnOrder' && active && active.id === pid;
+          const pop = popPlayerId === pid && popText ? `<span class="party-stat-pop">${popText}</span>` : '';
+          return `<div class="party-player-card ${isAct ? 'is-active' : ''}" data-pid="${pid}">
+            ${pop}
+            <div class="party-player-head">
+              <div class="party-p-avatar" style="background:${c.bg};border-color:${PARTY_PLAYER_COLORS[pid]};">${c.svg}</div>
+              <div class="party-p-meta">
+                <div class="party-p-name">P${pid + 1} ${c.name}</div>
+                <div class="party-p-role">${p.isHuman ? 'HUMAN' : `CPU • ${cpuDifficulty.toUpperCase()}`}</div>
+              </div>
+              <span class="party-order-tag font-arcade">${ordLabels[orderIdx]}</span>
+            </div>
+            <div class="party-player-stats">
+              <div class="party-stat-box is-star"><span>⭐</span><span>${p.stars}</span></div>
+              <div class="party-stat-box is-coin"><span>🪙</span><span>${p.coins}</span></div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function renderPartyDock() {
+        if (!partyState) return;
+        const promptEl = $('partyDockPrompt');
+        const btnsEl = $('partyDockBtns');
+        if (!promptEl || !btnsEl) return;
+        const p = getPartyActivePlayer();
+        if (!p) return;
+        const c = getCharacterById(selectedCharacters[p.id]);
+        const nameTag = `<strong>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</strong>`;
+
+        if (partyState.phase === 'turnOrder') {
+          promptEl.innerHTML = `Random turn order ready! Press <strong>Start Game</strong> to begin Turn 1.`;
+          btnsEl.innerHTML = '';
+          return;
+        }
+        if (partyState.phase === 'roll') {
+          if (p.isHuman) {
+            promptEl.innerHTML = `${nameTag}'s turn! Press <strong>Roll Dice</strong> (1–10 equally likely).`;
+            btnsEl.innerHTML = `<button id="partyRollBtn" class="party-roll-btn font-arcade" type="button">🎲 Roll Dice (1–10)</button>`;
+            const rb = $('partyRollBtn');
+            if (rb) rb.addEventListener('click', triggerPartyRoll);
+          } else {
+            promptEl.innerHTML = `${nameTag} is about to roll the 1–10 dice…`;
+            btnsEl.innerHTML = `<button class="party-roll-btn font-arcade" type="button" disabled>🎲 CPU Rolling…</button>`;
+          }
+          return;
+        }
+        if (partyState.phase === 'rolled') {
+          promptEl.innerHTML = `${nameTag} rolled a <strong>${partyState.lastRoll}</strong>!`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#facc15;color:#0f172a;">🎲 ${partyState.lastRoll}</span>`;
+          return;
+        }
+        if (partyState.phase === 'moving' || partyState.phase === 'toJunction') {
+          promptEl.innerHTML = `${nameTag} is moving… (<strong>${partyState.stepsLeft}</strong> ${partyState.stepsLeft === 1 ? 'space' : 'spaces'} left)`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade">${partyState.stepsLeft} Left</span>`;
+          return;
+        }
+        if (partyState.phase === 'branch') {
+          const br = TI_BRANCHES[p.node];
+          if (!br) return;
+          if (p.isHuman) {
+            promptEl.innerHTML = `Fork! ${nameTag}, which way do you want to go? (<strong>${partyState.stepsLeft}</strong> left)`;
+            btnsEl.innerHTML = br.options.map((opt, idx) =>
+              `<button class="party-branch-btn font-arcade ${idx === partyState.branchSel ? 'active' : ''}" data-branch-idx="${idx}" type="button">${opt.label}</button>`
+            ).join('');
+            btnsEl.querySelectorAll('[data-branch-idx]').forEach((btn) => {
+              const idx = Number(btn.dataset.branchIdx);
+              btn.addEventListener('mouseenter', () => {
+                partyState.branchSel = idx;
+                renderPartyDock();
+              });
+              btn.addEventListener('click', () => choosePartyBranch(idx));
+            });
+          } else {
+            promptEl.innerHTML = `${nameTag} is choosing a path…`;
+            btnsEl.innerHTML = br.options.map((opt, idx) =>
+              `<button class="party-branch-btn font-arcade ${idx === partyState.branchSel ? 'active' : ''}" type="button" disabled>${opt.label}</button>`
+            ).join('');
+          }
+          return;
+        }
+        if (partyState.phase === 'landed') {
+          promptEl.innerHTML = `${nameTag} landed on a Blue Space! <strong>+${PARTY_BLUE_COINS} Coins</strong>!`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#2563eb;">+${PARTY_BLUE_COINS} 🪙</span>`;
+        }
+      }
+
+      function renderPartyTurnOrderOverlay() {
+        const ov = $('partyTurnOrderOverlay');
+        const list = $('partyTurnOrderList');
+        if (!ov || !list || !partyState) return;
+        const ordLabels = ['1st', '2nd', '3rd', '4th'];
+        list.innerHTML = partyState.turnOrder.map((pid, idx) => {
+          const p = partyState.players[pid];
+          const c = getCharacterById(selectedCharacters[pid]);
+          return `<div class="party-turnorder-item" style="border-color:${PARTY_PLAYER_COLORS[pid]};">
+            <span class="party-turnorder-rank font-arcade">${ordLabels[idx]}</span>
+            <div class="party-p-avatar" style="background:${c.bg};border-color:${PARTY_PLAYER_COLORS[pid]};">${c.svg}</div>
+            <div class="party-p-meta">
+              <div class="party-p-name" style="font-size:11.5px;">P${pid + 1} ${c.name}</div>
+              <div class="party-p-role">${p.isHuman ? 'HUMAN' : 'CPU'}</div>
+            </div>
+          </div>`;
+        }).join('');
+        ov.classList.remove('hidden');
+      }
+
+      function beginPartyTurn() {
+        if (!partyState) return;
+        partyState.phase = 'roll';
+        partyState.phaseTimer = 0;
+        partyState.diceShow = 1;
+        partyState.diceCycleTimer = 0;
+        const p = getPartyActivePlayer();
+        if (p && !p.isHuman) {
+          partyState.cpuWait = partyCpuFast ? 0.25 : 0.7;
+        }
+        renderPartyHud();
+        renderPartyDock();
+      }
+
+      function dismissPartyTurnOrder() {
+        if (!partyState || partyState.phase !== 'turnOrder') return;
+        playSelectSound();
+        const ov = $('partyTurnOrderOverlay');
+        if (ov) ov.classList.add('hidden');
+        beginPartyTurn();
+      }
+
+      function triggerPartyRoll() {
+        if (!partyState || partyState.phase !== 'roll') return;
+        const p = getPartyActivePlayer();
+        if (!p) return;
+        const roll = Math.floor(Math.random() * 10) + 1;
+        partyState.lastRoll = roll;
+        partyState.diceShow = roll;
+        partyState.stepsLeft = roll;
+        partyState.phase = 'rolled';
+        partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.28 : 0.58;
+        playTone(587, 0.08, 'triangle', 0.07, 784);
+        setTimeout(() => playTone(880, 0.14, 'triangle', 0.06, 1047), 70);
+        const pos = getPartyPlayerPos(p);
+        spawnPartyPuff(pos.x, pos.y - 44, '#fde047');
+        renderPartyDock();
+      }
+
+      function startHopTo(p, targetNodeId, midPoint = null, noHop = false) {
+        const curPos = getPartyPlayerPos(p);
+        const toNode = TI_NODES[targetNodeId];
+        let mid = midPoint;
+        if (!mid && p.node === 61 && targetNodeId === 15) mid = TI_TOP_BRIDGE_EXIT;
+        p.atJunctionAnchor = false;
+        p.anim = {
+          from: { x: curPos.x, y: curPos.groundY },
+          mid,
+          to: { x: toNode.x, y: toNode.y },
+          toNodeId: targetNodeId,
+          t: 0,
+          dur: partyCpuFast && !p.isHuman ? 0.14 : (noHop ? 0.22 : 0.27),
+          noHop
+        };
+      }
+
+      function stepActivePartyPlayer() {
+        if (!partyState) return;
+        const p = getPartyActivePlayer();
+        if (!p) return;
+        if (partyState.stepsLeft <= 0) {
+          landOnPartySpace(p);
+          return;
+        }
+        const br = TI_BRANCHES[p.node];
+        if (br && !p.atJunctionAnchor) {
+          // First glide smoothly onto the split arrow sign and pause there!
+          const curPos = getPartyPlayerPos(p);
+          partyState.phase = 'toJunction';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY },
+            mid: null,
+            to: { x: br.anchor.x, y: br.anchor.y },
+            toJunction: true,
+            t: 0,
+            dur: partyCpuFast && !p.isHuman ? 0.14 : 0.22,
+            noHop: true
+          };
+          renderPartyDock();
+          return;
+        }
+        if (br && p.atJunctionAnchor) {
+          partyState.phase = 'branch';
+          partyState.branchSel = 0;
+          partyState.cpuWait = partyCpuFast ? 0.25 : 0.72;
+          renderPartyDock();
+          return;
+        }
+        const nextId = TI_NODES[p.node].next[0];
+        partyState.phase = 'moving';
+        startHopTo(p, nextId);
+        renderPartyDock();
+      }
+
+      function choosePartyBranch(optionIdx) {
+        if (!partyState || partyState.phase !== 'branch') return;
+        const p = getPartyActivePlayer();
+        if (!p) return;
+        const br = TI_BRANCHES[p.node];
+        if (!br || !br.options[optionIdx]) return;
+        const chosen = br.options[optionIdx];
+        playSelectSound();
+        partyState.branchSel = optionIdx;
+        partyState.phase = 'moving';
+        startHopTo(p, chosen.to, null, false);
+        renderPartyDock();
+      }
+
+      function handlePartyBranchDir(dir) {
+        if (!partyState || partyState.phase !== 'branch') return false;
+        const p = getPartyActivePlayer();
+        if (!p || !p.isHuman) return false;
+        const br = TI_BRANCHES[p.node];
+        if (!br) return false;
+        const matchIdx = br.options.findIndex((o) => o.dirKeys.includes(dir));
+        if (matchIdx !== -1) {
+          partyState.branchSel = matchIdx;
+          playMoveSound();
+          renderPartyDock();
+          return true;
+        }
+        // Toggle fallback if perpendicular pressed
+        partyState.branchSel = partyState.branchSel === 0 ? 1 : 0;
+        playMoveSound();
+        renderPartyDock();
+        return true;
+      }
+
+      function landOnPartySpace(p) {
+        partyState.phase = 'landed';
+        partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.36 : 0.92;
+        if (!TI_NODES[p.node].isStart) {
+          p.coins += PARTY_BLUE_COINS;
+          const pos = getPartyPlayerPos(p);
+          spawnPartyFloat(pos.x, pos.y - 34, `+${PARTY_BLUE_COINS} 🪙`, '#fde047');
+          spawnPartyPuff(pos.x, pos.y, '#93c5fd');
+          playTone(784, 0.08, 'triangle', 0.06, 988);
+          setTimeout(() => playTone(1175, 0.14, 'triangle', 0.06, 1319), 75);
+          renderPartyHud(p.id, `+${PARTY_BLUE_COINS} 🪙`);
+        } else {
+          renderPartyHud();
+        }
+        renderPartyDock();
+      }
+
+      function advancePartyTurn() {
+        if (!partyState) return;
+        partyState.turnIdx += 1;
+        if (partyState.turnIdx >= partyState.turnOrder.length) {
+          partyState.turnIdx = 0;
+          partyState.turn += 1;
+          if (partyState.turn > PARTY_TOTAL_TURNS) {
+            showPartyFinale();
+            return;
+          }
+        }
+        beginPartyTurn();
+      }
+
+      function showPartyFinale() {
+        stopPartyBoardLoop();
+        const ranked = partyRankPlayers();
+        const bestStars = ranked[0]?.stars ?? 0;
+        const bestCoins = ranked[0]?.coins ?? 0;
+        const champs = ranked.filter((p) => p.stars === bestStars && p.coins === bestCoins);
+        const heading = champs.length === 1
+          ? `🏝️ ${getCharacterById(selectedCharacters[champs[0].id]).name} Wins! 🏝️`
+          : `🏝️ Tie for 1st Place! 🏝️`;
+        $('partyFinaleHeading').textContent = heading;
+        $('partyFinaleSub').textContent = `${PARTY_TOTAL_TURNS} turns complete — most stars wins (coins break ties)!`;
+
+        const labels = ['1st', '2nd', '3rd', '4th'];
+        // Display 1st at top -> 4th at bottom, revealed bottom-to-top (4th -> 3rd -> 2nd -> 1st)
+        $('partyFinaleList').innerHTML = ranked.map((p, idx) => {
+          const c = getCharacterById(selectedCharacters[p.id]);
+          const role = p.isHuman ? '' : '(CPU) ';
+          const delaySec = ((ranked.length - 1 - idx) * 0.52).toFixed(2);
+          return `<div class="tourney-row finale-row" style="animation-delay:${delaySec}s;">
+            <div class="tourney-row-left">
+              <span class="tourney-rank-badge">${labels[Math.min(p.rankIdx, 3)]}</span>
+              <span style="font-size:22px;">${c.emoji}</span>
+              <span>P${p.id + 1} ${role}${c.name}</span>
+            </div>
+            <div class="party-finale-stats">
+              <span class="party-finale-star">⭐ ${p.stars}</span>
+              <span class="party-finale-coin">🪙 ${p.coins}</span>
+            </div>
+          </div>`;
+        }).join('');
+
+        showScreen('screen-party-finale');
+        launchPartyConfetti();
+        [523, 659, 784, 1047, 784, 1047].forEach((freq, i) => {
+          setTimeout(() => playTone(freq, i === 5 ? 0.35 : 0.14, 'triangle', 0.048, freq * 1.02), i * 110);
+        });
+      }
+
+      function updatePartyBoard(dt) {
+        if (!partyState) return;
+        partyState.clock += dt;
+
+        // Floating text & puffs
+        partyState.floats = partyState.floats.filter((f) => {
+          f.life += dt;
+          f.y -= 36 * dt;
+          return f.life < f.maxLife;
+        });
+        partyState.puffs = partyState.puffs.filter((pf) => {
+          pf.life += dt;
+          pf.x += pf.vx * dt;
+          pf.y += pf.vy * dt;
+          pf.vy += 45 * dt;
+          return pf.life < pf.maxLife;
+        });
+
+        const p = getPartyActivePlayer();
+        if (!p) return;
+
+        if (partyState.phase === 'roll') {
+          partyState.diceCycleTimer += dt;
+          if (partyState.diceCycleTimer >= 0.085) {
+            partyState.diceCycleTimer = 0;
+            partyState.diceShow = (partyState.diceShow % 10) + 1;
+          }
+          if (!p.isHuman) {
+            partyState.cpuWait -= dt;
+            if (partyState.cpuWait <= 0) triggerPartyRoll();
+          }
+        } else if (partyState.phase === 'rolled') {
+          partyState.phaseTimer -= dt;
+          if (partyState.phaseTimer <= 0) stepActivePartyPlayer();
+        } else if (partyState.phase === 'toJunction' && p.anim) {
+          p.anim.t += dt / p.anim.dur;
+          if (p.anim.t >= 1) {
+            p.anim = null;
+            p.atJunctionAnchor = true;
+            partyState.phase = 'branch';
+            partyState.branchSel = 0;
+            partyState.cpuWait = partyCpuFast ? 0.22 : 0.7;
+            renderPartyDock();
+          }
+        } else if (partyState.phase === 'branch' && !p.isHuman) {
+          partyState.cpuWait -= dt;
+          if (partyState.cpuWait <= 0) {
+            const pick = Math.random() < 0.5 ? 0 : 1;
+            choosePartyBranch(pick);
+          }
+        } else if (partyState.phase === 'moving' && p.anim) {
+          p.anim.t += dt / p.anim.dur;
+          if (p.anim.t >= 1) {
+            const dest = p.anim.toNodeId;
+            p.anim = null;
+            p.node = dest;
+            partyState.stepsLeft -= 1;
+            const n = TI_NODES[dest];
+            spawnPartyPuff(n.x, n.y + 4, '#ffffff');
+            playTone(340 + (10 - partyState.stepsLeft) * 26, 0.045, 'sine', 0.045);
+            if (partyState.stepsLeft > 0) stepActivePartyPlayer();
+            else landOnPartySpace(p);
+          }
+        } else if (partyState.phase === 'landed') {
+          partyState.phaseTimer -= dt;
+          if (partyState.phaseTimer <= 0) advancePartyTurn();
+        }
+      }
+
+      function drawPartyBoard() {
+        const cv = $('partyBoardCanvas');
+        if (!cv || !partyState) return;
+        const ctx = cv.getContext('2d');
+        if (!partyBgCanvas) partyBgCanvas = buildTropicalIslandBg();
+        ctx.clearRect(0, 0, PARTY_W, PARTY_H);
+        ctx.drawImage(partyBgCanvas, 0, 0);
+
+        const t = partyState.clock;
+
+        // Subtle animated water sparkles
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        [[490, 222], [585, 232], [492, 415], [568, 442], [462, 608], [66, 200], [964, 460]].forEach(([sx, sy], i) => {
+          const wave = Math.sin(t * 2.1 + i * 1.3) * 8;
+          ctx.beginPath();
+          ctx.moveTo(sx + wave - 10, sy);
+          ctx.lineTo(sx + wave + 10, sy);
+          ctx.stroke();
+        });
+
+        // Puffs
+        partyState.puffs.forEach((pf) => {
+          const alpha = Math.max(0, 1 - pf.life / pf.maxLife);
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.fillStyle = pf.color;
+          ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r * (0.7 + 0.5 * (1 - alpha)), 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Interactive pulsing branch arrows when at a fork
+        const active = getPartyActivePlayer();
+        if (partyState.phase === 'branch' && active) {
+          const br = TI_BRANCHES[active.node];
+          if (br) {
+            br.options.forEach((opt, idx) => {
+              const isSel = idx === partyState.branchSel;
+              const isHover = idx === partyBranchHover;
+              const pulse = 1 + Math.sin(t * 7 + idx) * 0.1 + (isSel || isHover ? 0.12 : 0);
+              const bob = Math.sin(t * 6) * 4;
+              const ax = opt.arrowPos.x + Math.cos(opt.angle) * bob;
+              const ay = opt.arrowPos.y + Math.sin(opt.angle) * bob;
+              ctx.save();
+              ctx.translate(ax, ay);
+              ctx.scale(pulse, pulse);
+              // Glow circle
+              ctx.fillStyle = isSel ? 'rgba(250, 204, 21, 0.96)' : 'rgba(14, 165, 233, 0.9)';
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 3.5;
+              ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              // Arrow glyph
+              ctx.rotate(opt.angle);
+              ctx.fillStyle = isSel ? '#0f172a' : '#ffffff';
+              ctx.beginPath();
+              ctx.moveTo(11, 0); ctx.lineTo(-7, -9); ctx.lineTo(-4, 0); ctx.lineTo(-7, 9);
+              ctx.closePath(); ctx.fill();
+              ctx.restore();
+            });
+          }
+        }
+
+        // Compute stack offsets for players sharing the same node
+        const slotOffsets = [[-10, -8], [10, -8], [-10, 8], [10, 8]];
+        const nodeGroups = {};
+        partyState.players.forEach((p) => {
+          if (p.anim || p.atJunctionAnchor) return;
+          (nodeGroups[p.node] ||= []).push(p.id);
+        });
+
+        // Sort pawns by groundY so front pawns overlap cleanly
+        const drawOrder = partyState.players.slice().sort((a, b) => {
+          if (active && a.id === active.id) return 1;
+          if (active && b.id === active.id) return -1;
+          return getPartyPlayerPos(a).groundY - getPartyPlayerPos(b).groundY;
+        });
+
+        drawOrder.forEach((p) => {
+          const pos = getPartyPlayerPos(p);
+          let ox = 0, oy = 0;
+          if (!p.anim && !p.atJunctionAnchor) {
+            const grp = nodeGroups[p.node] || [];
+            if (grp.length > 1) {
+              const slot = slotOffsets[grp.indexOf(p.id) % 4];
+              ox = slot[0]; oy = slot[1];
+            }
+          }
+          const x = pos.x + ox;
+          const y = pos.y + oy;
+          const isAct = active && p.id === active.id && partyState.phase !== 'turnOrder';
+          const c = getCharacterById(selectedCharacters[p.id]);
+          const img = getCharImage(c.id);
+
+          // Ground shadow
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+          ctx.beginPath(); ctx.ellipse(x, pos.groundY + oy + 8, isAct ? 17 : 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Active turn golden halo ring
+          if (isAct) {
+            const hr = 21 + Math.sin(t * 6) * 2.5;
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.arc(x, y - 10, hr, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          // Pawn badge
+          const pr = isAct ? 17 : 14;
+          ctx.fillStyle = c.bg;
+          ctx.beginPath(); ctx.arc(x, y - 10, pr, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          ctx.beginPath(); ctx.arc(x, y - 10, pr - 1, 0, Math.PI * 2); ctx.clip();
+          if (img && img.complete && img.naturalWidth > 0) {
+            ctx.drawImage(img, x - pr + 1, y - 10 - pr + 1, (pr - 1) * 2, (pr - 1) * 2);
+          }
+          ctx.restore();
+          ctx.strokeStyle = PARTY_PLAYER_COLORS[p.id];
+          ctx.lineWidth = isAct ? 3.5 : 2.8;
+          ctx.beginPath(); ctx.arc(x, y - 10, pr, 0, Math.PI * 2); ctx.stroke();
+
+          // Tiny P1..P4 badge
+          ctx.fillStyle = PARTY_PLAYER_COLORS[p.id];
+          ctx.beginPath(); ctx.arc(x + pr * 0.72, y - 10 + pr * 0.62, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.font = '900 8px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(p.id + 1), x + pr * 0.72, y - 10 + pr * 0.62 + 0.5);
+        });
+
+        // Dice Block / Remaining Steps bubble above active player
+        if (active && (partyState.phase === 'roll' || partyState.phase === 'rolled' || partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'branch')) {
+          const ap = getPartyPlayerPos(active);
+          const dy = ap.y - 58 + (partyState.phase === 'roll' ? Math.sin(t * 6) * 4 : 0);
+          const bx = Math.max(30, Math.min(PARTY_W - 30, ap.x));
+          const by = Math.max(30, dy);
+          if (partyState.phase === 'roll' || partyState.phase === 'rolled') {
+            const isRolled = partyState.phase === 'rolled';
+            const size = isRolled ? 42 : 36;
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.fillStyle = 'rgba(0,0,0,0.32)';
+            ctx.fillRect(-size / 2 + 2, -size / 2 + 4, size, size);
+            const dg = ctx.createLinearGradient(0, -size / 2, 0, size / 2);
+            dg.addColorStop(0, isRolled ? '#fef08a' : '#ffffff');
+            dg.addColorStop(1, isRolled ? '#eab308' : '#dbeafe');
+            ctx.fillStyle = dg;
+            ctx.strokeStyle = isRolled ? '#854d0e' : '#1d4ed8';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.roundRect(-size / 2, -size / 2, size, size, 8);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `900 ${isRolled ? 22 : 19}px system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(partyState.diceShow), 0, 1);
+            ctx.restore();
+          } else {
+            // Remaining moves bubble
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '900 14px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(partyState.stepsLeft), 0, 1);
+            ctx.restore();
+          }
+        }
+
+        // Floating coin popups
+        partyState.floats.forEach((f) => {
+          const alpha = Math.max(0, 1 - f.life / f.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = '900 19px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 4;
+          ctx.strokeText(f.text, f.x, f.y);
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+          ctx.restore();
+        });
+      }
+
+      function partyBoardLoop(now) {
+        if (currentScreenId !== 'screen-party-board' || !partyState) {
+          partyRaf = null;
+          return;
+        }
+        const dt = Math.min(0.05, Math.max(0, (now - partyLastTime) / 1000));
+        partyLastTime = now;
+        updatePartyBoard(dt);
+        drawPartyBoard();
+        partyRaf = requestAnimationFrame(partyBoardLoop);
+      }
+
+      function startTropicalIslandBoard() {
+        stopPartyBoardLoop();
+        stopPartyConfetti();
+        // Fisher-Yates random turn order
+        const order = [0, 1, 2, 3];
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+        partyCpuFast = false;
+        partyBranchHover = -1;
+        partyState = {
+          board: 'tropical-island',
+          turn: 1,
+          turnOrder: order,
+          turnIdx: 0,
+          phase: 'turnOrder',
+          phaseTimer: 0,
+          cpuWait: 0,
+          diceShow: 1,
+          diceCycleTimer: 0,
+          lastRoll: 0,
+          stepsLeft: 0,
+          branchSel: 0,
+          clock: 0,
+          floats: [],
+          puffs: [],
+          players: [0, 1, 2, 3].map((id) => ({
+            id,
+            isHuman: id < selectedHumanCount,
+            stars: PARTY_START_STARS,
+            coins: PARTY_START_COINS,
+            node: 0,
+            atJunctionAnchor: false,
+            anim: null
+          }))
+        };
+        // Preload character SVG images
+        selectedCharacters.forEach((cid) => getCharImage(cid));
+        showScreen('screen-party-board');
+        renderPartyHud();
+        renderPartyDock();
+        renderPartyTurnOrderOverlay();
+        drawPartyBoard();
+        partyLastTime = performance.now();
+        partyRaf = requestAnimationFrame(partyBoardLoop);
+      }
+
+      // Party Board canvas click/hover for pulsing branch arrows & quick dice roll
+      const partyCanvasEl = $('partyBoardCanvas');
+      if (partyCanvasEl) {
+        const toBoardCoords = (ev) => {
+          const rect = partyCanvasEl.getBoundingClientRect();
+          return {
+            x: ((ev.clientX - rect.left) / rect.width) * PARTY_W,
+            y: ((ev.clientY - rect.top) / rect.height) * PARTY_H
+          };
+        };
+        partyCanvasEl.addEventListener('pointermove', (ev) => {
+          if (!partyState || partyState.phase !== 'branch') { partyBranchHover = -1; return; }
+          const active = getPartyActivePlayer();
+          const br = active && TI_BRANCHES[active.node];
+          if (!br || !active.isHuman) { partyBranchHover = -1; return; }
+          const ptPos = toBoardCoords(ev);
+          let hit = -1;
+          br.options.forEach((opt, idx) => {
+            if (Math.hypot(ptPos.x - opt.arrowPos.x, ptPos.y - opt.arrowPos.y) <= 32) hit = idx;
+          });
+          partyBranchHover = hit;
+          if (hit !== -1) partyState.branchSel = hit;
+          partyCanvasEl.style.cursor = hit !== -1 ? 'pointer' : 'default';
+        });
+        partyCanvasEl.addEventListener('click', (ev) => {
+          if (!partyState) return;
+          const active = getPartyActivePlayer();
+          if (!active || !active.isHuman) return;
+          if (partyState.phase === 'branch') {
+            const br = TI_BRANCHES[active.node];
+            if (!br) return;
+            const ptPos = toBoardCoords(ev);
+            for (let i = 0; i < br.options.length; i++) {
+              const ap = br.options[i].arrowPos;
+              if (Math.hypot(ptPos.x - ap.x, ptPos.y - ap.y) <= 36) {
+                choosePartyBranch(i);
+                return;
+              }
+            }
+          } else if (partyState.phase === 'roll') {
+            triggerPartyRoll();
+          }
+        });
+      }
+
+      $('partyStartTurnBtn').addEventListener('click', dismissPartyTurnOrder);
+      $('partyCpuSpeedBtn').addEventListener('click', () => {
+        partyCpuFast = !partyCpuFast;
+        playMoveSound();
+        renderPartyHud();
+      });
+      $('partyQuitBtn').addEventListener('click', () => {
+        playBackSound();
+        openBoardSelectScreen();
+      });
+      $('partyFinaleAgainBtn').addEventListener('click', () => {
+        playSelectSound();
+        startTropicalIslandBoard();
+      });
+      $('partyFinaleBoardsBtn').addEventListener('click', () => {
+        playBackSound();
+        openBoardSelectScreen();
+      });
+      $('partyFinaleTitleBtn').addEventListener('click', goToTitle);
 
       $('homeLogoBtn').addEventListener('click', goToTitle);
       $('titleQuitBtn').addEventListener('click', goToTitle);
@@ -25313,7 +27155,10 @@
         });
       });
 
-      $('btnBoardYoshi').addEventListener('click', showBoardComingSoon);
+      $('btnBoardTropical').addEventListener('click', () => {
+        playSelectSound();
+        startTropicalIslandBoard();
+      });
       $('boardBackBtn').addEventListener('click', () => {
         playBackSound();
         renderCharacterSelect();
@@ -26152,11 +27997,35 @@
         } else if (currentScreenId === 'screen-board-select') {
           if (k === 'Enter' || k === ' ') {
             e.preventDefault();
-            $('btnBoardYoshi').click();
+            $('btnBoardTropical').click();
           } else if (k === 'Escape' || k === 'Backspace') {
             e.preventDefault();
             $('boardBackBtn').click();
           }
+        } else if (currentScreenId === 'screen-party-board') {
+          if (!partyState) return;
+          if (partyState.phase === 'turnOrder' && (k === 'Enter' || k === ' ')) {
+            e.preventDefault();
+            dismissPartyTurnOrder();
+          } else if (partyState.phase === 'roll' && (k === 'Enter' || k === ' ')) {
+            const ap = getPartyActivePlayer();
+            if (ap && ap.isHuman) { e.preventDefault(); triggerPartyRoll(); }
+          } else if (partyState.phase === 'branch') {
+            const ap = getPartyActivePlayer();
+            if (ap && ap.isHuman) {
+              if (k === 'ArrowUp' || kl === 'w') { e.preventDefault(); handlePartyBranchDir('up'); }
+              else if (k === 'ArrowDown' || kl === 's') { e.preventDefault(); handlePartyBranchDir('down'); }
+              else if (k === 'ArrowLeft' || kl === 'a') { e.preventDefault(); handlePartyBranchDir('left'); }
+              else if (k === 'ArrowRight' || kl === 'd') { e.preventDefault(); handlePartyBranchDir('right'); }
+              else if (k === 'Enter' || k === ' ') { e.preventDefault(); choosePartyBranch(partyState.branchSel); }
+            }
+          } else if (k === 'Escape') {
+            e.preventDefault();
+            openBoardSelectScreen();
+          }
+        } else if (currentScreenId === 'screen-party-finale') {
+          if (k === 'Enter' || k === ' ') { e.preventDefault(); startTropicalIslandBoard(); }
+          else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); openBoardSelectScreen(); }
         } else if (currentScreenId === 'screen-mg-mode') {
           if (['ArrowLeft','a','ArrowRight','d','ArrowUp','w','ArrowDown','s'].includes(kl)) {
             e.preventDefault();
@@ -26279,6 +28148,8 @@
         'screen-cpu-difficulty': ['CPU LVL • A/B', true, true, false],
         'screen-character-select': ['CHAR • A/B', true, true, false],
         'screen-board-select': ['BOARD • A/B', true, true, false],
+        'screen-party-board': ['PARTY • A=ROLL / D-PAD', true, false, false],
+        'screen-party-finale': ['RESULTS • A', true, true, false],
         'screen-mg-mode': ['MODE • A/B', true, true, false],
         'screen-tourney-setup': ['COUNT • ◀ ▶ A', true, true, false],
         'screen-tourney-standings': ['NEXT • A', true, true, false],
@@ -26323,7 +28194,7 @@
         'screen-trace', 'screen-fire', 'screen-dizzy', 'screen-brawl'
       ]);
       const GB_MENU_SCREENS = new Set([
-        'screen-title', 'screen-player-setup', 'screen-cpu-difficulty', 'screen-character-select', 'screen-board-select', 'screen-mg-mode', 'screen-tourney-setup', 'screen-tourney-standings', 'screen-tourney-finale', 'screen-minigame-select'
+        'screen-title', 'screen-player-setup', 'screen-cpu-difficulty', 'screen-character-select', 'screen-board-select', 'screen-party-finale', 'screen-mg-mode', 'screen-tourney-setup', 'screen-tourney-standings', 'screen-tourney-finale', 'screen-minigame-select'
       ]);
 
       function updateGbLabels() {
@@ -26446,6 +28317,9 @@
         } else if (currentScreenId === 'screen-path' && !isRepeat) {
           if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) handlePathMove(0, dr < 0 ? -1 : 1, 0, false);
           else if (dc !== 0) handlePathMove(0, 0, dc < 0 ? -1 : 1, false);
+        } else if (currentScreenId === 'screen-party-board' && !isRepeat) {
+          if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) handlePartyBranchDir(dr < 0 ? 'up' : 'down');
+          else if (dc !== 0) handlePartyBranchDir(dc < 0 ? 'left' : 'right');
         }
       }
 
@@ -26701,6 +28575,12 @@
         else if (currentScreenId === 'screen-cups') handleCupsConfirm(0);
         else if (currentScreenId === 'screen-bow') handleBowDown(0, false);
         else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
+        else if (currentScreenId === 'screen-party-board' && partyState) {
+          const ap = getPartyActivePlayer();
+          if (partyState.phase === 'turnOrder') dismissPartyTurnOrder();
+          else if (partyState.phase === 'roll' && ap && ap.isHuman) triggerPartyRoll();
+          else if (partyState.phase === 'branch' && ap && ap.isHuman) choosePartyBranch(partyState.branchSel);
+        }
         else if (GB_LR_SCREENS.has(currentScreenId) || GB_4WAY_SCREENS.has(currentScreenId)) bindHoldAbKey('d');
       });
       const releaseGbA = () => {
