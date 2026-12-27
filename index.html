@@ -4317,6 +4317,13 @@
       height: 100%;
       touch-action: manipulation;
     }
+    .party-canvas-wrap.is-zoomed #partyBoardCanvas {
+      touch-action: none;
+      cursor: grab;
+    }
+    .party-canvas-wrap.is-zoomed.is-dragging #partyBoardCanvas {
+      cursor: grabbing;
+    }
     .party-side-hud {
       display: flex;
       flex-direction: column;
@@ -26874,6 +26881,28 @@
         return { x: n.x, y: n.y, groundY: n.y };
       }
 
+      function tracePartyBranch(opt, stepsLeft) {
+        const pathNodes = [];
+        let cur = opt.to;
+        let rem = Math.max(0, (stepsLeft || 1) - 1);
+        if (TI_NODES[cur]) pathNodes.push(TI_NODES[cur]);
+        let hitFork = false;
+        while (rem > 0) {
+          if (TI_BRANCHES[cur]) { hitFork = true; break; }
+          const nextList = TI_NODES[cur] && TI_NODES[cur].next;
+          if (!nextList || !nextList.length) break;
+          cur = nextList[0];
+          rem -= 1;
+          if (TI_NODES[cur]) pathNodes.push(TI_NODES[cur]);
+        }
+        return {
+          pathNodes,
+          destNode: TI_NODES[cur] || null,
+          hitFork,
+          stepsLeft: Math.max(0, stepsLeft || 0)
+        };
+      }
+
       function getPartyActivePlayer() {
         if (!partyState) return null;
         return partyState.players[partyState.turnOrder[partyState.turnIdx]] || null;
@@ -27019,6 +27048,7 @@
             btnsEl.querySelectorAll('[data-branch-idx]').forEach((btn) => {
               const idx = Number(btn.dataset.branchIdx);
               btn.addEventListener('mouseenter', () => {
+                partyBranchHover = -1;
                 partyState.branchSel = idx;
                 renderPartyDock();
               });
@@ -27068,6 +27098,7 @@
 
       function beginPartyTurn() {
         if (!partyState) return;
+        partyState.manualPan = false;
         partyState.phase = 'roll';
         partyState.phaseTimer = 0;
         partyState.diceShow = 1;
@@ -27107,6 +27138,7 @@
         partyState.lastRoll = total;
         partyState.diceShow = total;
         partyState.stepsLeft = total;
+        partyState.manualPan = false;
         partyState.phase = 'rolled';
         partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.14 : (count > 1 || bonus > 0 ? 0.9 : 0.58);
         playTone(587, 0.08, 'triangle', 0.07, 784);
@@ -27191,6 +27223,7 @@
         if (!p || !p.isHuman) return false;
         const br = TI_BRANCHES[p.node];
         if (!br) return false;
+        partyBranchHover = -1;
         const matchIdx = br.options.findIndex((o) => o.dirKeys.includes(dir));
         if (matchIdx !== -1) {
           partyState.branchSel = matchIdx;
@@ -27499,15 +27532,35 @@
         if (!partyState) return;
         partyState.clock += dt;
 
-        // Smooth camera zoom & pan tracking active player
+        // Smooth camera zoom & pan (free pan via drag / D-pad / arrows when zoomed in)
         const targetZoom = partyState.zoomed ? 2.2 : 1;
-        const camActive = getPartyActivePlayer();
-        const rawTarget = camActive ? getPartyPlayerPos(camActive) : { x: PARTY_W / 2, y: PARTY_H / 2 };
         const halfW = (PARTY_W / 2) / targetZoom;
         const halfH = (PARTY_H / 2) / targetZoom;
+        if (partyState.zoomed && !partyState.itemMenuOpen && !partyState.discardOpen && partyState.phase !== 'lucky' && partyState.phase !== 'turnOrder' && partyState.phase !== 'branch') {
+          let pdx = 0, pdy = 0;
+          if (heldKeys.has('ArrowLeft') || heldKeys.has('a')) pdx -= 1;
+          if (heldKeys.has('ArrowRight') || heldKeys.has('d')) pdx += 1;
+          if (heldKeys.has('ArrowUp') || heldKeys.has('w')) pdy -= 1;
+          if (heldKeys.has('ArrowDown') || heldKeys.has('s')) pdy += 1;
+          if (pdx !== 0 || pdy !== 0) {
+            if (!partyState.manualPan) {
+              partyState.manualPan = true;
+              partyState.panX = partyState.camX;
+              partyState.panY = partyState.camY;
+            }
+            const mag = Math.hypot(pdx, pdy) || 1;
+            const panSpeed = 380 / targetZoom;
+            partyState.panX = Math.max(halfW, Math.min(PARTY_W - halfW, partyState.panX + (pdx / mag) * panSpeed * dt));
+            partyState.panY = Math.max(halfH, Math.min(PARTY_H - halfH, partyState.panY + (pdy / mag) * panSpeed * dt));
+          }
+        }
+        const camActive = getPartyActivePlayer();
+        const rawTarget = (partyState.zoomed && partyState.manualPan)
+          ? { x: partyState.panX, y: partyState.panY }
+          : (camActive ? getPartyPlayerPos(camActive) : { x: PARTY_W / 2, y: PARTY_H / 2 });
         const targetX = Math.max(halfW, Math.min(PARTY_W - halfW, rawTarget.x));
         const targetY = Math.max(halfH, Math.min(PARTY_H - halfH, rawTarget.y));
-        const lerp = 1 - Math.exp(-8 * dt);
+        const lerp = 1 - Math.exp(-9 * dt);
         partyState.camZoom += (targetZoom - partyState.camZoom) * lerp;
         partyState.camX += (targetX - partyState.camX) * lerp;
         partyState.camY += (targetY - partyState.camY) * lerp;
@@ -27642,11 +27695,51 @@
         });
         ctx.globalAlpha = 1;
 
-        // Interactive pulsing branch arrows when at a fork
+        // Interactive pulsing branch arrows + hovered destination preview when at a fork
         const active = getPartyActivePlayer();
+        let branchPreviewToDraw = null;
         if (partyState.phase === 'branch' && active) {
           const br = TI_BRANCHES[active.node];
           if (br) {
+            const pIdx = active.isHuman
+              ? (partyBranchHover !== -1 ? partyBranchHover : partyState.branchSel)
+              : -1;
+            if (pIdx >= 0 && br.options[pIdx]) {
+              const pOpt = br.options[pIdx];
+              const trace = tracePartyBranch(pOpt, partyState.stepsLeft);
+              branchPreviewToDraw = { opt: pOpt, trace };
+              // Dashed route preview line
+              ctx.save();
+              ctx.strokeStyle = 'rgba(253, 224, 71, 0.88)';
+              ctx.lineWidth = 4.5;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.setLineDash([8, 7]);
+              ctx.lineDashOffset = -t * 28;
+              ctx.beginPath();
+              ctx.moveTo(br.anchor.x, br.anchor.y);
+              let prevId = active.node;
+              trace.pathNodes.forEach((nd) => {
+                if (prevId === 61 && nd.id === 15) {
+                  ctx.lineTo(TI_TOP_BRIDGE_EXIT.x, TI_TOP_BRIDGE_EXIT.y);
+                }
+                ctx.lineTo(nd.x, nd.y);
+                prevId = nd.id;
+              });
+              ctx.stroke();
+              ctx.setLineDash([]);
+              // Pulsing ring around destination space
+              if (trace.destNode) {
+                const dn = trace.destNode;
+                const ringCol = dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' ? '#4ade80' : '#fde047');
+                const rr = 19 + Math.sin(t * 7) * 2.5;
+                ctx.strokeStyle = ringCol;
+                ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.arc(dn.x, dn.y, rr, 0, Math.PI * 2); ctx.stroke();
+              }
+              ctx.restore();
+            }
+
             br.options.forEach((opt, idx) => {
               const isSel = idx === partyState.branchSel;
               const isHover = idx === partyBranchHover;
@@ -27828,22 +27921,61 @@
           ctx.restore();
         });
 
+        // Branch hover destination callout pill right next to the arrow
+        if (branchPreviewToDraw && branchPreviewToDraw.trace && branchPreviewToDraw.trace.destNode) {
+          const { opt, trace } = branchPreviewToDraw;
+          const dn = trace.destNode;
+          const typeLbl = dn.type === 'red' ? 'Red' : (dn.type === 'lucky' ? '🍀 Lucky' : 'Blue');
+          const line1 = `${trace.stepsLeft} ${trace.stepsLeft === 1 ? 'space' : 'spaces'} left`;
+          const line2 = trace.hitFork ? `To #${dn.id} → Fork` : `Lands on #${dn.id} (${typeLbl})`;
+          ctx.save();
+          ctx.font = '900 12px system-ui, sans-serif';
+          const w1 = ctx.measureText(line1).width;
+          ctx.font = '800 11.5px system-ui, sans-serif';
+          const w2 = ctx.measureText(line2).width;
+          const pw = Math.max(w1, w2) + 22;
+          const ph = 42;
+          let offX = 32, offY = -ph / 2;
+          if (opt.dirKeys.includes('up')) { offX = -pw / 2; offY = -ph - 28; }
+          else if (opt.dirKeys.includes('down')) { offX = -pw / 2; offY = 28; }
+          else if (opt.dirKeys.includes('left')) { offX = -pw - 30; offY = -ph / 2; }
+          else if (opt.dirKeys.includes('right')) { offX = 30; offY = -ph / 2; }
+          const px = Math.max(8, Math.min(PARTY_W - pw - 8, opt.arrowPos.x + offX));
+          const py = Math.max(8, Math.min(PARTY_H - ph - 8, opt.arrowPos.y + offY));
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+          ctx.strokeStyle = dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' ? '#4ade80' : '#fde047');
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill(); ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fde047';
+          ctx.font = '900 12px system-ui, sans-serif';
+          ctx.fillText(line1, px + pw / 2, py + 13);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 11.5px system-ui, sans-serif';
+          ctx.fillText(line2, px + pw / 2, py + 29);
+          ctx.restore();
+        }
+
         ctx.restore();
 
         // Screen-space zoom level pill when zoomed in
         if (z > 1.05) {
+          const isGb = document.body.classList.contains('gb-mode');
+          const txt = isGb ? `🔍 ${z.toFixed(1)}× • Pan` : `🔍 ${z.toFixed(1)}× • Drag / D-Pad`;
           ctx.save();
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          ctx.font = '900 12px system-ui, sans-serif';
+          const pillW = Math.max(96, ctx.measureText(txt).width + 24);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
           ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.roundRect(14, 14, 92, 28, 14);
+          ctx.roundRect(14, 14, pillW, 28, 14);
           ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fef08a';
-          ctx.font = '900 12px system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(`🔍 ${z.toFixed(1)}×`, 60, 28.5);
+          ctx.fillText(txt, 14 + pillW / 2, 28.5);
           ctx.restore();
         }
       }
@@ -27888,6 +28020,9 @@
           branchSel: 0,
           clock: 0,
           zoomed: false,
+          manualPan: false,
+          panX: PARTY_W / 2,
+          panY: PARTY_H / 2,
           camZoom: 1,
           camX: PARTY_W / 2,
           camY: PARTY_H / 2,
@@ -27943,6 +28078,8 @@
           const isZ = !!(partyState && partyState.zoomed);
           zb.classList.toggle('is-active', isZ);
           zb.textContent = isZ ? '🔎 Zoom Out' : '🔍 Zoom In';
+          const wrap = $('partyBoardCanvas') && $('partyBoardCanvas').parentElement;
+          if (wrap && wrap.classList) wrap.classList.toggle('is-zoomed', isZ);
         }
         if (ib) {
           ib.disabled = !ready;
@@ -27954,6 +28091,11 @@
       function togglePartyZoom() {
         if (!partyState || partyState.phase === 'turnOrder') return;
         partyState.zoomed = !partyState.zoomed;
+        partyState.manualPan = false;
+        const ap = getPartyActivePlayer();
+        const pos = ap ? getPartyPlayerPos(ap) : { x: PARTY_W / 2, y: PARTY_H / 2 };
+        partyState.panX = pos.x;
+        partyState.panY = pos.y;
         playMoveSound();
         updatePartyToolBtns();
       }
@@ -28170,7 +28312,50 @@
             y: cy + (sy - PARTY_H / 2) / z
           };
         };
+        let partyDrag = { active: false, pointerId: null, startX: 0, startY: 0, lastX: 0, lastY: 0, moved: false };
+        let lastPartyDragMoved = false;
+        const setWrapDragging = (on) => {
+          const wrap = partyCanvasEl.parentElement;
+          if (wrap && wrap.classList) wrap.classList.toggle('is-dragging', on);
+        };
+        partyCanvasEl.addEventListener('pointerdown', (ev) => {
+          lastPartyDragMoved = false;
+          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
+          partyDrag = { active: true, pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, lastX: ev.clientX, lastY: ev.clientY, moved: false };
+          if (partyCanvasEl.setPointerCapture) {
+            try { partyCanvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
+          }
+          setWrapDragging(true);
+        });
         partyCanvasEl.addEventListener('pointermove', (ev) => {
+          if (partyDrag.active && partyDrag.pointerId === ev.pointerId && partyState && partyState.zoomed) {
+            const dx = ev.clientX - partyDrag.lastX;
+            const dy = ev.clientY - partyDrag.lastY;
+            partyDrag.lastX = ev.clientX;
+            partyDrag.lastY = ev.clientY;
+            if (!partyDrag.moved && Math.hypot(ev.clientX - partyDrag.startX, ev.clientY - partyDrag.startY) > 5) {
+              partyDrag.moved = true;
+            }
+            if (partyDrag.moved) {
+              ev.preventDefault();
+              const rect = partyCanvasEl.getBoundingClientRect();
+              const z = partyState.camZoom || 2.2;
+              const halfW = (PARTY_W / 2) / z;
+              const halfH = (PARTY_H / 2) / z;
+              if (!partyState.manualPan) {
+                partyState.manualPan = true;
+                partyState.panX = partyState.camX;
+                partyState.panY = partyState.camY;
+              }
+              const wx = (dx * (PARTY_W / (rect.width || PARTY_W))) / z;
+              const wy = (dy * (PARTY_H / (rect.height || PARTY_H))) / z;
+              partyState.panX = Math.max(halfW, Math.min(PARTY_W - halfW, partyState.panX - wx));
+              partyState.panY = Math.max(halfH, Math.min(PARTY_H - halfH, partyState.panY - wy));
+              partyState.camX = partyState.panX;
+              partyState.camY = partyState.panY;
+              return;
+            }
+          }
           if (!partyState || partyState.itemMenuOpen || partyState.phase !== 'branch') { partyBranchHover = -1; return; }
           const active = getPartyActivePlayer();
           const br = active && TI_BRANCHES[active.node];
@@ -28182,9 +28367,19 @@
           });
           partyBranchHover = hit;
           if (hit !== -1) partyState.branchSel = hit;
-          partyCanvasEl.style.cursor = hit !== -1 ? 'pointer' : 'default';
+          partyCanvasEl.style.cursor = hit !== -1 ? 'pointer' : (partyState.zoomed ? 'grab' : 'default');
         });
+        const endPartyDrag = (ev) => {
+          if (!partyDrag.active || (ev && ev.pointerId !== undefined && partyDrag.pointerId !== ev.pointerId)) return;
+          lastPartyDragMoved = partyDrag.moved;
+          partyDrag.active = false;
+          partyDrag.pointerId = null;
+          setWrapDragging(false);
+        };
+        partyCanvasEl.addEventListener('pointerup', endPartyDrag);
+        partyCanvasEl.addEventListener('pointercancel', endPartyDrag);
         partyCanvasEl.addEventListener('click', (ev) => {
+          if (lastPartyDragMoved) { lastPartyDragMoved = false; return; }
           if (!partyState || partyState.itemMenuOpen || partyState.discardOpen) return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
@@ -29241,6 +29436,8 @@
               else if (k === 'ArrowRight' || kl === 'd') { e.preventDefault(); handlePartyBranchDir('right'); }
               else if (k === 'Enter' || k === ' ') { e.preventDefault(); choosePartyBranch(partyState.branchSel); }
             }
+          } else if (partyState.zoomed && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)) {
+            e.preventDefault();
           } else if (k === 'Escape') {
             e.preventDefault();
             openBoardSelectScreen();
