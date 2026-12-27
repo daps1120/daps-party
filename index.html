@@ -26340,6 +26340,7 @@
       ];
       const TI_LUCKY_SPACES = new Set([4, 5, 15, 19, 20, 28, 35, 39, 49, 57]);
       const TI_RED_SPACES = new Set([7, 18, 22, 32, 41, 47]);
+      const TI_EVENT_SPACES = new Set([1, 8, 37]);
       const PARTY_LUCKY_OPTIONS = [
         { id: 'item_plus5',  kind: 'item',  itemId: 'plus5',      icon: '👟', label: 'Shoes',    color: '#0284c7', text: 'Sprint Shoes item!' },
         { id: 'coins_5',     kind: 'coins', amount: 5,            icon: '🪙', label: '+5',       color: '#16a34a', text: '+5 Coins!' },
@@ -26501,7 +26502,7 @@
         const isStarSpot = TI_STAR_SPOTS.has(i);
         const type = i === 0
           ? 'start'
-          : (isToll ? 'toll' : (isStarSpot ? 'star' : (TI_LUCKY_SPACES.has(i) ? 'lucky' : (TI_RED_SPACES.has(i) ? 'red' : 'blue'))));
+          : (isToll ? 'toll' : (isStarSpot ? 'star' : (TI_EVENT_SPACES.has(i) ? 'event' : (TI_LUCKY_SPACES.has(i) ? 'lucky' : (TI_RED_SPACES.has(i) ? 'red' : 'blue')))));
         return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll, isStarSpot, type, next };
       });
 
@@ -27115,6 +27116,10 @@
             bg.addColorStop(0, '#fca5a5');
             bg.addColorStop(0.45, '#dc2626');
             bg.addColorStop(1, '#7f1d1d');
+          } else if (n.type === 'event') {
+            bg.addColorStop(0, '#86efac');
+            bg.addColorStop(0.45, '#16a34a');
+            bg.addColorStop(1, '#14532d');
           } else {
             bg.addColorStop(0, '#93c5fd');
             bg.addColorStop(0.45, '#2563eb');
@@ -27139,6 +27144,24 @@
             ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
             ctx.lineWidth = 2.4;
             ctx.lineJoin = 'round';
+            ctx.strokeText(label, n.x, n.y + 12.5);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText(label, n.x, n.y + 12.5);
+          } else if (n.type === 'event') {
+            // Classic Event Space exclamation mark (!) icon
+            ctx.font = '900 18px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = 'rgba(5, 46, 22, 0.9)';
+            ctx.lineWidth = 3.2;
+            ctx.lineJoin = 'round';
+            ctx.strokeText('!', n.x, n.y - 1);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('!', n.x, n.y - 1);
+            // Tiny space number badge on lower rim so both ! & ID stay clear
+            ctx.font = '900 7.5px system-ui, sans-serif';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.lineWidth = 2.4;
             ctx.strokeText(label, n.x, n.y + 12.5);
             ctx.fillStyle = '#fef08a';
             ctx.fillText(label, n.x, n.y + 12.5);
@@ -27977,6 +28000,40 @@
         setTimeout(() => playTone(880, 0.14, 'triangle', 0.06, 1175), 80);
       }
 
+      function triggerBoardEvent(p) {
+        if (!partyState) return;
+        partyState.phase = 'landed';
+        partyState.phaseTimer = getPartySpeed().landPause * 1.15;
+        const pos = getPartyPlayerPos(p);
+        if (partyState.board === 'tropical-island') {
+          const oldSpot = partyState.starSpot === 42 ? 42 : 24;
+          const newSpot = oldSpot === 24 ? 42 : 24;
+          partyState.starSpot = newSpot;
+          const oldPos = TI_NODES[oldSpot];
+          const newPos = TI_NODES[newSpot];
+          if (oldPos) spawnPartyPuff(oldPos.x, oldPos.y - 8, '#fde047');
+          if (newPos) {
+            spawnPartyPuff(newPos.x, newPos.y - 8, '#4ade80');
+            spawnPartyFloat(newPos.x, newPos.y - 42, '⭐ HERE!', '#fef08a');
+          }
+          spawnPartyPuff(pos.x, pos.y, '#86efac');
+          spawnPartyFloat(pos.x, pos.y - 34, '! STAR MOVED!', '#4ade80');
+          partyState.landMsg = 'landed on an <strong>Event Space!</strong> The Star swapped sides!';
+          partyState.landPill = '! ⭐ Swapped';
+          partyState.landColor = '#16a34a';
+          playTone(523, 0.08, 'triangle', 0.06, 784);
+          setTimeout(() => playTone(784, 0.08, 'triangle', 0.06, 659), 75);
+          setTimeout(() => playTone(988, 0.14, 'triangle', 0.065, 1319), 150);
+          renderPartyHud(p.id, '⭐ SWAPPED', false);
+        } else {
+          partyState.landMsg = 'landed on an <strong>Event Space!</strong>';
+          partyState.landPill = '! Event';
+          partyState.landColor = '#16a34a';
+          renderPartyHud();
+        }
+        renderPartyDock();
+      }
+
       function landOnPartySpace(p) {
         const node = TI_NODES[p.node];
         if (!node || node.isStart) {
@@ -27987,6 +28044,10 @@
           partyState.landColor = '#16a34a';
           renderPartyHud();
           renderPartyDock();
+          return;
+        }
+        if (node.type === 'event') {
+          triggerBoardEvent(p);
           return;
         }
         if (node.type === 'lucky') {
@@ -28479,7 +28540,7 @@
               // Pulsing ring around destination space
               if (trace.destNode) {
                 const dn = trace.destNode;
-                const ringCol = dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' ? '#4ade80' : '#fde047');
+                const ringCol = dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' || dn.type === 'event' ? '#4ade80' : '#fde047');
                 const rr = 19 + Math.sin(t * 7) * 2.5;
                 ctx.strokeStyle = ringCol;
                 ctx.lineWidth = 4;
@@ -28676,7 +28737,7 @@
         if (branchPreviewToDraw && branchPreviewToDraw.trace && branchPreviewToDraw.trace.destNode) {
           const { opt, trace } = branchPreviewToDraw;
           const dn = trace.destNode;
-          const typeLbl = dn.type === 'red' ? 'Red Space' : (dn.type === 'lucky' ? 'Lucky Space' : 'Blue Space');
+          const typeLbl = dn.type === 'red' ? 'Red Space' : (dn.type === 'lucky' ? 'Lucky Space' : (dn.type === 'event' ? 'Event Space' : 'Blue Space'));
           const line1 = `${trace.stepsLeft} ${trace.stepsLeft === 1 ? 'space' : 'spaces'} left`;
           const line2 = trace.hitFork ? 'Fork Ahead' : typeLbl;
           const tCost = opt.tollGate ? getTollCost(opt.tollGate) : 0;
@@ -28699,7 +28760,7 @@
           const px = Math.max(8, Math.min(PARTY_W - pw - 8, opt.arrowPos.x + offX));
           const py = Math.max(8, Math.min(PARTY_H - ph - 8, opt.arrowPos.y + offY));
           ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-          ctx.strokeStyle = tLocked ? '#f87171' : (dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' ? '#4ade80' : '#fde047'));
+          ctx.strokeStyle = tLocked ? '#f87171' : (dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' || dn.type === 'event' ? '#4ade80' : '#fde047'));
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill(); ctx.stroke();
           ctx.textAlign = 'center';
