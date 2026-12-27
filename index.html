@@ -4755,9 +4755,11 @@
     .items-guide-card {
       width: 100%;
       max-width: 520px;
-      max-height: 86dvh;
-      overflow-y: auto;
-      padding: 20px 18px 16px;
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 18px 16px 14px;
       border-radius: 18px;
       background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);
       border: 3px solid #fde047;
@@ -4765,12 +4767,38 @@
       text-align: center;
     }
     .items-guide-grid {
+      flex: 1 1 auto;
+      min-height: 0;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin: 12px 0 14px;
+      margin: 10px 0 10px;
+      padding-right: 4px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(253, 224, 71, 0.65) rgba(15, 23, 42, 0.5);
       text-align: left;
     }
+    .items-guide-grid::-webkit-scrollbar { width: 6px; }
+    .items-guide-grid::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 999px;
+    }
+    .items-guide-grid::-webkit-scrollbar-thumb {
+      background: rgba(253, 224, 71, 0.68);
+      border-radius: 999px;
+    }
+    .items-guide-scroll-hint {
+      font-size: 10px;
+      font-weight: 800;
+      color: #93c5fd;
+      margin: 0 0 8px;
+      letter-spacing: 0.03em;
+    }
+    .items-guide-scroll-hint.hidden { display: none; }
     .items-guide-entry {
       display: flex;
       flex-direction: column;
@@ -4799,6 +4827,23 @@
       font-size: 11.5px;
       color: #cbd5e1;
       line-height: 1.35;
+    }
+    body.gb-mode .items-guide-backdrop {
+      bottom: var(--gb-deck-h);
+      padding: 8px 10px;
+    }
+    body.gb-mode .items-guide-card {
+      max-height: calc(100dvh - var(--gb-deck-h) - 20px);
+      padding: 12px 12px 10px;
+      border-radius: 14px;
+    }
+    body.gb-mode .items-guide-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 6px 0 8px;
+    }
+    body.gb-mode .items-guide-entry {
+      padding: 9px 10px;
     }
     @media (max-width: 520px) {
       .items-guide-grid { grid-template-columns: 1fr; }
@@ -5784,6 +5829,7 @@
           <h3 class="screen-title font-arcade" style="font-size:17px;">🎒 Party Items</h3>
           <p class="screen-sub" style="margin-bottom:4px;">Hold up to 3 items • Use 1 item per turn before rolling!</p>
           <div id="itemsGuideGrid" class="items-guide-grid"></div>
+          <p id="itemsGuideScrollHint" class="items-guide-scroll-hint hidden">▲ ▼ D-Pad or swipe to scroll</p>
           <button id="itemsGuideCloseBtn" class="btn-secondary font-arcade" type="button">Close</button>
         </div>
       </div>
@@ -26160,10 +26206,29 @@
           </div>
         `).join('');
       }
+      function syncItemsGuideScrollHint() {
+        const grid = $('itemsGuideGrid');
+        const hint = $('itemsGuideScrollHint');
+        if (!grid || !hint) return;
+        const canScroll = grid.scrollHeight > grid.clientHeight + 2;
+        hint.classList.toggle('hidden', !canScroll);
+      }
+      function scrollItemsGuide(deltaY) {
+        const grid = $('itemsGuideGrid');
+        if (!grid) return;
+        const maxTop = Math.max(0, grid.scrollHeight - grid.clientHeight);
+        grid.scrollTop = Math.max(0, Math.min(maxTop, grid.scrollTop + deltaY));
+      }
       function openItemsGuide() {
         renderItemsGuide();
         const ov = $('itemsGuideOverlay');
         if (ov) ov.classList.remove('hidden');
+        const grid = $('itemsGuideGrid');
+        if (grid) grid.scrollTop = 0;
+        syncItemsGuideScrollHint();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(syncItemsGuideScrollHint);
+        }
         playSelectSound();
       }
       function closeItemsGuide() {
@@ -29322,7 +29387,19 @@
         if (currentScreenId === 'screen-title') {
           const igOv = $('itemsGuideOverlay');
           if (igOv && !igOv.classList.contains('hidden')) {
-            if (k === 'Escape' || k === 'Backspace' || k === 'Enter' || k === ' ') {
+            if (k === 'ArrowDown' || kl === 's') {
+              e.preventDefault();
+              scrollItemsGuide(72);
+            } else if (k === 'ArrowUp' || kl === 'w') {
+              e.preventDefault();
+              scrollItemsGuide(-72);
+            } else if (k === 'PageDown') {
+              e.preventDefault();
+              scrollItemsGuide(180);
+            } else if (k === 'PageUp') {
+              e.preventDefault();
+              scrollItemsGuide(-180);
+            } else if (k === 'Escape' || k === 'Backspace' || k === 'Enter' || k === ' ') {
               e.preventDefault();
               closeItemsGuide();
             }
@@ -29711,6 +29788,13 @@
 
       function fireGbStep(dr, dc, isRepeat = false) {
         if (isCountingDown) return;
+        if (currentScreenId === 'screen-title') {
+          const igOv = $('itemsGuideOverlay');
+          if (igOv && !igOv.classList.contains('hidden')) {
+            if (dr !== 0) scrollItemsGuide(dr > 0 ? 72 : -72);
+            return;
+          }
+        }
         if (currentScreenId === 'screen-party-turns') {
           const delta = isRepeat ? 5 : 1;
           if (Math.abs(dc) >= Math.abs(dr) && dc !== 0) stepPartyTurns(dc < 0 ? -delta : delta);
