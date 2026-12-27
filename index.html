@@ -30275,6 +30275,21 @@
       });
       window.addEventListener('blur', resetGbInputs);
 
+      // iOS Safari ignores user-scalable=no and pointerdown preventDefault for double-tap zoom;
+      // non-passive touch listeners on the controller deck kill double-tap zoom & magnifier loupe
+      // without breaking pointerdown/pointerup controls or native clicks/scrolling elsewhere.
+      const gbDeckEl = $('gbController');
+      if (gbDeckEl) {
+        ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach((ev) => {
+          gbDeckEl.addEventListener(ev, (e) => {
+            e.preventDefault();
+          }, { passive: false });
+        });
+        gbDeckEl.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+        });
+      }
+
       // Prevent mobile long-press copy/select menus, drag ghosts, and accidental pinch-zoom
       document.addEventListener('selectstart', (e) => {
         e.preventDefault();
