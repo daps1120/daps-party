@@ -2087,6 +2087,7 @@
       border: 1.5px solid rgba(148, 163, 184, 0.25);
     }
     .result-left { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 13px; }
+    .result-rank { min-width: 30px; text-align: center; font-weight: 900; font-size: 12px; letter-spacing: 0.02em; color: #e2e8f0; }
     .result-points { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 900; color: #4ade80; }
 
     /* Balloon Pump (Memorize Max Size & Inflate) */
@@ -3981,7 +3982,7 @@
       font-weight: 700;
     }
     .tourney-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .tourney-rank-badge { min-width: 30px; text-align: center; font-size: 16px; }
+    .tourney-rank-badge { min-width: 34px; text-align: center; font-size: 13px; font-weight: 900; letter-spacing: 0.02em; }
     .tourney-delta {
       font-size: 11.5px;
       padding: 2px 7px;
@@ -6919,11 +6920,11 @@
 
       function finishMinigameResults(ranked, resultsEl, retryFn, scoreLabelFn, rankLabelFn = null) {
         playWinSound();
-        const medals = ['🥇', '🥈', '🥉', '4th'];
+        const medals = ['1st', '2nd', '3rd', '4th'];
         const bestScore = ranked[0].score;
         const topWinners = ranked.filter((p) => p.score === bestScore);
         const heading = topWinners.length === 1
-          ? `${medals[0]} ${getCharacterById(selectedCharacters[topWinners[0].id]).name} Wins!`
+          ? `🏆 ${getCharacterById(selectedCharacters[topWinners[0].id]).name} Wins!`
           : `🏆 Tie for 1st!`;
         resultsEl.classList.remove('hidden', 'minimized');
         let prevRankIdx = 0;
@@ -6937,7 +6938,7 @@
             ? rankLabelFn(p, i, bestScore, medals, rankIdx)
             : medals[Math.min(rankIdx, 3)];
           const scoreTxt = scoreLabelFn ? scoreLabelFn(p) : `${p.score} pts`;
-          return `<div class="result-row"><div class="result-left"><span>${rankLabel}</span><span>${c.emoji}</span><span>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</span></div><span class="result-points">${scoreTxt}</span></div>`;
+          return `<div class="result-row"><div class="result-left"><span class="result-rank">${rankLabel}</span><span>${c.emoji}</span><span>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</span></div><span class="result-points">${scoreTxt}</span></div>`;
         }).join('');
 
         // Tournament Mode: record 1-2-2-4 points (+4/+3/+2/+1) & 1st-place wins once per game
@@ -16368,7 +16369,7 @@
               if (clockState.isTrial) {
                 badgeEl.textContent = `${sign}${diff.toFixed(2)}s from ${cfg.goal.toFixed(1)}s`;
               } else {
-                const medals = ['🥇', '🥈', '🥉', '4th'];
+                const medals = ['1st', '2nd', '3rd', '4th'];
                 badgeEl.textContent = `${medals[Math.min(3, p.lastRoundRank)]} ${sign}${diff.toFixed(2)}s • +${p.lastRoundPts} pts`;
               }
             }
@@ -17727,7 +17728,7 @@
         });
 
         // Racers
-        const medals = ['🥇', '🥈', '🥉', '4th'];
+        const medals = ['1st', '2nd', '3rd', '4th'];
         st.players.forEach((p, i) => {
           const ly = trackTop + i * laneH;
           const cy = ly + laneH * 0.5;
@@ -17822,7 +17823,7 @@
         const bug = getBugDef(st.bugId);
         const pct = Math.min(100, Math.round(p.progress * 100));
         const headBadge = p.finished
-          ? (st.isTrial ? '🏁 LOOP' : (['🥇 1st', '🥈 2nd', '🥉 3rd', '4th'][p.finishPlace - 1] || 'FIN'))
+          ? (st.isTrial ? '🏁 LOOP' : (['1st', '2nd', '3rd', '4th'][p.finishPlace - 1] || 'FIN'))
           : `${pct}%`;
 
         let bodyHtml = '';
@@ -17908,7 +17909,7 @@
           const c = getCharacterById(selectedCharacters[p.id]);
           const stat = st.isTrial
             ? `Trial: ${Math.round(p.progress * 100)}%`
-            : (p.finished ? `${['🥇', '🥈', '🥉', '4th'][p.finishPlace - 1] || '🏁'} ${p.finishTime.toFixed(2)}s` : `${Math.round(p.progress * 100)}%`);
+            : (p.finished ? `${['1st', '2nd', '3rd', '4th'][p.finishPlace - 1] || 'FIN'} ${p.finishTime.toFixed(2)}s` : `${Math.round(p.progress * 100)}%`);
           return `<div class="hud-player"><div class="hud-avatar token-p${p.id + 1}">${c.svg}</div><div class="hud-info"><div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU)'}</div><div class="hud-stats"><span>${stat}</span></div></div></div>`;
         }).join('');
       }
@@ -18089,7 +18090,7 @@
           } else {
             st.finishOrder.push(pid);
             p.finishPlace = st.finishOrder.length;
-            bugFloatText(p, ['🥇 1ST!', '🥈 2ND!', '🥉 3RD!'][p.finishPlace - 1] || 'FIN!', '#fde047', 0.9);
+            bugFloatText(p, ['1ST!', '2ND!', '3RD!'][p.finishPlace - 1] || 'FIN!', '#fde047', 0.9);
             spawnBugPuffs(st, pid, 1, '#fde047', 14);
             playCoinSound();
             renderBugHud();
@@ -24208,7 +24209,7 @@
         $('tourneyNextPill').textContent = nextMeta
           ? `Next Up: ${nextMeta.icon} ${nextMeta.title}`
           : 'Final Game Complete!';
-        const medals = ['🥇', '🥈', '🥉', '4th'];
+        const medals = ['1st', '2nd', '3rd', '4th'];
         const ranked = getRankedTourneyStandings();
         $('tourneyStandingsList').innerHTML = ranked.map((p) => {
           const c = getCharacterById(selectedCharacters[p.id]);
@@ -24240,13 +24241,13 @@
         $('tourneyFinaleSub').textContent = `${tourneyState ? tourneyState.total : 0} minigames complete — revealed from last place to first!`;
 
         // Keep 1st place at the top, but reveal rows from bottom to top (4th -> 3rd -> 2nd -> 1st)!
-        const medals = ['🥇', '🥈', '🥉', '4th'];
+        const medals = ['1st', '2nd', '3rd', '4th'];
         $('tourneyFinaleList').innerHTML = ranked.map((p, idx) => {
           const c = getCharacterById(selectedCharacters[p.id]);
           const isChamp = p.rankIdx === 0;
           const role = p.isHuman ? '' : '(CPU) ';
           const delaySec = ((ranked.length - 1 - idx) * 0.52).toFixed(2);
-          const badge = isChamp ? `<span class="finale-crown">👑</span>` : medals[Math.min(p.rankIdx, 3)];
+          const badge = isChamp ? `<span class="finale-crown">1st</span>` : medals[Math.min(p.rankIdx, 3)];
           return `<div class="tourney-row finale-row ${isChamp ? 'is-champ' : ''}" style="animation-delay:${delaySec}s;">
             <div class="tourney-row-left">
               <span class="tourney-rank-badge">${badge}</span>
