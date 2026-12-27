@@ -7282,7 +7282,7 @@
 
   <div id="gbController" class="gb-controller" aria-label="Game Boy Touchscreen Controls">
     <div class="gb-top-strip">
-      <span class="gb-power"><span class="gb-led"></span>POWER</span>
+      <span class="gb-power"><span class="gb-led"></span></span>
       <span id="gbHintPill" class="gb-hint-pill">MENU</span>
     </div>
     <div class="gb-deck-main">
@@ -7305,7 +7305,7 @@
           <span class="gb-joy-arrow right" id="gbArrRight"></span>
           <div id="gbJoyKnob" class="gb-joy-knob"></div>
         </div>
-        <span id="gbDirLabel" class="gb-sub-label">D-Pad</span>
+        <span id="gbDirLabel" class="gb-sub-label hidden"></span>
       </div>
 
       <div class="gb-mid-btns">
@@ -29781,7 +29781,10 @@
           const useJoy = GB_4WAY_SCREENS.has(currentScreenId);
           const wasJoy = gbDeck.classList.contains('is-joy-mode');
           gbDeck.classList.toggle('is-joy-mode', useJoy);
-          if (gbDirLabel) gbDirLabel.textContent = useJoy ? 'Analog Stick' : 'D-Pad';
+          if (gbDirLabel) {
+            gbDirLabel.textContent = useJoy ? 'Analog Stick' : '';
+            gbDirLabel.classList.toggle('hidden', !useJoy);
+          }
           if (useJoy !== wasJoy) resetGbInputs();
         }
       }
