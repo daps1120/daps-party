@@ -4764,6 +4764,43 @@
       animation: luckyBoomPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .lucky-result-pop.hidden { display: none; }
+    .toll-meta-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 6px 0 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .toll-meta-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .toll-meta-pill strong { color: #fde047; }
+    .toll-next-hint {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fca5a5;
+      margin: 2px 0 12px;
+    }
+    .toll-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    body.gb-mode .toll-meta-row { font-size: 9.5px; gap: 6px; margin: 4px 0 4px; }
+    body.gb-mode .toll-next-hint { font-size: 9.5px; margin: 2px 0 8px; }
+    .party-branch-btn.is-locked {
+      opacity: 0.55;
+      border-color: rgba(248, 113, 113, 0.65);
+      background: rgba(127, 29, 29, 0.45);
+      cursor: not-allowed;
+    }
     .lucky-pop-icon {
       font-size: 46px;
       line-height: 1;
@@ -6101,6 +6138,30 @@
                 </div>
                 <div id="partyLuckyResult" class="lucky-result-box is-hidden-res">Spinning…</div>
                 <button id="partyLuckyDoneBtn" class="btn-primary font-arcade hidden" type="button">Continue →</button>
+              </div>
+            </div>
+            <div id="partyTollOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Bridge Toll">
+              <div class="party-turnorder-card" style="max-width:390px;">
+                <h3 class="screen-title font-arcade" style="font-size:16px;">🚧 Bridge Toll</h3>
+                <div id="partyTollOwner" class="party-item-owner"></div>
+                <div class="toll-meta-row">
+                  <span class="toll-meta-pill">Min: <strong id="partyTollMin">1</strong> 🪙</span>
+                  <span class="toll-meta-pill">You have: <strong id="partyTollCoins">10</strong> 🪙</span>
+                  <span class="toll-meta-pill">Left: <strong id="partyTollAfter">9</strong> 🪙</span>
+                </div>
+                <div class="tourney-stepper" style="margin:6px auto 4px;">
+                  <button id="partyTollDecBtn" class="tourney-arrow-btn" type="button" aria-label="Decrease toll">◀</button>
+                  <div class="tourney-count-box">
+                    <div id="partyTollAmt" class="tourney-count-num font-arcade">1</div>
+                    <div class="tourney-count-lbl">Coins</div>
+                  </div>
+                  <button id="partyTollIncBtn" class="tourney-arrow-btn" type="button" aria-label="Increase toll">▶</button>
+                </div>
+                <p id="partyTollNextHint" class="toll-next-hint">Next player must pay 2+ 🪙</p>
+                <div class="toll-actions">
+                  <button id="partyTollCancelBtn" class="btn-secondary font-arcade" type="button">Cancel</button>
+                  <button id="partyTollPayBtn" class="btn-primary font-arcade" type="button">Pay 1 🪙 &amp; Cross</button>
+                </div>
               </div>
             </div>
           </div>
@@ -7837,6 +7898,7 @@
         if (screenId !== 'screen-party-board' && typeof stopPartyBoardLoop === 'function') stopPartyBoardLoop();
         if (screenId !== 'screen-party-finale' && typeof stopPartyConfetti === 'function') stopPartyConfetti();
         if (screenId !== 'screen-party-turns' && typeof stopPartyTurnHold === 'function') stopPartyTurnHold();
+        if (screenId !== 'screen-party-board' && typeof stopPartyTollHold === 'function') stopPartyTollHold();
         if (typeof updateGbLabels === 'function') updateGbLabels();
       }
       function goToTitle() { playBackSound(); showScreen('screen-title'); }
@@ -26396,23 +26458,25 @@
         [53.2, 17.5]  // 61 Top bridge -> 15
       ];
 
+      const TI_TOLL_GATES = new Set([31, 61]);
       const TI_NODES = TI_RAW_NODES.map(([px, py], i) => {
         let next = [];
         if (i >= 0 && i <= 6) next = [i + 1];
-        else if (i === 7) next = [8, 31];
+        else if (i === 7) next = [8, 32];
         else if (i >= 8 && i <= 29) next = [i + 1];
         else if (i === 30) next = [1];
         else if (i === 31) next = [32];
         else if (i >= 32 && i <= 53) next = [i + 1];
-        else if (i === 54) next = [61, 55];
+        else if (i === 54) next = [15, 55];
         else if (i >= 55 && i <= 59) next = [i + 1];
         else if (i === 60) next = [32];
         else if (i === 61) next = [15];
         const pos = pt(px, py);
+        const isToll = TI_TOLL_GATES.has(i);
         const type = i === 0
           ? 'start'
-          : (TI_LUCKY_SPACES.has(i) ? 'lucky' : (TI_RED_SPACES.has(i) ? 'red' : 'blue'));
-        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, type, next };
+          : (isToll ? 'toll' : (TI_LUCKY_SPACES.has(i) ? 'lucky' : (TI_RED_SPACES.has(i) ? 'red' : 'blue')));
+        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll, type, next };
       });
 
       const TI_BRANCHES = {
@@ -26420,17 +26484,22 @@
           anchor: TI_BOTTOM_JUNCTION,
           options: [
             { to: 8,  label: '↑ Left Loop',    short: '↑', arrowPos: { x: TI_BOTTOM_JUNCTION.x - 16, y: TI_BOTTOM_JUNCTION.y - 54 }, angle: -Math.PI / 2 - 0.14, dirKeys: ['up'] },
-            { to: 31, label: '→ Cross Bridge', short: '→', arrowPos: { x: TI_BOTTOM_JUNCTION.x + 62, y: TI_BOTTOM_JUNCTION.y },      angle: 0,                  dirKeys: ['right'] }
+            { to: 32, tollGate: 31, label: '→ Cross Bridge', short: '→', arrowPos: { x: TI_BOTTOM_JUNCTION.x + 62, y: TI_BOTTOM_JUNCTION.y },      angle: 0,                  dirKeys: ['right'] }
           ]
         },
         54: {
           anchor: TI_TOP_JUNCTION,
           options: [
-            { to: 61, label: '← Cross Bridge', short: '←', arrowPos: { x: TI_TOP_JUNCTION.x - 56, y: TI_TOP_JUNCTION.y },      angle: Math.PI,            dirKeys: ['left'] },
+            { to: 15, tollGate: 61, label: '← Cross Bridge', short: '←', arrowPos: { x: TI_TOP_JUNCTION.x - 56, y: TI_TOP_JUNCTION.y },      angle: Math.PI,            dirKeys: ['left'] },
             { to: 55, label: '↓ Right Loop',   short: '↓', arrowPos: { x: TI_TOP_JUNCTION.x + 14, y: TI_TOP_JUNCTION.y + 48 }, angle: Math.PI / 2 + 0.22, dirKeys: ['down'] }
           ]
         }
       };
+
+      function getTollCost(gateId) {
+        if (!partyState || !partyState.tolls) return 1;
+        return Math.max(1, partyState.tolls[gateId] || 1);
+      }
 
       let partyState = null;
       let partyRaf = null;
@@ -26990,8 +27059,9 @@
           c.restore();
         };
 
-        // 8. Space Circles — Start, Blue, Red, and Lucky (blue + four-leaf clover)!
+        // 8. Space Circles — Start, Blue, Red, and Lucky (31 & 61 are toll blockages, not spaces!)
         TI_NODES.forEach((n) => {
+          if (n.isToll) return;
           if (n.isStart) {
             ctx.fillStyle = 'rgba(0,0,0,0.28)';
             ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 21, 18, 0, 0, Math.PI * 2); ctx.fill();
@@ -27105,6 +27175,7 @@
           pathNodes,
           destNode: TI_NODES[cur] || null,
           hitFork,
+          tollGate: opt.tollGate || null,
           stepsLeft: Math.max(0, stepsLeft || 0)
         };
       }
@@ -27249,9 +27320,12 @@
           if (!br) return;
           if (p.isHuman) {
             promptEl.innerHTML = `Fork! ${nameTag}, which way do you want to go? (<strong>${partyState.stepsLeft}</strong> left)`;
-            btnsEl.innerHTML = br.options.map((opt, idx) =>
-              `<button class="party-branch-btn font-arcade ${idx === partyState.branchSel ? 'active' : ''}" data-branch-idx="${idx}" type="button">${opt.label}</button>`
-            ).join('');
+            btnsEl.innerHTML = br.options.map((opt, idx) => {
+              const cost = opt.tollGate ? getTollCost(opt.tollGate) : 0;
+              const locked = !!(opt.tollGate && p.coins < cost);
+              const extra = opt.tollGate ? (locked ? ` (Need ${cost}+ 🪙)` : ` (${cost}+ 🪙)`) : '';
+              return `<button class="party-branch-btn font-arcade ${idx === partyState.branchSel ? 'active' : ''} ${locked ? 'is-locked' : ''}" data-branch-idx="${idx}" type="button" ${locked ? 'aria-disabled="true"' : ''}>${locked ? '🔒 ' : ''}${opt.label}${extra}</button>`;
+            }).join('');
             btnsEl.querySelectorAll('[data-branch-idx]').forEach((btn) => {
               const idx = Number(btn.dataset.branchIdx);
               btn.addEventListener('mouseenter', () => {
@@ -27356,11 +27430,14 @@
         renderPartyDock();
       }
 
-      function startHopTo(p, targetNodeId, midPoint = null, noHop = false) {
+      function startHopTo(p, targetNodeId, midPoint = null, noHop = false, bridgeGate = null) {
         const curPos = getPartyPlayerPos(p);
         const toNode = TI_NODES[targetNodeId];
         let mid = midPoint;
+        if (!mid && bridgeGate === 31) mid = TI_NODES[31];
+        if (!mid && bridgeGate === 61) mid = TI_NODES[61];
         if (!mid && p.node === 61 && targetNodeId === 15) mid = TI_TOP_BRIDGE_EXIT;
+        const baseDur = noHop ? getPartySpeed().glideDur : getPartySpeed().hopDur;
         p.atJunctionAnchor = false;
         p.anim = {
           from: { x: curPos.x, y: curPos.groundY },
@@ -27368,7 +27445,7 @@
           to: { x: toNode.x, y: toNode.y },
           toNodeId: targetNodeId,
           t: 0,
-          dur: noHop ? getPartySpeed().glideDur : getPartySpeed().hopDur,
+          dur: bridgeGate ? baseDur * 1.65 : baseDur,
           noHop
         };
       }
@@ -27411,13 +27488,136 @@
         renderPartyDock();
       }
 
-      function choosePartyBranch(optionIdx) {
-        if (!partyState || partyState.phase !== 'branch') return;
+      let partyTollHoldDelay = null;
+      let partyTollHoldInterval = null;
+      function stopPartyTollHold() {
+        if (partyTollHoldDelay) { clearTimeout(partyTollHoldDelay); partyTollHoldDelay = null; }
+        if (partyTollHoldInterval) { clearInterval(partyTollHoldInterval); partyTollHoldInterval = null; }
+      }
+
+      function updatePartyTollModalUI() {
+        if (!partyState || !partyState.tollModal) return;
+        const tm = partyState.tollModal;
+        const p = partyState.players[tm.playerId];
+        if (!p) return;
+        tm.amount = Math.max(tm.minCost, Math.min(p.coins, tm.amount));
+        const minEl = $('partyTollMin');
+        const cEl = $('partyTollCoins');
+        const afterEl = $('partyTollAfter');
+        const amtEl = $('partyTollAmt');
+        const nextEl = $('partyTollNextHint');
+        const payBtn = $('partyTollPayBtn');
+        const decBtn = $('partyTollDecBtn');
+        const incBtn = $('partyTollIncBtn');
+        if (minEl) minEl.textContent = String(tm.minCost);
+        if (cEl) cEl.textContent = String(p.coins);
+        if (afterEl) afterEl.textContent = String(Math.max(0, p.coins - tm.amount));
+        if (amtEl) amtEl.textContent = String(tm.amount);
+        if (nextEl) nextEl.textContent = `Next player must pay ${tm.amount + 1}+ 🪙`;
+        if (payBtn) payBtn.textContent = `Pay ${tm.amount} 🪙 & Cross`;
+        if (decBtn) decBtn.disabled = tm.amount <= tm.minCost;
+        if (incBtn) incBtn.disabled = tm.amount >= p.coins;
+      }
+
+      function stepPartyToll(delta) {
+        if (!partyState || !partyState.tollModal) return;
+        const tm = partyState.tollModal;
+        const p = partyState.players[tm.playerId];
+        if (!p) return;
+        const prev = tm.amount;
+        tm.amount = Math.max(tm.minCost, Math.min(p.coins, tm.amount + delta));
+        updatePartyTollModalUI();
+        if (tm.amount !== prev) playMoveSound();
+        else stopPartyTollHold();
+      }
+
+      function openPartyTollModal(p, gateId, optionIdx) {
+        const minCost = getTollCost(gateId);
+        if (p.coins < minCost) { playBackSound(); return; }
+        stopPartyTollHold();
+        partyState.tollModal = { playerId: p.id, gateId, optionIdx, minCost, amount: minCost };
+        const owner = $('partyTollOwner');
+        if (owner) {
+          const c = getCharacterById(selectedCharacters[p.id]);
+          owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name}`;
+        }
+        updatePartyTollModalUI();
+        const ov = $('partyTollOverlay');
+        if (ov) ov.classList.remove('hidden');
+        playSelectSound();
+      }
+
+      function cancelPartyTollModal() {
+        stopPartyTollHold();
+        if (!partyState) return;
+        partyState.tollModal = null;
+        const ov = $('partyTollOverlay');
+        if (ov) ov.classList.add('hidden');
+        playBackSound();
+        renderPartyDock();
+      }
+
+      function confirmPartyTollPayment(gateId, optionIdx, payAmount) {
+        if (!partyState) return false;
+        const p = getPartyActivePlayer();
+        if (!p) return false;
+        const br = TI_BRANCHES[p.node];
+        const chosen = br && br.options[optionIdx];
+        if (!chosen || chosen.tollGate !== gateId) return false;
+        const minCost = getTollCost(gateId);
+        const pay = Math.floor(payAmount);
+        if (pay < minCost || pay > p.coins) {
+          playBackSound();
+          return false;
+        }
+        stopPartyTollHold();
+        partyState.tollModal = null;
+        const ov = $('partyTollOverlay');
+        if (ov) ov.classList.add('hidden');
+
+        p.coins = Math.max(0, p.coins - pay);
+        clampPartyStats(p);
+        if (!partyState.tolls) partyState.tolls = { 31: 1, 61: 1 };
+        partyState.tolls[gateId] = pay + 1;
+        if (!partyState.tollOpen) partyState.tollOpen = { 31: 0, 61: 0 };
+        partyState.tollOpen[gateId] = 1.0;
+
+        const gPos = TI_NODES[gateId];
+        spawnPartyFloat(gPos.x, gPos.y - 34, `-${pay} 🪙`, '#f87171');
+        spawnPartyPuff(gPos.x, gPos.y, '#fde047');
+        playTone(523, 0.07, 'triangle', 0.06, 659);
+        setTimeout(() => playTone(784, 0.12, 'triangle', 0.06, 1047), 65);
+
+        partyState.branchSel = optionIdx;
+        partyState.phase = 'moving';
+        startHopTo(p, chosen.to, null, false, gateId);
+        renderPartyHud(p.id, `-${pay} 🪙`, true);
+        renderPartyDock();
+        return true;
+      }
+
+      function choosePartyBranch(optionIdx, cpuTollPay = null) {
+        if (!partyState || partyState.phase !== 'branch' || partyState.tollModal) return;
         const p = getPartyActivePlayer();
         if (!p) return;
         const br = TI_BRANCHES[p.node];
         if (!br || !br.options[optionIdx]) return;
         const chosen = br.options[optionIdx];
+        if (chosen.tollGate) {
+          const minCost = getTollCost(chosen.tollGate);
+          if (p.coins < minCost) {
+            playBackSound();
+            return;
+          }
+          if (p.isHuman && cpuTollPay === null) {
+            openPartyTollModal(p, chosen.tollGate, optionIdx);
+            return;
+          }
+          // CPU toll payment
+          const pay = cpuTollPay !== null ? cpuTollPay : minCost;
+          confirmPartyTollPayment(chosen.tollGate, optionIdx, pay);
+          return;
+        }
         playSelectSound();
         partyState.branchSel = optionIdx;
         partyState.phase = 'moving';
@@ -27813,7 +28013,16 @@
           return pf.life < pf.maxLife;
         });
 
-        if (partyState.itemMenuOpen || partyState.discardOpen) return;
+        // Smoothly close lifted toll gates after a player crosses
+        if (partyState.tollOpen) {
+          [31, 61].forEach((gid) => {
+            if (partyState.tollOpen[gid] > 0) {
+              partyState.tollOpen[gid] = Math.max(0, partyState.tollOpen[gid] - dt * 1.15);
+            }
+          });
+        }
+
+        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal) return;
 
         const p = getPartyActivePlayer();
         if (!p) return;
@@ -27848,8 +28057,23 @@
         } else if (partyState.phase === 'branch' && !p.isHuman) {
           partyState.cpuWait -= dt;
           if (partyState.cpuWait <= 0) {
-            const pick = Math.random() < 0.5 ? 0 : 1;
-            choosePartyBranch(pick);
+            const br = TI_BRANCHES[p.node];
+            const bridgeIdx = br ? br.options.findIndex((o) => !!o.tollGate) : -1;
+            const freeIdx = br ? br.options.findIndex((o) => !o.tollGate) : 0;
+            if (bridgeIdx !== -1 && br) {
+              const gId = br.options[bridgeIdx].tollGate;
+              const minCost = getTollCost(gId);
+              const crossChance = p.coins >= minCost + 4 ? 0.55 : (p.coins >= minCost ? 0.3 : 0);
+              if (p.coins >= minCost && Math.random() < crossChance) {
+                const maxExtra = cpuDifficulty === 'hard' ? 5 : (cpuDifficulty === 'medium' ? 2 : 1);
+                const extra = Math.min(p.coins - minCost, Math.floor(Math.random() * (maxExtra + 1)));
+                choosePartyBranch(bridgeIdx, minCost + extra);
+              } else {
+                choosePartyBranch(freeIdx >= 0 ? freeIdx : 0);
+              }
+            } else {
+              choosePartyBranch(Math.random() < 0.5 ? 0 : 1);
+            }
           }
         } else if (partyState.phase === 'moving' && p.anim) {
           p.anim.t += dt / p.anim.dur;
@@ -27929,6 +28153,73 @@
         });
         ctx.globalAlpha = 1;
 
+        // Dynamic Stone Toll Blockers at Bridges 31 & 61 (not spaces!)
+        [31, 61].forEach((gid) => {
+          const gn = TI_NODES[gid];
+          const cost = getTollCost(gid);
+          const lift = ((partyState.tollOpen && partyState.tollOpen[gid]) || 0) * 30;
+          const gx = gn.x;
+          const gy = gn.y - lift;
+
+          // Striped barrier bar across the bridge road
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.25, 1 - lift / 30);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(gx - 8, gn.y - 21, 16, 42);
+          ctx.fillStyle = '#fef08a';
+          for (let sy = -18; sy <= 14; sy += 12) {
+            ctx.fillRect(gx - 8, gn.y + sy, 16, 5);
+          }
+          ctx.strokeStyle = '#450a0a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(gx - 8, gn.y - 21, 16, 42);
+          ctx.restore();
+
+          // Chunky Thwomp-style stone gate block
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+          ctx.beginPath(); ctx.roundRect(-18, -14, 38, 34, 6); ctx.fill();
+          const stg = ctx.createLinearGradient(-19, -19, 19, 19);
+          stg.addColorStop(0, '#94a3b8');
+          stg.addColorStop(0.55, '#64748b');
+          stg.addColorStop(1, '#334155');
+          ctx.fillStyle = stg;
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(-19, -19, 38, 36, 7); ctx.fill(); ctx.stroke();
+          // Eyes & grumpy brows
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-10, -5, 6, 5);
+          ctx.fillRect(4, -5, 6, 5);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(-8, -4, 3, 3);
+          ctx.fillRect(6, -4, 3, 3);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(-12, -10); ctx.lineTo(-3, -6); ctx.moveTo(12, -10); ctx.lineTo(3, -6); ctx.stroke();
+          // Grimace / teeth
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-9, 5, 18, 6);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(-7, 6, 4, 3);
+          ctx.fillRect(-1, 6, 4, 3);
+          ctx.fillRect(5, 6, 4, 3);
+          // Live price badge above block
+          const badgeTxt = `${cost}+ 🪙`;
+          ctx.font = '900 10.5px system-ui, sans-serif';
+          const bw = Math.max(40, ctx.measureText(badgeTxt).width + 12);
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-bw / 2, -37, bw, 17, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeTxt, 0, -28.5);
+          ctx.restore();
+        });
+
         // Interactive pulsing branch arrows + hovered destination preview when at a fork
         const active = getPartyActivePlayer();
         let branchPreviewToDraw = null;
@@ -27944,7 +28235,9 @@
               branchPreviewToDraw = { opt: pOpt, trace };
               // Dashed route preview line
               ctx.save();
-              ctx.strokeStyle = 'rgba(253, 224, 71, 0.88)';
+              ctx.strokeStyle = (pOpt.tollGate && active.coins < getTollCost(pOpt.tollGate))
+                ? 'rgba(248, 113, 113, 0.85)'
+                : 'rgba(253, 224, 71, 0.88)';
               ctx.lineWidth = 4.5;
               ctx.lineCap = 'round';
               ctx.lineJoin = 'round';
@@ -27952,6 +28245,11 @@
               ctx.lineDashOffset = -t * 28;
               ctx.beginPath();
               ctx.moveTo(br.anchor.x, br.anchor.y);
+              if (pOpt.tollGate) {
+                const gn = TI_NODES[pOpt.tollGate];
+                ctx.lineTo(gn.x, gn.y);
+                if (pOpt.tollGate === 61) ctx.lineTo(TI_TOP_BRIDGE_EXIT.x, TI_TOP_BRIDGE_EXIT.y);
+              }
               let prevId = active.node;
               trace.pathNodes.forEach((nd) => {
                 if (prevId === 61 && nd.id === 15) {
@@ -27984,9 +28282,12 @@
               ctx.save();
               ctx.translate(ax, ay);
               ctx.scale(pulse, pulse);
+              const isLocked = !!(opt.tollGate && active.coins < getTollCost(opt.tollGate));
               // Glow circle
-              ctx.fillStyle = isSel ? 'rgba(250, 204, 21, 0.96)' : 'rgba(14, 165, 233, 0.9)';
-              ctx.strokeStyle = '#ffffff';
+              ctx.fillStyle = isLocked
+                ? 'rgba(127, 29, 29, 0.88)'
+                : (isSel ? 'rgba(250, 204, 21, 0.96)' : 'rgba(14, 165, 233, 0.9)');
+              ctx.strokeStyle = isLocked ? '#fca5a5' : '#ffffff';
               ctx.lineWidth = 3.5;
               ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
               // Arrow glyph
@@ -28162,13 +28463,18 @@
           const typeLbl = dn.type === 'red' ? 'Red Space' : (dn.type === 'lucky' ? 'Lucky Space' : 'Blue Space');
           const line1 = `${trace.stepsLeft} ${trace.stepsLeft === 1 ? 'space' : 'spaces'} left`;
           const line2 = trace.hitFork ? 'Fork Ahead' : typeLbl;
+          const tCost = opt.tollGate ? getTollCost(opt.tollGate) : 0;
+          const tLocked = !!(opt.tollGate && active && active.coins < tCost);
+          const line3 = opt.tollGate ? (tLocked ? `🔒 Need ${tCost}+ 🪙` : `Toll: ${tCost}+ 🪙`) : '';
           ctx.save();
           ctx.font = '900 12px system-ui, sans-serif';
           const w1 = ctx.measureText(line1).width;
           ctx.font = '800 11.5px system-ui, sans-serif';
           const w2 = ctx.measureText(line2).width;
-          const pw = Math.max(w1, w2) + 22;
-          const ph = 42;
+          ctx.font = '900 11px system-ui, sans-serif';
+          const w3 = line3 ? ctx.measureText(line3).width : 0;
+          const pw = Math.max(w1, w2, w3) + 22;
+          const ph = line3 ? 58 : 42;
           let offX = 32, offY = -ph / 2;
           if (opt.dirKeys.includes('up')) { offX = -pw / 2; offY = -ph - 28; }
           else if (opt.dirKeys.includes('down')) { offX = -pw / 2; offY = 28; }
@@ -28177,7 +28483,7 @@
           const px = Math.max(8, Math.min(PARTY_W - pw - 8, opt.arrowPos.x + offX));
           const py = Math.max(8, Math.min(PARTY_H - ph - 8, opt.arrowPos.y + offY));
           ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-          ctx.strokeStyle = dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' ? '#4ade80' : '#fde047');
+          ctx.strokeStyle = tLocked ? '#f87171' : (dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' ? '#4ade80' : '#fde047'));
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill(); ctx.stroke();
           ctx.textAlign = 'center';
@@ -28188,6 +28494,11 @@
           ctx.fillStyle = '#f8fafc';
           ctx.font = '800 11.5px system-ui, sans-serif';
           ctx.fillText(line2, px + pw / 2, py + 29);
+          if (line3) {
+            ctx.fillStyle = tLocked ? '#fca5a5' : '#fde68a';
+            ctx.font = '900 11px system-ui, sans-serif';
+            ctx.fillText(line3, px + pw / 2, py + 46);
+          }
           ctx.restore();
         }
 
@@ -28267,6 +28578,9 @@
           itemMenuOpen: false,
           discardOpen: false,
           pendingDiscard: null,
+          tolls: { 31: 1, 61: 1 },
+          tollOpen: { 31: 0, 61: 0 },
+          tollModal: null,
           lucky: null,
           landMsg: '',
           landPill: '',
@@ -28290,6 +28604,9 @@
         if (discOv) discOv.classList.add('hidden');
         const luckOv = $('partyLuckyOverlay');
         if (luckOv) luckOv.classList.add('hidden');
+        const tollOv = $('partyTollOverlay');
+        if (tollOv) tollOv.classList.add('hidden');
+        stopPartyTollHold();
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
         showScreen('screen-party-board');
@@ -28506,7 +28823,7 @@
       }
 
       function openPartyItemMenu() {
-        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.discardOpen) return;
+        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.discardOpen || partyState.tollModal) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
@@ -28553,7 +28870,7 @@
         };
         partyCanvasEl.addEventListener('pointerdown', (ev) => {
           lastPartyDragMoved = false;
-          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
+          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
           partyDrag = { active: true, pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, lastX: ev.clientX, lastY: ev.clientY, moved: false };
           if (partyCanvasEl.setPointerCapture) {
             try { partyCanvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -28613,7 +28930,7 @@
         partyCanvasEl.addEventListener('pointercancel', endPartyDrag);
         partyCanvasEl.addEventListener('click', (ev) => {
           if (lastPartyDragMoved) { lastPartyDragMoved = false; return; }
-          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen) return;
+          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal) return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
@@ -28637,6 +28954,39 @@
       $('partyItemBtn').addEventListener('click', togglePartyItemMenu);
       $('partyItemCloseBtn').addEventListener('click', closePartyItemMenu);
       $('partyLuckyDoneBtn').addEventListener('click', finishLuckyWheel);
+      function bindPartyTollHoldBtn(btnId, sign) {
+        const btn = $(btnId);
+        if (!btn) return;
+        let pointerUsed = false;
+        const startHold = (e) => {
+          e.preventDefault();
+          pointerUsed = true;
+          stopPartyTollHold();
+          stepPartyToll(sign * 1);
+          partyTollHoldDelay = setTimeout(() => {
+            partyTollHoldDelay = null;
+            partyTollHoldInterval = setInterval(() => stepPartyToll(sign * 5), 180);
+          }, 350);
+        };
+        const endHold = () => stopPartyTollHold();
+        btn.addEventListener('pointerdown', startHold);
+        btn.addEventListener('pointerup', endHold);
+        btn.addEventListener('pointercancel', endHold);
+        btn.addEventListener('pointerleave', endHold);
+        btn.addEventListener('click', (e) => {
+          if (pointerUsed) { pointerUsed = false; return; }
+          e.preventDefault();
+          stepPartyToll(sign * 1);
+        });
+      }
+      bindPartyTollHoldBtn('partyTollDecBtn', -1);
+      bindPartyTollHoldBtn('partyTollIncBtn', 1);
+      $('partyTollCancelBtn').addEventListener('click', cancelPartyTollModal);
+      $('partyTollPayBtn').addEventListener('click', () => {
+        if (!partyState || !partyState.tollModal) return;
+        const tm = partyState.tollModal;
+        confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount);
+      });
       $('partyStartTurnBtn').addEventListener('click', dismissPartyTurnOrder);
       $('partyCpuSpeedBtn').addEventListener('click', () => {
         const idx = PARTY_SPEED_ORDER.indexOf(partySpeedMode);
@@ -29656,6 +30006,23 @@
           }
         } else if (currentScreenId === 'screen-party-board') {
           if (!partyState || partyState.discardOpen) return;
+          if (partyState.tollModal) {
+            if (['ArrowLeft','a','ArrowDown','s'].includes(kl)) {
+              e.preventDefault();
+              stepPartyToll(e.repeat ? -5 : -1);
+            } else if (['ArrowRight','d','ArrowUp','w'].includes(kl)) {
+              e.preventDefault();
+              stepPartyToll(e.repeat ? 5 : 1);
+            } else if (k === 'Enter' || k === ' ') {
+              e.preventDefault();
+              const tm = partyState.tollModal;
+              confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount);
+            } else if (k === 'Escape' || k === 'Backspace') {
+              e.preventDefault();
+              cancelPartyTollModal();
+            }
+            return;
+          }
           if (partyState.itemMenuOpen) {
             if (k === 'Escape' || k === 'Backspace' || kl === 'i' || k === 'Enter' || k === ' ') {
               e.preventDefault();
@@ -30008,6 +30375,10 @@
         } else if (currentScreenId === 'screen-path' && !isRepeat) {
           if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) handlePathMove(0, dr < 0 ? -1 : 1, 0, false);
           else if (dc !== 0) handlePathMove(0, 0, dc < 0 ? -1 : 1, false);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.tollModal) {
+          const delta = isRepeat ? 5 : 1;
+          if (Math.abs(dc) >= Math.abs(dr) && dc !== 0) stepPartyToll(dc < 0 ? -delta : delta);
+          else if (dr !== 0) stepPartyToll(dr < 0 ? delta : -delta);
         } else if (currentScreenId === 'screen-party-board' && !isRepeat) {
           if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) handlePartyBranchDir(dr < 0 ? 'up' : 'down');
           else if (dc !== 0) handlePartyBranchDir(dc < 0 ? 'left' : 'right');
@@ -30269,6 +30640,7 @@
         else if (currentScreenId === 'screen-party-board' && partyState) {
           const ap = getPartyActivePlayer();
           if (partyState.discardOpen) return;
+          if (partyState.tollModal) { const tm = partyState.tollModal; confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount); return; }
           if (partyState.itemMenuOpen) closePartyItemMenu();
           else if (partyState.phase === 'lucky' && partyState.lucky && partyState.lucky.state === 'result' && ap && ap.isHuman) finishLuckyWheel();
           else if (partyState.phase === 'turnOrder') dismissPartyTurnOrder();
@@ -30292,6 +30664,10 @@
         e.preventDefault();
         gbBtnB.classList.add('pressed');
         if (isCountingDown) return;
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.tollModal) {
+          cancelPartyTollModal();
+          return;
+        }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.itemMenuOpen) {
           closePartyItemMenu();
           return;
