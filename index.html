@@ -4135,6 +4135,87 @@
       display: block;
     }
 
+    /* Party Mode Board Select Menu */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 280px));
+      justify-content: center;
+      gap: 14px;
+      margin: 14px auto 10px;
+      width: 100%;
+    }
+    .board-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 16px 16px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.20) 0%, rgba(15, 23, 42, 0.94) 68%);
+      border: 2.5px solid rgba(74, 222, 128, 0.55);
+      color: #f8fafc;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .board-card:hover,
+    .board-card.active {
+      transform: translateY(-2px) scale(1.02);
+      border-color: var(--neon-yellow);
+      box-shadow: 0 0 24px rgba(255, 230, 0, 0.35), 0 12px 26px rgba(0, 0, 0, 0.5);
+    }
+    .board-icon-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      background: radial-gradient(circle at 30% 25%, rgba(134, 239, 172, 0.42), rgba(2, 132, 199, 0.36));
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+    .board-title {
+      font-size: 14px;
+      color: #fef08a;
+      text-shadow: 0 2px 0 rgba(15, 23, 42, 0.8);
+    }
+    .board-desc {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+    .board-soon-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1.5px solid rgba(251, 191, 36, 0.72);
+      color: #fde68a;
+    }
+    body.gb-mode .board-grid {
+      margin: 8px auto 6px;
+      gap: 8px;
+    }
+    body.gb-mode .board-card {
+      padding: 12px 12px 10px;
+      gap: 5px;
+    }
+    body.gb-mode .board-icon-wrap {
+      width: 52px;
+      height: 52px;
+      font-size: 28px;
+      border-radius: 12px;
+    }
+    body.gb-mode .board-title { font-size: 12px; }
+    body.gb-mode .board-desc { font-size: 10.5px; }
+
     @media (max-width: 640px) {
       .app-shell { padding: 8px 8px 18px; }
       .cabinet-panel { padding: 14px 10px; }
@@ -5010,12 +5091,12 @@
         </div>
         <div id="titleParade" class="parade-row"></div>
         <div class="mode-buttons">
-          <button id="btnModeParty" class="menu-btn is-disabled" type="button" data-mode="party" aria-disabled="true">
+          <button id="btnModeParty" class="menu-btn" type="button" data-mode="party">
             <div>
-              <span class="menu-btn-title font-arcade">🚧 Party Mode</span>
-              <span class="menu-btn-desc">Not finished yet — coming soon!</span>
+              <span class="menu-btn-title font-arcade">🎲 Party Mode</span>
+              <span class="menu-btn-desc">Pick players, characters &amp; a board!</span>
             </div>
-            <span class="menu-btn-badge soon font-arcade">Soon</span>
+            <span class="menu-btn-badge font-arcade">Play</span>
           </button>
           <button id="btnModeMinigame" class="menu-btn active" type="button" data-mode="minigame">
             <div>
@@ -5105,6 +5186,28 @@
           <button id="charContinueBtn" class="btn-primary font-arcade hidden" type="button">Continue →</button>
         </div>
         <div class="hint-strip">Move <span class="kbd">Arrows</span> / <span class="kbd">WASD</span> &bull; Pick <span class="kbd">Space</span> / <span class="kbd">Enter</span> &bull; Undo <span class="kbd">Esc</span></div>
+      </div>
+    </section>
+
+    <section id="screen-board-select" class="screen hidden">
+      <div class="cabinet-panel" style="text-align:center;">
+        <div class="screen-header">
+          <h2 class="screen-title font-arcade">Select Board</h2>
+          <p class="screen-sub">Choose your Party Mode board!</p>
+        </div>
+        <div id="boardLineupPreview" class="lineup-compact"></div>
+        <div class="board-grid">
+          <button id="btnBoardYoshi" class="board-card active" type="button" data-board="yoshi-island">
+            <span class="board-soon-pill font-arcade">Coming Soon</span>
+            <span class="board-icon-wrap" aria-hidden="true">🏝️</span>
+            <span class="board-title font-arcade">Yoshi Island</span>
+            <span class="board-desc">Sunny island board — in development!</span>
+          </button>
+        </div>
+        <div id="boardNotice" class="title-notice hidden" role="status">Yoshi Island isn't ready yet — we haven't built it yet! Coming soon.</div>
+        <div class="btn-row">
+          <button id="boardBackBtn" class="btn-secondary font-arcade" type="button">← Characters</button>
+        </div>
       </div>
     </section>
 
@@ -6801,6 +6904,10 @@
         screens.forEach((s) => s.classList.toggle('hidden', s.id !== screenId));
         currentScreenId = screenId;
         if (screenId !== 'screen-title' && partyNotice) partyNotice.classList.add('hidden');
+        if (screenId !== 'screen-board-select') {
+          const bn = $('boardNotice');
+          if (bn) bn.classList.add('hidden');
+        }
         if (screenId !== 'screen-tourney-finale' && typeof stopTourneyConfetti === 'function') stopTourneyConfetti();
         if (typeof updateGbLabels === 'function') updateGbLabels();
       }
@@ -6933,7 +7040,11 @@
         playSelectSound();
         tourneyState = null;
         tourneyModeIdx = 0;
-        openMgModeScreen();
+        if (selectedMode === 'party') {
+          openBoardSelectScreen();
+        } else {
+          openMgModeScreen();
+        }
       }
 
       function pickCharacter(charId) {
@@ -24920,6 +25031,13 @@
         if (tBtn) tBtn.classList.toggle('active', tourneyModeIdx === 1);
       }
 
+      function openBoardSelectScreen() {
+        renderLineupInto('boardLineupPreview');
+        const bn = $('boardNotice');
+        if (bn) bn.classList.add('hidden');
+        showScreen('screen-board-select');
+      }
+
       function openMgModeScreen() {
         renderLineupInto('mgModeLineupPreview');
         updateMgModeActive();
@@ -25161,10 +25279,13 @@
         showScreen('screen-minigame-select');
       };
 
-      function showPartyComingSoon() {
+      function showBoardComingSoon() {
         playBackSound();
-        partyNotice.textContent = "Party Mode isn't finished yet! Pick Minigames to play.";
-        partyNotice.classList.remove('hidden');
+        const bn = $('boardNotice');
+        if (bn) {
+          bn.textContent = "Yoshi Island isn't ready yet — we haven't built it yet! Coming soon.";
+          bn.classList.remove('hidden');
+        }
       }
 
       $('homeLogoBtn').addEventListener('click', goToTitle);
@@ -25184,15 +25305,19 @@
       titleButtons.forEach((b, i) => {
         b.addEventListener('mouseenter', () => { activeTitleIndex = i; updateTitleActive(); });
         b.addEventListener('click', () => {
-          if (b.dataset.mode === 'party') {
-            showPartyComingSoon();
-            return;
-          }
-          selectedMode = 'minigame';
+          selectedMode = b.dataset.mode === 'party' ? 'party' : 'minigame';
+          if (partyNotice) partyNotice.classList.add('hidden');
           playSelectSound();
           showScreen('screen-player-setup');
           updateSetupActive();
         });
+      });
+
+      $('btnBoardYoshi').addEventListener('click', showBoardComingSoon);
+      $('boardBackBtn').addEventListener('click', () => {
+        playBackSound();
+        renderCharacterSelect();
+        showScreen('screen-character-select');
       });
 
       setupCards.forEach((c, i) => {
@@ -26024,6 +26149,14 @@
               renderCharacterSelect();
             }
           }
+        } else if (currentScreenId === 'screen-board-select') {
+          if (k === 'Enter' || k === ' ') {
+            e.preventDefault();
+            $('btnBoardYoshi').click();
+          } else if (k === 'Escape' || k === 'Backspace') {
+            e.preventDefault();
+            $('boardBackBtn').click();
+          }
         } else if (currentScreenId === 'screen-mg-mode') {
           if (['ArrowLeft','a','ArrowRight','d','ArrowUp','w','ArrowDown','s'].includes(kl)) {
             e.preventDefault();
@@ -26145,6 +26278,7 @@
         'screen-player-setup': ['PLAYERS • A/B', true, true, false],
         'screen-cpu-difficulty': ['CPU LVL • A/B', true, true, false],
         'screen-character-select': ['CHAR • A/B', true, true, false],
+        'screen-board-select': ['BOARD • A/B', true, true, false],
         'screen-mg-mode': ['MODE • A/B', true, true, false],
         'screen-tourney-setup': ['COUNT • ◀ ▶ A', true, true, false],
         'screen-tourney-standings': ['NEXT • A', true, true, false],
@@ -26189,7 +26323,7 @@
         'screen-trace', 'screen-fire', 'screen-dizzy', 'screen-brawl'
       ]);
       const GB_MENU_SCREENS = new Set([
-        'screen-title', 'screen-player-setup', 'screen-cpu-difficulty', 'screen-character-select', 'screen-mg-mode', 'screen-tourney-setup', 'screen-tourney-standings', 'screen-tourney-finale', 'screen-minigame-select'
+        'screen-title', 'screen-player-setup', 'screen-cpu-difficulty', 'screen-character-select', 'screen-board-select', 'screen-mg-mode', 'screen-tourney-setup', 'screen-tourney-standings', 'screen-tourney-finale', 'screen-minigame-select'
       ]);
 
       function updateGbLabels() {
