@@ -23459,14 +23459,8 @@
         if (!hud) return;
         hud.innerHTML = st.players.map((p) => {
           const ch = getCharacterById(selectedCharacters[p.id]);
-          const role = p.isHuman ? `P${p.id + 1}` : `CPU${p.id + 1}`;
-          return `<div class="hud-card" style="border-color:${PATH_COLORS[p.id]}66;">
-            <span class="hud-avatar" style="background:${ch.bg};">${ch.svg}</span>
-            <div class="hud-info">
-              <div class="hud-name">${role} ${ch.name}</div>
-              <div class="hud-score" style="color:${PATH_COLORS[p.id]};">🧭 ${p.score} ${p.score === 1 ? 'path' : 'paths'}</div>
-            </div>
-          </div>`;
+          const stat = st.isTrial ? `Practice: ${p.score}` : `${p.score} ${p.score === 1 ? 'path' : 'paths'}`;
+          return `<div class="hud-player"><div class="hud-avatar token-p${p.id + 1}">${ch.svg}</div><div class="hud-info"><div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU)'}</div><div class="hud-stats"><span>🧭 ${stat}</span></div></div></div>`;
         }).join('');
       }
 
