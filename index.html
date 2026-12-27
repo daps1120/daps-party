@@ -4311,6 +4311,22 @@
       cursor: pointer;
     }
     .party-skip-btn:hover { background: rgba(245, 158, 11, 0.34); }
+    .party-skip-btn.is-speed-normal {
+      border-color: rgba(148, 163, 184, 0.6);
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+    }
+    .party-skip-btn.is-speed-medium {
+      border-color: rgba(56, 189, 248, 0.8);
+      background: rgba(14, 165, 233, 0.24);
+      color: #bae6fd;
+    }
+    .party-skip-btn.is-speed-fast {
+      border-color: rgba(253, 224, 71, 0.9);
+      background: rgba(234, 179, 8, 0.32);
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.3);
+    }
     .party-main-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 248px;
@@ -6039,7 +6055,7 @@
             <span id="partyActiveChip" class="party-active-chip">Rolling...</span>
           </div>
           <div class="party-topbar-left">
-            <button id="partyCpuSpeedBtn" class="party-skip-btn font-arcade hidden" type="button">⏩ CPU Fast: Off</button>
+            <button id="partyCpuSpeedBtn" class="party-skip-btn is-speed-normal font-arcade" type="button" title="Toggle board movement speed (Normal, Medium, Fast)">▶️ Speed: Normal</button>
             <button id="partyQuitBtn" class="party-skip-btn font-arcade" style="border-color:rgba(148,163,184,0.55);background:rgba(30,41,59,0.85);color:#f1f5f9;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" type="button">← Boards</button>
           </div>
         </div>
@@ -26421,7 +26437,59 @@
       let partyBgCanvas = null;
       let partyLastTime = 0;
       let partyConfettiRaf = null;
-      let partyCpuFast = false;
+      const PARTY_SPEED_ORDER = ['normal', 'medium', 'fast'];
+      const PARTY_SPEED_CFG = {
+        normal: {
+          label: 'Speed: Normal',
+          icon: '▶️',
+          hopDur: 0.27,
+          glideDur: 0.22,
+          rollPause: 0.58,
+          rollPauseBonus: 0.9,
+          landPause: 0.92,
+          landStartPause: 0.6,
+          landItemPause: 0.45,
+          cpuWait: 0.7,
+          cpuBranchWait: 0.72,
+          luckyDur: 2.35,
+          luckyTurns: 5,
+          luckyResultWait: 0.95
+        },
+        medium: {
+          label: 'Speed: Medium',
+          icon: '⏩',
+          hopDur: 0.16,
+          glideDur: 0.13,
+          rollPause: 0.34,
+          rollPauseBonus: 0.52,
+          landPause: 0.52,
+          landStartPause: 0.36,
+          landItemPause: 0.28,
+          cpuWait: 0.36,
+          cpuBranchWait: 0.36,
+          luckyDur: 1.45,
+          luckyTurns: 3,
+          luckyResultWait: 0.58
+        },
+        fast: {
+          label: 'Speed: Fast',
+          icon: '⏭',
+          hopDur: 0.07,
+          glideDur: 0.07,
+          rollPause: 0.14,
+          rollPauseBonus: 0.24,
+          landPause: 0.18,
+          landStartPause: 0.14,
+          landItemPause: 0.14,
+          cpuWait: 0.12,
+          cpuBranchWait: 0.11,
+          luckyDur: 0.65,
+          luckyTurns: 2,
+          luckyResultWait: 0.28
+        }
+      };
+      let partySpeedMode = 'normal';
+      const getPartySpeed = () => PARTY_SPEED_CFG[partySpeedMode] || PARTY_SPEED_CFG.normal;
       let partyBranchHover = -1;
 
       function stopPartyBoardLoop() {
@@ -27092,11 +27160,12 @@
           const c = getCharacterById(selectedCharacters[active.id]);
           chip.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[active.id]};display:inline-block;"></span> P${active.id + 1} ${active.isHuman ? '' : '(CPU) '}${c.name}`;
         }
-        const cpuBtn = $('partyCpuSpeedBtn');
-        const hasCpu = partyState.players.some((p) => !p.isHuman);
-        if (cpuBtn) {
-          cpuBtn.classList.toggle('hidden', !hasCpu);
-          cpuBtn.textContent = partyCpuFast ? '⏩ CPU Fast: On' : '⏩ CPU Fast: Off';
+        const spdBtn = $('partyCpuSpeedBtn');
+        if (spdBtn) {
+          const sp = getPartySpeed();
+          spdBtn.classList.remove('hidden', 'is-speed-normal', 'is-speed-medium', 'is-speed-fast');
+          spdBtn.classList.add(`is-speed-${partySpeedMode}`);
+          spdBtn.textContent = `${sp.icon} ${sp.label}`;
         }
         const side = $('partySideHud');
         if (!side) return;
@@ -27248,7 +27317,7 @@
         partyState.diceCycleTimer = 0;
         const p = getPartyActivePlayer();
         if (p && !p.isHuman) {
-          partyState.cpuWait = partyCpuFast ? 0.12 : 0.7;
+          partyState.cpuWait = getPartySpeed().cpuWait;
         }
         renderPartyHud();
         renderPartyDock();
@@ -27278,7 +27347,8 @@
         partyState.stepsLeft = total;
         partyState.manualPan = false;
         partyState.phase = 'rolled';
-        partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.14 : (count > 1 || bonus > 0 ? 0.9 : 0.58);
+        const spRoll = getPartySpeed();
+        partyState.phaseTimer = (count > 1 || bonus > 0) ? spRoll.rollPauseBonus : spRoll.rollPause;
         playTone(587, 0.08, 'triangle', 0.07, 784);
         setTimeout(() => playTone(880, 0.14, 'triangle', 0.06, 1047), 70);
         const pos = getPartyPlayerPos(p);
@@ -27298,7 +27368,7 @@
           to: { x: toNode.x, y: toNode.y },
           toNodeId: targetNodeId,
           t: 0,
-          dur: partyCpuFast && !p.isHuman ? 0.07 : (noHop ? 0.22 : 0.27),
+          dur: noHop ? getPartySpeed().glideDur : getPartySpeed().hopDur,
           noHop
         };
       }
@@ -27322,7 +27392,7 @@
             to: { x: br.anchor.x, y: br.anchor.y },
             toJunction: true,
             t: 0,
-            dur: partyCpuFast && !p.isHuman ? 0.07 : 0.22,
+            dur: getPartySpeed().glideDur,
             noHop: true
           };
           renderPartyDock();
@@ -27331,7 +27401,7 @@
         if (br && p.atJunctionAnchor) {
           partyState.phase = 'branch';
           partyState.branchSel = 0;
-          partyState.cpuWait = partyCpuFast ? 0.12 : 0.72;
+          partyState.cpuWait = getPartySpeed().cpuBranchWait;
           renderPartyDock();
           return;
         }
@@ -27442,9 +27512,10 @@
         const winIdx = Math.floor(Math.random() * n);
         const startAngle = 0;
         const targetMod = ((-Math.PI / 2 - (winIdx + 0.5) * slice) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-        const fullTurns = partyCpuFast && !p.isHuman ? 2 : 5;
+        const spLk = getPartySpeed();
+        const fullTurns = spLk.luckyTurns;
         const targetAngle = fullTurns * Math.PI * 2 + targetMod;
-        const dur = partyCpuFast && !p.isHuman ? 0.65 : 2.35;
+        const dur = spLk.luckyDur;
 
         partyState.phase = 'lucky';
         partyState.lucky = {
@@ -27498,7 +27569,7 @@
           givePartyItem(p.id, opt.itemId, () => {
             if (!partyState) return;
             partyState.phase = 'landed';
-            partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.14 : 0.45;
+            partyState.phaseTimer = getPartySpeed().landItemPause;
             partyState.landMsg = `won <strong>${opt.icon} ${getPartyItemById(opt.itemId).name}</strong>!`;
             partyState.landPill = opt.icon;
             partyState.landColor = '#16a34a';
@@ -27517,7 +27588,7 @@
         const opt = PARTY_LUCKY_OPTIONS[lk.winIdx];
         lk.state = 'result';
         lk.angle = lk.targetAngle;
-        lk.waitTimer = partyCpuFast && !p.isHuman ? 0.28 : 0.95;
+        lk.waitTimer = getPartySpeed().luckyResultWait;
         drawLuckyWheel(lk.angle, lk.winIdx);
 
         let resultText = `${opt.icon} ${opt.text}`;
@@ -27589,7 +27660,7 @@
         const node = TI_NODES[p.node];
         if (!node || node.isStart) {
           partyState.phase = 'landed';
-          partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.18 : 0.6;
+          partyState.phaseTimer = getPartySpeed().landStartPause;
           partyState.landMsg = 'stopped on START.';
           partyState.landPill = 'START';
           partyState.landColor = '#16a34a';
@@ -27606,7 +27677,7 @@
           p.coins = Math.max(0, p.coins - 3);
           clampPartyStats(p);
           partyState.phase = 'landed';
-          partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.18 : 0.92;
+          partyState.phaseTimer = getPartySpeed().landPause;
           partyState.landMsg = lost > 0
             ? `landed on a Red Space! <strong>-${lost} ${lost === 1 ? 'Coin' : 'Coins'}</strong>!`
             : `landed on a Red Space! (Already at 0 coins)`;
@@ -27625,7 +27696,7 @@
         p.coins += PARTY_BLUE_COINS;
         clampPartyStats(p);
         partyState.phase = 'landed';
-        partyState.phaseTimer = partyCpuFast && !p.isHuman ? 0.18 : 0.92;
+        partyState.phaseTimer = getPartySpeed().landPause;
         partyState.landMsg = `landed on a Blue Space! <strong>+${PARTY_BLUE_COINS} Coins</strong>!`;
         partyState.landPill = `+${PARTY_BLUE_COINS} 🪙`;
         partyState.landColor = '#2563eb';
@@ -27771,7 +27842,7 @@
             p.atJunctionAnchor = true;
             partyState.phase = 'branch';
             partyState.branchSel = 0;
-            partyState.cpuWait = partyCpuFast ? 0.11 : 0.7;
+            partyState.cpuWait = getPartySpeed().cpuBranchWait;
             renderPartyDock();
           }
         } else if (partyState.phase === 'branch' && !p.isHuman) {
@@ -28164,7 +28235,6 @@
           const j = Math.floor(Math.random() * (i + 1));
           [order[i], order[j]] = [order[j], order[i]];
         }
-        partyCpuFast = false;
         partyBranchHover = -1;
         const chosenTurns = Math.max(1, Math.min(100, partyTurnCount || PARTY_TOTAL_TURNS));
         partyState = {
@@ -28569,12 +28639,22 @@
       $('partyLuckyDoneBtn').addEventListener('click', finishLuckyWheel);
       $('partyStartTurnBtn').addEventListener('click', dismissPartyTurnOrder);
       $('partyCpuSpeedBtn').addEventListener('click', () => {
-        partyCpuFast = !partyCpuFast;
-        if (partyCpuFast && partyState) {
+        const idx = PARTY_SPEED_ORDER.indexOf(partySpeedMode);
+        partySpeedMode = PARTY_SPEED_ORDER[(idx + 1) % PARTY_SPEED_ORDER.length];
+        const sp = getPartySpeed();
+        if (partyState) {
+          partyState.cpuWait = Math.min(partyState.cpuWait, sp.cpuWait);
+          if (partyState.phase === 'rolled') {
+            partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.rollPauseBonus);
+          } else if (partyState.phase === 'landed') {
+            partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.landPause);
+          }
+          if (partyState.lucky) {
+            partyState.lucky.waitTimer = Math.min(partyState.lucky.waitTimer, sp.luckyResultWait);
+          }
           const ap = getPartyActivePlayer();
-          if (ap && !ap.isHuman) {
-            partyState.cpuWait = Math.min(partyState.cpuWait, 0.12);
-            partyState.phaseTimer = Math.min(partyState.phaseTimer, 0.18);
+          if (ap && ap.anim) {
+            ap.anim.dur = Math.min(ap.anim.dur, ap.anim.noHop ? sp.glideDur : sp.hopDur);
           }
         }
         playMoveSound();
