@@ -951,8 +951,8 @@
     .controls-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 11px; color: #cbd5e1; }
     .legend-chip { padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.25); }
 
-    #screen-laser .btn-row, #screen-react .btn-row, #screen-swipe .btn-row, #screen-bomb .btn-row, #screen-memflip .btn-row, #screen-like .btn-row, #screen-tower .btn-row, #screen-bike .btn-row, #screen-catch .btn-row, #screen-race .btn-row, #screen-balloon .btn-row, #screen-trace .btn-row, #screen-fire .btn-row, #screen-plat .btn-row, #screen-spin .btn-row, #screen-chop .btn-row, #screen-shock .btn-row, #screen-toss .btn-row, #screen-clock .btn-row, #screen-ghost .btn-row, #screen-bug .btn-row, #screen-flap .btn-row, #screen-area .btn-row, #screen-dog .btn-row, #screen-drop .btn-row, #screen-dizzy .btn-row, #screen-cups .btn-row, #screen-bow .btn-row { margin-top: 8px; }
-    #screen-laser .btn-secondary, #screen-react .btn-secondary, #screen-swipe .btn-secondary, #screen-bomb .btn-secondary, #screen-memflip .btn-secondary, #screen-like .btn-secondary, #screen-tower .btn-secondary, #screen-bike .btn-secondary, #screen-catch .btn-secondary, #screen-race .btn-secondary, #screen-balloon .btn-secondary, #screen-trace .btn-secondary, #screen-fire .btn-secondary, #screen-plat .btn-secondary, #screen-spin .btn-secondary, #screen-chop .btn-secondary, #screen-shock .btn-secondary, #screen-toss .btn-secondary, #screen-clock .btn-secondary, #screen-ghost .btn-secondary, #screen-bug .btn-secondary, #screen-flap .btn-secondary, #screen-area .btn-secondary, #screen-dog .btn-secondary, #screen-drop .btn-secondary, #screen-dizzy .btn-secondary, #screen-cups .btn-secondary, #screen-bow .btn-secondary { padding: 7px 15px; font-size: 12px; }
+    #screen-laser .btn-row, #screen-react .btn-row, #screen-swipe .btn-row, #screen-bomb .btn-row, #screen-memflip .btn-row, #screen-like .btn-row, #screen-tower .btn-row, #screen-bike .btn-row, #screen-catch .btn-row, #screen-race .btn-row, #screen-balloon .btn-row, #screen-trace .btn-row, #screen-fire .btn-row, #screen-plat .btn-row, #screen-spin .btn-row, #screen-chop .btn-row, #screen-shock .btn-row, #screen-toss .btn-row, #screen-clock .btn-row, #screen-ghost .btn-row, #screen-bug .btn-row, #screen-flap .btn-row, #screen-area .btn-row, #screen-dog .btn-row, #screen-drop .btn-row, #screen-dizzy .btn-row, #screen-cups .btn-row, #screen-bow .btn-row, #screen-path .btn-row { margin-top: 8px; }
+    #screen-laser .btn-secondary, #screen-react .btn-secondary, #screen-swipe .btn-secondary, #screen-bomb .btn-secondary, #screen-memflip .btn-secondary, #screen-like .btn-secondary, #screen-tower .btn-secondary, #screen-bike .btn-secondary, #screen-catch .btn-secondary, #screen-race .btn-secondary, #screen-balloon .btn-secondary, #screen-trace .btn-secondary, #screen-fire .btn-secondary, #screen-plat .btn-secondary, #screen-spin .btn-secondary, #screen-chop .btn-secondary, #screen-shock .btn-secondary, #screen-toss .btn-secondary, #screen-clock .btn-secondary, #screen-ghost .btn-secondary, #screen-bug .btn-secondary, #screen-flap .btn-secondary, #screen-area .btn-secondary, #screen-dog .btn-secondary, #screen-drop .btn-secondary, #screen-dizzy .btn-secondary, #screen-cups .btn-secondary, #screen-bow .btn-secondary, #screen-path .btn-secondary { padding: 7px 15px; font-size: 12px; }
 
     /* Bomb Drop (2D Side-Scroller Plinko Dodge) */
     .bomb-arena-wrap {
@@ -3860,6 +3860,28 @@
       touch-action: none;
     }
 
+    /* Path Memory (35s 4-Screen 6x6 Route Recall Race!) */
+    .path-arena-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 740px;
+      margin: 2px auto 0;
+      padding: 6px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(17, 24, 39, 0.98) 100%);
+      border: 2.5px solid rgba(56, 189, 248, 0.52);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.56);
+    }
+    .path-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 720 / 452;
+      border-radius: 10px;
+      background: #0b1220;
+      touch-action: none;
+    }
+
     /* Minigame Mode Hub & Tournament Mode */
     .mg-mode-grid {
       display: grid;
@@ -4436,7 +4458,8 @@
     body.gb-mode .btn-row > #dropQuitBtn,
     body.gb-mode .btn-row > #dizzyQuitBtn,
     body.gb-mode .btn-row > #cupsQuitBtn,
-    body.gb-mode .btn-row > #bowQuitBtn {
+    body.gb-mode .btn-row > #bowQuitBtn,
+    body.gb-mode .btn-row > #pathQuitBtn {
       display: none !important;
     }
     body.gb-mode .dog-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
@@ -4454,6 +4477,8 @@
     body.gb-mode .cups-canvas { border-radius: 6px; }
     body.gb-mode .bow-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
     body.gb-mode .bow-canvas { border-radius: 6px; }
+    body.gb-mode .path-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
+    body.gb-mode .path-canvas { border-radius: 6px; }
     body.gb-mode .area-arena-wrap { padding: 4px; border-radius: 11px; max-width: 248px; }
     body.gb-mode .area-canvas { border-radius: 8px; }
     body.gb-mode .area-pick-badges { gap: 4px; margin-top: 5px; }
@@ -5375,6 +5400,14 @@
               <span class="mg-tag">35s • Hold &amp; Shoot</span>
             </span>
           </button>
+          <button class="mg-card" type="button" data-mg="path">
+            <span class="mg-icon">🧭</span>
+            <span class="mg-title font-arcade">Path Memory</span>
+            <span class="mg-popover" role="tooltip">
+              <span class="mg-desc">Memorize the glowing path on your 6×6 grid, then follow it with your D-pad! Wrong step resets you to start with a quick reminder!</span>
+              <span class="mg-tag">35s • 6×6 Memory</span>
+            </span>
+          </button>
         </div>
         <div class="btn-row">
           <button id="mgChangePlayersBtn" class="btn-secondary font-arcade" type="button">← Mode</button>
@@ -6173,6 +6206,29 @@
       <div id="bowResults" class="results-card hidden"></div>
       <div class="btn-row"><button id="bowQuitBtn" class="btn-secondary font-arcade" type="button">← Exit Game</button></div>
     </section>
+
+    <section id="screen-path" class="screen hidden">
+      <div class="game-hud" id="pathHud"></div>
+      <div id="pathTrialBar" class="trial-bar">
+        <div class="trial-info">
+          <span class="trial-pill font-arcade">Trial</span>
+          <span class="trial-tip">Watch the glowing path, then trace it with your D-pad! Wrong tile sends you back to start with a quick reminder.</span>
+        </div>
+        <button id="pathTrialNextBtn" class="btn-primary trial-next-btn font-arcade" type="button">Next →</button>
+      </div>
+      <div class="arena-status-bar">
+        <span id="pathPhaseText" class="status-phase font-arcade">Memorize &amp; Follow the Path!</span>
+        <span id="pathTimerText" class="status-timer">35.0s</span>
+      </div>
+      <div class="timer-bar-wrap"><div id="pathTimerBar" class="timer-bar-fill"></div></div>
+      <div id="pathArenaWrap" class="path-arena-wrap">
+        <div id="pathTrialWatermark" class="trial-watermark"><span>TRIAL</span></div>
+        <canvas id="pathCanvas" class="path-canvas" width="720" height="452"></canvas>
+      </div>
+      <div class="controls-legend" id="pathControlsLegend"></div>
+      <div id="pathResults" class="results-card hidden"></div>
+      <div class="btn-row"><button id="pathQuitBtn" class="btn-secondary font-arcade" type="button">← Exit Game</button></div>
+    </section>
   </div>
 
   <div id="startCountdownOverlay" class="start-countdown hidden" aria-live="polite">
@@ -6417,7 +6473,8 @@
           dropMinPct: 0.14, dropMaxPct: 0.42, dropSplatChance: 0.28,
           dizzySpeedMult: 0.72, dizzyConfuseSec: 1.85, dizzySlipChance: 0.65, dizzyWobble: 0.48,
           cupAccBase: 0.40, cupAccDrop: 0.055, cupWaitMin: 1.6, cupWaitSpan: 2.2,
-          bowErrPx: 42, bowBombChance: 0.36, bowShotCd: 1.35, bowHoldTarget: 0.38
+          bowErrPx: 42, bowBombChance: 0.36, bowShotCd: 1.35, bowHoldTarget: 0.38,
+          pathStepMin: 0.46, pathStepSpan: 0.30, pathMemLen: 3, pathErrChance: 0.16, pathLateErr: 0.24
         },
         medium: {
           laserTickMult: 1.0, laserFreezeChance: 0.14,
@@ -6448,7 +6505,8 @@
           dropMinPct: 0.04, dropMaxPct: 0.19, dropSplatChance: 0.12,
           dizzySpeedMult: 0.90, dizzyConfuseSec: 0.95, dizzySlipChance: 0.22, dizzyWobble: 0.22,
           cupAccBase: 0.74, cupAccDrop: 0.075, cupWaitMin: 0.9, cupWaitSpan: 1.6,
-          bowErrPx: 20, bowBombChance: 0.14, bowShotCd: 0.85, bowHoldTarget: 0.65
+          bowErrPx: 20, bowBombChance: 0.14, bowShotCd: 0.85, bowHoldTarget: 0.65,
+          pathStepMin: 0.26, pathStepSpan: 0.18, pathMemLen: 6, pathErrChance: 0.065, pathLateErr: 0.13
         },
         hard: {
           laserTickMult: 0.56, laserFreezeChance: 0.02,
@@ -6479,7 +6537,8 @@
           dropMinPct: 0.008, dropMaxPct: 0.055, dropSplatChance: 0.03,
           dizzySpeedMult: 1.02, dizzyConfuseSec: 0.35, dizzySlipChance: 0.04, dizzyWobble: 0.07,
           cupAccBase: 0.93, cupAccDrop: 0.05, cupWaitMin: 0.45, cupWaitSpan: 0.9,
-          bowErrPx: 8, bowBombChance: 0.03, bowShotCd: 0.45, bowHoldTarget: 0.88
+          bowErrPx: 8, bowBombChance: 0.03, bowShotCd: 0.45, bowHoldTarget: 0.88,
+          pathStepMin: 0.15, pathStepSpan: 0.09, pathMemLen: 12, pathErrChance: 0.018, pathLateErr: 0.04
         }
       };
       const getCpuProfile = () => CPU_PROFILES[cpuDifficulty] || CPU_PROFILES.medium;
@@ -6547,6 +6606,7 @@
       let dizzyState = null;
       let cupsState = null;
       let bowState = null;
+      let pathState = null;
       let tourneyState = null;
       let tourneyModeIdx = 0; // 0 = Free Play, 1 = Tournament
       let tourneyGameCount = 6;
@@ -23229,6 +23289,691 @@
         else runStartCountdown(beginLoop);
       }
 
+      // ============================================================
+      // PATH MEMORY (35s 4-Screen 6×6 Route Recall Race!)
+      // ============================================================
+      const PATH_W = 720;
+      const PATH_H = 452;
+      const PATH_GRID = 6;
+      const PATH_DURATION_SEC = 35;
+      const PATH_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
+      const PATH_KEY_MAPS = [
+        { u: 'w', d: 's', l: 'a', r: 'd', label: 'W A S D' },
+        { u: 't', d: 'g', l: 'f', r: 'h', label: 'T F G H' },
+        { u: 'i', d: 'k', l: 'j', r: 'l', label: 'I J K L' },
+        { u: '8', d: '5', l: '4', r: '6', label: '8 4 5 6' }
+      ];
+      const PATH_DIRS = [
+        { dr: -1, dc: 0 },
+        { dr: 1, dc: 0 },
+        { dr: 0, dc: -1 },
+        { dr: 0, dc: 1 }
+      ];
+
+      function getPathTargetLen(level, isTrial) {
+        if (isTrial) return level === 0 ? 5 : 6;
+        return Math.min(14, 5 + level);
+      }
+
+      function getPathPreviewSec(level, isTrial) {
+        if (isTrial) return 1.95;
+        return Math.max(1.05, 1.50 - level * 0.06);
+      }
+
+      function countVisitedNeighbors(r, c, visited) {
+        let n = 0;
+        for (let i = 0; i < PATH_DIRS.length; i++) {
+          const nr = r + PATH_DIRS[i].dr;
+          const nc = c + PATH_DIRS[i].dc;
+          if (nr >= 0 && nr < PATH_GRID && nc >= 0 && nc < PATH_GRID && visited[nr][nc]) n++;
+        }
+        return n;
+      }
+
+      function generatePathRoute(level, isTrial) {
+        const targetLen = getPathTargetLen(level, isTrial);
+        const turnBias = isTrial ? 0.18 : Math.min(0.72, 0.24 + level * 0.09);
+
+        // Try strict non-touching self-avoiding walks first so the glowing ribbon stays super legible
+        for (let attempt = 0; attempt < 90; attempt++) {
+          const strictAdj = attempt < 65;
+          const startR = (isTrial || level < 3) ? (PATH_GRID - 1) : (Math.random() < 0.55 ? PATH_GRID - 1 : Math.floor(Math.random() * PATH_GRID));
+          const startC = startR === PATH_GRID - 1 || startR === 0
+            ? Math.floor(Math.random() * PATH_GRID)
+            : (Math.random() < 0.5 ? 0 : PATH_GRID - 1);
+          const visited = Array.from({ length: PATH_GRID }, () => Array(PATH_GRID).fill(false));
+          visited[startR][startC] = true;
+          const path = [{ r: startR, c: startC }];
+          let lastDir = null;
+
+          while (path.length < targetLen) {
+            const cur = path[path.length - 1];
+            const cands = [];
+            for (let i = 0; i < PATH_DIRS.length; i++) {
+              const d = PATH_DIRS[i];
+              const nr = cur.r + d.dr;
+              const nc = cur.c + d.dc;
+              if (nr < 0 || nr >= PATH_GRID || nc < 0 || nc >= PATH_GRID) continue;
+              if (visited[nr][nc]) continue;
+              const adj = countVisitedNeighbors(nr, nc, visited);
+              if (strictAdj && adj > 1) continue;
+              let w = strictAdj ? 10 : Math.max(1, 14 - adj * 5);
+              if (lastDir) {
+                const sameDir = lastDir.dr === d.dr && lastDir.dc === d.dc;
+                w *= sameDir ? (1.25 - turnBias * 0.75) : (0.55 + turnBias * 1.15);
+              } else if (d.dr === -1) {
+                w *= 1.8; // Start moving upward cleanly when beginning along the bottom edge
+              }
+              cands.push({ r: nr, c: nc, d, w });
+            }
+            if (!cands.length) break;
+            const totalW = cands.reduce((s, x) => s + x.w, 0);
+            let roll = Math.random() * totalW;
+            let chosen = cands[cands.length - 1];
+            for (let i = 0; i < cands.length; i++) {
+              roll -= cands[i].w;
+              if (roll <= 0) { chosen = cands[i]; break; }
+            }
+            visited[chosen.r][chosen.c] = true;
+            path.push({ r: chosen.r, c: chosen.c });
+            lastDir = chosen.d;
+          }
+
+          if (path.length === targetLen) {
+            // Ensure real paths beyond the first have at least a turn or two for engaging difficulty
+            let turns = 0;
+            for (let i = 2; i < path.length; i++) {
+              const d1r = path[i - 1].r - path[i - 2].r;
+              const d1c = path[i - 1].c - path[i - 2].c;
+              const d2r = path[i].r - path[i - 1].r;
+              const d2c = path[i].c - path[i - 1].c;
+              if (d1r !== d2r || d1c !== d2c) turns++;
+            }
+            const minTurns = isTrial ? 1 : Math.min(4, Math.floor((level + 2) / 2));
+            if (turns >= minTurns || attempt > 50) return path;
+          }
+        }
+
+        // Guaranteed orthogonal fallback path
+        const fb = [];
+        let r = PATH_GRID - 1, c = 0, dir = 1;
+        while (fb.length < targetLen) {
+          fb.push({ r, c });
+          const nc = c + dir;
+          if (nc >= 0 && nc < PATH_GRID) c = nc;
+          else { r = Math.max(0, r - 1); dir *= -1; }
+        }
+        return fb;
+      }
+
+      function assignNewPlayerPath(p, st) {
+        const prof = getCpuProfile();
+        p.path = generatePathRoute(p.completed, st.isTrial);
+        p.idx = 0;
+        p.phase = 'show';
+        p.phaseDur = getPathPreviewSec(p.completed, st.isTrial);
+        p.phaseTimer = p.phaseDur;
+        p.wrongCell = null;
+        p.wrongEdge = null;
+        p.shake = 0;
+        p.cpuMemBoost = 0;
+        p.cpuWait = prof.pathStepMin + Math.random() * prof.pathStepSpan;
+      }
+
+      function getPathPaneRect(pid) {
+        const pad = 8;
+        const gap = 10;
+        const pw = (PATH_W - pad * 2 - gap) / 2;
+        const ph = (PATH_H - pad * 2 - gap) / 2;
+        const col = pid % 2;
+        const row = Math.floor(pid / 2);
+        return { x: pad + col * (pw + gap), y: pad + row * (ph + gap), w: pw, h: ph };
+      }
+
+      function getPathCellCenter(pid, r, c) {
+        const rect = getPathPaneRect(pid);
+        const cell = 23;
+        const cg = 3;
+        const boardPx = PATH_GRID * cell + (PATH_GRID - 1) * cg;
+        const bx = rect.x + Math.round((rect.w - boardPx) * 0.5) + 34;
+        const by = rect.y + 30;
+        return {
+          x: bx + c * (cell + cg) + cell / 2,
+          y: by + r * (cell + cg) + cell / 2,
+          cell, cg, bx, by, boardPx
+        };
+      }
+
+      function addPathSparks(st, x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const sp = 28 + Math.random() * 68;
+          st.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 2, color, life: 0.32, maxLife: 0.32 });
+        }
+      }
+
+      function renderPathHud() {
+        const st = pathState;
+        if (!st) return;
+        const hud = $('pathHud');
+        if (!hud) return;
+        hud.innerHTML = st.players.map((p) => {
+          const ch = getCharacterById(selectedCharacters[p.id]);
+          const role = p.isHuman ? `P${p.id + 1}` : `CPU${p.id + 1}`;
+          return `<div class="hud-card" style="border-color:${PATH_COLORS[p.id]}66;">
+            <span class="hud-avatar" style="background:${ch.bg};">${ch.svg}</span>
+            <div class="hud-info">
+              <div class="hud-name">${role} ${ch.name}</div>
+              <div class="hud-score" style="color:${PATH_COLORS[p.id]};">🧭 ${p.score} ${p.score === 1 ? 'path' : 'paths'}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function handlePathMove(pid, dr, dc, fromCpu = false) {
+        const st = pathState;
+        if (!st || st.phase !== 'play') return;
+        const p = st.players[pid];
+        if (!p || p.phase !== 'move') return;
+        if (!fromCpu && !p.isHuman) return;
+        if (Math.abs(dr) + Math.abs(dc) !== 1) return;
+
+        const cur = p.path[p.idx];
+        const next = p.path[p.idx + 1];
+        if (!cur || !next) return;
+        const nr = cur.r + dr;
+        const nc = cur.c + dc;
+
+        if (nr === next.r && nc === next.c) {
+          p.idx++;
+          const pt = getPathCellCenter(pid, nr, nc);
+          addPathSparks(st, pt.x, pt.y, PATH_COLORS[pid], 6);
+
+          if (p.idx >= p.path.length - 1) {
+            // Completed the full path!
+            p.score++;
+            p.completed++;
+            p.phase = 'clear';
+            p.phaseDur = 0.44;
+            p.phaseTimer = p.phaseDur;
+            p.popText = '+1 PATH!';
+            p.popLife = 0.58;
+            addPathSparks(st, pt.x, pt.y, '#fde047', 14);
+            if (!fromCpu) playTone(660, 0.14, 'triangle', 0.048, 1040);
+            renderPathHud();
+          } else if (!fromCpu) {
+            playTone(390 + p.idx * 34, 0.055, 'triangle', 0.032, 470 + p.idx * 36);
+          }
+        } else {
+          // Wrong tile or fell off the grid -> tremor shake + back to start + quick reminder highlight!
+          p.idx = 0;
+          p.phase = 'remind';
+          p.phaseDur = st.isTrial ? 1.45 : 1.08;
+          p.phaseTimer = p.phaseDur;
+          p.shake = 0.30;
+          p.cpuMemBoost += 1.5;
+          p.wrongCell = (nr >= 0 && nr < PATH_GRID && nc >= 0 && nc < PATH_GRID) ? { r: nr, c: nc } : null;
+          p.wrongEdge = p.wrongCell ? null : { dr, dc };
+          p.popText = 'OOPS!';
+          p.popLife = 0.55;
+          if (!fromCpu) playHitSound();
+        }
+      }
+
+      function drawPathScene() {
+        const cv = $('pathCanvas');
+        const st = pathState;
+        if (!cv || !st) return;
+        const ctx = cv.getContext('2d');
+        const now = performance.now() / 1000;
+
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, PATH_W, PATH_H);
+
+        st.players.forEach((p) => {
+          const rect = getPathPaneRect(p.id);
+          const col = PATH_COLORS[p.id];
+          const ch = getCharacterById(selectedCharacters[p.id]);
+          const shakeAmp = p.shake > 0 ? Math.sin(now * 62) * (p.shake / 0.30) * 6 : 0;
+          const shakeY = p.shake > 0 ? Math.cos(now * 54) * (p.shake / 0.30) * 3 : 0;
+
+          ctx.save();
+          ctx.translate(shakeAmp, shakeY);
+
+          // Quadrant card frame
+          const borderCol = p.phase === 'clear'
+            ? '#fde047'
+            : p.phase === 'remind'
+              ? '#fb7185'
+              : (p.phase === 'show' ? col : `${col}88`);
+          ctx.fillStyle = p.phase === 'clear' ? '#17251d' : (p.phase === 'remind' ? '#26121b' : '#0f172a');
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = p.phase === 'clear' || p.phase === 'remind' ? 3 : 2;
+          ctx.beginPath();
+          ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          // Header strip
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = col;
+          ctx.fillText(`${ch.emoji} P${p.id + 1}${p.isHuman ? '' : ' CPU'}`, rect.x + 10, rect.y + 15);
+
+          // Status badge
+          const statusLabel = p.phase === 'show'
+            ? 'MEMORIZE!'
+            : p.phase === 'remind'
+              ? 'REMINDER!'
+              : p.phase === 'clear'
+                ? 'CLEAR +1!'
+                : 'FOLLOW!';
+          const statusBg = p.phase === 'show'
+            ? 'rgba(56, 189, 248, 0.24)'
+            : p.phase === 'remind'
+              ? 'rgba(244, 63, 94, 0.28)'
+              : p.phase === 'clear'
+                ? 'rgba(250, 204, 21, 0.28)'
+                : 'rgba(74, 222, 128, 0.20)';
+          const statusFg = p.phase === 'show'
+            ? '#7dd3fc'
+            : p.phase === 'remind'
+              ? '#fda4af'
+              : p.phase === 'clear'
+                ? '#fde047'
+                : '#86efac';
+          ctx.fillStyle = statusBg;
+          ctx.beginPath();
+          ctx.roundRect(rect.x + rect.w - 86, rect.y + 6, 76, 18, 9);
+          ctx.fill();
+          ctx.font = '900 9.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = statusFg;
+          ctx.fillText(statusLabel, rect.x + rect.w - 48, rect.y + 15.5);
+
+          // Left-side info column inside quadrant
+          const infoX = rect.x + 42;
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('PATHS', infoX, rect.y + 52);
+          ctx.font = '900 22px system-ui, sans-serif';
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText(`${p.score}`, infoX, rect.y + 74);
+
+          ctx.font = 'bold 9px system-ui, sans-serif';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('PATH #' + (p.completed + 1), infoX, rect.y + 106);
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(`${p.path.length} tiles`, infoX, rect.y + 122);
+
+          // Compact control pill
+          const keyHint = (p.id === 0 && document.body.classList.contains('gb-mode'))
+            ? 'D-PAD'
+            : PATH_KEY_MAPS[p.id].label;
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+          ctx.strokeStyle = `${col}55`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(rect.x + 9, rect.y + 148, 66, 20, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = 'bold 8.5px ui-monospace, monospace';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(keyHint, infoX, rect.y + 158.5);
+
+          // 6x6 Grid board
+          const g0 = getPathCellCenter(p.id, 0, 0);
+          const { cell, cg, bx, by, boardPx } = g0;
+          const showFull = p.phase === 'show' || p.phase === 'remind' || p.phase === 'clear';
+          const pathIndexMap = new Map();
+          p.path.forEach((pt, idx) => pathIndexMap.set(`${pt.r},${pt.c}`, idx));
+
+          // Board backdrop
+          ctx.fillStyle = '#060a12';
+          ctx.strokeStyle = p.wrongEdge ? '#ef4444' : '#1e293b';
+          ctx.lineWidth = p.wrongEdge ? 3 : 2;
+          ctx.beginPath();
+          ctx.roundRect(bx - 5, by - 5, boardPx + 10, boardPx + 10, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          // Draw 36 grid tiles
+          for (let r = 0; r < PATH_GRID; r++) {
+            for (let c = 0; c < PATH_GRID; c++) {
+              const tx = bx + c * (cell + cg);
+              const ty = by + r * (cell + cg);
+              const pIdx = pathIndexMap.get(`${r},${c}`);
+              const isStart = pIdx === 0;
+              const isGoal = pIdx === p.path.length - 1;
+              const isStepped = pIdx !== undefined && pIdx <= p.idx;
+              const isWrong = p.phase === 'remind' && p.wrongCell && p.wrongCell.r === r && p.wrongCell.c === c;
+
+              let fill = (r + c) % 2 === 0 ? '#182235' : '#141d2e';
+              let stroke = '#24324a';
+              if (isWrong) {
+                fill = '#b91c1c';
+                stroke = '#fca5a5';
+              } else if (showFull && pIdx !== undefined) {
+                if (isGoal) { fill = '#eab308'; stroke = '#fef08a'; }
+                else if (isStart) { fill = '#16a34a'; stroke = '#86efac'; }
+                else { fill = p.phase === 'remind' ? '#f59e0b' : col; stroke = '#ffffff'; }
+              } else if (isStepped) {
+                fill = isStart ? '#16a34a' : col;
+                stroke = '#f8fafc';
+              } else if (isGoal) {
+                fill = '#854d0e';
+                stroke = '#facc15';
+              }
+
+              ctx.fillStyle = fill;
+              ctx.strokeStyle = stroke;
+              ctx.lineWidth = (showFull && pIdx !== undefined) || isStepped || isWrong ? 1.6 : 1;
+              ctx.beginPath();
+              ctx.roundRect(tx, ty, cell, cell, 4);
+              ctx.fill();
+              ctx.stroke();
+
+              // Red X mark on wrong tile
+              if (isWrong) {
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(tx + 5, ty + 5); ctx.lineTo(tx + cell - 5, ty + cell - 5);
+                ctx.moveTo(tx + cell - 5, ty + 5); ctx.lineTo(tx + 5, ty + cell - 5);
+                ctx.stroke();
+              }
+            }
+          }
+
+          // Glowing connected ribbon line + directional chevrons during preview / remind / clear
+          if (showFull && p.path.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = p.phase === 'remind' ? 'rgba(254, 240, 138, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            p.path.forEach((pt, idx) => {
+              const cc = getPathCellCenter(p.id, pt.r, pt.c);
+              if (idx === 0) ctx.moveTo(cc.x, cc.y);
+              else ctx.lineTo(cc.x, cc.y);
+            });
+            ctx.stroke();
+
+            // Crisp small arrowheads between steps so turns are unmistakable
+            ctx.fillStyle = '#0f172a';
+            for (let i = 0; i < p.path.length - 1; i++) {
+              const a = getPathCellCenter(p.id, p.path[i].r, p.path[i].c);
+              const b = getPathCellCenter(p.id, p.path[i + 1].r, p.path[i + 1].c);
+              const mx = (a.x + b.x) / 2;
+              const my = (a.y + b.y) / 2;
+              const ang = Math.atan2(b.y - a.y, b.x - a.x);
+              ctx.save();
+              ctx.translate(mx, my);
+              ctx.rotate(ang);
+              ctx.beginPath();
+              ctx.moveTo(4, 0); ctx.lineTo(-3, -3.2); ctx.lineTo(-3, 3.2); ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+            ctx.restore();
+          }
+
+          // Stepped trail line during move
+          if (p.phase === 'move' && p.idx > 0) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            for (let i = 0; i <= p.idx; i++) {
+              const cc = getPathCellCenter(p.id, p.path[i].r, p.path[i].c);
+              if (i === 0) ctx.moveTo(cc.x, cc.y);
+              else ctx.lineTo(cc.x, cc.y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Goal flag icon on end tile
+          const goalPt = p.path[p.path.length - 1];
+          if (goalPt) {
+            const gc = getPathCellCenter(p.id, goalPt.r, goalPt.c);
+            ctx.font = '13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🏁', gc.x, gc.y + 0.5);
+          }
+
+          // Player avatar token on current tile
+          const curPt = p.path[p.idx];
+          if (curPt) {
+            const pc = getPathCellCenter(p.id, curPt.r, curPt.c);
+            const pulse = p.phase === 'move' ? 1 + Math.sin(now * 9) * 0.08 : 1;
+            ctx.save();
+            ctx.translate(pc.x, pc.y);
+            ctx.scale(pulse, pulse);
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(ch.emoji, 0, 0.5);
+            ctx.restore();
+          }
+
+          // Bottom progress / preview countdown bar inside quadrant
+          const barX = bx - 4;
+          const barY = by + boardPx + 10;
+          const barW = boardPx + 8;
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.roundRect(barX, barY, barW, 7, 3.5);
+          ctx.fill();
+          let fillPct = 0;
+          let barCol = col;
+          if (p.phase === 'show' || p.phase === 'remind') {
+            fillPct = Math.max(0, p.phaseTimer / Math.max(0.01, p.phaseDur));
+            barCol = p.phase === 'remind' ? '#fb7185' : '#38bdf8';
+          } else if (p.phase === 'clear') {
+            fillPct = 1;
+            barCol = '#fde047';
+          } else {
+            fillPct = p.path.length > 1 ? p.idx / (p.path.length - 1) : 0;
+            barCol = '#4ade80';
+          }
+          if (fillPct > 0) {
+            ctx.fillStyle = barCol;
+            ctx.beginPath();
+            ctx.roundRect(barX, barY, Math.max(4, barW * fillPct), 7, 3.5);
+            ctx.fill();
+          }
+
+          // Floating feedback text
+          if (p.popLife > 0 && p.popText) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, p.popLife / 0.35);
+            ctx.font = '900 13px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(p.popText, bx + boardPx / 2 + 1, by + boardPx / 2 + 1);
+            ctx.fillStyle = p.popText.includes('+') ? '#fde047' : '#fda4af';
+            ctx.fillText(p.popText, bx + boardPx / 2, by + boardPx / 2);
+            ctx.restore();
+          }
+
+          ctx.restore();
+        });
+
+        // Sparks layer
+        st.sparks.forEach((sp) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function finishPathGame() {
+        const st = pathState;
+        if (!st || st.phase === 'over') return;
+        st.phase = 'over';
+        if (activeRaf) { cancelAnimationFrame(activeRaf); activeRaf = null; }
+        const ranked = st.players.slice().sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return a.id - b.id;
+        });
+        $('pathPhaseText').textContent = '🧭 Final Path Memory Results!';
+        renderPathHud();
+        drawPathScene();
+        finishMinigameResults(
+          ranked,
+          $('pathResults'),
+          () => startPathGame(false),
+          (p) => `${p.score} ${p.score === 1 ? 'path' : 'paths'}`
+        );
+      }
+
+      function tickPathGame(rawDt) {
+        const st = pathState;
+        if (!st || st.phase !== 'play') return;
+        const dt = Math.min(0.05, rawDt);
+        st.elapsed += dt;
+        const prof = getCpuProfile();
+
+        if (!st.isTrial) {
+          st.timer = Math.max(0, PATH_DURATION_SEC - st.elapsed);
+          $('pathTimerText').textContent = `${st.timer.toFixed(1)}s`;
+          $('pathTimerBar').style.width = `${(st.timer / PATH_DURATION_SEC) * 100}%`;
+          if (st.timer <= 0) { finishPathGame(); return; }
+        }
+
+        st.players.forEach((p) => {
+          if (p.shake > 0) p.shake = Math.max(0, p.shake - dt);
+          if (p.popLife > 0) p.popLife = Math.max(0, p.popLife - dt);
+
+          if (p.phase === 'show' || p.phase === 'remind') {
+            p.phaseTimer -= dt;
+            if (p.phaseTimer <= 0) {
+              p.phase = 'move';
+              p.wrongCell = null;
+              p.wrongEdge = null;
+              p.cpuWait = prof.pathStepMin * 0.7 + Math.random() * prof.pathStepSpan * 0.6;
+            }
+          } else if (p.phase === 'clear') {
+            p.phaseTimer -= dt;
+            if (p.phaseTimer <= 0) {
+              assignNewPlayerPath(p, st);
+            }
+          } else if (p.phase === 'move' && !p.isHuman) {
+            p.cpuWait -= dt;
+            if (p.cpuWait <= 0) {
+              const cur = p.path[p.idx];
+              const next = p.path[p.idx + 1];
+              if (cur && next) {
+                const beyondMem = p.idx >= prof.pathMemLen + p.cpuMemBoost;
+                const mistakeRate = beyondMem ? prof.pathLateErr : prof.pathErrChance;
+                if (Math.random() < mistakeRate) {
+                  // Pick a wrong orthogonal direction to visibly stumble & trigger reminder
+                  const wrongDirs = PATH_DIRS.filter((d) => !(cur.r + d.dr === next.r && cur.c + d.dc === next.c));
+                  const wd = wrongDirs[Math.floor(Math.random() * wrongDirs.length)];
+                  handlePathMove(p.id, wd.dr, wd.dc, true);
+                } else {
+                  handlePathMove(p.id, next.r - cur.r, next.c - cur.c, true);
+                }
+                p.cpuWait = prof.pathStepMin + Math.random() * prof.pathStepSpan;
+              }
+            }
+          }
+        });
+
+        st.sparks = st.sparks.filter((sp) => {
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.life -= dt;
+          return sp.life > 0;
+        });
+
+        drawPathScene();
+      }
+
+      function startPathGame(isTrial = false) {
+        clearGameLoop();
+        showScreen('screen-path');
+        $('pathResults').classList.add('hidden');
+        $('pathResults').classList.remove('minimized');
+        $('pathTrialBar').classList.toggle('hidden', !isTrial);
+        $('pathTrialWatermark').classList.toggle('hidden', !isTrial);
+        $('pathTimerText').textContent = isTrial ? 'PRACTICE' : `${PATH_DURATION_SEC.toFixed(1)}s`;
+        $('pathTimerBar').style.width = '100%';
+        $('pathPhaseText').textContent = isTrial
+          ? 'Practice! Watch & Follow the Path!'
+          : 'Memorize & Follow as Many Paths as You Can!';
+
+        renderControlsLegend('pathControlsLegend', [
+          'P1: W/A/S/D (or D-Pad)',
+          'P2: T/F/G/H',
+          'P3: I/J/K/L',
+          'P4: 8/4/5/6'
+        ]);
+
+        const prof = getCpuProfile();
+        pathState = {
+          isTrial,
+          phase: isTrial ? 'play' : 'countdown',
+          elapsed: 0,
+          timer: PATH_DURATION_SEC,
+          sparks: [],
+          players: Array.from({ length: 4 }, (_, id) => ({
+            id,
+            isHuman: id < selectedHumanCount,
+            score: 0,
+            completed: 0,
+            path: [],
+            idx: 0,
+            phase: 'show',
+            phaseDur: 1.5,
+            phaseTimer: 1.5,
+            wrongCell: null,
+            wrongEdge: null,
+            shake: 0,
+            popText: '',
+            popLife: 0,
+            cpuMemBoost: 0,
+            cpuWait: prof.pathStepMin + Math.random() * prof.pathStepSpan
+          }))
+        };
+        pathState.players.forEach((p) => assignNewPlayerPath(p, pathState));
+        renderPathHud();
+        drawPathScene();
+
+        const beginLoop = () => {
+          if (!pathState) return;
+          pathState.phase = 'play';
+          lastFrameTs = performance.now();
+          const frame = (ts) => {
+            const dt = (ts - lastFrameTs) / 1000;
+            lastFrameTs = ts;
+            tickPathGame(dt);
+            if (pathState && pathState.phase === 'play') activeRaf = requestAnimationFrame(frame);
+          };
+          activeRaf = requestAnimationFrame(frame);
+        };
+
+        if (isTrial) beginLoop();
+        else runStartCountdown(beginLoop);
+      }
+
       // Every minigame always opens in Trial (practice) mode first!
       const launchMinigame = (id) => {
         playSelectSound();
@@ -23260,6 +24005,7 @@
         else if (id === 'dizzy') startDizzyGame(true);
         else if (id === 'cups') startCupsGame(true);
         else if (id === 'bow') startBowGame(true);
+        else if (id === 'path') startPathGame(true);
       };
       // ============================================================
       // TOURNAMENT MODE (Free Play vs 3–12 Random Minigames!)
@@ -23767,6 +24513,8 @@
       });
       $('bowTrialNextBtn').addEventListener('click', () => { playSelectSound(); startBowGame(false); });
       $('bowQuitBtn').addEventListener('click', exitMinigame);
+      $('pathTrialNextBtn').addEventListener('click', () => { playSelectSound(); startPathGame(false); });
+      $('pathQuitBtn').addEventListener('click', exitMinigame);
       $('bowCanvas').addEventListener('pointerdown', (e) => {
         if (!bowState || bowState.phase !== 'play' || isCountingDown) return;
         e.preventDefault();
@@ -23894,7 +24642,7 @@
         const kl = k.length === 1 ? k.toLowerCase() : k;
         heldKeys.add(kl);
 
-        if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow') {
+        if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow' || currentScreenId === 'screen-path') {
           if (k === 'Escape') { e.preventDefault(); exitMinigame(); return; }
           if (isCountingDown) { e.preventDefault(); return; }
           const st = currentScreenId === 'screen-laser'
@@ -23951,7 +24699,9 @@
                                                               ? dizzyState
                                                               : currentScreenId === 'screen-cups'
                                                                 ? cupsState
-                                                                : bowState;
+                                                                : currentScreenId === 'screen-bow'
+                                                                  ? bowState
+                                                                  : pathState;
           if (k === 'Enter' && st && st.isTrial) {
             e.preventDefault();
             playSelectSound();
@@ -23982,7 +24732,21 @@
             else if (currentScreenId === 'screen-drop') startDropGame(false);
             else if (currentScreenId === 'screen-dizzy') startDizzyGame(false);
             else if (currentScreenId === 'screen-cups') startCupsGame(false);
-            else startBowGame(false);
+            else if (currentScreenId === 'screen-bow') startBowGame(false);
+            else startPathGame(false);
+            return;
+          }
+          // Path Memory: WASD / TFGH / IJKL / 8456 (no PC arrow keys; mobile D-pad routes P1!)
+          if (currentScreenId === 'screen-path') {
+            if (!e.repeat && pathState && pathState.phase === 'play') {
+              for (let i = 0; i < selectedHumanCount; i++) {
+                const km = PATH_KEY_MAPS[i];
+                if (kl === km.u) { e.preventDefault(); handlePathMove(i, -1, 0, false); return; }
+                if (kl === km.d) { e.preventDefault(); handlePathMove(i, 1, 0, false); return; }
+                if (kl === km.l) { e.preventDefault(); handlePathMove(i, 0, -1, false); return; }
+                if (kl === km.r) { e.preventDefault(); handlePathMove(i, 0, 1, false); return; }
+              }
+            }
             return;
           }
           // Bow Range: hold W / T / I / 8 (+ Space in 1P — no arrow keys!) to draw, release to shoot
@@ -24502,7 +25266,8 @@
         'screen-drop': ['STOP • A / B / X', true, true, true],
         'screen-dizzy': ['DIZZY • 360°', true, true, true],
         'screen-cups': ['CUPS • ◀ ▶ A', true, true, true],
-        'screen-bow': ['BOW • HOLD A', true, true, true]
+        'screen-bow': ['BOW • HOLD A', true, true, true],
+        'screen-path': ['PATH • D-PAD', false, false, false]
       };
 
       const GB_LR_SCREENS = new Set([
@@ -24632,6 +25397,9 @@
           if (dc !== 0) shiftBugPickCursor(dc < 0 ? -1 : 1);
         } else if (currentScreenId === 'screen-cups') {
           if (dc !== 0) handleCupsMove(0, dc < 0 ? -1 : 1);
+        } else if (currentScreenId === 'screen-path' && !isRepeat) {
+          if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) handlePathMove(0, dr < 0 ? -1 : 1, 0, false);
+          else if (dc !== 0) handlePathMove(0, 0, dc < 0 ? -1 : 1, false);
         }
       }
 
