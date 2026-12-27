@@ -24052,7 +24052,7 @@
       const BRAWL_DURATION_SEC = 35;
       const BRAWL_SPEED = 148;
       const BRAWL_DRAW_RATE = 1.25;
-      const BRAWL_FIRE_CD = 0.24;
+      const BRAWL_FIRE_CD = 0.62;
       const BRAWL_GRAVITY = 520;
       const BRAWL_PLAYER_R = 15;
       const BRAWL_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
@@ -24337,36 +24337,15 @@
         if (!cv || !st) return;
         const ctx = cv.getContext('2d');
         const now = performance.now() / 1000;
-        const inFinale = !st.isTrial && st.elapsed >= 20;
         const activeClouds = getActiveBrawlClouds(st);
-        const zoneH = inFinale ? 116 : 64;
 
         // Crisp sunlit sky backdrop
         const sky = ctx.createLinearGradient(0, 0, 0, BRAWL_H);
-        sky.addColorStop(0, inFinale ? '#0369a1' : '#0284c7');
+        sky.addColorStop(0, '#0284c7');
         sky.addColorStop(0.58, '#38bdf8');
         sky.addColorStop(1, '#bae6fd');
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, BRAWL_W, BRAWL_H);
-
-        // Top anti-camping bird patrol danger strip (expands for extra birds in last 15s!)
-        ctx.fillStyle = inFinale ? 'rgba(239, 68, 68, 0.24)' : 'rgba(239, 68, 68, 0.16)';
-        ctx.fillRect(0, 0, BRAWL_W, zoneH);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(254, 202, 202, 0.78)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([8, 8]);
-        ctx.beginPath(); ctx.moveTo(0, zoneH); ctx.lineTo(BRAWL_W, zoneH); ctx.stroke();
-        ctx.restore();
-        ctx.font = '900 9.5px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(254, 226, 226, 0.90)';
-        ctx.fillText(
-          inFinale ? 'FINAL 15s! BIRD SWARM — STAY BELOW!' : 'BIRD ZONE — DON\'T CAMP UP TOP!',
-          BRAWL_W / 2,
-          zoneH - 10
-        );
 
         // Soft distant bottom horizon hills
         ctx.fillStyle = 'rgba(14, 165, 233, 0.35)';
@@ -24565,7 +24544,7 @@
           if (st.timer <= 0) { finishBrawlGame(); return; }
         }
 
-        // Last 15 seconds twist: remove 2 outer clouds & unleash 2 more top birds!
+        // Last 15 seconds twist: remove 2 outer clouds & unleash staggered birds every 2s from off-screen!
         if (!st.isTrial && !st.finaleTriggered && st.elapsed >= 20) {
           st.finaleTriggered = true;
           // Poof away left & right clouds
@@ -24573,25 +24552,43 @@
           addBrawlBurst(st, BRAWL_CLOUDS[2].cx, BRAWL_CLOUDS[2].cy, '#f8fafc', 18);
           addBrawlPopup(st, BRAWL_CLOUDS[0].cx, BRAWL_CLOUDS[0].cy, 'POOF!', '#ffffff');
           addBrawlPopup(st, BRAWL_CLOUDS[2].cx, BRAWL_CLOUDS[2].cy, 'POOF!', '#ffffff');
-          // Speed up top bird & add 2 more birds covering upper section
+          // Speed up the top bird slightly
           st.birds[0].vx = (st.birds[0].vx >= 0 ? 1 : -1) * 218;
-          st.birds.push(
-            { x: 30, baseY: 56, y: 56, vx: 236, phase: 2.1 },
-            { x: BRAWL_W - 30, baseY: 88, y: 88, vx: -208, phase: 4.2 }
-          );
-          $('brawlPhaseText').textContent = 'FINAL 15s! Bird Swarm & 2 Clouds Gone!';
+          $('brawlPhaseText').textContent = 'FINAL 15s! More Birds Incoming & 2 Clouds Gone!';
           playTone(620, 0.14, 'sawtooth', 0.032, 320);
+        }
+        // Spawn 1 additional bird every 2 seconds, each row below the previous one, entering from off-screen!
+        if (!st.isTrial && st.elapsed >= st.nextBirdAt && st.birdSpawnIdx < 8) {
+          const idx = st.birdSpawnIdx;
+          const fromLeft = idx % 2 === 0;
+          const baseY = 58 + idx * 32; // 58, 90, 122, 154, 186, 218, 250, 282
+          const spd = 216 + (idx % 3) * 12;
+          st.birds.push({
+            x: fromLeft ? -42 : BRAWL_W + 42,
+            baseY,
+            y: baseY,
+            vx: fromLeft ? spd : -spd,
+            phase: (idx + 1) * 1.4,
+            entered: false
+          });
+          st.birdSpawnIdx++;
+          st.nextBirdAt += 2.0;
+          playTone(540 - idx * 14, 0.08, 'triangle', 0.025, 360);
         }
 
         const activeClouds = getActiveBrawlClouds(st);
-        const inFinale = !st.isTrial && st.elapsed >= 20;
+        const lowestBirdY = st.birds.reduce((m, b) => Math.max(m, b.baseY), 26);
 
-        // Patrol all active birds across the top section
+        // Patrol all active birds across the arena (off-screen spawns fly in before bouncing!)
         st.birds.forEach((b) => {
           b.x += b.vx * dt;
           b.y = b.baseY + Math.sin(st.elapsed * 6 + b.phase) * 3.5;
-          if (b.x > BRAWL_W - 26) { b.x = BRAWL_W - 26; b.vx = -Math.abs(b.vx); }
-          if (b.x < 26) { b.x = 26; b.vx = Math.abs(b.vx); }
+          if (!b.entered) {
+            if (b.x >= 26 && b.x <= BRAWL_W - 26) b.entered = true;
+          } else {
+            if (b.x > BRAWL_W - 26) { b.x = BRAWL_W - 26; b.vx = -Math.abs(b.vx); }
+            if (b.x < 26) { b.x = 26; b.vx = Math.abs(b.vx); }
+          }
         });
 
         // Update players
@@ -24637,7 +24634,7 @@
             const rivals = st.players.filter((o) => o.id !== p.id && o.alive);
             const target = rivals.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
 
-            const avoidY = prof.brawlBirdAvoidY + (inFinale ? 44 : 0);
+            const avoidY = Math.min(BRAWL_H - 58, Math.max(prof.brawlBirdAvoidY, lowestBirdY + 58));
             if (p.y < avoidY) my += 1.45;
 
             // Dodge nearby active arrows aimed near our balloon cluster
@@ -24806,11 +24803,13 @@
           elapsed: 0,
           timer: BRAWL_DURATION_SEC,
           finaleTriggered: false,
+          nextBirdAt: 20,
+          birdSpawnIdx: 0,
           arrows: [],
           sparks: [],
           popups: [],
           birds: [
-            { x: BRAWL_W * 0.5, baseY: 26, y: 26, vx: isTrial ? 115 : 185, phase: 0 }
+            { x: BRAWL_W * 0.5, baseY: 26, y: 26, vx: isTrial ? 115 : 185, phase: 0, entered: true }
           ],
           players: Array.from({ length: 4 }, (_, id) => {
             const sp = BRAWL_SPAWNS[id];
