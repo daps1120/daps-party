@@ -4532,6 +4532,86 @@
     }
     .party-turnorder-item .party-p-avatar { width: 28px; height: 28px; }
     .party-turnorder-item .party-p-avatar svg { width: 22px; height: 22px; }
+    .party-dock-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .party-dock-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .party-tool-btn {
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 2px solid rgba(148, 163, 184, 0.55);
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .party-tool-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+    .party-tool-btn.is-active {
+      border-color: #fde047;
+      background: linear-gradient(180deg, rgba(234, 179, 8, 0.34), rgba(161, 98, 7, 0.42));
+      color: #fef08a;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.38);
+    }
+    .party-tool-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .party-item-owner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px auto 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .party-item-slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 4px 0 14px;
+    }
+    .party-item-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 78px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 2px dashed rgba(148, 163, 184, 0.42);
+      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .party-item-slot-icon {
+      font-size: 22px;
+      opacity: 0.4;
+    }
+    body.gb-mode .party-dock-right { gap: 5px; justify-content: center; width: 100%; }
+    body.gb-mode .party-tool-btn { padding: 5px 9px; font-size: 9.5px; border-radius: 8px; }
+    body.gb-mode .party-item-slot { min-height: 58px; padding: 6px 4px; }
     .party-finale-stats {
       display: inline-flex;
       align-items: center;
@@ -5628,12 +5708,31 @@
                 <button id="partyStartTurnBtn" class="btn-primary font-arcade" type="button">Start Game!</button>
               </div>
             </div>
+            <div id="partyItemOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Item Menu">
+              <div class="party-turnorder-card" style="max-width:360px;">
+                <h3 class="screen-title font-arcade" style="font-size:16px;">🎒 Items</h3>
+                <div id="partyItemOwner" class="party-item-owner"></div>
+                <div class="party-item-slots">
+                  <div class="party-item-slot"><span class="party-item-slot-icon">•</span><span>Empty</span></div>
+                  <div class="party-item-slot"><span class="party-item-slot-icon">•</span><span>Empty</span></div>
+                  <div class="party-item-slot"><span class="party-item-slot-icon">•</span><span>Empty</span></div>
+                </div>
+                <p class="screen-sub" style="margin:0 0 12px;">You have no items yet.</p>
+                <button id="partyItemCloseBtn" class="btn-secondary font-arcade" type="button">Close</button>
+              </div>
+            </div>
           </div>
           <aside id="partySideHud" class="party-side-hud" aria-label="Player Stars and Coins"></aside>
         </div>
         <div class="party-action-dock">
           <div id="partyDockPrompt" class="party-dock-prompt">Get ready to roll!</div>
-          <div id="partyDockBtns" class="party-dock-btns"></div>
+          <div class="party-dock-right">
+            <div id="partyDockBtns" class="party-dock-btns"></div>
+            <div class="party-dock-tools">
+              <button id="partyZoomBtn" class="party-tool-btn font-arcade" type="button" disabled>🔍 Zoom In</button>
+              <button id="partyItemBtn" class="party-tool-btn font-arcade" type="button" disabled>🎒 Items</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -26579,6 +26678,7 @@
         const ov = $('partyTurnOrderOverlay');
         if (ov) ov.classList.add('hidden');
         beginPartyTurn();
+        updatePartyToolBtns();
       }
 
       function triggerPartyRoll() {
@@ -26668,7 +26768,7 @@
       }
 
       function handlePartyBranchDir(dir) {
-        if (!partyState || partyState.phase !== 'branch') return false;
+        if (!partyState || partyState.itemMenuOpen || partyState.phase !== 'branch') return false;
         const p = getPartyActivePlayer();
         if (!p || !p.isHuman) return false;
         const br = TI_BRANCHES[p.node];
@@ -26760,6 +26860,19 @@
         if (!partyState) return;
         partyState.clock += dt;
 
+        // Smooth camera zoom & pan tracking active player
+        const targetZoom = partyState.zoomed ? 2.2 : 1;
+        const camActive = getPartyActivePlayer();
+        const rawTarget = camActive ? getPartyPlayerPos(camActive) : { x: PARTY_W / 2, y: PARTY_H / 2 };
+        const halfW = (PARTY_W / 2) / targetZoom;
+        const halfH = (PARTY_H / 2) / targetZoom;
+        const targetX = Math.max(halfW, Math.min(PARTY_W - halfW, rawTarget.x));
+        const targetY = Math.max(halfH, Math.min(PARTY_H - halfH, rawTarget.y));
+        const lerp = 1 - Math.exp(-8 * dt);
+        partyState.camZoom += (targetZoom - partyState.camZoom) * lerp;
+        partyState.camX += (targetX - partyState.camX) * lerp;
+        partyState.camY += (targetY - partyState.camY) * lerp;
+
         // Floating text & puffs
         partyState.floats = partyState.floats.filter((f) => {
           f.life += dt;
@@ -26773,6 +26886,8 @@
           pf.vy += 45 * dt;
           return pf.life < pf.maxLife;
         });
+
+        if (partyState.itemMenuOpen) return;
 
         const p = getPartyActivePlayer();
         if (!p) return;
@@ -26831,6 +26946,14 @@
         const ctx = cv.getContext('2d');
         if (!partyBgCanvas) partyBgCanvas = buildTropicalIslandBg();
         ctx.clearRect(0, 0, PARTY_W, PARTY_H);
+
+        const z = partyState.camZoom || 1;
+        const cx = partyState.camX ?? PARTY_W / 2;
+        const cy = partyState.camY ?? PARTY_H / 2;
+        ctx.save();
+        ctx.translate(PARTY_W / 2, PARTY_H / 2);
+        ctx.scale(z, z);
+        ctx.translate(-cx, -cy);
         ctx.drawImage(partyBgCanvas, 0, 0);
 
         const t = partyState.clock;
@@ -27014,6 +27137,25 @@
           ctx.fillText(f.text, f.x, f.y);
           ctx.restore();
         });
+
+        ctx.restore();
+
+        // Screen-space zoom level pill when zoomed in
+        if (z > 1.05) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(14, 14, 92, 28, 14);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '900 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`🔍 ${z.toFixed(1)}×`, 60, 28.5);
+          ctx.restore();
+        }
       }
 
       function partyBoardLoop(now) {
@@ -27053,6 +27195,11 @@
           stepsLeft: 0,
           branchSel: 0,
           clock: 0,
+          zoomed: false,
+          camZoom: 1,
+          camX: PARTY_W / 2,
+          camY: PARTY_H / 2,
+          itemMenuOpen: false,
           floats: [],
           puffs: [],
           players: [0, 1, 2, 3].map((id) => ({
@@ -27065,15 +27212,72 @@
             anim: null
           }))
         };
+        const itemOv = $('partyItemOverlay');
+        if (itemOv) itemOv.classList.add('hidden');
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
         showScreen('screen-party-board');
         renderPartyHud();
         renderPartyDock();
+        updatePartyToolBtns();
         renderPartyTurnOrderOverlay();
         drawPartyBoard();
         partyLastTime = performance.now();
         partyRaf = requestAnimationFrame(partyBoardLoop);
+      }
+
+      function updatePartyToolBtns() {
+        const zb = $('partyZoomBtn');
+        const ib = $('partyItemBtn');
+        const ready = !!partyState && partyState.phase !== 'turnOrder';
+        if (zb) {
+          zb.disabled = !ready;
+          const isZ = !!(partyState && partyState.zoomed);
+          zb.classList.toggle('is-active', isZ);
+          zb.textContent = isZ ? '🔎 Zoom Out' : '🔍 Zoom In';
+        }
+        if (ib) {
+          ib.disabled = !ready;
+          const isOpen = !!(partyState && partyState.itemMenuOpen);
+          ib.classList.toggle('is-active', isOpen);
+        }
+      }
+
+      function togglePartyZoom() {
+        if (!partyState || partyState.phase === 'turnOrder') return;
+        partyState.zoomed = !partyState.zoomed;
+        playMoveSound();
+        updatePartyToolBtns();
+      }
+
+      function openPartyItemMenu() {
+        if (!partyState || partyState.phase === 'turnOrder') return;
+        const p = getPartyActivePlayer();
+        const owner = $('partyItemOwner');
+        if (owner && p) {
+          const c = getCharacterById(selectedCharacters[p.id]);
+          owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}`;
+        }
+        partyState.itemMenuOpen = true;
+        const ov = $('partyItemOverlay');
+        if (ov) ov.classList.remove('hidden');
+        playSelectSound();
+        updatePartyToolBtns();
+      }
+
+      function closePartyItemMenu() {
+        if (!partyState) return;
+        partyState.itemMenuOpen = false;
+        const ov = $('partyItemOverlay');
+        if (ov) ov.classList.add('hidden');
+        playBackSound();
+        updatePartyToolBtns();
+      }
+
+      function togglePartyItemMenu() {
+        if (!partyState || partyState.phase === 'turnOrder') return;
+        if (partyState.itemMenuOpen) closePartyItemMenu();
+        else openPartyItemMenu();
       }
 
       // Party Board canvas click/hover for pulsing branch arrows & quick dice roll
@@ -27081,13 +27285,18 @@
       if (partyCanvasEl) {
         const toBoardCoords = (ev) => {
           const rect = partyCanvasEl.getBoundingClientRect();
+          const sx = ((ev.clientX - rect.left) / rect.width) * PARTY_W;
+          const sy = ((ev.clientY - rect.top) / rect.height) * PARTY_H;
+          const z = partyState ? (partyState.camZoom || 1) : 1;
+          const cx = partyState ? (partyState.camX ?? PARTY_W / 2) : PARTY_W / 2;
+          const cy = partyState ? (partyState.camY ?? PARTY_H / 2) : PARTY_H / 2;
           return {
-            x: ((ev.clientX - rect.left) / rect.width) * PARTY_W,
-            y: ((ev.clientY - rect.top) / rect.height) * PARTY_H
+            x: cx + (sx - PARTY_W / 2) / z,
+            y: cy + (sy - PARTY_H / 2) / z
           };
         };
         partyCanvasEl.addEventListener('pointermove', (ev) => {
-          if (!partyState || partyState.phase !== 'branch') { partyBranchHover = -1; return; }
+          if (!partyState || partyState.itemMenuOpen || partyState.phase !== 'branch') { partyBranchHover = -1; return; }
           const active = getPartyActivePlayer();
           const br = active && TI_BRANCHES[active.node];
           if (!br || !active.isHuman) { partyBranchHover = -1; return; }
@@ -27101,7 +27310,7 @@
           partyCanvasEl.style.cursor = hit !== -1 ? 'pointer' : 'default';
         });
         partyCanvasEl.addEventListener('click', (ev) => {
-          if (!partyState) return;
+          if (!partyState || partyState.itemMenuOpen) return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
@@ -27121,6 +27330,9 @@
         });
       }
 
+      $('partyZoomBtn').addEventListener('click', togglePartyZoom);
+      $('partyItemBtn').addEventListener('click', togglePartyItemMenu);
+      $('partyItemCloseBtn').addEventListener('click', closePartyItemMenu);
       $('partyStartTurnBtn').addEventListener('click', dismissPartyTurnOrder);
       $('partyCpuSpeedBtn').addEventListener('click', () => {
         partyCpuFast = !partyCpuFast;
@@ -28022,6 +28234,23 @@
           }
         } else if (currentScreenId === 'screen-party-board') {
           if (!partyState) return;
+          if (partyState.itemMenuOpen) {
+            if (k === 'Escape' || k === 'Backspace' || kl === 'i' || k === 'Enter' || k === ' ') {
+              e.preventDefault();
+              closePartyItemMenu();
+            }
+            return;
+          }
+          if (kl === 'z' && partyState.phase !== 'turnOrder') {
+            e.preventDefault();
+            togglePartyZoom();
+            return;
+          }
+          if (kl === 'i' && partyState.phase !== 'turnOrder') {
+            e.preventDefault();
+            openPartyItemMenu();
+            return;
+          }
           if (partyState.phase === 'turnOrder' && (k === 'Enter' || k === ' ')) {
             e.preventDefault();
             dismissPartyTurnOrder();
@@ -28595,7 +28824,8 @@
         else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
         else if (currentScreenId === 'screen-party-board' && partyState) {
           const ap = getPartyActivePlayer();
-          if (partyState.phase === 'turnOrder') dismissPartyTurnOrder();
+          if (partyState.itemMenuOpen) closePartyItemMenu();
+          else if (partyState.phase === 'turnOrder') dismissPartyTurnOrder();
           else if (partyState.phase === 'roll' && ap && ap.isHuman) triggerPartyRoll();
           else if (partyState.phase === 'branch' && ap && ap.isHuman) choosePartyBranch(partyState.branchSel);
         }
@@ -28616,6 +28846,10 @@
         e.preventDefault();
         gbBtnB.classList.add('pressed');
         if (isCountingDown) return;
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.itemMenuOpen) {
+          closePartyItemMenu();
+          return;
+        }
         if (GB_MENU_SCREENS.has(currentScreenId)) dispatchKey('Escape');
         else if (currentScreenId === 'screen-laser') movePlayer(laserState, 0, 1, 0, renderLaserBoard);
         else if (currentScreenId === 'screen-react') handleReactInput(0, 'down');
