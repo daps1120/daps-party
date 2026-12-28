@@ -26887,29 +26887,29 @@
         8: {
           anchor: { x: UC_NODES[8].x, y: UC_NODES[8].y },
           options: [
-            { to: 9,  label: '↑ Outer Wall',  short: '↑', arrowPos: { x: UC_NODES[8].x - 4,  y: UC_NODES[8].y - 44 },  angle: -Math.PI / 2 - 0.1, dirKeys: ['up'] },
-            { to: 45, label: '↗ Inner Left',  short: '→', arrowPos: { x: UC_NODES[8].x + 48, y: UC_NODES[8].y - 12 }, angle: -0.22,              dirKeys: ['right'] }
+            { to: 9,  label: '↑ Outer Wall',  short: '↑', arrowPos: { x: 69.6,  y: 404.9 }, angle: -1.78,            dirKeys: ['up'] },
+            { to: 45, label: '↗ Inner Left',  short: '→', arrowPos: { x: 122.9, y: 433.3 }, angle: -0.22,            dirKeys: ['right'] }
           ]
         },
         16: {
           anchor: { x: UC_NODES[16].x, y: UC_NODES[16].y },
           options: [
-            { to: 17, label: '→ Top Road',    short: '→', arrowPos: { x: UC_NODES[16].x + 46, y: UC_NODES[16].y - 2 },  angle: 0,                  dirKeys: ['right'] },
-            { to: 52, label: '↘ Upper Cave',  short: '↓', arrowPos: { x: UC_NODES[16].x + 34, y: UC_NODES[16].y + 38 }, angle: 0.92,               dirKeys: ['down'] }
+            { to: 17, label: '→ Top Road',    short: '→', arrowPos: { x: 271.4, y: 51.4 },  angle: -0.028,           dirKeys: ['right'] },
+            { to: 52, label: '↘ Upper Cave',  short: '↓', arrowPos: { x: 286.0, y: 96.5 },  angle: 1.08,             dirKeys: ['down'] }
           ]
         },
         27: {
           anchor: { x: UC_NODES[27].x, y: UC_NODES[27].y },
           options: [
-            { to: 28, label: '↓ Outer Wall',  short: '↓', arrowPos: { x: UC_NODES[27].x + 12, y: UC_NODES[27].y + 44 }, angle: Math.PI / 2 - 0.12, dirKeys: ['down'] },
-            { to: 60, label: '↙ Inner Right', short: '←', arrowPos: { x: UC_NODES[27].x - 38, y: UC_NODES[27].y + 24 }, angle: Math.PI - 0.42,     dirKeys: ['left'] }
+            { to: 28, label: '↓ Outer Wall',  short: '↓', arrowPos: { x: 954.4, y: 193.3 }, angle: 1.284,            dirKeys: ['down'] },
+            { to: 60, label: '↙ Inner Right', short: '←', arrowPos: { x: 892.0, y: 189.0 }, angle: Math.PI,          dirKeys: ['left'] }
           ]
         },
         36: {
           anchor: { x: UC_NODES[36].x, y: UC_NODES[36].y },
           options: [
-            { to: 37, label: '← Bottom Road', short: '←', arrowPos: { x: UC_NODES[36].x - 42, y: UC_NODES[36].y + 4 },  angle: Math.PI,            dirKeys: ['left'] },
-            { to: 39, label: '↖ Upper Arch',  short: '↑', arrowPos: { x: UC_NODES[36].x - 4,  y: UC_NODES[36].y - 46 }, angle: -Math.PI / 2 - 0.06, dirKeys: ['up'] }
+            { to: 37, label: '← Bottom Road', short: '←', arrowPos: { x: 653.3, y: 590.8 }, angle: Math.PI,          dirKeys: ['left'] },
+            { to: 39, label: '↖ Upper Arch',  short: '↑', arrowPos: { x: 686.1, y: 544.9 }, angle: -Math.PI / 2 - 0.05, dirKeys: ['up'] }
           ]
         }
       };
@@ -27889,23 +27889,38 @@
         ctx.setLineDash([]);
         ctx.restore();
 
-        // 3. Chalk-White Clockwise Flow Arrows
-        drawCurvedWhiteArrow(ctx, pt(29.2, 87.8).x, pt(29.2, 87.8).y, 34, Math.PI, 0);          // bottom -> left
-        drawCurvedWhiteArrow(ctx, mergeLeft.x,      mergeLeft.y,      34, -Math.PI / 2, 0);     // left -> up (51 joins here)
-        drawCurvedWhiteArrow(ctx, forkTopL.x,       forkTopL.y,       34, 0, 0);                // top-left -> right (52 forks here)
-        drawCurvedWhiteArrow(ctx, mergeTopR.x,      mergeTopR.y,      34, 0, 0);                // top-right -> right (59 joins here)
-        drawCurvedWhiteArrow(ctx, forkRight.x,      forkRight.y,      34, Math.PI / 2, 0);      // right -> down (60 forks here)
-        drawCurvedWhiteArrow(ctx, pt(94.4, 62.8).x, pt(94.4, 62.8).y, 34, Math.PI / 2, 0);      // right lower -> down
-        drawCurvedWhiteArrow(ctx, pt(74.2, 87.4).x, pt(74.2, 87.4).y, 34, Math.PI, 0);          // bottom-right -> left
-        drawCurvedWhiteArrow(ctx, pt(49.8, 65.4).x, pt(49.8, 65.4).y, 30, Math.PI, 0);          // bottom arch -> left
-        drawCurvedWhiteArrow(ctx, pt(49.6, 31.6).x, pt(49.6, 31.6).y, 30, 0, 0);                // inner top -> right
-        drawCurvedWhiteArrow(ctx, pt(90.7, 66.2).x, pt(90.7, 66.2).y, 26, 0.94, 0);             // inner right 66 -> 31
-
-        // 4. Junction Decals at all 4 Forks (8, 16, 27, 36)
-        drawBranchSign(ctx, UC_NODES[8].x,  UC_NODES[8].y,  [-Math.PI / 2 - 0.1, -0.22]);
-        drawBranchSign(ctx, UC_NODES[16].x, UC_NODES[16].y, [0, 0.92]);
-        drawBranchSign(ctx, UC_NODES[27].x, UC_NODES[27].y, [Math.PI / 2 - 0.12, Math.PI - 0.42]);
-        drawBranchSign(ctx, UC_NODES[36].x, UC_NODES[36].y, [Math.PI, -Math.PI / 2 - 0.06]);
+        // 3. Crisp White Flow & Intersection Arrows (aligned squarely at each fork/merge)
+        const drawCaveArrow = (x, y, len, angle, scale = 1) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(scale, scale);
+          drawCurvedWhiteArrow(ctx, 0, 0, len, angle, 0);
+          ctx.restore();
+        };
+        // Fork at 8: UP -> 9, UP-RIGHT -> 45
+        drawCaveArrow(69.6, 404.9, 26, -1.78, 0.85);
+        drawCaveArrow(122.9, 433.3, 28, -0.22, 0.85);
+        // Merge into 12 (left road going UP)
+        drawCaveArrow(mergeLeft.x, mergeLeft.y, 28, -Math.PI / 2 + 0.08, 0.85);
+        // Fork right after 16: RIGHT -> 17 (upper), DOWN-RIGHT -> 52 (lower)
+        drawCaveArrow(271.4, 51.4, 26, -0.028, 0.85);
+        drawCaveArrow(286.0, 96.5, 26, 1.08, 0.85);
+        // Merge into 23 (top road going RIGHT)
+        drawCaveArrow(mergeTopR.x, mergeTopR.y, 28, 0, 0.85);
+        // Fork right after 27: DOWN -> 28 (outer), LEFT -> 60 (inner)
+        drawCaveArrow(954.4, 193.3, 26, 1.284, 0.85);
+        drawCaveArrow(892.0, 189.0, 28, Math.PI, 0.85);
+        // Merge at 31 (single clockwise direction going DOWN -> 32)
+        drawCaveArrow(966.5, 424.0, 28, Math.PI / 2, 0.85);
+        drawCaveArrow(964.6, 509.0, 18, Math.PI / 2, 0.62);
+        // Fork at 36: LEFT -> 37 (bottom), UP -> 39 (top)
+        drawCaveArrow(653.3, 590.8, 22, Math.PI, 0.78);
+        drawCaveArrow(686.1, 544.9, 26, -Math.PI / 2 - 0.05, 0.85);
+        // Merge at 3 (single arrow going LEFT -> 4)
+        drawCaveArrow(299.0, 593.5, 28, Math.PI, 0.9);
+        // Mid-arch clockwise guides
+        drawCaveArrow(510.0, 443.5, 28, Math.PI, 0.85);
+        drawCaveArrow(507.9, 213.6, 28, 0, 0.85);
 
         // 5. All 66 Numbered Blue Spaces + Bottom-Center Green START Pad
         UC_NODES.forEach((n) => {
