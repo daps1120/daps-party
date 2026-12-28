@@ -28819,7 +28819,7 @@
         return nexts[Math.floor(Math.random() * nexts.length)];
       }
 
-      function teleportCaveStarForward(steps = 33) {
+      function teleportCaveStarForward(steps = 23) {
         if (!isCaveStarBoard()) return null;
         const nodes = getBoardNodes();
         const oldNode = partyState.caveStarNode;
@@ -28931,10 +28931,10 @@
             hitLabels.push(`<strong>P${p.id + 1}</strong> (${res.text})`);
           }
           if (hitLabels.length > 0) {
-            teleportCaveStarForward(33);
+            teleportCaveStarForward(23);
             setTimeout(() => playTone(320, 0.14, 'sine', 0.06, 140), 160);
             partyState.caveStarStepsLeft = 0;
-            partyState.caveStarEvilMsg = `${hitLabels.join(', ')} hit by the Dark Star! It warped <strong>33 spaces</strong> away!`;
+            partyState.caveStarEvilMsg = `${hitLabels.join(', ')} hit by the Dark Star! It warped <strong>23 spaces</strong> away!`;
             partyState.phase = 'caveStarEvilPause';
             partyState.caveStarEvilResume = 'turnStart';
             partyState.phaseTimer = Math.max(0.18, getPartySpeed().rollPause * 1.15);
@@ -29982,7 +29982,7 @@
         const subEl = $('partyStarSub');
         if (subEl) {
           if (mode === 'playerPass') {
-            subEl.textContent = 'Buy it now and the Winged Star teleports 33 spaces forward!';
+            subEl.textContent = 'Buy it now and the Winged Star teleports 23 spaces forward!';
           } else if (mode === 'starCatch') {
             subEl.textContent = 'The Winged Star flew right to you! Buy it — it keeps flying on its roll!';
           } else {
@@ -30039,7 +30039,7 @@
             spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
             spawnPartyFloat(oldPos.x, oldPos.y - 44, '+1 ⭐!', '#fef08a');
           }
-          teleportCaveStarForward(33);
+          teleportCaveStarForward(23);
         } else if (mode === 'starCatch') {
           const oldPos = getBoardNodes()[spot];
           if (oldPos) {
@@ -31749,9 +31749,9 @@
             p.node = spot;
             if (isEvilCaveStar() && partyState.caveStarNode === spot) {
               const res = applyEvilCaveStarHit(p);
-              teleportCaveStarForward(33);
+              teleportCaveStarForward(23);
               setTimeout(() => playTone(320, 0.14, 'sine', 0.06, 140), 160);
-              partyState.caveStarEvilMsg = `<strong>P${p.id + 1}</strong> ran into the Dark Star! <strong>${res.text}</strong> It warped <strong>33 spaces</strong> away!`;
+              partyState.caveStarEvilMsg = `<strong>P${p.id + 1}</strong> ran into the Dark Star! <strong>${res.text}</strong> It warped <strong>23 spaces</strong> away!`;
               partyState.phase = 'caveStarEvilPause';
               partyState.caveStarEvilResume = 'player';
               partyState.phaseTimer = Math.max(0.18, getPartySpeed().rollPause * 1.15);
@@ -33574,7 +33574,7 @@
           setTimeout(() => playTone(660, 0.12, 'sine', 0.07, 1175), 75);
         } else if (it.id === 'starBell') {
           if (isCaveStarBoard()) {
-            teleportCaveStarForward(33);
+            teleportCaveStarForward(23);
             spawnPartyFloat(pos.x, pos.y - 44, '🔔 STAR MOVED!', '#fde047');
             playTone(988, 0.12, 'triangle', 0.075, 1047);
             setTimeout(() => playTone(1319, 0.2, 'triangle', 0.07, 1319), 95);
