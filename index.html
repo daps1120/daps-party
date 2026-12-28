@@ -27114,9 +27114,9 @@
       const PARTY_BANK_TOLL = 3;
       const PARTY_BAT_COIN_STEAL = 15;
       const PARTY_BAT_STAR_COST = 50;
-      const UC_EVENT_SPACES = new Set([10, 29, 30, 32, 63, 64]);
+      const UC_EVENT_SPACES = new Set([10, 29, 32, 33, 63, 64]);
       const UC_ROLL_AGAIN_SPACES = new Set([63, 64]);
-      const UC_BROKER_SPACES = new Set([30, 32]);
+      const UC_BROKER_SPACES = new Set([32, 33]);
       const UC_BANK_SPACES = new Set([47]);
       function getPartyItemShopPrice(itemId) {
         const it = getPartyItemById(itemId);
@@ -28644,7 +28644,7 @@
               });
               ctx.restore();
             } else if (n.eventKind === 'broker') {
-              // Mini gold coin badge on top-right edge to distinguish Broker Sell Event Spaces (30 & 32)
+              // Mini gold coin badge on top-right edge to distinguish Broker Sell Event Spaces (32 & 33)
               ctx.save();
               ctx.translate(n.x + 10.5, n.y - 9.5);
               ctx.fillStyle = '#facc15';
@@ -32341,18 +32341,18 @@
             ctx.restore();
           }
 
-          // Broker Sell pedestal tucked in bottom-right pocket, linked to Event Spaces 30 & 32
+          // Broker Sell pedestal tucked in bottom-right pocket, linked to Event Spaces 32 & 33
           {
             const isCCW = caveDir === 'ccw';
             const bPos = pt(85.5, 76.8);
             const bPulse = 0.5 + 0.5 * Math.sin(t * 4.2 + 2.4);
             ctx.save();
-            // Dotted conduits pointing to both Broker Event Spaces (30 & 32)
+            // Dotted conduits pointing to both Broker Event Spaces (32 & 33)
             ctx.strokeStyle = isCCW ? 'rgba(251, 146, 60, 0.72)' : 'rgba(56, 189, 248, 0.72)';
             ctx.lineWidth = 2;
             ctx.setLineDash([4, 4]);
             ctx.lineDashOffset = -t * 14;
-            [30, 32].forEach((sid) => {
+            [32, 33].forEach((sid) => {
               const sn = UC_NODES[sid];
               ctx.beginPath();
               ctx.moveTo(bPos.x, bPos.y);
