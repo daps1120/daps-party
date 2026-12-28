@@ -4565,6 +4565,7 @@
     }
     .party-turnorder-overlay.hidden { display: none; }
     .party-turnorder-card {
+      position: relative;
       width: 100%;
       max-width: 440px;
       background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);
@@ -4573,6 +4574,130 @@
       padding: 18px 18px 16px;
       text-align: center;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .party-modal-min-btn {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(148, 163, 184, 0.5);
+      background: rgba(30, 41, 59, 0.94);
+      color: #e2e8f0;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.12s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .party-modal-min-btn:hover {
+      border-color: #fde047;
+      color: #fde047;
+      background: #243247;
+      transform: scale(1.06);
+    }
+    .party-modal-restore-btn {
+      display: none;
+      border: 2px solid #fde047;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fde047;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72), 0 0 14px rgba(253, 224, 71, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.14s ease;
+    }
+    .party-modal-restore-btn:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78), 0 0 18px rgba(253, 224, 71, 0.55);
+    }
+    .party-turnorder-overlay.is-party-min {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      pointer-events: none;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 12px;
+    }
+    .party-turnorder-overlay.is-party-min .party-turnorder-card {
+      display: none !important;
+    }
+    .party-turnorder-overlay.is-party-min .party-modal-restore-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    body.gb-mode .party-turnorder-overlay.is-party-min {
+      top: auto !important;
+      left: auto !important;
+      right: 10px !important;
+      bottom: calc(var(--gb-deck-h) + 10px) !important;
+      inset: auto !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+    body.gb-mode .party-modal-min-btn {
+      top: 7px;
+      right: 7px;
+      width: 26px;
+      height: 26px;
+      font-size: 15px;
+    }
+    body.gb-mode .party-modal-restore-btn {
+      padding: 7px 12px;
+      font-size: 10px;
+    }
+    .party-finale-stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 4px auto 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2.5px solid rgba(253, 224, 71, 0.78);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      background: #0f172a;
+    }
+    #partyFinaleStageCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: pointer;
+    }
+    .party-finale-skip-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .party-finale-skip-btn:hover { border-color: #fde047; color: #fde047; }
+    .party-finale-skip-btn.hidden { display: none; }
+    .party-finale-row-hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      pointer-events: none;
+    }
+    .party-finale-row-show {
+      opacity: 1 !important;
+      transform: translateY(0) scale(1) !important;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
     }
     .party-turnorder-list {
       display: grid;
@@ -6606,6 +6731,10 @@
           <h2 id="partyFinaleHeading" class="screen-title font-arcade finale-title">🏝️ Party Results! 🏝️</h2>
           <p id="partyFinaleSub" class="screen-sub">5 turns complete — most stars wins (coins break ties)!</p>
         </div>
+        <div class="party-finale-stage-wrap">
+          <canvas id="partyFinaleStageCanvas" width="640" height="248" aria-label="Victory Sky-Drop Animation"></canvas>
+          <button id="partyFinaleSkipBtn" class="party-finale-skip-btn font-arcade" type="button">Skip ▸</button>
+        </div>
         <div id="partyFinaleList" class="tourney-list"></div>
         <div class="tourney-actions">
           <button id="partyFinaleAgainBtn" class="btn-primary font-arcade" type="button">🔄 Play Again</button>
@@ -8316,6 +8445,7 @@
         if (screenId !== 'screen-tourney-finale' && typeof stopTourneyConfetti === 'function') stopTourneyConfetti();
         if (screenId !== 'screen-party-board' && typeof stopPartyBoardLoop === 'function') stopPartyBoardLoop();
         if (screenId !== 'screen-party-finale' && typeof stopPartyConfetti === 'function') stopPartyConfetti();
+        if (screenId !== 'screen-party-finale' && typeof stopPartyFinaleStage === 'function') stopPartyFinaleStage();
         if (screenId !== 'screen-party-turns' && typeof stopPartyTurnHold === 'function') stopPartyTurnHold();
         if (screenId !== 'screen-party-board' && typeof stopPartyTollHold === 'function') stopPartyTollHold();
         if (typeof updateGbLabels === 'function') updateGbLabels();
@@ -31167,8 +31297,29 @@
       function pickRandomPartyMinigameId(excludeId = null) {
         const allIds = (typeof mgCards !== 'undefined' ? mgCards : []).map((c) => c.dataset.mg).filter(Boolean);
         if (!allIds.length) return 'laser';
-        const pool = excludeId && allIds.length > 1 ? allIds.filter((id) => id !== excludeId) : allIds;
-        return pool[Math.floor(Math.random() * pool.length)];
+        if (!partyState) {
+          const pool = excludeId && allIds.length > 1 ? allIds.filter((id) => id !== excludeId) : allIds;
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+        const validSet = new Set(allIds);
+        if (!Array.isArray(partyState.mgBag)) partyState.mgBag = [];
+        // Keep only currently valid minigame IDs in the remaining bag
+        partyState.mgBag = partyState.mgBag.filter((id) => validSet.has(id));
+        if (partyState.mgBag.length === 0) {
+          // Refill with all minigames and Fisher-Yates shuffle
+          const fresh = allIds.slice();
+          for (let i = fresh.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
+          }
+          // Avoid repeating the immediately preceding minigame across a full-cycle boundary
+          if (excludeId && fresh.length > 1 && fresh[fresh.length - 1] === excludeId) {
+            const swapIdx = Math.floor(Math.random() * (fresh.length - 1));
+            [fresh[fresh.length - 1], fresh[swapIdx]] = [fresh[swapIdx], fresh[fresh.length - 1]];
+          }
+          partyState.mgBag = fresh;
+        }
+        return partyState.mgBag.pop();
       }
 
       function openPartyRoundMinigameSplash() {
@@ -31292,26 +31443,517 @@
         beginPartyTurn();
       }
 
+      let partyFinaleStageRaf = null;
+      let partyFinaleStageCtrl = null;
+      function stopPartyFinaleStage() {
+        if (partyFinaleStageRaf) {
+          cancelAnimationFrame(partyFinaleStageRaf);
+          partyFinaleStageRaf = null;
+        }
+        partyFinaleStageCtrl = null;
+      }
+
+      function skipPartyFinaleStage() {
+        if (partyFinaleStageCtrl && typeof partyFinaleStageCtrl.skip === 'function') {
+          partyFinaleStageCtrl.skip();
+        }
+      }
+
+      function revealPartyFinaleRowsByRank(rankIdx) {
+        const list = $('partyFinaleList');
+        if (!list) return;
+        list.querySelectorAll('[data-finale-rank]').forEach((row) => {
+          if (Number(row.getAttribute('data-finale-rank')) === rankIdx) {
+            row.classList.remove('party-finale-row-hidden');
+            row.classList.add('party-finale-row-show');
+          }
+        });
+      }
+
+      function launchPartyFinaleStage(ranked, champs, finalHeading, finalSub) {
+        stopPartyFinaleStage();
+        const cv = $('partyFinaleStageCanvas');
+        if (!cv) {
+          $('partyFinaleHeading').textContent = finalHeading;
+          $('partyFinaleSub').textContent = finalSub;
+          ranked.forEach((p) => revealPartyFinaleRowsByRank(p.rankIdx));
+          launchPartyConfetti();
+          return;
+        }
+        const ctx = cv.getContext('2d');
+        const W = cv.width || 640;
+        const H = cv.height || 248;
+        const groundY = 178;
+
+        // Preload SVG character sprites so every actor renders crisply
+        selectedCharacters.forEach((cid) => getCharImage(cid));
+
+        // Scramble horizontal lanes so players cannot tell who wins from their spot!
+        const laneXs = [155, 265, 375, 485];
+        const laneOrder = [0, 1, 2, 3];
+        for (let i = laneOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [laneOrder[i], laneOrder[j]] = [laneOrder[j], laneOrder[i]];
+        }
+        const actors = ranked.map((p, i) => ({
+          id: p.id,
+          rankIdx: p.rankIdx,
+          isHuman: p.isHuman,
+          char: getCharacterById(selectedCharacters[p.id]),
+          x: laneXs[laneOrder[i] % 4],
+          baseX: laneXs[laneOrder[i] % 4],
+          y: -48 - (laneOrder[i] * 36) - Math.random() * 24,
+          vy: 0,
+          rot: 0,
+          vrot: 0,
+          scale: 1,
+          squashX: 1,
+          squashY: 1,
+          landed: false,
+          state: 'falling', // falling | alive | wobble | dropping | gone | winner
+          dropT: 0,
+          wobbleSeed: Math.random() * Math.PI * 2,
+          exclaim: ''
+        }));
+
+        // Build bottom-to-top elimination waves (ties share a wave, 1st-place rankIdx === 0 stays!)
+        const elimRanks = Array.from(new Set(ranked.map((p) => p.rankIdx)))
+          .filter((r) => r > 0)
+          .sort((a, b) => b - a);
+        const waveTimes = [];
+        let cursorT = 1.55;
+        elimRanks.forEach((r, idx) => {
+          const isFinalShowdown = idx === elimRanks.length - 1 && elimRanks.length >= 2;
+          if (isFinalShowdown) cursorT += 0.95; // extra dramatic pause for Final 2!
+          waveTimes.push({ rankIdx: r, wobbleAt: cursorT - 0.52, dropAt: cursorT, wobbled: false, dropped: false, isFinal: isFinalShowdown });
+          cursorT += 1.32;
+        });
+        const crownAt = elimRanks.length === 0 ? 1.35 : (waveTimes[waveTimes.length - 1].dropAt + 0.35);
+
+        const clouds = [
+          { x: 90,  y: 52,  s: 1.0, v: 9 },
+          { x: 310, y: 38,  s: 0.78, v: 6 },
+          { x: 520, y: 60,  s: 1.1, v: 11 },
+          { x: 205, y: 108, s: 0.65, v: 5 }
+        ];
+        const stars = Array.from({ length: 24 }, (_, i) => ({
+          x: (i * 97 + 23) % W,
+          y: (i * 53 + 12) % 132,
+          r: 1.1 + (i % 3) * 0.65,
+          ph: i * 1.1
+        }));
+        const sparks = [];
+        const burstSparks = (cx, cy, count = 26) => {
+          const cols = ['#fde047', '#38bdf8', '#4ade80', '#fb923c', '#f472b6', '#ffffff'];
+          for (let i = 0; i < count; i++) {
+            const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+            const spd = 75 + Math.random() * 145;
+            sparks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 45, life: 0, max: 0.75 + Math.random() * 0.55, col: cols[i % cols.length], r: 3 + Math.random() * 3 });
+          }
+        };
+
+        let elapsed = 0;
+        let lastHeartbeat = 0;
+        let crowned = false;
+        let lastNow = performance.now();
+
+        const crownWinners = () => {
+          if (crowned) return;
+          crowned = true;
+          const skipBtn = $('partyFinaleSkipBtn');
+          if (skipBtn) skipBtn.classList.add('hidden');
+          const winners = actors.filter((a) => a.rankIdx === 0);
+          winners.forEach((w, idx) => {
+            w.state = 'winner';
+            w.exclaim = '';
+            w.rot = 0;
+            w.vy = -210;
+            const spread = winners.length === 1 ? 0 : (idx - (winners.length - 1) / 2) * 86;
+            w.targetX = W / 2 + spread;
+            burstSparks(W / 2 + spread, groundY - 38, winners.length === 1 ? 42 : 26);
+          });
+          $('partyFinaleHeading').textContent = finalHeading;
+          $('partyFinaleSub').textContent = finalSub;
+          revealPartyFinaleRowsByRank(0);
+          launchPartyConfetti();
+          [523, 659, 784, 1047, 784, 1047].forEach((freq, i) => {
+            setTimeout(() => playTone(freq, i === 5 ? 0.35 : 0.14, 'triangle', 0.05, freq * 1.02), i * 105);
+          });
+        };
+
+        const skipNow = () => {
+          waveTimes.forEach((w) => {
+            w.wobbled = true;
+            if (!w.dropped) {
+              w.dropped = true;
+              revealPartyFinaleRowsByRank(w.rankIdx);
+              actors.filter((a) => a.rankIdx === w.rankIdx).forEach((a) => { a.state = 'gone'; a.y = H + 120; });
+            }
+          });
+          elapsed = Math.max(elapsed, crownAt + 0.02);
+          crownWinners();
+          actors.filter((a) => a.rankIdx === 0).forEach((w) => {
+            w.x = w.targetX;
+            w.y = groundY;
+            w.vy = 0;
+            w.scale = 1.24;
+          });
+        };
+        partyFinaleStageCtrl = { skip: skipNow };
+
+        const drawActor = (a) => {
+          if (a.state === 'gone') return;
+          ctx.save();
+          ctx.translate(a.x, a.y - 24 * a.scale);
+          ctx.rotate(a.rot);
+          ctx.scale(a.scale * a.squashX, a.scale * a.squashY);
+
+          // Falling wind lines while dropping in from sky
+          if (a.state === 'falling' && a.vy > 40) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            [-14, 0, 14].forEach((lx, li) => {
+              ctx.beginPath();
+              ctx.moveTo(lx, -26 - li * 4);
+              ctx.lineTo(lx, -44 - li * 5);
+              ctx.stroke();
+            });
+          }
+
+          const col = PARTY_PLAYER_COLORS[a.id] || '#fde047';
+          if (a.state === 'winner') {
+            const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 38);
+            g.addColorStop(0, 'rgba(253, 224, 71, 0.72)');
+            g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Medallion body
+          ctx.fillStyle = a.char.bg || '#1e293b';
+          ctx.strokeStyle = a.state === 'winner' ? '#fde047' : col;
+          ctx.lineWidth = a.state === 'winner' ? 4 : 3;
+          ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Real pixel SVG character sprite (fallback to emoji)
+          const img = getCharImage(selectedCharacters[a.id]);
+          if (img && img.complete && img.naturalWidth > 0) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(img, -17, -17, 34, 34);
+            ctx.restore();
+          } else {
+            ctx.font = '22px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(a.char.emoji || '🎮', 0, 1);
+          }
+
+          // P1..P4 badge underneath
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(-14, 16, 28, 13, 6.5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '900 8px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`P${a.id + 1}`, 0, 22.8);
+
+          // Startled "!" right before falling off
+          if (a.exclaim) {
+            ctx.fillStyle = '#f43f5e';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(16, -18, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 11px system-ui, sans-serif';
+            ctx.fillText(a.exclaim, 16, -17.5);
+          }
+
+          // Gleaming golden crown on champion(s)!
+          if (a.state === 'winner') {
+            ctx.save();
+            ctx.translate(0, -25);
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#713f12';
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-12, 5);
+            ctx.lineTo(-14, -7);
+            ctx.lineTo(-6, -1);
+            ctx.lineTo(0, -10);
+            ctx.lineTo(6, -1);
+            ctx.lineTo(14, -7);
+            ctx.lineTo(12, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        };
+
+        const tick = (now) => {
+          if (currentScreenId !== 'screen-party-finale') { stopPartyFinaleStage(); return; }
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+          lastNow = now;
+          elapsed += dt;
+
+          // Update wave wobbles & drops
+          waveTimes.forEach((w) => {
+            if (!w.wobbled && elapsed >= w.wobbleAt) {
+              w.wobbled = true;
+              actors.filter((a) => a.rankIdx === w.rankIdx && a.state !== 'gone').forEach((a) => {
+                a.state = 'wobble';
+                a.exclaim = '!';
+              });
+              playTone(294, 0.08, 'sawtooth', 0.035, 330);
+            }
+            if (!w.dropped && elapsed >= w.dropAt) {
+              w.dropped = true;
+              actors.filter((a) => a.rankIdx === w.rankIdx).forEach((a) => {
+                a.state = 'dropping';
+                a.vy = -120;
+                a.vrot = (Math.random() < 0.5 ? -1 : 1) * (6.5 + Math.random() * 2.5);
+                a.exclaim = '';
+                burstSparks(a.x, groundY - 8, 14);
+              });
+              // Descending comedic fall whistle!
+              playTone(620, 0.36, 'triangle', 0.06, 155);
+              revealPartyFinaleRowsByRank(w.rankIdx);
+            }
+          });
+
+          // Tense Final-2 heartbeat ticks!
+          const aliveCount = actors.filter((a) => a.state === 'alive' || a.state === 'wobble' || a.state === 'falling').length;
+          const inShowdown = !crowned && elimRanks.length >= 2 && aliveCount === 2 && elapsed >= waveTimes[waveTimes.length - 1].dropAt - 1.35;
+          if (inShowdown && elapsed - lastHeartbeat >= 0.34) {
+            lastHeartbeat = elapsed;
+            playTone(130, 0.06, 'sine', 0.055, 88);
+          }
+
+          if (!crowned && elapsed >= crownAt) {
+            crownWinners();
+          }
+
+          // Update actors physics
+          actors.forEach((a) => {
+            if (a.state === 'falling') {
+              a.vy += 860 * dt;
+              a.y += a.vy * dt;
+              if (a.y >= groundY) {
+                a.y = groundY;
+                if (!a.landed) {
+                  a.landed = true;
+                  a.vy = -130;
+                  a.squashX = 1.24;
+                  a.squashY = 0.78;
+                  playTone(185 + a.id * 22, 0.05, 'triangle', 0.035, 110);
+                } else {
+                  a.vy = 0;
+                  a.state = 'alive';
+                }
+              }
+            } else if (a.state === 'alive') {
+              const shake = inShowdown ? 4.8 : 1.1;
+              const spd = inShowdown ? 32 : 5.2;
+              a.x = a.baseX + Math.sin(elapsed * spd + a.wobbleSeed) * shake;
+              a.y = groundY + Math.abs(Math.sin(elapsed * (inShowdown ? 10 : 3.2) + a.wobbleSeed)) * (inShowdown ? -6 : -3);
+              a.rot = inShowdown ? Math.sin(elapsed * 26 + a.wobbleSeed) * 0.14 : 0;
+            } else if (a.state === 'wobble') {
+              a.x = a.baseX + Math.sin(elapsed * 42 + a.wobbleSeed) * 6.5;
+              a.y = groundY - Math.abs(Math.sin(elapsed * 18)) * 5;
+              a.rot = Math.sin(elapsed * 30) * 0.22;
+            } else if (a.state === 'dropping') {
+              a.vy += 980 * dt;
+              a.y += a.vy * dt;
+              a.rot += a.vrot * dt;
+              if (a.y > H + 90) a.state = 'gone';
+            } else if (a.state === 'winner') {
+              a.x += ((a.targetX ?? W / 2) - a.x) * Math.min(1, dt * 6);
+              a.scale += (1.24 - a.scale) * Math.min(1, dt * 6);
+              a.vy += 620 * dt;
+              a.y += a.vy * dt;
+              if (a.y >= groundY) {
+                a.y = groundY;
+                a.vy = -145;
+                a.squashX = 1.16;
+                a.squashY = 0.86;
+              }
+            }
+            a.squashX += (1 - a.squashX) * Math.min(1, dt * 11);
+            a.squashY += (1 - a.squashY) * Math.min(1, dt * 11);
+          });
+
+          // Draw sky gradient (shifts warmer & brighter once crowned!)
+          const sky = ctx.createLinearGradient(0, 0, 0, H);
+          if (crowned) {
+            sky.addColorStop(0, '#1e3a8a');
+            sky.addColorStop(0.55, '#0284c7');
+            sky.addColorStop(1, '#38bdf8');
+          } else if (inShowdown) {
+            sky.addColorStop(0, '#312e81');
+            sky.addColorStop(0.6, '#701a75');
+            sky.addColorStop(1, '#be123c');
+          } else {
+            sky.addColorStop(0, '#0f172a');
+            sky.addColorStop(0.58, '#1d4ed8');
+            sky.addColorStop(1, '#0ea5e9');
+          }
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, W, H);
+
+          // Twinkling stars
+          stars.forEach((st) => {
+            const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * 3.5 + st.ph));
+            ctx.globalAlpha = crowned ? a * 0.65 : a;
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+
+          // Drifting puffy clouds
+          clouds.forEach((cl) => {
+            const cx = ((cl.x + elapsed * cl.v) % (W + 140)) - 70;
+            ctx.save();
+            ctx.translate(cx, cl.y);
+            ctx.scale(cl.s, cl.s);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.arc(-18, 6, 13, 0, Math.PI * 2);
+            ctx.arc(18, 6, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          // Showdown spotlights on remaining 2 players!
+          if (inShowdown || crowned) {
+            actors.filter((a) => a.state === 'alive' || a.state === 'wobble' || a.state === 'winner').forEach((a) => {
+              ctx.save();
+              const beam = ctx.createLinearGradient(a.x, 0, a.x, groundY + 12);
+              beam.addColorStop(0, crowned ? 'rgba(253, 224, 71, 0.36)' : 'rgba(255, 255, 255, 0.22)');
+              beam.addColorStop(1, 'rgba(255, 255, 255, 0)');
+              ctx.fillStyle = beam;
+              ctx.beginPath();
+              ctx.moveTo(a.x - 12, 0);
+              ctx.lineTo(a.x + 12, 0);
+              ctx.lineTo(a.x + 56, groundY + 12);
+              ctx.lineTo(a.x - 56, groundY + 12);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            });
+          }
+
+          // Floating Cloud/Gold Sky Arena Platform
+          ctx.save();
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+          ctx.beginPath(); ctx.roundRect(88, groundY + 6, W - 176, 22, 11); ctx.fill();
+          const pg = ctx.createLinearGradient(0, groundY - 4, 0, groundY + 18);
+          pg.addColorStop(0, crowned ? '#fef08a' : '#e2e8f0');
+          pg.addColorStop(1, crowned ? '#ca8a04' : '#64748b');
+          ctx.fillStyle = pg;
+          ctx.strokeStyle = crowned ? '#fef9c3' : '#94a3b8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(84, groundY - 2, W - 168, 20, 10); ctx.fill(); ctx.stroke();
+          ctx.restore();
+
+          // Ground shadows under active actors
+          actors.forEach((a) => {
+            if (a.state === 'gone' || a.state === 'dropping') return;
+            const h = Math.max(0, groundY - a.y);
+            const sf = Math.max(0.25, 1 - h / 220);
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.36)';
+            ctx.beginPath();
+            ctx.ellipse(a.x, groundY + 2, 20 * a.scale * sf, 5.5 * sf, 0, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Draw non-winners first, then winners on top
+          actors.filter((a) => a.state !== 'winner').forEach(drawActor);
+          actors.filter((a) => a.state === 'winner').forEach(drawActor);
+
+          // Sparks burst
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const sp = sparks[i];
+            sp.life += dt;
+            if (sp.life >= sp.max) { sparks.splice(i, 1); continue; }
+            sp.vy += 320 * dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            ctx.globalAlpha = Math.max(0, 1 - sp.life / sp.max);
+            ctx.fillStyle = sp.col;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // Stage banner text
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (crowned) {
+            const pop = 1 + Math.sin(elapsed * 8) * 0.05;
+            ctx.save();
+            ctx.translate(W / 2, 42);
+            ctx.scale(pop, pop);
+            ctx.font = '900 22px system-ui, sans-serif';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.lineWidth = 5;
+            ctx.lineJoin = 'round';
+            const bTxt = champs.length === 1 ? '🎉 CONGRATULATIONS! 🎉' : '🎉 CO-CHAMPIONS! 🎉';
+            ctx.strokeText(bTxt, 0, 0);
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(bTxt, 0, 0);
+            ctx.restore();
+          } else if (inShowdown) {
+            ctx.font = '900 18px system-ui, sans-serif';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.lineWidth = 4;
+            ctx.strokeText('FINAL 2 — SO CLOSE!', W / 2, 38);
+            ctx.fillStyle = '#fda4af';
+            ctx.fillText('FINAL 2 — SO CLOSE!', W / 2, 38);
+          } else if (elapsed < 1.35) {
+            ctx.font = '900 16px system-ui, sans-serif';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.82)';
+            ctx.lineWidth = 4;
+            ctx.strokeText('WHO WILL WIN?!', W / 2, 34);
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillText('WHO WILL WIN?!', W / 2, 34);
+          }
+
+          partyFinaleStageRaf = requestAnimationFrame(tick);
+        };
+        partyFinaleStageRaf = requestAnimationFrame(tick);
+      }
+
       function showPartyFinale() {
         stopPartyBoardLoop();
         const ranked = partyRankPlayers();
         const bestStars = ranked[0]?.stars ?? 0;
         const bestCoins = ranked[0]?.coins ?? 0;
         const champs = ranked.filter((p) => p.stars === bestStars && p.coins === bestCoins);
-        const heading = champs.length === 1
-          ? `🏝️ ${getCharacterById(selectedCharacters[champs[0].id]).name} Wins! 🏝️`
-          : `🏝️ Tie for 1st Place! 🏝️`;
-        $('partyFinaleHeading').textContent = heading;
+        const finalHeading = champs.length === 1
+          ? `🎉 ${getCharacterById(selectedCharacters[champs[0].id]).name} Wins! 🎉`
+          : `🎉 Tie for 1st Place! 🎉`;
         const totT = partyState ? (partyState.totalTurns || PARTY_TOTAL_TURNS) : partyTurnCount;
-        $('partyFinaleSub').textContent = `${totT} ${totT === 1 ? 'turn' : 'turns'} complete — most stars wins (coins break ties)!`;
+        const finalSub = `${totT} ${totT === 1 ? 'turn' : 'turns'} complete — most stars wins (coins break ties)!`;
+
+        $('partyFinaleHeading').textContent = '✨ Who Will Win?! ✨';
+        $('partyFinaleSub').textContent = 'Watch the sky-drop elimination!';
+        const skipBtn = $('partyFinaleSkipBtn');
+        if (skipBtn) skipBtn.classList.remove('hidden');
 
         const labels = ['1st', '2nd', '3rd', '4th'];
-        // Display 1st at top -> 4th at bottom, revealed bottom-to-top (4th -> 3rd -> 2nd -> 1st)
-        $('partyFinaleList').innerHTML = ranked.map((p, idx) => {
+        // Display 1st at top -> 4th at bottom; start hidden and reveal as each player drops off!
+        $('partyFinaleList').innerHTML = ranked.map((p) => {
           const c = getCharacterById(selectedCharacters[p.id]);
           const role = p.isHuman ? '' : '(CPU) ';
-          const delaySec = ((ranked.length - 1 - idx) * 0.52).toFixed(2);
-          return `<div class="tourney-row finale-row" style="animation-delay:${delaySec}s;">
+          return `<div class="tourney-row party-finale-row-hidden" data-finale-rank="${p.rankIdx}">
             <div class="tourney-row-left">
               <span class="tourney-rank-badge">${labels[Math.min(p.rankIdx, 3)]}</span>
               <span style="font-size:22px;">${c.emoji}</span>
@@ -31325,10 +31967,7 @@
         }).join('');
 
         showScreen('screen-party-finale');
-        launchPartyConfetti();
-        [523, 659, 784, 1047, 784, 1047].forEach((freq, i) => {
-          setTimeout(() => playTone(freq, i === 5 ? 0.35 : 0.14, 'triangle', 0.048, freq * 1.02), i * 110);
-        });
+        launchPartyFinaleStage(ranked, champs, finalHeading, finalSub);
       }
 
       function updatePartyBoard(dt) {
@@ -31340,7 +31979,7 @@
         const targetZoom = partyState.zoomed ? 2.2 : 1;
         const halfW = (PARTY_W / 2) / targetZoom;
         const halfH = (PARTY_H / 2) / targetZoom;
-        if (partyState.zoomed && !partyState.itemMenuOpen && !partyState.discardOpen && partyState.phase !== 'lucky' && partyState.phase !== 'turnOrder' && partyState.phase !== 'branch') {
+        if (partyState.zoomed && (isAnyPartyModalMinimized() || (!partyState.itemMenuOpen && !partyState.discardOpen && partyState.phase !== 'lucky' && partyState.phase !== 'turnOrder' && partyState.phase !== 'branch'))) {
           let pdx = 0, pdy = 0;
           if (heldKeys.has('ArrowLeft') || heldKeys.has('a')) pdx -= 1;
           if (heldKeys.has('ArrowRight') || heldKeys.has('d')) pdx += 1;
@@ -33321,6 +33960,7 @@
           lastMgPrizes: null,
           pendingRoundMgId: null,
           lastRoundMgId: null,
+          mgBag: [],
           caveBankCoins: 0,
           isBonusRoll: false,
           caveEventMsg: '',
@@ -33406,12 +34046,83 @@
         partyRaf = requestAnimationFrame(partyBoardLoop);
       }
 
+      const PARTY_MODAL_MIN_SPECS = [
+        ['partyTurnOrderOverlay', '🎲 Turn Order ▲'],
+        ['partyItemOverlay', '🎒 Items ▲'],
+        ['partyDiscardOverlay', '🎒 Bag Full ▲'],
+        ['partyLuckyOverlay', '🍀 Lucky Wheel ▲'],
+        ['partyTollOverlay', '🚧 Toll ▲'],
+        ['partyStarOverlay', '⭐ Star ▲'],
+        ['partyShopOverlay', '🏪 Shop ▲'],
+        ['partyTargetOverlay', '🎯 Target ▲'],
+        ['partyTeleOverlay', '🌀 Teleporter ▲'],
+        ['partyItemFillOverlay', '🧰 Item Chest ▲'],
+        ['partyBatOverlay', '🦇 Bat ▲'],
+        ['partyTrapOverlay', '🪤 Trap ▲'],
+        ['partyMgLaunchOverlay', '🎮 Minigame ▲']
+      ];
+      let partyModalMinBound = false;
+      function isAnyPartyModalMinimized() {
+        return PARTY_MODAL_MIN_SPECS.some(([id]) => {
+          const el = $(id);
+          return !!(el && !el.classList.contains('hidden') && el.classList.contains('is-party-min'));
+        });
+      }
+      function initPartyModalMinimize() {
+        if (partyModalMinBound) return;
+        partyModalMinBound = true;
+        PARTY_MODAL_MIN_SPECS.forEach(([id, restoreLabel]) => {
+          const ov = $(id);
+          if (!ov || typeof ov.querySelector !== 'function') return;
+          const card = ov.querySelector('.party-turnorder-card');
+          if (!card) return;
+          if (!card.querySelector('.party-modal-min-btn')) {
+            const minBtn = document.createElement('button');
+            minBtn.type = 'button';
+            minBtn.className = 'party-modal-min-btn';
+            minBtn.title = 'Minimize to inspect board';
+            minBtn.setAttribute('aria-label', 'Minimize window to inspect board');
+            minBtn.textContent = '—';
+            minBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              playBackSound();
+              ov.classList.add('is-party-min');
+              updatePartyToolBtns();
+            });
+            card.appendChild(minBtn);
+          }
+          if (!ov.querySelector('.party-modal-restore-btn')) {
+            const resBtn = document.createElement('button');
+            resBtn.type = 'button';
+            resBtn.className = 'party-modal-restore-btn font-arcade';
+            resBtn.textContent = restoreLabel;
+            resBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              playSelectSound();
+              ov.classList.remove('is-party-min');
+              updatePartyToolBtns();
+            });
+            ov.appendChild(resBtn);
+          }
+          if (typeof MutationObserver !== 'undefined') {
+            const obs = new MutationObserver(() => {
+              if (ov.classList.contains('hidden') && ov.classList.contains('is-party-min')) {
+                ov.classList.remove('is-party-min');
+              }
+            });
+            obs.observe(ov, { attributes: true, attributeFilter: ['class'] });
+          }
+        });
+      }
+      initPartyModalMinimize();
+
       function updatePartyToolBtns() {
         const zb = $('partyZoomBtn');
         const ib = $('partyItemBtn');
         const ready = !!partyState && partyState.phase !== 'turnOrder' && partyState.phase !== 'roundMgSplash';
+        const minOpen = isAnyPartyModalMinimized();
         if (zb) {
-          zb.disabled = !ready;
+          zb.disabled = !ready && !minOpen;
           const isZ = !!(partyState && partyState.zoomed);
           zb.classList.toggle('is-active', isZ);
           zb.textContent = isZ ? '🔎 Zoom Out' : '🔍 Zoom In';
@@ -33427,7 +34138,7 @@
       }
 
       function togglePartyZoom() {
-        if (!partyState || partyState.phase === 'turnOrder') return;
+        if (!partyState || (partyState.phase === 'turnOrder' && !isAnyPartyModalMinimized()) || (partyState.phase === 'roundMgSplash' && !isAnyPartyModalMinimized())) return;
         partyState.zoomed = !partyState.zoomed;
         partyState.manualPan = false;
         const ap = getPartyActivePlayer();
@@ -34033,7 +34744,7 @@
         };
         partyCanvasEl.addEventListener('pointerdown', (ev) => {
           lastPartyDragMoved = false;
-          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash') return;
+          if (!partyState || !partyState.zoomed || (!isAnyPartyModalMinimized() && (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash'))) return;
           partyDrag = { active: true, pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, lastX: ev.clientX, lastY: ev.clientY, moved: false };
           if (partyCanvasEl.setPointerCapture) {
             try { partyCanvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -34243,6 +34954,8 @@
         openBoardSelectScreen();
       });
       $('partyFinaleTitleBtn').addEventListener('click', goToTitle);
+      $('partyFinaleSkipBtn').addEventListener('click', skipPartyFinaleStage);
+      $('partyFinaleStageCanvas').addEventListener('click', skipPartyFinaleStage);
 
       $('titleItemsBtn').addEventListener('click', openItemsGuide);
       $('itemsGuideCloseBtn').addEventListener('click', closeItemsGuide);
@@ -35338,7 +36051,7 @@
             }
             return;
           }
-          if (kl === 'z' && partyState.phase !== 'turnOrder' && partyState.phase !== 'roundMgSplash') {
+          if (kl === 'z' && ((partyState.phase !== 'turnOrder' && partyState.phase !== 'roundMgSplash') || isAnyPartyModalMinimized())) {
             e.preventDefault();
             togglePartyZoom();
             return;
