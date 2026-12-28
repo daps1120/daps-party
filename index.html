@@ -6346,13 +6346,13 @@
               <div class="party-turnorder-card" style="max-width:380px;">
                 <h3 class="screen-title font-arcade" style="font-size:17px;">⭐ Get a Star!</h3>
                 <div id="partyStarOwner" class="party-item-owner"></div>
-                <div style="font-size:54px;line-height:1.1;margin:4px 0;filter:drop-shadow(0 0 18px rgba(250,204,21,0.75));">⭐</div>
+                <div id="partyStarIcon" style="font-size:54px;line-height:1.1;margin:4px 0;filter:drop-shadow(0 0 18px rgba(250,204,21,0.75));">⭐</div>
                 <div class="toll-meta-row">
                   <span class="toll-meta-pill">Cost: <strong>20</strong> 🪙</span>
                   <span class="toll-meta-pill">You have: <strong id="partyStarCoins">20</strong> 🪙</span>
                   <span class="toll-meta-pill">Left: <strong id="partyStarAfter">0</strong> 🪙</span>
                 </div>
-                <p class="screen-sub" style="margin:2px 0 12px;">Limit 1 star per visit — moves to the other side once bought!</p>
+                <p id="partyStarSub" class="screen-sub" style="margin:2px 0 12px;">Limit 1 star per visit — moves to the other side once bought!</p>
                 <div class="toll-actions">
                   <button id="partyStarSkipBtn" class="btn-secondary font-arcade" type="button">Skip</button>
                   <button id="partyStarBuyBtn" class="btn-primary font-arcade" type="button">Buy Star! (20 🪙)</button>
@@ -26794,7 +26794,7 @@
       const UC_MERGE_BOT_L = pt(33.8, 87.8);
       const UC_MERGE_LEFT = pt(6.7, 30.4);
       const UC_MERGE_TOP_R = pt(69.0, 7.1);
-      const UC_FORK_RIGHT_LOW = pt(94.4, 62.8);
+      const UC_FORK_RIGHT_LOW = pt(94.3, 65.6);
 
       // Underground Cave (clockwise from bottom-center START; 66 evenly spaced numbered blue spaces + START)
       const UC_RAW_NODES = [
@@ -26832,16 +26832,16 @@
         [85.9,  7.4], // 25 O24
         [90.2, 12.5], // 26 O25
         [92.2, 19.9], // 27 O26 FORK #3 at UC_FORK_RIGHT -> [28, 60]
-        // Outer right column (fRight -> 31)
-        [94.1, 39.2], // 28 O27
-        [94.6, 49.3], // 29 O28
-        [94.4, 59.5], // 30 O29
-        [94.2, 71.2], // 31 O30 (right merge!)
+        // Outer right column (fRight -> fRightLow -> 31, evenly spaced)
+        [94.1, 37.8], // 28 O27
+        [94.4, 47.0], // 29 O28
+        [94.4, 56.3], // 30 O29
+        [94.2, 74.8], // 31 O30 (right merge below open intersection!)
         // Bottom-right (31 -> fBotR, evenly spaced by arc length)
-        [94.1, 82.0], // 32 O31
-        [88.6, 87.5], // 33 O32
-        [81.5, 87.3], // 34 O33
-        [74.3, 87.2], // 35 O34 FORK #4 at UC_FORK_BOT_R -> [36, 39]
+        [92.8, 84.0], // 32 O31
+        [86.8, 87.8], // 33 O32
+        [80.3, 87.5], // 34 O33
+        [73.8, 87.2], // 35 O34 FORK #4 at UC_FORK_BOT_R -> [36, 39]
         // Bottom middle first 3 spaces (clockwise right -> left)
         [62.4, 87.3], // 36 O35 (moved left of fork onto bottom path!)
         [57.7, 87.7], // 37 O36
@@ -26870,14 +26870,14 @@
         [58.2, 28.2], // 57 T5 (twin stone ledge #4)
         [64.0, 23.6], // 58 T6 (twin stone ledge #4)
         [68.8, 17.5], // 59 T7 -> merges top road to 23
-        // Inner right wing (7 even spaces: 60..66 between fRight and 31)
+        // Inner right wing (7 even spaces: 60..66 between fRight and fRightLow -> 31)
         [86.0, 28.1], // 60 R1
         [79.2, 28.6], // 61 R0
         [74.8, 34.6], // 62 R2
         [73.3, 44.8], // 63 R3
         [77.2, 53.0], // 64 R4
-        [83.2, 58.2], // 65 R5
-        [88.9, 63.7]  // 66 R6 -> rejoins 31
+        [82.6, 56.8], // 65 R5
+        [87.8, 61.5]  // 66 R6 -> rejoins 31 via UC_FORK_RIGHT_LOW
       ];
 
       const UC_NODES = UC_RAW_NODES.map(([px, py], i) => {
@@ -27031,8 +27031,8 @@
         31: {
           anchor: UC_FORK_RIGHT_LOW,
           options: [
-            { to: 30, label: '↑ Outer Wall',  short: '↑', arrowPos: { x: UC_FORK_RIGHT_LOW.x,      y: UC_FORK_RIGHT_LOW.y - 28 }, angle: -Math.PI / 2,    dirKeys: ['up'] },
-            { to: 66, label: '↖ Inner Right', short: '←', arrowPos: { x: UC_FORK_RIGHT_LOW.x - 25, y: UC_FORK_RIGHT_LOW.y - 12 }, angle: -Math.PI + 0.45, dirKeys: ['left'] }
+            { to: 30, label: '↑ Outer Wall',  short: '↑', arrowPos: { x: UC_FORK_RIGHT_LOW.x + 0.5,  y: UC_FORK_RIGHT_LOW.y - 28 },   angle: -1.555, dirKeys: ['up'] },
+            { to: 66, label: '↖ Inner Right', short: '←', arrowPos: { x: UC_FORK_RIGHT_LOW.x - 25.8, y: UC_FORK_RIGHT_LOW.y - 10.8 }, angle: -2.747, dirKeys: ['left'] }
           ]
         }
       };
@@ -28059,7 +28059,7 @@
           // CCW: exact opposite! Former 1-arrow merges become 2-arrow forks, former 2-arrow forks become 1-arrow merges!
           drawSplitWhiteArrows(mergeLeft.x,         mergeLeft.y,         [Math.PI / 2 + 0.08, 0.06],       21); // fork after 12: DOWN -> 11, RIGHT -> 51
           drawSplitWhiteArrows(mergeTopR.x,         mergeTopR.y,         [Math.PI, Math.PI / 2 + 0.05],    21); // fork after 23: LEFT -> 22, DOWN -> 59
-          drawSplitWhiteArrows(UC_FORK_RIGHT_LOW.x, UC_FORK_RIGHT_LOW.y, [-Math.PI / 2, -Math.PI + 0.45],  21); // fork after 31: UP -> 30, UP-LEFT -> 66
+          drawSplitWhiteArrows(UC_FORK_RIGHT_LOW.x, UC_FORK_RIGHT_LOW.y, [-1.555, -2.747],  21); // fork after 31: UP -> 30, UP-LEFT -> 66
           drawSplitWhiteArrows(UC_MERGE_BOT_L.x,    UC_MERGE_BOT_L.y,    [0, -Math.PI / 2 + 0.1],          21); // fork after 4: RIGHT -> 3, UP -> 44
 
           drawCaveArrow(UC_FORK_LEFT.x,  UC_FORK_LEFT.y,  28, Math.PI / 2 - 0.1,  0.85); // merge DOWN -> 8
@@ -28153,9 +28153,198 @@
         return { x: n.x, y: n.y, groundY: n.y };
       }
 
+      function getCaveMidPoint(fromId, toId) {
+        if ((fromId === 44 && toId === 4) || (fromId === 4 && toId === 44)) return UC_MERGE_BOT_L;
+        if ((fromId === 51 && toId === 12) || (fromId === 12 && toId === 51)) return UC_MERGE_LEFT;
+        if ((fromId === 59 && toId === 23) || (fromId === 23 && toId === 59)) return UC_MERGE_TOP_R;
+        if ((fromId === 66 && toId === 31) || (fromId === 31 && toId === 66)) return UC_FORK_RIGHT_LOW;
+        if ((fromId === 8 && toId === 9) || (fromId === 9 && toId === 8) || (fromId === 8 && toId === 45) || (fromId === 45 && toId === 8)) return UC_FORK_LEFT;
+        if ((fromId === 16 && toId === 17) || (fromId === 17 && toId === 16) || (fromId === 16 && toId === 52) || (fromId === 52 && toId === 16)) return UC_FORK_TOP_L;
+        if ((fromId === 27 && toId === 28) || (fromId === 28 && toId === 27) || (fromId === 27 && toId === 60) || (fromId === 60 && toId === 27)) return UC_FORK_RIGHT;
+        if ((fromId === 35 && toId === 36) || (fromId === 36 && toId === 35) || (fromId === 35 && toId === 39) || (fromId === 39 && toId === 35)) return UC_FORK_BOT_R;
+        return null;
+      }
+
+      function isCaveStarBoard() {
+        return !!(partyState && partyState.board === 'underground-cave' && partyState.caveStarNode !== null && partyState.caveStarNode !== undefined);
+      }
+
+      function isNodeOccupiedByPlayer(nodeId) {
+        if (!partyState) return false;
+        return partyState.players.some((pl) => pl.node === nodeId);
+      }
+
+      function getCaveStarPos() {
+        if (!partyState) return { x: PARTY_W / 2, y: PARTY_H / 2, groundY: PARTY_H / 2 };
+        const nodes = getBoardNodes();
+        if (partyState.caveStarAnim) {
+          const a = partyState.caveStarAnim;
+          const t = Math.min(1, a.t);
+          let x, y;
+          if (a.mid) {
+            const mt = 1 - t;
+            x = mt * mt * a.from.x + 2 * mt * t * a.mid.x + t * t * a.to.x;
+            y = mt * mt * a.from.y + 2 * mt * t * a.mid.y + t * t * a.to.y;
+          } else {
+            x = a.from.x + (a.to.x - a.from.x) * t;
+            y = a.from.y + (a.to.y - a.from.y) * t;
+          }
+          const lift = Math.sin(t * Math.PI) * 14;
+          return { x, y: y - lift, groundY: y };
+        }
+        const n = nodes[partyState.caveStarNode] || nodes[4] || nodes[0];
+        return { x: n.x, y: n.y, groundY: n.y };
+      }
+
+      function pickNextStarNode(fromNodeId) {
+        const nodes = getBoardNodes();
+        const nexts = (nodes[fromNodeId] && nodes[fromNodeId].next) || [];
+        if (!nexts.length) return fromNodeId;
+        if (nexts.length === 1) return nexts[0];
+        return nexts[Math.floor(Math.random() * nexts.length)];
+      }
+
+      function teleportCaveStarForward(steps = 33) {
+        if (!isCaveStarBoard()) return null;
+        const nodes = getBoardNodes();
+        const oldNode = partyState.caveStarNode;
+        const oldPos = nodes[oldNode] || nodes[4];
+        const path = [oldNode];
+        let cur = oldNode;
+        for (let i = 0; i < steps; i++) {
+          cur = pickNextStarNode(cur);
+          path.push(cur);
+        }
+        // Back off 1, 2, ... spaces if the target space is already occupied by a player
+        let chosen = path[steps];
+        if (isNodeOccupiedByPlayer(chosen)) {
+          let found = false;
+          for (let idx = steps - 1; idx >= 1; idx--) {
+            if (!isNodeOccupiedByPlayer(path[idx])) {
+              chosen = path[idx];
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            // Extra safety guard: scan forward if every visited space were somehow occupied
+            let guard = 0;
+            let fwd = path[steps];
+            while (isNodeOccupiedByPlayer(fwd) && guard < nodes.length) {
+              fwd = pickNextStarNode(fwd);
+              guard++;
+            }
+            if (!isNodeOccupiedByPlayer(fwd)) chosen = fwd;
+          }
+        }
+        partyState.caveStarNode = chosen;
+        partyState.caveStarAnim = null;
+        const newPos = nodes[chosen] || oldPos;
+        if (oldPos) spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
+        if (newPos) {
+          spawnPartyPuff(newPos.x, newPos.y - 10, '#fef08a');
+          spawnPartyFloat(newPos.x, newPos.y - 46, '⭐ HERE!', '#fef08a');
+        }
+        return chosen;
+      }
+
+      function startCaveStarTurn() {
+        if (!isCaveStarBoard()) { beginPartyTurn(); return; }
+        partyState.manualPan = false;
+        partyState.phase = 'caveStarRoll';
+        partyState.phaseTimer = Math.max(0.28, getPartySpeed().rollPause * 1.15);
+        partyState.caveStarDiceShow = 1;
+        partyState.caveStarDiceTimer = 0;
+        partyState.caveStarRollVal = 0;
+        partyState.caveStarStepsLeft = 0;
+        partyState.caveStarQueue = [];
+        partyState.caveStarAnim = null;
+        const pos = getCaveStarPos();
+        spawnPartyFloat(pos.x, pos.y - 52, '⭐ STAR ROLL!', '#fde047');
+        renderPartyHud();
+        renderPartyDock();
+      }
+
+      function startCaveStarStep() {
+        if (!isCaveStarBoard()) { beginPartyTurn(); return; }
+        const nodes = getBoardNodes();
+        const fromId = partyState.caveStarNode;
+        const nexts = (nodes[fromId] && nodes[fromId].next) || [];
+        const nextId = nexts.length > 1 ? nexts[Math.floor(Math.random() * nexts.length)] : (nexts[0] ?? fromId);
+        const fromNode = nodes[fromId];
+        const toNode = nodes[nextId];
+        if (!fromNode || !toNode) {
+          beginPartyTurn();
+          return;
+        }
+        if (nexts.length > 1) {
+          spawnPartyPuff(fromNode.x, fromNode.y - 10, '#fef08a');
+        }
+        const sp = getPartySpeed();
+        partyState.phase = 'caveStarMoving';
+        partyState.caveStarAnim = {
+          from: { x: fromNode.x, y: fromNode.y },
+          mid: getCaveMidPoint(fromId, nextId),
+          to: { x: toNode.x, y: toNode.y },
+          toNodeId: nextId,
+          t: 0,
+          dur: Math.max(0.06, sp.hopDur * 0.92)
+        };
+        renderPartyDock();
+      }
+
+      function processNextCaveStarOffer() {
+        if (!partyState) return;
+        while (partyState.caveStarQueue && partyState.caveStarQueue.length > 0) {
+          const pid = partyState.caveStarQueue.shift();
+          const p = partyState.players[pid];
+          if (!p) continue;
+          if (p.coins < PARTY_STAR_COST) {
+            const spPos = getPartyPlayerPos(p);
+            spawnPartyFloat(spPos.x, spPos.y - 38, `Need ${PARTY_STAR_COST} 🪙`, '#fca5a5');
+            playBackSound();
+            continue;
+          }
+          if (p.isHuman) {
+            openPartyStarModal(p, partyState.caveStarNode, null, 'starCatch');
+            return;
+          }
+          // CPU always buys when catching the Star (no 33-space teleport!)
+          partyState.starModal = { playerId: p.id, spot: partyState.caveStarNode, nextNode: null, mode: 'starCatch' };
+          buyPartyStar();
+          return;
+        }
+        // All occupying players checked -> Star NEVER stops on a player's space; keep moving!
+        if (partyState.caveStarStepsLeft <= 0) {
+          partyState.caveStarStepsLeft = 1;
+        }
+        partyState.phase = 'caveStarMoving';
+        startCaveStarStep();
+      }
+
       function getStarDistanceFrom(startNodeId, atStarSpot = false) {
         if (!partyState) return 0;
         const def = getBoardDef();
+        if (def.id === 'underground-cave' && partyState.caveStarNode !== null && partyState.caveStarNode !== undefined) {
+          const target = partyState.caveStarNode;
+          if (startNodeId === target) return 0;
+          const nodes = getBoardNodes();
+          const dist = { [startNodeId]: 0 };
+          const q = [startNodeId];
+          while (q.length) {
+            const cur = q.shift();
+            const d = dist[cur];
+            const nexts = (nodes[cur] && nodes[cur].next) || [];
+            for (const nxt of nexts) {
+              if (nxt === target) return d + 1;
+              if (dist[nxt] === undefined) {
+                dist[nxt] = d + 1;
+                q.push(nxt);
+              }
+            }
+          }
+          return 0;
+        }
         if (!def.starSpots.size) return 0;
         const starSpot = partyState.starSpot === 42 ? 42 : 24;
         if (atStarSpot) return 0;
@@ -28183,7 +28372,8 @@
         const el = $('partyStarDistPill');
         if (!el || !partyState) return;
         const def = getBoardDef();
-        if (!def.starSpots.size) {
+        const hasCaveStar = isCaveStarBoard();
+        if (!def.starSpots.size && !hasCaveStar) {
           el.classList.add('hidden');
           return;
         }
@@ -28193,17 +28383,17 @@
         let dist = 0;
         let suffix = '';
         if (partyState.phase === 'branch' && p.isHuman) {
-          const br = def.branches[p.node];
+          const br = getBoardBranches()[p.node];
           const idx = partyBranchHover !== -1 ? partyBranchHover : partyState.branchSel;
           const opt = br && br.options[idx];
           if (opt) {
-            dist = 1 + getStarDistanceFrom(opt.to, false);
-            suffix = opt.tollGate ? ' (Bridge)' : ' (Loop)';
+            dist = (hasCaveStar && opt.to === partyState.caveStarNode) ? 0 : (1 + getStarDistanceFrom(opt.to, false));
+            suffix = hasCaveStar ? '' : (opt.tollGate ? ' (Bridge)' : ' (Loop)');
           } else {
-            dist = getStarDistanceFrom(p.node, p.atStarSpot === partyState.starSpot);
+            dist = getStarDistanceFrom(p.node, !hasCaveStar && p.atStarSpot === partyState.starSpot);
           }
         } else {
-          dist = getStarDistanceFrom(p.node, p.atStarSpot === partyState.starSpot);
+          dist = getStarDistanceFrom(p.node, !hasCaveStar && p.atStarSpot === partyState.starSpot);
         }
         el.textContent = `⭐ ${dist} ${dist === 1 ? 'space' : 'spaces'} to Star${suffix}`;
       }
@@ -28212,9 +28402,11 @@
         const def = getBoardDef();
         const nodes = getBoardNodes();
         const branches = getBoardBranches();
+        const hasCaveStar = isCaveStarBoard();
         const pathNodes = [];
         let cur = opt.to;
-        let rem = Math.max(0, (stepsLeft || 1) - 1);
+        let rem = Math.max(0, stepsLeft || 1);
+        if (!(hasCaveStar && cur === partyState.caveStarNode)) rem -= 1;
         if (nodes[cur]) pathNodes.push(nodes[cur]);
         let hitFork = false;
         while (rem > 0) {
@@ -28222,10 +28414,12 @@
           const nextList = nodes[cur] && nodes[cur].next;
           if (!nextList || !nextList.length) break;
           cur = nextList[0];
-          rem -= 1;
+          if (!(hasCaveStar && cur === partyState.caveStarNode)) rem -= 1;
           if (nodes[cur]) pathNodes.push(nodes[cur]);
         }
-        const starDistFromFork = def.starSpots.size ? (1 + getStarDistanceFrom(opt.to, false)) : 0;
+        const starDistFromFork = def.starSpots.size
+          ? (1 + getStarDistanceFrom(opt.to, false))
+          : (hasCaveStar ? ((opt.to === partyState.caveStarNode) ? 0 : (1 + getStarDistanceFrom(opt.to, false))) : 0);
         return {
           pathNodes,
           destNode: nodes[cur] || null,
@@ -28382,7 +28576,22 @@
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#0ea5e9;">🏪 Shop</span>`;
           return;
         }
-        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toShop') {
+        if (partyState.phase === 'caveStarRoll') {
+          promptEl.innerHTML = `New round! The <strong>⭐ Winged Star</strong> is rolling a D10…`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#eab308;color:#0f172a;">⭐ Rolling…</span>`;
+          return;
+        }
+        if (partyState.phase === 'caveStarRolled') {
+          promptEl.innerHTML = `The <strong>⭐ Winged Star</strong> rolled <strong>${partyState.caveStarRollVal}</strong>!`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#facc15;color:#0f172a;">🎲 ${partyState.caveStarRollVal}</span>`;
+          return;
+        }
+        if (partyState.phase === 'caveStarMoving') {
+          promptEl.innerHTML = `The <strong>⭐ Winged Star</strong> is flying… (<strong>${partyState.caveStarStepsLeft}</strong> ${partyState.caveStarStepsLeft === 1 ? 'space' : 'spaces'} left)`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#eab308;color:#0f172a;">⭐ ${partyState.caveStarStepsLeft} Left</span>`;
+          return;
+        }
+        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toCaveStar' || partyState.phase === 'toShop') {
           promptEl.innerHTML = `${nameTag} is moving… (<strong>${partyState.stepsLeft}</strong> ${partyState.stepsLeft === 1 ? 'space' : 'spaces'} left)`;
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade">${partyState.stepsLeft} Left</span>`;
           return;
@@ -28526,10 +28735,7 @@
           if (!mid && ((p.node === 12 && targetNodeId === 14) || (p.node === 14 && targetNodeId === 12))) mid = TI_NODES[13];
           if (!mid && ((p.node === 57 && targetNodeId === 59) || (p.node === 59 && targetNodeId === 57))) mid = TI_NODES[58];
         } else if (def.id === 'underground-cave' && !mid) {
-          if ((p.node === 44 && targetNodeId === 4) || (p.node === 4 && targetNodeId === 44)) mid = UC_MERGE_BOT_L;
-          else if ((p.node === 51 && targetNodeId === 12) || (p.node === 12 && targetNodeId === 51)) mid = UC_MERGE_LEFT;
-          else if ((p.node === 59 && targetNodeId === 23) || (p.node === 23 && targetNodeId === 59)) mid = UC_MERGE_TOP_R;
-          else if ((p.node === 66 && targetNodeId === 31) || (p.node === 31 && targetNodeId === 66)) mid = UC_FORK_RIGHT_LOW;
+          mid = getCaveMidPoint(p.node, targetNodeId);
         }
         const baseDur = noHop ? getPartySpeed().glideDur : getPartySpeed().hopDur;
         const isSpecialPass = isTI && ((!p.atStarSpot && [23, 25, 41, 43].includes(p.node) && [23, 25, 41, 43].includes(targetNodeId))
@@ -28589,6 +28795,22 @@
           }
           const prevId = getBoardPrevNode()[p.node];
           if (prevId !== undefined) {
+            if (isCaveStarBoard() && prevId === partyState.caveStarNode) {
+              const curPos = getPartyPlayerPos(p);
+              const sNode = nodes[prevId];
+              partyState.phase = 'toCaveStar';
+              p.anim = {
+                from: { x: curPos.x, y: curPos.groundY },
+                mid: getCaveMidPoint(p.node, prevId),
+                to: { x: sNode.x, y: sNode.y },
+                toNodeId: prevId,
+                t: 0,
+                dur: getPartySpeed().hopDur,
+                noHop: false
+              };
+              renderPartyDock();
+              return;
+            }
             partyState.phase = 'moving';
             startHopTo(p, prevId);
             renderPartyDock();
@@ -28652,6 +28874,22 @@
           return;
         }
         const nextId = nodes[p.node].next[0];
+        if (isCaveStarBoard() && nextId === partyState.caveStarNode) {
+          const curPos = getPartyPlayerPos(p);
+          const sNode = nodes[nextId];
+          partyState.phase = 'toCaveStar';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY },
+            mid: getCaveMidPoint(p.node, nextId),
+            to: { x: sNode.x, y: sNode.y },
+            toNodeId: nextId,
+            t: 0,
+            dur: getPartySpeed().hopDur,
+            noHop: false
+          };
+          renderPartyDock();
+          return;
+        }
         partyState.phase = 'moving';
         startHopTo(p, nextId);
         renderPartyDock();
@@ -28821,13 +29059,29 @@
         continueAfterShop(p, nextNode);
       }
 
-      function openPartyStarModal(p, spot, nextNode) {
+      function openPartyStarModal(p, spot, nextNode, mode = 'ti') {
         partyState.phase = 'starOffer';
-        partyState.starModal = { playerId: p.id, spot, nextNode };
+        partyState.starModal = { playerId: p.id, spot, nextNode, mode };
         const owner = $('partyStarOwner');
         if (owner) {
           const c = getCharacterById(selectedCharacters[p.id]);
           owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name}`;
+        }
+        const iconEl = $('partyStarIcon');
+        if (iconEl) {
+          iconEl.innerHTML = (mode === 'playerPass' || mode === 'starCatch')
+            ? `<svg width="92" height="58" viewBox="0 0 92 58" aria-label="Winged Star" style="display:inline-block;vertical-align:middle;"><path d="M40 31 C26 14 10 12 4 21 C12 23 17 27 21 31 C13 31 8 34 8 38 C16 37 25 36 37 36 Z" fill="#fef9c3" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/><path d="M52 31 C66 14 82 12 88 21 C80 23 75 27 71 31 C79 31 84 34 84 38 C76 37 67 36 55 36 Z" fill="#fef9c3" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/><polygon points="46,4 52,19 68,20 56,31 60,47 46,38 32,47 36,31 24,20 40,19" fill="#facc15" stroke="#713f12" stroke-width="3" stroke-linejoin="round"/><rect x="41" y="22" width="3" height="6.5" rx="1" fill="#422006"/><rect x="48" y="22" width="3" height="6.5" rx="1" fill="#422006"/></svg>`
+            : '⭐';
+        }
+        const subEl = $('partyStarSub');
+        if (subEl) {
+          if (mode === 'playerPass') {
+            subEl.textContent = 'Buy it now and the Winged Star teleports 33 spaces forward!';
+          } else if (mode === 'starCatch') {
+            subEl.textContent = 'The Winged Star flew right to you! Buy it — it keeps flying on its roll!';
+          } else {
+            subEl.textContent = 'Limit 1 star per visit — moves to the other side once bought!';
+          }
         }
         const cEl = $('partyStarCoins');
         const aEl = $('partyStarAfter');
@@ -28839,11 +29093,20 @@
         renderPartyDock();
       }
 
-      function continueAfterStarSpot(p, nextNode) {
+      function continueAfterStarSpot(p, nextNode, mode = 'ti') {
         if (!partyState || !p) return;
         const ov = $('partyStarOverlay');
         if (ov) ov.classList.add('hidden');
         partyState.starModal = null;
+        if (mode === 'starCatch') {
+          processNextCaveStarOffer();
+          return;
+        }
+        if (mode === 'playerPass') {
+          partyState.phase = 'moving';
+          stepActivePartyPlayer();
+          return;
+        }
         partyState.phase = 'moving';
         startHopTo(p, nextNode, null, false);
         renderPartyDock();
@@ -28851,38 +29114,57 @@
 
       function buyPartyStar() {
         if (!partyState || !partyState.starModal) return false;
-        const { playerId, spot, nextNode } = partyState.starModal;
+        const { playerId, spot, nextNode, mode = 'ti' } = partyState.starModal;
         const p = partyState.players[playerId];
-        if (!p || p.coins < PARTY_STAR_COST || partyState.starSpot !== spot) {
+        const validStar = (mode === 'playerPass' || mode === 'starCatch')
+          ? (isCaveStarBoard() && partyState.caveStarNode === spot)
+          : (partyState.starSpot === spot);
+        if (!p || p.coins < PARTY_STAR_COST || !validStar) {
           skipPartyStar();
           return false;
         }
         p.coins = Math.max(0, p.coins - PARTY_STAR_COST);
         p.stars += 1;
         clampPartyStats(p);
-        // Move star immediately to the other side (guarantees 1 star per visit!)
-        const oldPos = TI_NODES[spot];
-        const newSpot = spot === 24 ? 42 : 24;
-        partyState.starSpot = newSpot;
-        const newPos = TI_NODES[newSpot];
 
-        spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
-        spawnPartyFloat(oldPos.x, oldPos.y - 42, '+1 ⭐!', '#fef08a');
-        spawnPartyPuff(newPos.x, newPos.y - 10, '#fef08a');
+        if (mode === 'playerPass') {
+          const oldPos = getBoardNodes()[spot];
+          if (oldPos) {
+            spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
+            spawnPartyFloat(oldPos.x, oldPos.y - 44, '+1 ⭐!', '#fef08a');
+          }
+          teleportCaveStarForward(33);
+        } else if (mode === 'starCatch') {
+          const oldPos = getBoardNodes()[spot];
+          if (oldPos) {
+            spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
+            spawnPartyFloat(oldPos.x, oldPos.y - 44, '+1 ⭐!', '#fef08a');
+          }
+        } else {
+          // Tropical Island: move star immediately to the other side (guarantees 1 star per visit!)
+          const oldPos = TI_NODES[spot];
+          const newSpot = spot === 24 ? 42 : 24;
+          partyState.starSpot = newSpot;
+          const newPos = TI_NODES[newSpot];
+          spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
+          spawnPartyFloat(oldPos.x, oldPos.y - 42, '+1 ⭐!', '#fef08a');
+          spawnPartyPuff(newPos.x, newPos.y - 10, '#fef08a');
+        }
+
         [523, 659, 784, 1047, 1319].forEach((freq, i) => {
           setTimeout(() => playTone(freq, i === 4 ? 0.28 : 0.09, 'triangle', 0.06, freq * 1.03), i * 65);
         });
         renderPartyHud(p.id, '+1 ⭐!', false);
-        continueAfterStarSpot(p, nextNode);
+        continueAfterStarSpot(p, nextNode, mode);
         return true;
       }
 
       function skipPartyStar() {
         if (!partyState || !partyState.starModal) return;
-        const { playerId, nextNode } = partyState.starModal;
+        const { playerId, nextNode, mode = 'ti' } = partyState.starModal;
         const p = partyState.players[playerId];
         playBackSound();
-        continueAfterStarSpot(p, nextNode);
+        continueAfterStarSpot(p, nextNode, mode);
       }
 
       let partyTollHoldDelay = null;
@@ -29017,6 +29299,23 @@
         }
         playSelectSound();
         partyState.branchSel = optionIdx;
+        if (isCaveStarBoard() && chosen.to === partyState.caveStarNode) {
+          const curPos = getPartyPlayerPos(p);
+          const sNode = getBoardNodes()[chosen.to];
+          p.atJunctionAnchor = false;
+          partyState.phase = 'toCaveStar';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY },
+            mid: null,
+            to: { x: sNode.x, y: sNode.y },
+            toNodeId: chosen.to,
+            t: 0,
+            dur: getPartySpeed().hopDur,
+            noHop: false
+          };
+          renderPartyDock();
+          return;
+        }
         partyState.phase = 'moving';
         startHopTo(p, chosen.to, null, false);
         renderPartyDock();
@@ -29366,7 +29665,11 @@
           }
         }
         updatePartyCaveDirPill();
-        beginPartyTurn();
+        if (partyState.board === 'underground-cave' && partyState.turnIdx === 0 && partyState.turn >= 2) {
+          startCaveStarTurn();
+        } else {
+          beginPartyTurn();
+        }
       }
 
       function showPartyFinale() {
@@ -29435,10 +29738,13 @@
             partyState.panY = Math.max(halfH, Math.min(PARTY_H - halfH, partyState.panY + (pdy / mag) * panSpeed * dt));
           }
         }
+        const isStarFocus = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving';
         const camActive = getPartyActivePlayer();
         const rawTarget = (partyState.zoomed && partyState.manualPan)
           ? { x: partyState.panX, y: partyState.panY }
-          : (camActive ? getPartyPlayerPos(camActive) : { x: PARTY_W / 2, y: PARTY_H / 2 });
+          : (isStarFocus && isCaveStarBoard()
+            ? getCaveStarPos()
+            : (camActive ? getPartyPlayerPos(camActive) : { x: PARTY_W / 2, y: PARTY_H / 2 }));
         const targetX = Math.max(halfW, Math.min(PARTY_W - halfW, rawTarget.x));
         const targetY = Math.max(halfH, Math.min(PARTY_H - halfH, rawTarget.y));
         const lerp = 1 - Math.exp(-9 * dt);
@@ -29567,6 +29873,76 @@
               }
             }
           }
+        } else if (partyState.phase === 'caveStarRoll') {
+          partyState.caveStarDiceTimer += dt;
+          if (partyState.caveStarDiceTimer >= 0.075) {
+            partyState.caveStarDiceTimer = 0;
+            partyState.caveStarDiceShow = ((partyState.caveStarDiceShow || 1) % 10) + 1;
+          }
+          partyState.phaseTimer -= dt;
+          if (partyState.phaseTimer <= 0) {
+            const rollVal = Math.floor(Math.random() * 10) + 1;
+            partyState.caveStarRollVal = rollVal;
+            partyState.caveStarDiceShow = rollVal;
+            partyState.caveStarStepsLeft = rollVal;
+            partyState.phase = 'caveStarRolled';
+            partyState.phaseTimer = Math.max(0.22, getPartySpeed().rollPause * 0.9);
+            const sp = getCaveStarPos();
+            spawnPartyPuff(sp.x, sp.y - 42, '#fde047');
+            playTone(659, 0.08, 'triangle', 0.065, 988);
+            setTimeout(() => playTone(1047, 0.14, 'triangle', 0.06, 1319), 70);
+            renderPartyDock();
+          }
+        } else if (partyState.phase === 'caveStarRolled') {
+          partyState.phaseTimer -= dt;
+          if (partyState.phaseTimer <= 0) {
+            startCaveStarStep();
+          }
+        } else if (partyState.phase === 'caveStarMoving' && partyState.caveStarAnim) {
+          partyState.caveStarAnim.t += dt / partyState.caveStarAnim.dur;
+          if (partyState.caveStarAnim.t >= 1) {
+            const dest = partyState.caveStarAnim.toNodeId;
+            partyState.caveStarAnim = null;
+            partyState.caveStarNode = dest;
+            const dn = getBoardNodes()[dest];
+            if (dn) spawnPartyPuff(dn.x, dn.y - 6, '#fef08a');
+            const occupants = partyState.turnOrder.filter((pid) => partyState.players[pid].node === dest);
+            if (occupants.length > 0) {
+              // Players do NOT count as a space for the Star's movement — offer to buy without decrementing!
+              partyState.caveStarQueue = occupants.slice();
+              processNextCaveStarOffer();
+            } else {
+              partyState.caveStarStepsLeft -= 1;
+              playTone(587 + (10 - Math.max(0, partyState.caveStarStepsLeft)) * 28, 0.04, 'triangle', 0.04);
+              if (partyState.caveStarStepsLeft > 0) {
+                startCaveStarStep();
+              } else {
+                // Finished flying onto an empty space -> start the round's first player turn!
+                if (dn) spawnPartyPuff(dn.x, dn.y - 8, '#fde047');
+                beginPartyTurn();
+              }
+            }
+          }
+        } else if (partyState.phase === 'toCaveStar' && p.anim) {
+          p.anim.t += dt / p.anim.dur;
+          if (p.anim.t >= 1) {
+            const spot = p.anim.toNodeId;
+            p.anim = null;
+            p.node = spot;
+            if (p.coins < PARTY_STAR_COST || !isCaveStarBoard() || partyState.caveStarNode !== spot) {
+              if (isCaveStarBoard() && partyState.caveStarNode === spot) {
+                const spPos = getBoardNodes()[spot];
+                if (spPos) spawnPartyFloat(spPos.x, spPos.y - 38, `Need ${PARTY_STAR_COST} 🪙`, '#fca5a5');
+                playBackSound();
+              }
+              continueAfterStarSpot(p, null, 'playerPass');
+            } else if (p.isHuman) {
+              openPartyStarModal(p, spot, null, 'playerPass');
+            } else {
+              partyState.starModal = { playerId: p.id, spot, nextNode: null, mode: 'playerPass' };
+              buyPartyStar();
+            }
+          }
         } else if (partyState.phase === 'moving' && p.anim) {
           p.anim.t += dt / p.anim.dur;
           if (p.anim.t >= 1) {
@@ -29574,8 +29950,8 @@
             p.anim = null;
             p.node = dest;
             partyState.stepsLeft -= 1;
-            const n = TI_NODES[dest];
-            spawnPartyPuff(n.x, n.y + 4, '#ffffff');
+            const n = getBoardNodes()[dest];
+            if (n) spawnPartyPuff(n.x, n.y + 4, '#ffffff');
             playTone(340 + (10 - partyState.stepsLeft) * 26, 0.045, 'sine', 0.045);
             if (partyState.stepsLeft > 0) stepActivePartyPlayer();
             else landOnPartySpace(p);
@@ -30099,8 +30475,137 @@
           ctx.fillText(String(p.id + 1), x + pr * 0.72, y - 10 + pr * 0.62 + 0.5);
         });
 
+        // Flying Winged Star on Underground Cave (same golden star + eyes + halo + flapping wings!)
+        if (isCaveStarBoard()) {
+          const sp = getCaveStarPos();
+          const isFlying = partyState.phase === 'caveStarMoving';
+          const isRolling = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled';
+          const bob = Math.sin(t * (isFlying ? 9.5 : 4.6)) * (isFlying ? 5 : 4);
+          const pulse = 1 + Math.sin(t * 5.2) * 0.08;
+          const flap = Math.sin(t * (isFlying ? 19 : 9.2)) * (isFlying ? 0.56 : 0.3);
+          const sx = sp.x;
+          const sy = sp.y - 12 + bob;
+
+          ctx.save();
+          // Ground shadow directly over the space the Star is sitting/flying above
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+          ctx.beginPath(); ctx.ellipse(sp.x, sp.groundY + 7, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+          // Subtle golden ring highlighting the space underneath when parked
+          if (!isFlying) {
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(sp.x, sp.groundY, 17 + Math.sin(t * 5) * 1.5, 0, Math.PI * 2); ctx.stroke();
+          }
+          // Halo glow
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.36)';
+          ctx.beginPath(); ctx.arc(sx, sy, 24 * pulse, 0, Math.PI * 2); ctx.fill();
+
+          // Flapping feathery wings behind the star shoulders
+          [-1, 1].forEach((side) => {
+            ctx.save();
+            ctx.translate(sx + side * 8, sy + 2);
+            ctx.scale(side, 1);
+            ctx.rotate(flap);
+            const wg = ctx.createLinearGradient(0, -14, 24, 6);
+            wg.addColorStop(0, '#ffffff');
+            wg.addColorStop(0.65, '#fef9c3');
+            wg.addColorStop(1, '#fde68a');
+            ctx.fillStyle = wg;
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(6, -15, 21, -18, 26, -8);
+            ctx.bezierCurveTo(21, -4, 15, -3, 12, -1);
+            ctx.bezierCurveTo(18, 0, 21, 3, 20, 7);
+            ctx.bezierCurveTo(14, 8, 7, 7, 0, 5);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Subtle feather vein
+            ctx.strokeStyle = 'rgba(180, 83, 9, 0.35)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(4, -2); ctx.quadraticCurveTo(12, -9, 20, -7);
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // Same 5-point Star sprite + eyes as Tropical Island
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(pulse, pulse);
+          const stg = ctx.createRadialGradient(-4, -6, 2, 0, 0, 17);
+          stg.addColorStop(0, '#fef9c3');
+          stg.addColorStop(0.55, '#facc15');
+          stg.addColorStop(1, '#ca8a04');
+          ctx.fillStyle = stg;
+          ctx.strokeStyle = '#713f12';
+          ctx.lineWidth = 2.6;
+          drawStarShape(ctx, 0, 0, 16, 7.5, 5);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#422006';
+          ctx.fillRect(-3.8, -3.5, 2.5, 5);
+          ctx.fillRect(1.5, -3.5, 2.5, 5);
+          ctx.restore();
+
+          // Price badge
+          const pTxt = `${PARTY_STAR_COST} 🪙`;
+          ctx.font = '900 9.5px system-ui, sans-serif';
+          const pw = Math.max(36, ctx.measureText(pTxt).width + 9);
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(sx - pw / 2, sy + 14, pw, 15, 7.5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pTxt, sx, sy + 21.8);
+
+          // Floating D10 die or remaining-steps bubble above the Winged Star during its turn
+          if (isRolling) {
+            const isRolled = partyState.phase === 'caveStarRolled';
+            const dSize = isRolled ? 40 : 34;
+            const dx = Math.max(26, Math.min(PARTY_W - 26, sx));
+            const dy = Math.max(26, sy - 42 + (isRolled ? 0 : Math.sin(t * 7) * 3));
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.fillStyle = 'rgba(0,0,0,0.34)';
+            ctx.fillRect(-dSize / 2 + 2, -dSize / 2 + 4, dSize, dSize);
+            const sdg = ctx.createLinearGradient(0, -dSize / 2, 0, dSize / 2);
+            sdg.addColorStop(0, '#fef9c3');
+            sdg.addColorStop(1, '#eab308');
+            ctx.fillStyle = sdg;
+            ctx.strokeStyle = '#713f12';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-dSize / 2, -dSize / 2, dSize, dSize, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `900 ${isRolled ? 21 : 18}px system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(isRolled ? partyState.caveStarRollVal : (partyState.caveStarDiceShow || 1)), 0, 1);
+            ctx.restore();
+          } else if (isFlying) {
+            const dx = Math.max(24, Math.min(PARTY_W - 24, sx));
+            const dy = Math.max(24, sy - 38);
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '900 13.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(partyState.caveStarStepsLeft), 0, 1);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
         // Dice Block / Remaining Steps bubble above active player
-        if (active && (partyState.phase === 'roll' || partyState.phase === 'rolled' || partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'branch')) {
+        if (active && (partyState.phase === 'roll' || partyState.phase === 'rolled' || partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toCaveStar' || partyState.phase === 'branch')) {
           const ap = getPartyPlayerPos(active);
           const dy = ap.y - 58 + (partyState.phase === 'roll' ? Math.sin(t * 6) * 4 : 0);
           const bx = Math.max(30, Math.min(PARTY_W - 30, ap.x));
@@ -30196,7 +30701,7 @@
           const line2 = trace.hitFork ? 'Fork Ahead' : typeLbl;
           const tCost = opt.tollGate ? getTollCost(opt.tollGate) : 0;
           const tLocked = !!(opt.tollGate && active && active.coins < tCost);
-          const hasStar = def.starSpots.size > 0;
+          const hasStar = def.starSpots.size > 0 || isCaveStarBoard();
           const lineStar = hasStar ? `⭐ ${trace.starDistFromFork} to Star` : '';
           const line3 = opt.tollGate ? (tLocked ? `🔒 Need ${tCost}+ 🪙` : `Toll: ${tCost}+ 🪙`) : '';
           ctx.save();
@@ -30334,6 +30839,13 @@
           activeReverse: false,
           caveDir: 'cw',
           caveFlipFlash: 0,
+          caveStarNode: def.id === 'underground-cave' ? 4 : null,
+          caveStarStepsLeft: 0,
+          caveStarAnim: null,
+          caveStarDiceShow: 1,
+          caveStarDiceTimer: 0,
+          caveStarRollVal: 0,
+          caveStarQueue: [],
           tolls: def.tollGates.size ? { 31: 1, 61: 1 } : {},
           tollOpen: def.tollGates.size ? { 31: 0, 61: 0 } : {},
           tollModal: null,
@@ -30525,24 +31037,30 @@
           playTone(440, 0.08, 'sine', 0.07, 880);
           setTimeout(() => playTone(660, 0.12, 'sine', 0.07, 1175), 75);
         } else if (it.id === 'starBell') {
-          if (!getBoardDef().starSpots.size) {
+          if (isCaveStarBoard()) {
+            teleportCaveStarForward(33);
+            spawnPartyFloat(pos.x, pos.y - 44, '🔔 STAR MOVED!', '#fde047');
+            playTone(988, 0.12, 'triangle', 0.075, 1047);
+            setTimeout(() => playTone(1319, 0.2, 'triangle', 0.07, 1319), 95);
+          } else if (!getBoardDef().starSpots.size) {
             spawnPartyFloat(pos.x, pos.y - 44, 'No stars on this board yet!', '#fca5a5');
             playBackSound();
             return false;
+          } else {
+            const oldSpot = partyState.starSpot === 42 ? 42 : 24;
+            const newSpot = oldSpot === 24 ? 42 : 24;
+            partyState.starSpot = newSpot;
+            const oldS = TI_NODES[oldSpot];
+            const newS = TI_NODES[newSpot];
+            if (oldS) spawnPartyPuff(oldS.x, oldS.y - 8, '#fde047');
+            if (newS) {
+              spawnPartyPuff(newS.x, newS.y - 8, '#fef08a');
+              spawnPartyFloat(newS.x, newS.y - 42, '⭐ HERE!', '#fef08a');
+            }
+            spawnPartyFloat(pos.x, pos.y - 44, '🔔 STAR MOVED!', '#fde047');
+            playTone(988, 0.12, 'triangle', 0.075, 1047);
+            setTimeout(() => playTone(1319, 0.2, 'triangle', 0.07, 1319), 95);
           }
-          const oldSpot = partyState.starSpot === 42 ? 42 : 24;
-          const newSpot = oldSpot === 24 ? 42 : 24;
-          partyState.starSpot = newSpot;
-          const oldS = TI_NODES[oldSpot];
-          const newS = TI_NODES[newSpot];
-          if (oldS) spawnPartyPuff(oldS.x, oldS.y - 8, '#fde047');
-          if (newS) {
-            spawnPartyPuff(newS.x, newS.y - 8, '#fef08a');
-            spawnPartyFloat(newS.x, newS.y - 42, '⭐ HERE!', '#fef08a');
-          }
-          spawnPartyFloat(pos.x, pos.y - 44, '🔔 STAR MOVED!', '#fde047');
-          playTone(988, 0.12, 'triangle', 0.075, 1047);
-          setTimeout(() => playTone(1319, 0.2, 'triangle', 0.07, 1319), 95);
         } else if (it.id === 'swapRandom') {
           const others = partyState.players.filter((pl) => pl.id !== p.id);
           if (others.length > 0) {
@@ -30709,7 +31227,7 @@
       }
 
       function openPartyItemMenu() {
-        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
+        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
@@ -30894,6 +31412,11 @@
             partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.rollPauseBonus);
           } else if (partyState.phase === 'landed') {
             partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.landPause);
+          } else if (partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled') {
+            partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.rollPause);
+          }
+          if (partyState.caveStarAnim) {
+            partyState.caveStarAnim.dur = Math.min(partyState.caveStarAnim.dur, Math.max(0.06, sp.hopDur * 0.92));
           }
           if (partyState.lucky) {
             partyState.lucky.waitTimer = Math.min(partyState.lucky.waitTimer, sp.luckyResultWait);
