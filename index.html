@@ -4933,7 +4933,13 @@
       border-color: #fde047;
       box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
     }
-    body.gb-mode #partyShopOverlay {
+    #partyTeleOverlay .is-tele-focus {
+      outline: 3px solid #22d3ee;
+      outline-offset: 2px;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.55);
+    }
+    body.gb-mode #partyShopOverlay,
+    body.gb-mode #partyTeleOverlay {
       position: fixed;
       top: 0;
       left: 0;
@@ -4943,7 +4949,8 @@
       padding: 8px 10px;
       background: rgba(2, 6, 23, 0.72);
     }
-    body.gb-mode #partyShopOverlay .party-turnorder-card {
+    body.gb-mode #partyShopOverlay .party-turnorder-card,
+    body.gb-mode #partyTeleOverlay .party-turnorder-card {
       width: 100%;
       max-width: 360px;
       max-height: calc(100dvh - var(--gb-deck-h) - 18px);
@@ -6379,6 +6386,18 @@
                 <p class="screen-sub" style="margin:4px 0 6px;">Pick a player to roll a D4 on their next roll!</p>
                 <div id="partyTargetGrid" class="party-target-grid"></div>
                 <button id="partyTargetCancelBtn" class="btn-secondary font-arcade" type="button">Cancel</button>
+              </div>
+            </div>
+            <div id="partyTeleOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Teleporter">
+              <div class="party-turnorder-card" style="max-width:390px;">
+                <h3 class="screen-title font-arcade" style="font-size:17px;">🌀 Teleporter!</h3>
+                <div id="partyTeleOwner" class="party-item-owner"></div>
+                <div style="font-size:48px;line-height:1.1;margin:6px 0;filter:drop-shadow(0 0 18px rgba(34,211,238,0.8));">🌀</div>
+                <p id="partyTeleSub" class="screen-sub" style="margin:2px 0 12px;">Warp to the other teleporter and keep moving?</p>
+                <div class="toll-actions">
+                  <button id="partyTeleSkipBtn" class="btn-secondary font-arcade" type="button">Stay</button>
+                  <button id="partyTeleWarpBtn" class="btn-primary font-arcade" type="button">🌀 Teleport!</button>
+                </div>
               </div>
             </div>
           </div>
@@ -26800,6 +26819,32 @@
       const UC_MERGE_LEFT = pt(6.7, 30.4);
       const UC_MERGE_TOP_R = pt(69.0, 7.1);
       const UC_FORK_RIGHT_LOW = pt(94.3, 67.4);
+      // Paired non-space Teleporter event spots on Underground Cave (do NOT count as movement spaces!)
+      const UC_TELEPORTERS = {
+        sw: {
+          id: 'sw',
+          otherId: 'ne',
+          spot: pt(11.50, 86.64), // exact road midpoint between 6 & 7
+          pad: pt(14.8, 76.2),    // nearby open cavern pad
+          edge: [6, 7],
+          exitByDir: { cw: 7, ccw: 6 }
+        },
+        ne: {
+          id: 'ne',
+          otherId: 'sw',
+          spot: pt(88.28, 9.49),  // exact road midpoint between 25 & 26
+          pad: pt(83.2, 16.2),    // nearby open cavern pad
+          edge: [25, 26],
+          exitByDir: { cw: 26, ccw: 25 }
+        }
+      };
+      function getCaveTeleporterEdge(fromId, toId) {
+        for (const tp of Object.values(UC_TELEPORTERS)) {
+          const [a, b] = tp.edge;
+          if ((fromId === a && toId === b) || (fromId === b && toId === a)) return tp;
+        }
+        return null;
+      }
 
       // Underground Cave (clockwise from bottom-center START; 66 evenly spaced numbered blue spaces + START)
       const UC_RAW_NODES = [
@@ -27963,11 +28008,11 @@
 
         // Decorative crystals tucked cleanly off the roads
         drawCrystalCluster(pt(24.8, 28.0).x, pt(24.8, 28.0).y, 'cyan', 0.85);
-        drawCrystalCluster(pt(79.6, 15.8).x, pt(79.6, 15.8).y, 'purple', 0.9);
+        drawCrystalCluster(pt(76.2, 15.8).x, pt(76.2, 15.8).y, 'purple', 0.9);
         drawCrystalCluster(pt(83.5, 42.5).x, pt(83.5, 42.5).y, 'amber', 0.85);
         drawCrystalCluster(pt(75.5, 65.5).x, pt(75.5, 65.5).y, 'cyan', 0.85);
         drawCrystalCluster(pt(84.5, 76.2).x, pt(84.5, 76.2).y, 'purple', 0.8);
-        drawCrystalCluster(pt(15.2, 75.5).x, pt(15.2, 75.5).y, 'amber', 0.8);
+        drawCrystalCluster(pt(21.6, 73.8).x, pt(21.6, 73.8).y, 'amber', 0.8);
         drawCrystalCluster(pt(25.0, 70.2).x, pt(25.0, 70.2).y, 'cyan', 0.72);
         drawCrystalCluster(pt(39.0, 56.2).x, pt(39.0, 56.2).y, 'cyan', 0.7);
         drawCrystalCluster(pt(29.2, 80.5).x, pt(29.2, 80.5).y, 'purple', 0.65);
@@ -28217,6 +28262,10 @@
         if (p.atShopSpot && nodes[p.atShopSpot]) {
           const sh = nodes[p.atShopSpot];
           return { x: sh.x, y: sh.y, groundY: sh.y };
+        }
+        if (p.atTeleSpot && UC_TELEPORTERS[p.atTeleSpot]) {
+          const tp = UC_TELEPORTERS[p.atTeleSpot].spot;
+          return { x: tp.x, y: tp.y, groundY: tp.y };
         }
         const n = nodes[p.node] || nodes[0];
         return { x: n.x, y: n.y, groundY: n.y };
@@ -28739,7 +28788,12 @@
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#be123c;color:#ffe4e6;">😈 Ouch!</span>`;
           return;
         }
-        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toCaveStar' || partyState.phase === 'toShop') {
+        if (partyState.phase === 'teleOffer') {
+          promptEl.innerHTML = `${nameTag} reached a <strong>🌀 Teleporter</strong>! Warp to the other side?`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#0891b2;color:#ecfeff;">🌀 Warp?</span>`;
+          return;
+        }
+        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toCaveStar' || partyState.phase === 'toShop' || partyState.phase === 'toTeleporter') {
           promptEl.innerHTML = `${nameTag} is moving… (<strong>${partyState.stepsLeft}</strong> ${partyState.stepsLeft === 1 ? 'space' : 'spaces'} left)`;
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade">${partyState.stepsLeft} Left</span>`;
           return;
@@ -28891,6 +28945,7 @@
         p.atJunctionAnchor = false;
         p.atStarSpot = null;
         p.atShopSpot = null;
+        p.atTeleSpot = null;
         p.anim = {
           from: { x: curPos.x, y: curPos.groundY },
           mid,
@@ -28943,6 +28998,21 @@
           }
           const prevId = getBoardPrevNode()[p.node];
           if (prevId !== undefined) {
+            if (def.id === 'underground-cave' && !p.atTeleSpot) {
+              const tp = getCaveTeleporterEdge(p.node, prevId);
+              if (tp) {
+                const curPos = getPartyPlayerPos(p);
+                partyState.phase = 'toTeleporter';
+                p.anim = {
+                  from: { x: curPos.x, y: curPos.groundY }, mid: null,
+                  to: { x: tp.spot.x, y: tp.spot.y },
+                  toTeleId: tp.id, nextAfterTele: prevId,
+                  t: 0, dur: getPartySpeed().glideDur, noHop: true
+                };
+                renderPartyDock();
+                return;
+              }
+            }
             if (isCaveStarBoard() && prevId === partyState.caveStarNode) {
               const curPos = getPartyPlayerPos(p);
               const sNode = nodes[prevId];
@@ -29022,6 +29092,21 @@
           return;
         }
         const nextId = nodes[p.node].next[0];
+        if (def.id === 'underground-cave' && !p.atTeleSpot) {
+          const tp = getCaveTeleporterEdge(p.node, nextId);
+          if (tp) {
+            const curPos = getPartyPlayerPos(p);
+            partyState.phase = 'toTeleporter';
+            p.anim = {
+              from: { x: curPos.x, y: curPos.groundY }, mid: null,
+              to: { x: tp.spot.x, y: tp.spot.y },
+              toTeleId: tp.id, nextAfterTele: nextId,
+              t: 0, dur: getPartySpeed().glideDur, noHop: true
+            };
+            renderPartyDock();
+            return;
+          }
+        }
         if (isCaveStarBoard() && nextId === partyState.caveStarNode) {
           const curPos = getPartyPlayerPos(p);
           const sNode = nodes[nextId];
@@ -29313,6 +29398,113 @@
         const p = partyState.players[playerId];
         playBackSound();
         continueAfterStarSpot(p, nextNode, mode);
+      }
+
+      function renderPartyTeleSelection() {
+        const skipBtn = $('partyTeleSkipBtn');
+        const warpBtn = $('partyTeleWarpBtn');
+        const cursor = (partyState && partyState.teleModal) ? partyState.teleModal.cursor : 1;
+        if (skipBtn) skipBtn.classList.toggle('is-tele-focus', cursor === 0);
+        if (warpBtn) warpBtn.classList.toggle('is-tele-focus', cursor === 1);
+      }
+
+      function movePartyTeleCursor(delta) {
+        if (!partyState || !partyState.teleModal) return;
+        partyState.teleModal.cursor = ((partyState.teleModal.cursor + delta) % 2 + 2) % 2;
+        playMoveSound();
+        renderPartyTeleSelection();
+      }
+
+      function confirmPartyTeleSelection() {
+        if (!partyState || !partyState.teleModal) return;
+        if (partyState.teleModal.cursor === 0) skipPartyTeleporter();
+        else usePartyTeleporter();
+      }
+
+      function openPartyTeleModal(p, teleId, nextAfterTele) {
+        const tp = UC_TELEPORTERS[teleId];
+        const otherTp = tp ? UC_TELEPORTERS[tp.otherId] : null;
+        if (!tp || !otherTp) {
+          partyState.phase = 'moving';
+          startHopTo(p, nextAfterTele);
+          return;
+        }
+        partyState.phase = 'teleOffer';
+        partyState.teleModal = { playerId: p.id, teleId, nextAfterTele, cursor: 1 };
+        const owner = $('partyTeleOwner');
+        if (owner) {
+          const c = getCharacterById(selectedCharacters[p.id]);
+          owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name}`;
+        }
+        const sub = $('partyTeleSub');
+        if (sub) {
+          const sideTxt = otherTp.id === 'ne' ? 'top-right (25–26)' : 'bottom-left (6–7)';
+          sub.textContent = `Warp to the ${sideTxt} teleporter and keep moving? (${partyState.stepsLeft} ${partyState.stepsLeft === 1 ? 'space' : 'spaces'} left)`;
+        }
+        const ov = $('partyTeleOverlay');
+        if (ov) ov.classList.remove('hidden');
+        renderPartyTeleSelection();
+        playTone(523, 0.08, 'sine', 0.06, 784);
+        renderPartyDock();
+      }
+
+      function continueFromTeleSpot(p, exitNode) {
+        if (!partyState || !p) return;
+        const ov = $('partyTeleOverlay');
+        if (ov) ov.classList.add('hidden');
+        partyState.teleModal = null;
+        partyState.manualPan = false;
+        // If the exit space holds the Winged Star / Evil Dark Star, route to it without consuming a step!
+        if (isCaveStarBoard() && exitNode === partyState.caveStarNode) {
+          const curPos = getPartyPlayerPos(p);
+          const sNode = getBoardNodes()[exitNode];
+          partyState.phase = 'toCaveStar';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY },
+            mid: null,
+            to: { x: sNode.x, y: sNode.y },
+            toNodeId: exitNode,
+            t: 0,
+            dur: getPartySpeed().hopDur,
+            noHop: false
+          };
+          renderPartyDock();
+          return;
+        }
+        partyState.phase = 'moving';
+        startHopTo(p, exitNode, null, false);
+        renderPartyDock();
+      }
+
+      function usePartyTeleporter() {
+        if (!partyState || !partyState.teleModal) return false;
+        const { playerId, teleId } = partyState.teleModal;
+        const p = partyState.players[playerId];
+        const tp = UC_TELEPORTERS[teleId];
+        const otherTp = tp ? UC_TELEPORTERS[tp.otherId] : null;
+        if (!p || !tp || !otherTp) { skipPartyTeleporter(); return false; }
+        // Burst at origin spot & pad, warp player directly to paired white spot & continue roll!
+        spawnPartyPuff(tp.spot.x, tp.spot.y - 6, '#22d3ee');
+        spawnPartyPuff(tp.pad.x, tp.pad.y, '#a855f7');
+        p.atTeleSpot = otherTp.id;
+        p.node = otherTp.edge[0];
+        spawnPartyPuff(otherTp.pad.x, otherTp.pad.y, '#22d3ee');
+        spawnPartyPuff(otherTp.spot.x, otherTp.spot.y - 6, '#c084fc');
+        spawnPartyFloat(otherTp.spot.x, otherTp.spot.y - 38, '🌀 WARPED!', '#67e8f9');
+        playTone(440, 0.08, 'sine', 0.07, 988);
+        setTimeout(() => playTone(784, 0.14, 'triangle', 0.065, 1319), 70);
+        const moveDir = partyState.activeReverse ? (getCaveDir() === 'cw' ? 'ccw' : 'cw') : getCaveDir();
+        const exitNode = otherTp.exitByDir[moveDir];
+        continueFromTeleSpot(p, exitNode);
+        return true;
+      }
+
+      function skipPartyTeleporter() {
+        if (!partyState || !partyState.teleModal) return;
+        const { playerId, nextAfterTele } = partyState.teleModal;
+        const p = partyState.players[playerId];
+        playBackSound();
+        continueFromTeleSpot(p, nextAfterTele);
       }
 
       let partyTollHoldDelay = null;
@@ -29928,7 +30120,7 @@
           });
         }
 
-        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
+        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal) return;
 
         const p = getPartyActivePlayer();
         if (!p) return;
@@ -30024,6 +30216,32 @@
               } else {
                 continueAfterShop(p, nextNode);
               }
+            }
+          }
+        } else if (partyState.phase === 'toTeleporter' && p.anim) {
+          p.anim.t += dt / p.anim.dur;
+          if (p.anim.t >= 1) {
+            const teleId = p.anim.toTeleId;
+            const nextAfterTele = p.anim.nextAfterTele;
+            p.anim = null;
+            p.atTeleSpot = teleId;
+            if (p.isHuman) {
+              openPartyTeleModal(p, teleId, nextAfterTele);
+            } else {
+              // Smart CPU choice: warp if closer to normal Star (CW) or farther from Evil Dark Star (CCW)!
+              const tp = UC_TELEPORTERS[teleId];
+              const otherTp = tp ? UC_TELEPORTERS[tp.otherId] : null;
+              let shouldWarp = Math.random() < 0.45;
+              if (tp && otherTp && isCaveStarBoard()) {
+                const moveDir = partyState.activeReverse ? (getCaveDir() === 'cw' ? 'ccw' : 'cw') : getCaveDir();
+                const stayDist = getStarDistanceFrom(nextAfterTele);
+                const warpDist = getStarDistanceFrom(otherTp.exitByDir[moveDir]);
+                if (isEvilCaveStar()) shouldWarp = warpDist > stayDist;
+                else shouldWarp = warpDist < stayDist;
+              }
+              partyState.teleModal = { playerId: p.id, teleId, nextAfterTele, cursor: shouldWarp ? 1 : 0 };
+              if (shouldWarp) usePartyTeleporter();
+              else skipPartyTeleporter();
             }
           }
         } else if (partyState.phase === 'caveStarRoll') {
@@ -30362,6 +30580,94 @@
           ctx.fillText('SHOP', 0, 18.5);
           ctx.restore();
         });
+
+        // Underground Cave Teleporter event spots (non-space white circles between 6-7 & 25-26) + animated paired WARP pads
+        if (def.id === 'underground-cave') {
+          Object.values(UC_TELEPORTERS).forEach((tp) => {
+            const sp = tp.spot;
+            const pd = tp.pad;
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.4);
+            ctx.save();
+
+            // Glowing dotted conduit connecting road trigger dot to nearby teleporter pad
+            ctx.strokeStyle = 'rgba(103, 232, 249, 0.78)';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([4, 4]);
+            ctx.lineDashOffset = -t * 18;
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y);
+            ctx.lineTo(pd.x, pd.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Non-space white event trigger circle on the road
+            ctx.strokeStyle = `rgba(34, 211, 238, ${0.42 + pulse * 0.45})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 11.5 + pulse * 2.2, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
+            ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 2, 9.2, 7.8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.beginPath(); ctx.arc(sp.x - 2, sp.y - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+
+            // Nearby swirling Teleporter pad
+            ctx.translate(pd.x, pd.y);
+            const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
+            halo.addColorStop(0, `rgba(34, 211, 238, ${0.42 + pulse * 0.22})`);
+            halo.addColorStop(0.6, `rgba(168, 85, 247, ${0.24 + pulse * 0.14})`);
+            halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
+
+            // Outer stone pedestal ring
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+            ctx.beginPath(); ctx.ellipse(0, 3, 21, 18, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#1e1b4b';
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            // Inner rotating vortex gradient + arcs
+            ctx.save();
+            ctx.rotate(t * 2.6);
+            const vg = ctx.createRadialGradient(0, 0, 1, 0, 0, 15);
+            vg.addColorStop(0, '#ecfeff');
+            vg.addColorStop(0.35, '#22d3ee');
+            vg.addColorStop(0.75, '#7e22ce');
+            vg.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = vg;
+            ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(236, 254, 255, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            for (let ai = 0; ai < 3; ai++) {
+              const a0 = ai * ((Math.PI * 2) / 3);
+              ctx.beginPath();
+              ctx.arc(0, 0, 9.5, a0, a0 + 1.05);
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Center glowing core
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, 0, 3.2 + pulse * 1.1, 0, Math.PI * 2); ctx.fill();
+
+            // Compact WARP label pill underneath
+            ctx.font = '900 7.5px system-ui, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.roundRect(-18, 14, 36, 12, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#a5f3fc';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('WARP', 0, 20.5);
+            ctx.restore();
+          });
+        }
 
         // Dynamic Star Spots at 24 & 42 (not spaces! Active spot glows with bobbing 5-point star)
         const drawStarShape = (c, cx, cy, outerR, innerR, pts = 5) => {
@@ -31076,6 +31382,7 @@
           starModal: null,
           shopModal: null,
           targetModal: null,
+          teleModal: null,
           activeDiceSides: 10,
           activeReverse: false,
           caveDir: 'cw',
@@ -31108,6 +31415,7 @@
             atJunctionAnchor: false,
             atStarSpot: null,
             atShopSpot: null,
+            atTeleSpot: null,
             cursedNextRoll: false,
             anim: null
           }))
@@ -31126,6 +31434,8 @@
         if (shopOv) shopOv.classList.add('hidden');
         const targOv = $('partyTargetOverlay');
         if (targOv) targOv.classList.add('hidden');
+        const teleOv = $('partyTeleOverlay');
+        if (teleOv) teleOv.classList.add('hidden');
         stopPartyTollHold();
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
@@ -31271,6 +31581,7 @@
           p.atJunctionAnchor = false;
           p.atStarSpot = null;
           p.atShopSpot = null;
+          p.atTeleSpot = null;
           p.anim = null;
           partyState.manualPan = false;
           const newP = getPartyPlayerPos(p);
@@ -31470,7 +31781,7 @@
       }
 
       function openPartyItemMenu() {
-        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
+        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
@@ -31517,7 +31828,7 @@
         };
         partyCanvasEl.addEventListener('pointerdown', (ev) => {
           lastPartyDragMoved = false;
-          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
+          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
           partyDrag = { active: true, pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, lastX: ev.clientX, lastY: ev.clientY, moved: false };
           if (partyCanvasEl.setPointerCapture) {
             try { partyCanvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -31577,7 +31888,7 @@
         partyCanvasEl.addEventListener('pointercancel', endPartyDrag);
         partyCanvasEl.addEventListener('click', (ev) => {
           if (lastPartyDragMoved) { lastPartyDragMoved = false; return; }
-          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
+          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal) return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
@@ -31630,6 +31941,20 @@
       bindPartyTollHoldBtn('partyTollIncBtn', 1);
       $('partyStarBuyBtn').addEventListener('click', buyPartyStar);
       $('partyStarSkipBtn').addEventListener('click', skipPartyStar);
+      $('partyTeleWarpBtn').addEventListener('click', usePartyTeleporter);
+      $('partyTeleSkipBtn').addEventListener('click', skipPartyTeleporter);
+      $('partyTeleWarpBtn').addEventListener('mouseenter', () => {
+        if (partyState && partyState.teleModal) {
+          partyState.teleModal.cursor = 1;
+          renderPartyTeleSelection();
+        }
+      });
+      $('partyTeleSkipBtn').addEventListener('mouseenter', () => {
+        if (partyState && partyState.teleModal) {
+          partyState.teleModal.cursor = 0;
+          renderPartyTeleSelection();
+        }
+      });
       $('partyShopExitBtn').addEventListener('click', exitPartyShop);
       $('partyShopExitBtn').addEventListener('mouseenter', () => {
         if (partyState && partyState.shopModal) {
@@ -32724,6 +33049,13 @@
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyStar(); }
             return;
           }
+          if (partyState.teleModal) {
+            if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl === 'a' || kl === 'w' ? kl : k)) { e.preventDefault(); movePartyTeleCursor(-1); }
+            else if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl === 'd' || kl === 's' ? kl : k)) { e.preventDefault(); movePartyTeleCursor(1); }
+            else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmPartyTeleSelection(); }
+            else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyTeleporter(); }
+            return;
+          }
           if (partyState.tollModal) {
             if (['ArrowLeft','a','ArrowDown','s'].includes(kl)) {
               e.preventDefault();
@@ -33096,6 +33428,9 @@
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.shopModal) {
           if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) movePartyShopCursor(dr < 0 ? -1 : 1, 0);
           else if (dc !== 0) movePartyShopCursor(0, dc < 0 ? -1 : 1);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.teleModal) {
+          if (dc < 0 || dr < 0) movePartyTeleCursor(-1);
+          else if (dc > 0 || dr > 0) movePartyTeleCursor(1);
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.tollModal) {
           const delta = isRepeat ? 5 : 1;
           if (Math.abs(dc) >= Math.abs(dr) && dc !== 0) stepPartyToll(dc < 0 ? -delta : delta);
@@ -33362,6 +33697,7 @@
           const ap = getPartyActivePlayer();
           if (partyState.discardOpen || partyState.targetModal) return;
           if (partyState.shopModal) { confirmPartyShopSelection(); return; }
+          if (partyState.teleModal) { confirmPartyTeleSelection(); return; }
           if (partyState.starModal) { buyPartyStar(); return; }
           if (partyState.tollModal) { const tm = partyState.tollModal; confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount); return; }
           if (partyState.itemMenuOpen) closePartyItemMenu();
@@ -33389,6 +33725,10 @@
         if (isCountingDown) return;
         if (currentScreenId === 'screen-party-board' && partyState && partyState.shopModal) {
           exitPartyShop();
+          return;
+        }
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.teleModal) {
+          skipPartyTeleporter();
           return;
         }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.targetModal) {
