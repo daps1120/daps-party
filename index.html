@@ -4193,6 +4193,14 @@
       background: radial-gradient(circle at 30% 25%, rgba(134, 239, 172, 0.42), rgba(2, 132, 199, 0.36));
       border: 2px solid rgba(255, 255, 255, 0.22);
     }
+    .board-card.is-cavern {
+      background: linear-gradient(160deg, rgba(88, 28, 135, 0.24) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(30, 27, 46, 0.98) 100%);
+      border-color: rgba(148, 163, 184, 0.65);
+    }
+    .board-card.is-cavern .board-icon-wrap {
+      background: radial-gradient(circle at 32% 28%, rgba(56, 189, 248, 0.36), rgba(51, 65, 85, 0.72) 60%, rgba(15, 23, 42, 0.92));
+      border-color: rgba(56, 189, 248, 0.45);
+    }
     .board-title {
       font-size: 14px;
       color: #fef08a;
@@ -6195,6 +6203,12 @@
             <span class="board-title font-arcade">Tropical Island</span>
             <span class="board-desc">Two lush islands, bridges, forks &amp; blue coin spaces!</span>
           </button>
+          <button id="btnBoardCavern" class="board-card is-cavern" type="button" data-board="underground-cave">
+            <span class="board-play-pill font-arcade">Play</span>
+            <span class="board-icon-wrap" aria-hidden="true">🪨</span>
+            <span class="board-title font-arcade">Underground Cave</span>
+            <span class="board-desc">Deep cavern tunnels, crystal arches &amp; 66 numbered spaces!</span>
+          </button>
         </div>
         <div id="boardNotice" class="title-notice hidden" role="status"></div>
         <div class="btn-row">
@@ -6206,8 +6220,8 @@
     <section id="screen-party-turns" class="screen hidden">
       <div class="cabinet-panel" style="text-align:center;">
         <div class="screen-header">
-          <h2 class="screen-title font-arcade">🏝️ How Many Turns?</h2>
-          <p class="screen-sub">Pick how many turns to play on Tropical Island!</p>
+          <h2 id="partyTurnsTitle" class="screen-title font-arcade">🏝️ How Many Turns?</h2>
+          <p id="partyTurnsSub" class="screen-sub">Pick how many turns to play on Tropical Island!</p>
         </div>
         <div id="partyTurnsLineup" class="lineup-compact"></div>
         <div class="tourney-stepper">
@@ -6231,7 +6245,7 @@
         <div class="party-topbar">
           <div class="party-topbar-left">
             <span id="partyTurnPill" class="party-turn-pill font-arcade">TURN 1 / 5</span>
-            <span class="party-board-badge font-arcade">🏝️ Tropical Island</span>
+            <span id="partyBoardBadge" class="party-board-badge font-arcade">🏝️ Tropical Island</span>
             <span id="partyActiveChip" class="party-active-chip">Rolling...</span>
             <span id="partyStarDistPill" class="party-stardist-pill font-arcade">⭐ -- to Star</span>
           </div>
@@ -6246,7 +6260,7 @@
             <div id="partyTurnOrderOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Turn Order">
               <div class="party-turnorder-card">
                 <h3 class="screen-title font-arcade" style="font-size:16px;">🎲 Turn Order</h3>
-                <p class="screen-sub" style="margin-bottom:4px;">Randomly decided for Tropical Island!</p>
+                <p id="partyTurnOrderSub" class="screen-sub" style="margin-bottom:4px;">Randomly decided for Tropical Island!</p>
                 <div id="partyTurnOrderList" class="party-turnorder-list"></div>
                 <button id="partyStartTurnBtn" class="btn-primary font-arcade" type="button">Start Game!</button>
               </div>
@@ -26752,6 +26766,186 @@
 
       let partyState = null;
       let partyRaf = null;
+      // Underground Cave (clockwise from bottom-center START; 66 numbered blue spaces + START)
+      const UC_RAW_NODES = [
+        [49.5, 89.5], // 0  START pad (bottom center)
+        // Outer loop bottom-left (going LEFT clockwise)
+        [44.6, 89.2], // 1  O0
+        [39.2, 88.8], // 2  O1
+        [33.8, 87.8], // 3  O2  (lower arch rejoins here)
+        [24.6, 87.8], // 4  O3
+        [18.2, 87.8], // 5  O4
+        [11.8, 87.8], // 6  O5
+        [7.6,  75.8], // 7  O6
+        [7.6,  65.6], // 8  O7  FORK #1 -> [9, 45]
+        // Outer left column (going UP clockwise)
+        [6.0,  54.2], // 9  O8
+        [5.8,  45.8], // 10 O9
+        [5.6,  37.6], // 11 O10
+        [7.8,  23.2], // 12 O11
+        [8.4,  15.8], // 13 O12
+        [9.2,  8.4],  // 14 O13
+        // Outer top row (going RIGHT clockwise)
+        [15.8, 7.8],  // 15 O14
+        [21.8, 7.8],  // 16 O15
+        [31.2, 7.4],  // 17 O16 (twin stone ledge #1)
+        [36.8, 7.2],  // 18 O17 (twin stone ledge #1)
+        [43.8, 7.0],  // 19 O18
+        [52.8, 6.8],  // 20 O19
+        [58.6, 6.8],  // 21 O20 (twin stone ledge #2)
+        [64.2, 7.0],  // 22 O21 (twin stone ledge #2)
+        [73.6, 7.2],  // 23 O22
+        [79.4, 7.2],  // 24 O23
+        [85.0, 7.4],  // 25 O24
+        // Outer right column (going DOWN clockwise)
+        [91.2, 14.2], // 26 O25
+        [91.8, 21.4], // 27 O26
+        [94.6, 35.8], // 28 O27
+        [94.6, 44.8], // 29 O28
+        [94.6, 54.4], // 30 O29
+        [94.2, 71.2], // 31 O30 (inner right wing rejoins here)
+        [94.2, 79.4], // 32 O31
+        [94.2, 87.2], // 33 O32
+        // Outer bottom-right (going LEFT back toward START)
+        [87.4, 87.8], // 34 O33
+        [81.4, 87.8], // 35 O34
+        [67.2, 87.0], // 36 O35 FORK #2 -> [37, 39]
+        [60.4, 87.8], // 37 O36
+        [54.2, 88.8], // 38 O37 -> loops past START to 1
+        // Inner bottom arch (clockwise right -> left, 36 -> 39..44 -> 3)
+        [66.8, 74.2], // 39 B5
+        [60.6, 68.0], // 40 B4
+        [54.0, 65.4], // 41 B3
+        [45.6, 65.8], // 42 B2
+        [39.4, 69.0], // 43 B1
+        [34.8, 75.5], // 44 B0 -> rejoins 3
+        // Inner left wing (clockwise up-right -> up-left, 8 -> 45..51 -> 52)
+        [16.4, 62.6], // 45 L0
+        [22.0, 58.6], // 46 L1
+        [27.0, 53.6], // 47 L2
+        [30.2, 45.6], // 48 L3
+        [26.8, 40.4], // 49 L4
+        [22.2, 36.2], // 50 L5
+        [17.8, 31.4], // 51 L6 -> 52
+        // Inner upper-center band (clockwise left -> right, 52..59 -> 60)
+        [29.8, 20.6], // 52 T0
+        [35.6, 24.4], // 53 T1 (twin stone ledge #3)
+        [40.2, 28.6], // 54 T2 (twin stone ledge #3)
+        [45.6, 31.8], // 55 T3
+        [53.6, 31.4], // 56 T4
+        [59.0, 27.6], // 57 T5 (twin stone ledge #4)
+        [63.6, 24.0], // 58 T6 (twin stone ledge #4)
+        [68.8, 18.8], // 59 T7 -> 60
+        // Inner right wing (clockwise down-right -> 31)
+        [74.8, 24.8], // 60 R0
+        [78.6, 29.2], // 61 R1
+        [74.4, 37.8], // 62 R2
+        [73.2, 45.4], // 63 R3
+        [76.2, 52.0], // 64 R4
+        [81.2, 56.8], // 65 R5
+        [87.2, 61.2]  // 66 R6 -> rejoins 31
+      ];
+
+      const UC_NODES = UC_RAW_NODES.map(([px, py], i) => {
+        let next = [];
+        if (i === 0) next = [1];
+        else if (i === 8) next = [9, 45];
+        else if (i === 36) next = [37, 39];
+        else if (i === 38) next = [1];
+        else if (i === 44) next = [3];
+        else if (i === 66) next = [31];
+        else next = [i + 1];
+        const pos = pt(px, py);
+        return {
+          id: i,
+          x: pos.x,
+          y: pos.y,
+          isStart: i === 0,
+          isToll: false,
+          isStarSpot: false,
+          isShopSpot: false,
+          type: i === 0 ? 'start' : 'blue',
+          next
+        };
+      });
+
+      const UC_PREV_NODE = {};
+      for (let i = 1; i < UC_NODES.length; i++) {
+        if (i === 1) UC_PREV_NODE[i] = 38;
+        else if (i === 39) UC_PREV_NODE[i] = 36;
+        else if (i === 45) UC_PREV_NODE[i] = 8;
+        else UC_PREV_NODE[i] = i - 1;
+      }
+
+      const UC_BRANCHES = {
+        8: {
+          anchor: { x: UC_NODES[8].x, y: UC_NODES[8].y },
+          options: [
+            { to: 9,  label: '↑ Outer Wall',   short: '↑', arrowPos: { x: UC_NODES[8].x - 4,  y: UC_NODES[8].y - 44 },  angle: -Math.PI / 2 - 0.1, dirKeys: ['up'] },
+            { to: 45, label: '↗ Inner Tunnel', short: '→', arrowPos: { x: UC_NODES[8].x + 48, y: UC_NODES[8].y - 12 }, angle: -0.22,              dirKeys: ['right'] }
+          ]
+        },
+        36: {
+          anchor: { x: UC_NODES[36].x, y: UC_NODES[36].y },
+          options: [
+            { to: 37, label: '← Bottom Road', short: '←', arrowPos: { x: UC_NODES[36].x - 42, y: UC_NODES[36].y + 4 },  angle: Math.PI,            dirKeys: ['left'] },
+            { to: 39, label: '↖ Upper Arch',  short: '↑', arrowPos: { x: UC_NODES[36].x - 4,  y: UC_NODES[36].y - 46 }, angle: -Math.PI / 2 - 0.06, dirKeys: ['up'] }
+          ]
+        }
+      };
+
+      let selectedPartyBoard = 'tropical-island';
+      let partyBoardSelectIdx = 0;
+      const PARTY_BOARD_ORDER = ['tropical-island', 'underground-cave'];
+      const PARTY_BOARDS = {
+        'tropical-island': {
+          id: 'tropical-island',
+          name: 'Tropical Island',
+          icon: '🏝️',
+          nodes: TI_NODES,
+          branches: TI_BRANCHES,
+          prevNode: TI_PREV_NODE,
+          tollGates: TI_TOLL_GATES,
+          starSpots: TI_STAR_SPOTS,
+          starEntry: TI_STAR_ENTRY,
+          starPrevEntry: TI_STAR_PREV_ENTRY,
+          shopSpots: TI_SHOP_SPOTS,
+          shopEntry: TI_SHOP_ENTRY,
+          shopPrevEntry: TI_SHOP_PREV_ENTRY,
+          shopStallOffsets: TI_SHOP_STALL_OFFSET,
+          shopEntries: [12, 57],
+          startStarSpot: 24,
+          buildBg: () => buildTropicalIslandBg()
+        },
+        'underground-cave': {
+          id: 'underground-cave',
+          name: 'Underground Cave',
+          icon: '🪨',
+          nodes: UC_NODES,
+          branches: UC_BRANCHES,
+          prevNode: UC_PREV_NODE,
+          tollGates: new Set(),
+          starSpots: new Set(),
+          starEntry: {},
+          starPrevEntry: {},
+          shopSpots: new Set(),
+          shopEntry: {},
+          shopPrevEntry: {},
+          shopStallOffsets: {},
+          shopEntries: [],
+          startStarSpot: null,
+          buildBg: () => buildUndergroundCaveBg()
+        }
+      };
+      const partyBgCache = {};
+      function getBoardDef(boardId = null) {
+        const id = boardId || (partyState ? partyState.board : selectedPartyBoard) || 'tropical-island';
+        return PARTY_BOARDS[id] || PARTY_BOARDS['tropical-island'];
+      }
+      function getBoardNodes(boardId = null) { return getBoardDef(boardId).nodes; }
+      function getBoardBranches(boardId = null) { return getBoardDef(boardId).branches; }
+      function getBoardPrevNode(boardId = null) { return getBoardDef(boardId).prevNode; }
+
       let partyBgCanvas = null;
       let partyLastTime = 0;
       let partyConfettiRaf = null;
@@ -27404,7 +27598,329 @@
         return cv;
       }
 
+      function buildUndergroundCaveBg() {
+        const cv = document.createElement('canvas');
+        cv.width = PARTY_W;
+        cv.height = PARTY_H;
+        const ctx = cv.getContext('2d');
+
+        // 1. Deep Cavern Rock Backdrop
+        const rockBg = ctx.createRadialGradient(PARTY_W * 0.5, PARTY_H * 0.48, 55, PARTY_W * 0.5, PARTY_H * 0.5, 650);
+        rockBg.addColorStop(0, '#334155');
+        rockBg.addColorStop(0.45, '#1e293b');
+        rockBg.addColorStop(0.82, '#111827');
+        rockBg.addColorStop(1, '#090d16');
+        ctx.fillStyle = rockBg;
+        ctx.fillRect(0, 0, PARTY_W, PARTY_H);
+
+        // Subtle subterranean glowing pools / moss tint in corners
+        const pools = [
+          [PARTY_W * 0.5, PARTY_H * 0.47, 170, 'rgba(56, 189, 248, 0.14)'],
+          [PARTY_W * 0.18, PARTY_H * 0.16, 110, 'rgba(34, 211, 238, 0.11)'],
+          [PARTY_W * 0.82, PARTY_H * 0.2, 110, 'rgba(192, 132, 252, 0.10)'],
+          [PARTY_W * 0.16, PARTY_H * 0.54, 95, 'rgba(251, 146, 60, 0.12)'],
+          [PARTY_W * 0.5, PARTY_H * 0.78, 120, 'rgba(250, 204, 21, 0.08)']
+        ];
+        pools.forEach(([x, y, r, col]) => {
+          const g = ctx.createRadialGradient(x, y, 8, x, y, r);
+          g.addColorStop(0, col);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Subtle layered cavern stone boulders / cracks
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
+        const boulders = [
+          [40, 62, 58, 38], [978, 56, 62, 42], [28, 628, 52, 44], [992, 622, 56, 42],
+          [505, 118, 46, 26], [820, 488, 64, 44], [250, 206, 44, 30], [728, 152, 42, 32],
+          [190, 496, 42, 28], [625, 424, 38, 28], [392, 392, 40, 26], [855, 760 - 255, 36, 26]
+        ];
+        boulders.forEach(([x, y, rx, ry]) => {
+          ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0.18, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+
+        // Carved dark cavern wall rim around perimeter
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+        ctx.lineWidth = 18;
+        ctx.strokeRect(4, 4, PARTY_W - 8, PARTY_H - 8);
+        // Hanging stalactite silhouettes along top cavern edge (with subtle rim light)
+        for (let sx = 12; sx < PARTY_W; sx += 44) {
+          const sh = 16 + ((sx * 13) % 18);
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.moveTo(sx - 18, 0);
+          ctx.lineTo(sx, sh);
+          ctx.lineTo(sx + 18, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(sx - 14, 0);
+          ctx.lineTo(sx, sh);
+          ctx.stroke();
+        }
+
+        // Helper for glowing cavern crystal clusters
+        const drawCrystalCluster = (cx, cy, hue, scale = 1) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(scale, scale);
+          const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
+          halo.addColorStop(0, hue === 'cyan' ? 'rgba(34,211,238,0.34)' : (hue === 'amber' ? 'rgba(251,191,36,0.32)' : 'rgba(192,132,252,0.32)'));
+          halo.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+          const cols = hue === 'cyan'
+            ? ['#a5f3fc', '#06b6d4', '#0e7490']
+            : (hue === 'amber' ? ['#fef08a', '#f59e0b', '#92400e'] : ['#f3e8ff', '#a855f7', '#581c87']);
+          [[-10, 4, -0.35, 16], [9, 6, 0.32, 14], [0, -2, 0.04, 21]].forEach(([dx, dy, rot, h]) => {
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.rotate(rot);
+            ctx.fillStyle = cols[1];
+            ctx.strokeStyle = cols[0];
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, -h);
+            ctx.lineTo(6, -h * 0.25);
+            ctx.lineTo(4, 6);
+            ctx.lineTo(-4, 6);
+            ctx.lineTo(-6, -h * 0.25);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = cols[2];
+            ctx.beginPath();
+            ctx.moveTo(0, -h);
+            ctx.lineTo(6, -h * 0.25);
+            ctx.lineTo(4, 6);
+            ctx.lineTo(0, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          });
+          ctx.restore();
+        };
+
+        // Helper for stone pillar/ledge platforms (echoing the elevated log slices & stacks in reference)
+        const drawStoneLedge = (x, y, rx, ry, rot = 0) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+          ctx.beginPath(); ctx.ellipse(0, 6, rx + 2, ry + 1, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#475569';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#334155';
+          ctx.beginPath(); ctx.ellipse(0, 0, rx - 6, ry - 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        };
+
+        // Elevated twin stone ledges matching the 4 big round log slices in the reference
+        drawStoneLedge(pt(34.0, 7.3).x, pt(34.0, 7.3).y, 50, 32, 0);
+        drawStoneLedge(pt(61.4, 6.9).x, pt(61.4, 6.9).y, 50, 32, 0);
+        drawStoneLedge(pt(37.9, 26.5).x, pt(37.9, 26.5).y, 48, 36, 0.35);
+        drawStoneLedge(pt(61.3, 25.8).x, pt(61.3, 25.8).y, 48, 36, -0.35);
+
+        // Tall rock shelves behind left & right stacked column spaces (9..11 and 28..30)
+        const drawRockShelf = (px, py) => {
+          const pos = pt(px, py);
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+          ctx.beginPath(); ctx.roundRect(pos.x - 24, pos.y - 84, 48, 174, 18); ctx.fill();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        };
+        drawRockShelf(5.8, 45.8);
+        drawRockShelf(94.6, 44.8);
+
+        // Two subtle carved cave tunnel arches on the left (echoing the two cotton house standees)
+        const drawCaveArch = (px, py) => {
+          const p = pt(px, py);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 22, Math.PI, 0); ctx.lineTo(22, 16); ctx.lineTo(-22, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+          const glow = ctx.createRadialGradient(0, 6, 2, 0, 6, 18);
+          glow.addColorStop(0, '#fde047'); glow.addColorStop(0.6, '#f97316'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(0, 6, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        };
+        drawCaveArch(17.2, 17.5);
+        drawCaveArch(16.0, 52.0);
+
+        // Bottom-center mine-cart tracks & tiny glowing lanterns flanking the bridge (echoing the pink/yellow cars)
+        const railL = pt(41.5, 78.6);
+        const railR = pt(58.5, 78.6);
+        ctx.save();
+        ctx.strokeStyle = '#78716c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(railL.x - 16, railL.y - 6); ctx.lineTo(railR.x + 16, railR.y - 6);
+        ctx.moveTo(railL.x - 16, railL.y + 6); ctx.lineTo(railR.x + 16, railR.y + 6);
+        ctx.stroke();
+        ctx.strokeStyle = '#57534e';
+        ctx.lineWidth = 4;
+        for (let rx = railL.x - 12; rx <= railR.x + 12; rx += 14) {
+          ctx.beginPath(); ctx.moveTo(rx, railL.y - 10); ctx.lineTo(rx, railL.y + 10); ctx.stroke();
+        }
+        // Cute tiny mine-carts on each end
+        [[railL.x, railL.y, '#f472b6'], [railR.x, railR.y, '#facc15']].forEach(([mx, my, col]) => {
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.beginPath(); ctx.roundRect(mx - 12, my - 9, 24, 18, 4); ctx.fill();
+          ctx.fillStyle = col;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(mx - 11, my - 10, 22, 16, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(mx, my - 2, 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+
+        // Central Cavern Compass Medallion (echoing the center spinner & clockwise arrows)
+        const mid = pt(50.0, 48.0);
+        ctx.save();
+        ctx.translate(mid.x, mid.y);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 32, -Math.PI * 0.25, Math.PI * 0.55); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 32, Math.PI * 0.75, Math.PI * 1.55); ctx.stroke();
+        // Tiny clockwise arrowheads
+        ctx.fillStyle = '#fde047';
+        [Math.PI * 0.55, Math.PI * 1.55].forEach((a) => {
+          ctx.save();
+          ctx.rotate(a);
+          ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(26, -6); ctx.lineTo(38, -6); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        });
+        // Glowing center gem
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(10, 0); ctx.lineTo(0, 14); ctx.lineTo(-10, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(5, 0); ctx.lineTo(0, 8); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // Top-center banner stone (echoing the Mario flag pedestal)
+        const flagP = pt(49.2, 16.5);
+        drawStoneLedge(flagP.x, flagP.y, 26, 18, 0);
+        drawCrystalCluster(flagP.x, flagP.y - 4, 'amber', 0.85);
+
+        // Decorative crystals tucked cleanly off the roads
+        drawCrystalCluster(pt(24.8, 28.0).x, pt(24.8, 28.0).y, 'cyan', 0.85);
+        drawCrystalCluster(pt(79.6, 15.8).x, pt(79.6, 15.8).y, 'purple', 0.9);
+        drawCrystalCluster(pt(83.5, 42.5).x, pt(83.5, 42.5).y, 'amber', 0.85);
+        drawCrystalCluster(pt(75.5, 65.5).x, pt(75.5, 65.5).y, 'cyan', 0.85);
+        drawCrystalCluster(pt(84.5, 76.2).x, pt(84.5, 76.2).y, 'purple', 0.8);
+        drawCrystalCluster(pt(15.2, 75.5).x, pt(15.2, 75.5).y, 'amber', 0.8);
+        drawCrystalCluster(pt(25.0, 70.2).x, pt(25.0, 70.2).y, 'cyan', 0.72);
+        drawCrystalCluster(pt(49.5, 56.5).x, pt(49.5, 56.5).y, 'cyan', 0.7);
+        drawCrystalCluster(pt(29.2, 80.5).x, pt(29.2, 80.5).y, 'purple', 0.65);
+
+        // 2. Carved Stone Cavern Path Ribbons (matching every connection in UC_NODES)
+        const outerPts = [UC_NODES[0]];
+        for (let i = 1; i <= 38; i++) outerPts.push(UC_NODES[i]);
+        const botArchPts = [UC_NODES[36], UC_NODES[39], UC_NODES[40], UC_NODES[41], UC_NODES[42], UC_NODES[43], UC_NODES[44], UC_NODES[3]];
+        const innerWingPts = [UC_NODES[8]];
+        for (let i = 45; i <= 66; i++) innerWingPts.push(UC_NODES[i]);
+        innerWingPts.push(UC_NODES[31]);
+
+        const strokeCaveRoad = (col, lw) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          drawSmoothPath(ctx, outerPts, true); ctx.stroke();
+          drawSmoothPath(ctx, botArchPts, false); ctx.stroke();
+          drawSmoothPath(ctx, innerWingPts, false); ctx.stroke();
+        };
+        strokeCaveRoad('rgba(2, 6, 23, 0.65)', 42);
+        strokeCaveRoad('#475569', 36);
+        strokeCaveRoad('#64748b', 30);
+
+        // 3. Chalk-White Clockwise Flow Arrows
+        drawCurvedWhiteArrow(ctx, pt(29.2, 87.8).x, pt(29.2, 87.8).y, 34, Math.PI, 0);          // bottom -> left
+        drawCurvedWhiteArrow(ctx, pt(7.0, 30.4).x,  pt(7.0, 30.4).y,  34, -Math.PI / 2, 0);     // left -> up
+        drawCurvedWhiteArrow(ctx, pt(26.5, 7.6).x,  pt(26.5, 7.6).y,  34, 0, 0);                // top-left -> right
+        drawCurvedWhiteArrow(ctx, pt(69.0, 7.1).x,  pt(69.0, 7.1).y,  34, 0, 0);                // top-right -> right
+        drawCurvedWhiteArrow(ctx, pt(93.4, 28.5).x, pt(93.4, 28.5).y, 34, Math.PI / 2, 0);      // right -> down
+        drawCurvedWhiteArrow(ctx, pt(94.4, 62.8).x, pt(94.4, 62.8).y, 34, Math.PI / 2, 0);      // right lower -> down
+        drawCurvedWhiteArrow(ctx, pt(74.2, 87.4).x, pt(74.2, 87.4).y, 34, Math.PI, 0);          // bottom-right -> left
+        drawCurvedWhiteArrow(ctx, pt(49.8, 65.4).x, pt(49.8, 65.4).y, 30, Math.PI, 0);          // bottom arch -> left
+        drawCurvedWhiteArrow(ctx, pt(49.6, 31.6).x, pt(49.6, 31.6).y, 30, 0, 0);                // inner top -> right
+        drawCurvedWhiteArrow(ctx, pt(23.8, 26.0).x, pt(23.8, 26.0).y, 32, -0.74, 0);            // inner left -> top-mid
+
+        // 4. Junction Decals at Forks 8 & 36
+        drawBranchSign(ctx, UC_NODES[8].x, UC_NODES[8].y, [-Math.PI / 2 - 0.1, -0.22]);
+        drawBranchSign(ctx, UC_NODES[36].x, UC_NODES[36].y, [Math.PI, -Math.PI / 2 - 0.06]);
+
+        // 5. All 66 Numbered Blue Spaces + Bottom-Center Green START Pad
+        UC_NODES.forEach((n) => {
+          if (n.isStart) {
+            ctx.fillStyle = 'rgba(0,0,0,0.42)';
+            ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 21, 18, 0, 0, Math.PI * 2); ctx.fill();
+            const sg = ctx.createRadialGradient(n.x - 5, n.y - 6, 3, n.x, n.y, 20);
+            sg.addColorStop(0, '#86efac');
+            sg.addColorStop(0.6, '#22c55e');
+            sg.addColorStop(1, '#15803d');
+            ctx.fillStyle = sg;
+            ctx.beginPath(); ctx.arc(n.x, n.y, 17.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = '#052e16';
+            ctx.font = '900 8px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('START', n.x, n.y + 0.5);
+            return;
+          }
+          const r = 13.5;
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+          ctx.beginPath(); ctx.ellipse(n.x, n.y + 2.5, r + 0.5, r - 1.5, 0, 0, Math.PI * 2); ctx.fill();
+          const bg = ctx.createRadialGradient(n.x - 4, n.y - 5, 2, n.x, n.y, r);
+          bg.addColorStop(0, '#93c5fd');
+          bg.addColorStop(0.45, '#2563eb');
+          bg.addColorStop(1, '#1e3a8a');
+          ctx.fillStyle = bg;
+          ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          // Gloss shine
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.beginPath(); ctx.ellipse(n.x - 3.5, n.y - 5.5, 4.4, 2.1, -0.45, 0, Math.PI * 2); ctx.fill();
+          // Space number (1..66)
+          ctx.font = n.id >= 10 ? '900 10px system-ui, sans-serif' : '900 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.lineWidth = 3;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(String(n.id), n.x, n.y + 0.6);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(String(n.id), n.x, n.y + 0.6);
+        });
+
+        return cv;
+      }
+
       function getPartyPlayerPos(p) {
+        const nodes = getBoardNodes();
+        const branches = getBoardBranches();
         if (p.anim) {
           const t = Math.min(1, p.anim.t);
           const { from, mid, to } = p.anim;
@@ -27421,33 +27937,36 @@
           return { x, y: y - hop, groundY: y };
         }
         if (p.atJunctionAnchor) {
-          const j = TI_BRANCHES[p.node];
+          const j = branches[p.node];
           if (j) return { x: j.anchor.x, y: j.anchor.y, groundY: j.anchor.y };
         }
-        if (p.atStarSpot && TI_NODES[p.atStarSpot]) {
-          const sn = TI_NODES[p.atStarSpot];
+        if (p.atStarSpot && nodes[p.atStarSpot]) {
+          const sn = nodes[p.atStarSpot];
           return { x: sn.x, y: sn.y, groundY: sn.y };
         }
-        if (p.atShopSpot && TI_NODES[p.atShopSpot]) {
-          const sh = TI_NODES[p.atShopSpot];
+        if (p.atShopSpot && nodes[p.atShopSpot]) {
+          const sh = nodes[p.atShopSpot];
           return { x: sh.x, y: sh.y, groundY: sh.y };
         }
-        const n = TI_NODES[p.node] || TI_NODES[0];
+        const n = nodes[p.node] || nodes[0];
         return { x: n.x, y: n.y, groundY: n.y };
       }
 
       function getStarDistanceFrom(startNodeId, atStarSpot = false) {
         if (!partyState) return 0;
+        const def = getBoardDef();
+        if (!def.starSpots.size) return 0;
         const starSpot = partyState.starSpot === 42 ? 42 : 24;
         if (atStarSpot) return 0;
         const targetEntry = starSpot === 42 ? 41 : 23;
         if (startNodeId === targetEntry) return 1;
+        const nodes = def.nodes;
         const dist = { [startNodeId]: 0 };
         const q = [startNodeId];
         while (q.length) {
           const cur = q.shift();
           const d = dist[cur];
-          const nexts = (TI_NODES[cur] && TI_NODES[cur].next) || [];
+          const nexts = (nodes[cur] && nodes[cur].next) || [];
           for (const nxt of nexts) {
             if (nxt === targetEntry) return d + 2;
             if (dist[nxt] === undefined) {
@@ -27462,12 +27981,18 @@
       function updatePartyStarDistPill() {
         const el = $('partyStarDistPill');
         if (!el || !partyState) return;
+        const def = getBoardDef();
+        if (!def.starSpots.size) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
         const p = getPartyActivePlayer();
         if (!p) return;
         let dist = 0;
         let suffix = '';
         if (partyState.phase === 'branch' && p.isHuman) {
-          const br = TI_BRANCHES[p.node];
+          const br = def.branches[p.node];
           const idx = partyBranchHover !== -1 ? partyBranchHover : partyState.branchSel;
           const opt = br && br.options[idx];
           if (opt) {
@@ -27483,23 +28008,26 @@
       }
 
       function tracePartyBranch(opt, stepsLeft) {
+        const def = getBoardDef();
+        const nodes = def.nodes;
+        const branches = def.branches;
         const pathNodes = [];
         let cur = opt.to;
         let rem = Math.max(0, (stepsLeft || 1) - 1);
-        if (TI_NODES[cur]) pathNodes.push(TI_NODES[cur]);
+        if (nodes[cur]) pathNodes.push(nodes[cur]);
         let hitFork = false;
         while (rem > 0) {
-          if (TI_BRANCHES[cur]) { hitFork = true; break; }
-          const nextList = TI_NODES[cur] && TI_NODES[cur].next;
+          if (branches[cur]) { hitFork = true; break; }
+          const nextList = nodes[cur] && nodes[cur].next;
           if (!nextList || !nextList.length) break;
           cur = nextList[0];
           rem -= 1;
-          if (TI_NODES[cur]) pathNodes.push(TI_NODES[cur]);
+          if (nodes[cur]) pathNodes.push(nodes[cur]);
         }
-        const starDistFromFork = 1 + getStarDistanceFrom(opt.to, false);
+        const starDistFromFork = def.starSpots.size ? (1 + getStarDistanceFrom(opt.to, false)) : 0;
         return {
           pathNodes,
-          destNode: TI_NODES[cur] || null,
+          destNode: nodes[cur] || null,
           hitFork,
           tollGate: opt.tollGate || null,
           starDistFromFork,
@@ -27659,7 +28187,7 @@
           return;
         }
         if (partyState.phase === 'branch') {
-          const br = TI_BRANCHES[p.node];
+          const br = getBoardBranches()[p.node];
           if (!br) return;
           if (p.isHuman) {
             promptEl.innerHTML = `Fork! ${nameTag}, which way do you want to go? (<strong>${partyState.stepsLeft}</strong> left)`;
@@ -27782,19 +28310,24 @@
       }
 
       function startHopTo(p, targetNodeId, midPoint = null, noHop = false, bridgeGate = null) {
+        const def = getBoardDef();
+        const nodes = def.nodes;
+        const isTI = def.id === 'tropical-island';
         const curPos = getPartyPlayerPos(p);
-        const toNode = TI_NODES[targetNodeId];
+        const toNode = nodes[targetNodeId];
         let mid = midPoint;
-        if (!mid && bridgeGate === 31) mid = TI_NODES[31];
-        if (!mid && bridgeGate === 61) mid = TI_NODES[61];
-        if (!mid && p.node === 61 && targetNodeId === 15) mid = TI_TOP_BRIDGE_EXIT;
-        if (!mid && ((p.node === 23 && targetNodeId === 25) || (p.node === 25 && targetNodeId === 23))) mid = TI_NODES[24];
-        if (!mid && ((p.node === 41 && targetNodeId === 43) || (p.node === 43 && targetNodeId === 41))) mid = TI_NODES[42];
-        if (!mid && ((p.node === 12 && targetNodeId === 14) || (p.node === 14 && targetNodeId === 12))) mid = TI_NODES[13];
-        if (!mid && ((p.node === 57 && targetNodeId === 59) || (p.node === 59 && targetNodeId === 57))) mid = TI_NODES[58];
+        if (isTI) {
+          if (!mid && bridgeGate === 31) mid = TI_NODES[31];
+          if (!mid && bridgeGate === 61) mid = TI_NODES[61];
+          if (!mid && p.node === 61 && targetNodeId === 15) mid = TI_TOP_BRIDGE_EXIT;
+          if (!mid && ((p.node === 23 && targetNodeId === 25) || (p.node === 25 && targetNodeId === 23))) mid = TI_NODES[24];
+          if (!mid && ((p.node === 41 && targetNodeId === 43) || (p.node === 43 && targetNodeId === 41))) mid = TI_NODES[42];
+          if (!mid && ((p.node === 12 && targetNodeId === 14) || (p.node === 14 && targetNodeId === 12))) mid = TI_NODES[13];
+          if (!mid && ((p.node === 57 && targetNodeId === 59) || (p.node === 59 && targetNodeId === 57))) mid = TI_NODES[58];
+        }
         const baseDur = noHop ? getPartySpeed().glideDur : getPartySpeed().hopDur;
-        const isSpecialPass = (!p.atStarSpot && [23, 25, 41, 43].includes(p.node) && [23, 25, 41, 43].includes(targetNodeId))
-          || (!p.atShopSpot && [12, 14, 57, 59].includes(p.node) && [12, 14, 57, 59].includes(targetNodeId));
+        const isSpecialPass = isTI && ((!p.atStarSpot && [23, 25, 41, 43].includes(p.node) && [23, 25, 41, 43].includes(targetNodeId))
+          || (!p.atShopSpot && [12, 14, 57, 59].includes(p.node) && [12, 14, 57, 59].includes(targetNodeId)));
         p.atJunctionAnchor = false;
         p.atStarSpot = null;
         p.atShopSpot = null;
@@ -27817,11 +28350,13 @@
           landOnPartySpace(p);
           return;
         }
+        const def = getBoardDef();
+        const nodes = def.nodes;
         if (partyState.activeReverse && p.node !== 0) {
-          const rStar = TI_STAR_PREV_ENTRY[p.node];
+          const rStar = def.starPrevEntry[p.node];
           if (rStar && partyState.starSpot === rStar.spot && !p.atStarSpot) {
             const curPos = getPartyPlayerPos(p);
-            const starNode = TI_NODES[rStar.spot];
+            const starNode = nodes[rStar.spot];
             partyState.phase = 'toStar';
             p.anim = {
               from: { x: curPos.x, y: curPos.groundY }, mid: null,
@@ -27832,10 +28367,10 @@
             renderPartyDock();
             return;
           }
-          const rShop = TI_SHOP_PREV_ENTRY[p.node];
+          const rShop = def.shopPrevEntry[p.node];
           if (rShop && !p.atShopSpot) {
             const curPos = getPartyPlayerPos(p);
-            const shopNode = TI_NODES[rShop.spot];
+            const shopNode = nodes[rShop.spot];
             partyState.phase = 'toShop';
             p.anim = {
               from: { x: curPos.x, y: curPos.groundY }, mid: null,
@@ -27846,7 +28381,7 @@
             renderPartyDock();
             return;
           }
-          const prevId = TI_PREV_NODE[p.node];
+          const prevId = def.prevNode[p.node];
           if (prevId !== undefined) {
             partyState.phase = 'moving';
             startHopTo(p, prevId);
@@ -27854,7 +28389,7 @@
             return;
           }
         }
-        const br = TI_BRANCHES[p.node];
+        const br = def.branches[p.node];
         if (br && !p.atJunctionAnchor) {
           // First glide smoothly onto the split arrow sign and pause there!
           const curPos = getPartyPlayerPos(p);
@@ -27878,10 +28413,10 @@
           renderPartyDock();
           return;
         }
-        const se = TI_STAR_ENTRY[p.node];
+        const se = def.starEntry[p.node];
         if (se && partyState.starSpot === se.spot && !p.atStarSpot) {
           const curPos = getPartyPlayerPos(p);
-          const starNode = TI_NODES[se.spot];
+          const starNode = nodes[se.spot];
           partyState.phase = 'toStar';
           p.anim = {
             from: { x: curPos.x, y: curPos.groundY },
@@ -27896,10 +28431,10 @@
           renderPartyDock();
           return;
         }
-        const sh = TI_SHOP_ENTRY[p.node];
+        const sh = def.shopEntry[p.node];
         if (sh && !p.atShopSpot) {
           const curPos = getPartyPlayerPos(p);
-          const shopNode = TI_NODES[sh.spot];
+          const shopNode = nodes[sh.spot];
           partyState.phase = 'toShop';
           p.anim = {
             from: { x: curPos.x, y: curPos.groundY }, mid: null,
@@ -27910,7 +28445,7 @@
           renderPartyDock();
           return;
         }
-        const nextId = TI_NODES[p.node].next[0];
+        const nextId = nodes[p.node].next[0];
         partyState.phase = 'moving';
         startHopTo(p, nextId);
         renderPartyDock();
@@ -28217,7 +28752,7 @@
         if (!partyState) return false;
         const p = getPartyActivePlayer();
         if (!p) return false;
-        const br = TI_BRANCHES[p.node];
+        const br = getBoardBranches()[p.node];
         const chosen = br && br.options[optionIdx];
         if (!chosen || chosen.tollGate !== gateId) return false;
         const minCost = getTollCost(gateId);
@@ -28256,7 +28791,7 @@
         if (!partyState || partyState.phase !== 'branch' || partyState.tollModal) return;
         const p = getPartyActivePlayer();
         if (!p) return;
-        const br = TI_BRANCHES[p.node];
+        const br = getBoardBranches()[p.node];
         if (!br || !br.options[optionIdx]) return;
         const chosen = br.options[optionIdx];
         if (chosen.tollGate) {
@@ -28285,7 +28820,7 @@
         if (!partyState || partyState.itemMenuOpen || partyState.phase !== 'branch') return false;
         const p = getPartyActivePlayer();
         if (!p || !p.isHuman) return false;
-        const br = TI_BRANCHES[p.node];
+        const br = getBoardBranches()[p.node];
         if (!br) return false;
         partyBranchHover = -1;
         const matchIdx = br.options.findIndex((o) => o.dirKeys.includes(dir));
@@ -28547,7 +29082,7 @@
       }
 
       function landOnPartySpace(p) {
-        const node = TI_NODES[p.node];
+        const node = getBoardNodes()[p.node];
         if (!node || node.isStart) {
           partyState.phase = 'landed';
           partyState.phaseTimer = getPartySpeed().landStartPause;
@@ -28752,7 +29287,7 @@
         } else if (partyState.phase === 'branch' && !p.isHuman) {
           partyState.cpuWait -= dt;
           if (partyState.cpuWait <= 0) {
-            const br = TI_BRANCHES[p.node];
+            const br = getBoardBranches()[p.node];
             const bridgeIdx = br ? br.options.findIndex((o) => !!o.tollGate) : -1;
             const freeIdx = br ? br.options.findIndex((o) => !o.tollGate) : 0;
             if (bridgeIdx !== -1 && br) {
@@ -28857,7 +29392,9 @@
         const cv = $('partyBoardCanvas');
         if (!cv || !partyState) return;
         const ctx = cv.getContext('2d');
-        if (!partyBgCanvas) partyBgCanvas = buildTropicalIslandBg();
+        const def = getBoardDef();
+        const isTI = def.id === 'tropical-island';
+        if (!partyBgCache[def.id]) partyBgCache[def.id] = def.buildBg();
         ctx.clearRect(0, 0, PARTY_W, PARTY_H);
 
         const z = partyState.camZoom || 1;
@@ -28867,21 +29404,33 @@
         ctx.translate(PARTY_W / 2, PARTY_H / 2);
         ctx.scale(z, z);
         ctx.translate(-cx, -cy);
-        ctx.drawImage(partyBgCanvas, 0, 0);
+        ctx.drawImage(partyBgCache[def.id], 0, 0);
 
         const t = partyState.clock;
 
-        // Subtle animated water sparkles
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
-        [[490, 222], [585, 232], [492, 415], [568, 442], [462, 608], [66, 200], [964, 460]].forEach(([sx, sy], i) => {
-          const wave = Math.sin(t * 2.1 + i * 1.3) * 8;
-          ctx.beginPath();
-          ctx.moveTo(sx + wave - 10, sy);
-          ctx.lineTo(sx + wave + 10, sy);
-          ctx.stroke();
-        });
+        if (isTI) {
+          // Subtle animated water sparkles
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          [[490, 222], [585, 232], [492, 415], [568, 442], [462, 608], [66, 200], [964, 460]].forEach(([sx, sy], i) => {
+            const wave = Math.sin(t * 2.1 + i * 1.3) * 8;
+            ctx.beginPath();
+            ctx.moveTo(sx + wave - 10, sy);
+            ctx.lineTo(sx + wave + 10, sy);
+            ctx.stroke();
+          });
+        } else {
+          // Subtle pulsing cavern crystal glints
+          [[254, 188, '#a5f3fc'], [815, 106, '#e9d5ff'], [855, 286, '#fef08a'], [512, 324, '#bae6fd'], [156, 510, '#fde68a'], [774, 442, '#a5f3fc']].forEach(([gx, gy, col], i) => {
+            const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.6 + i * 1.5));
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = col;
+            const sr = 2.5 + 1.8 * alpha;
+            ctx.beginPath(); ctx.arc(gx, gy, sr, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+        }
 
         // Puffs
         partyState.puffs.forEach((pf) => {
@@ -28892,8 +29441,8 @@
         });
         ctx.globalAlpha = 1;
 
-        // Dynamic Item Shop triggers (small white circle on path) + side stall at 13 & 58 (not spaces!)
-        [13, 58].forEach((sid) => {
+        // Dynamic Item Shop triggers (small white circle on path) + side stall (not spaces!)
+        Array.from(def.shopSpots).forEach((sid) => {
           const sn = TI_NODES[sid];
           const off = TI_SHOP_STALL_OFFSET[sid] || { dx: 48, dy: 0 };
           const sx = sn.x + off.dx;
@@ -28973,8 +29522,8 @@
           }
           c.closePath();
         };
-        [24, 42].forEach((sid) => {
-          const sn = TI_NODES[sid];
+        Array.from(def.starSpots).forEach((sid) => {
+          const sn = def.nodes[sid];
           const isHere = partyState.starSpot === sid;
           ctx.save();
           // Subtle pedestal ring on both star spots
@@ -29032,8 +29581,8 @@
           ctx.restore();
         });
 
-        // Dynamic Stone Toll Blockers at Bridges 31 & 61 (not spaces!)
-        [31, 61].forEach((gid) => {
+        // Dynamic Stone Toll Blockers (not spaces!)
+        Array.from(def.tollGates).forEach((gid) => {
           const gn = TI_NODES[gid];
           const cost = getTollCost(gid);
           const lift = ((partyState.tollOpen && partyState.tollOpen[gid]) || 0) * 30;
@@ -29103,7 +29652,7 @@
         const active = getPartyActivePlayer();
         let branchPreviewToDraw = null;
         if (partyState.phase === 'branch' && active) {
-          const br = TI_BRANCHES[active.node];
+          const br = def.branches[active.node];
           if (br) {
             const pIdx = active.isHuman
               ? (partyBranchHover !== -1 ? partyBranchHover : partyState.branchSel)
@@ -29131,13 +29680,15 @@
               }
               let prevId = active.node;
               trace.pathNodes.forEach((nd) => {
-                if (prevId === 61 && nd.id === 15) {
-                  ctx.lineTo(TI_TOP_BRIDGE_EXIT.x, TI_TOP_BRIDGE_EXIT.y);
+                if (isTI) {
+                  if (prevId === 61 && nd.id === 15) {
+                    ctx.lineTo(TI_TOP_BRIDGE_EXIT.x, TI_TOP_BRIDGE_EXIT.y);
+                  }
+                  if (prevId === 12 && nd.id === 14) ctx.lineTo(TI_NODES[13].x, TI_NODES[13].y);
+                  if (prevId === 23 && nd.id === 25) ctx.lineTo(TI_NODES[24].x, TI_NODES[24].y);
+                  if (prevId === 41 && nd.id === 43) ctx.lineTo(TI_NODES[42].x, TI_NODES[42].y);
+                  if (prevId === 57 && nd.id === 59) ctx.lineTo(TI_NODES[58].x, TI_NODES[58].y);
                 }
-                if (prevId === 12 && nd.id === 14) ctx.lineTo(TI_NODES[13].x, TI_NODES[13].y);
-                if (prevId === 23 && nd.id === 25) ctx.lineTo(TI_NODES[24].x, TI_NODES[24].y);
-                if (prevId === 41 && nd.id === 43) ctx.lineTo(TI_NODES[42].x, TI_NODES[42].y);
-                if (prevId === 57 && nd.id === 59) ctx.lineTo(TI_NODES[58].x, TI_NODES[58].y);
                 ctx.lineTo(nd.x, nd.y);
                 prevId = nd.id;
               });
@@ -29349,7 +29900,8 @@
           const line2 = trace.hitFork ? 'Fork Ahead' : typeLbl;
           const tCost = opt.tollGate ? getTollCost(opt.tollGate) : 0;
           const tLocked = !!(opt.tollGate && active && active.coins < tCost);
-          const lineStar = `⭐ ${trace.starDistFromFork} to Star`;
+          const hasStar = def.starSpots.size > 0;
+          const lineStar = hasStar ? `⭐ ${trace.starDistFromFork} to Star` : '';
           const line3 = opt.tollGate ? (tLocked ? `🔒 Need ${tCost}+ 🪙` : `Toll: ${tCost}+ 🪙`) : '';
           ctx.save();
           ctx.font = '900 12px system-ui, sans-serif';
@@ -29357,10 +29909,11 @@
           ctx.font = '800 11.5px system-ui, sans-serif';
           const w2 = ctx.measureText(line2).width;
           ctx.font = '900 11px system-ui, sans-serif';
-          const ws = ctx.measureText(lineStar).width;
+          const ws = lineStar ? ctx.measureText(lineStar).width : 0;
           const w3 = line3 ? ctx.measureText(line3).width : 0;
           const pw = Math.max(w1, w2, ws, w3) + 22;
-          const ph = line3 ? 72 : 56;
+          const linesCount = 2 + (lineStar ? 1 : 0) + (line3 ? 1 : 0);
+          const ph = 12 + linesCount * 16;
           let offX = 32, offY = -ph / 2;
           if (opt.dirKeys.includes('up')) { offX = -pw / 2; offY = -ph - 28; }
           else if (opt.dirKeys.includes('down')) { offX = -pw / 2; offY = 28; }
@@ -29380,13 +29933,17 @@
           ctx.fillStyle = '#f8fafc';
           ctx.font = '800 11.5px system-ui, sans-serif';
           ctx.fillText(line2, px + pw / 2, py + 29);
-          ctx.fillStyle = '#fef08a';
-          ctx.font = '900 11px system-ui, sans-serif';
-          ctx.fillText(lineStar, px + pw / 2, py + 45);
+          let nextLy = py + 45;
+          if (lineStar) {
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '900 11px system-ui, sans-serif';
+            ctx.fillText(lineStar, px + pw / 2, nextLy);
+            nextLy += 16;
+          }
           if (line3) {
             ctx.fillStyle = tLocked ? '#fca5a5' : '#fde68a';
             ctx.font = '900 11px system-ui, sans-serif';
-            ctx.fillText(line3, px + pw / 2, py + 61);
+            ctx.fillText(line3, px + pw / 2, nextLy);
           }
           ctx.restore();
         }
@@ -29426,9 +29983,11 @@
         partyRaf = requestAnimationFrame(partyBoardLoop);
       }
 
-      function startTropicalIslandBoard() {
+      function startTropicalIslandBoard(boardId = null) {
         stopPartyBoardLoop();
         stopPartyConfetti();
+        const def = getBoardDef(boardId || selectedPartyBoard);
+        selectedPartyBoard = def.id;
         // Fisher-Yates random turn order
         const order = [0, 1, 2, 3];
         for (let i = order.length - 1; i > 0; i--) {
@@ -29437,8 +29996,12 @@
         }
         partyBranchHover = -1;
         const chosenTurns = Math.max(1, Math.min(100, partyTurnCount || PARTY_TOTAL_TURNS));
+        const badgeEl = $('partyBoardBadge');
+        if (badgeEl) badgeEl.textContent = `${def.icon} ${def.name}`;
+        const toSubEl = $('partyTurnOrderSub');
+        if (toSubEl) toSubEl.textContent = `Randomly decided for ${def.name}!`;
         partyState = {
-          board: 'tropical-island',
+          board: def.id,
           totalTurns: chosenTurns,
           turn: 1,
           turnOrder: order,
@@ -29467,14 +30030,14 @@
           itemMenuOpen: false,
           discardOpen: false,
           pendingDiscard: null,
-          starSpot: 24,
+          starSpot: def.startStarSpot,
           starModal: null,
           shopModal: null,
           targetModal: null,
           activeDiceSides: 10,
           activeReverse: false,
-          tolls: { 31: 1, 61: 1 },
-          tollOpen: { 31: 0, 61: 0 },
+          tolls: def.tollGates.size ? { 31: 1, 61: 1 } : {},
+          tollOpen: def.tollGates.size ? { 31: 0, 61: 0 } : {},
           tollModal: null,
           lucky: null,
           landMsg: '',
@@ -29642,7 +30205,12 @@
           spawnPartyPuff(pos.x, pos.y - 16, '#22d3ee');
           playTone(660, 0.08, 'triangle', 0.07, 440);
         } else if (it.id === 'shopWarp') {
-          const shopEntries = [12, 57];
+          const shopEntries = getBoardDef().shopEntries;
+          if (!shopEntries.length) {
+            spawnPartyFloat(pos.x, pos.y - 44, 'No shops on this board yet!', '#fca5a5');
+            playBackSound();
+            return false;
+          }
           const dest = shopEntries[Math.floor(Math.random() * shopEntries.length)];
           const oldP = getPartyPlayerPos(p);
           p.node = dest;
@@ -29658,6 +30226,11 @@
           playTone(440, 0.08, 'sine', 0.07, 880);
           setTimeout(() => playTone(660, 0.12, 'sine', 0.07, 1175), 75);
         } else if (it.id === 'starBell') {
+          if (!getBoardDef().starSpots.size) {
+            spawnPartyFloat(pos.x, pos.y - 44, 'No stars on this board yet!', '#fca5a5');
+            playBackSound();
+            return false;
+          }
           const oldSpot = partyState.starSpot === 42 ? 42 : 24;
           const newSpot = oldSpot === 24 ? 42 : 24;
           partyState.starSpot = newSpot;
@@ -29922,7 +30495,7 @@
           }
           if (!partyState || partyState.itemMenuOpen || partyState.phase !== 'branch') { partyBranchHover = -1; return; }
           const active = getPartyActivePlayer();
-          const br = active && TI_BRANCHES[active.node];
+          const br = active && getBoardBranches()[active.node];
           if (!br || !active.isHuman) { partyBranchHover = -1; return; }
           const ptPos = toBoardCoords(ev);
           let hit = -1;
@@ -29948,7 +30521,7 @@
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
-            const br = TI_BRANCHES[active.node];
+            const br = getBoardBranches()[active.node];
             if (!br) return;
             const ptPos = toBoardCoords(ev);
             for (let i = 0; i < br.options.length; i++) {
@@ -30101,7 +30674,24 @@
         else stopPartyTurnHold();
       }
 
-      function openPartyTurnSelectScreen() {
+      function updateBoardSelectActive() {
+        const cards = [$('btnBoardTropical'), $('btnBoardCavern')];
+        cards.forEach((c, idx) => {
+          if (c) c.classList.toggle('active', idx === partyBoardSelectIdx);
+        });
+        selectedPartyBoard = PARTY_BOARD_ORDER[partyBoardSelectIdx] || 'tropical-island';
+      }
+
+      function openPartyTurnSelectScreen(boardId = null) {
+        if (boardId && PARTY_BOARDS[boardId]) {
+          selectedPartyBoard = boardId;
+          partyBoardSelectIdx = Math.max(0, PARTY_BOARD_ORDER.indexOf(boardId));
+        }
+        const def = getBoardDef(selectedPartyBoard);
+        const tEl = $('partyTurnsTitle');
+        const sEl = $('partyTurnsSub');
+        if (tEl) tEl.textContent = `${def.icon} How Many Turns?`;
+        if (sEl) sEl.textContent = `Pick how many turns to play on ${def.name}!`;
         stopPartyTurnHold();
         renderLineupInto('partyTurnsLineup');
         updatePartyTurnsStepper();
@@ -30147,9 +30737,19 @@
         startTropicalIslandBoard();
       });
 
+      $('btnBoardTropical').addEventListener('mouseenter', () => { partyBoardSelectIdx = 0; updateBoardSelectActive(); });
       $('btnBoardTropical').addEventListener('click', () => {
+        partyBoardSelectIdx = 0;
+        updateBoardSelectActive();
         playSelectSound();
-        openPartyTurnSelectScreen();
+        openPartyTurnSelectScreen('tropical-island');
+      });
+      $('btnBoardCavern').addEventListener('mouseenter', () => { partyBoardSelectIdx = 1; updateBoardSelectActive(); });
+      $('btnBoardCavern').addEventListener('click', () => {
+        partyBoardSelectIdx = 1;
+        updateBoardSelectActive();
+        playSelectSound();
+        openPartyTurnSelectScreen('underground-cave');
       });
       $('boardBackBtn').addEventListener('click', () => {
         playBackSound();
@@ -31007,9 +31607,20 @@
             }
           }
         } else if (currentScreenId === 'screen-board-select') {
-          if (k === 'Enter' || k === ' ') {
+          if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl)) {
             e.preventDefault();
-            $('btnBoardTropical').click();
+            partyBoardSelectIdx = (partyBoardSelectIdx + PARTY_BOARD_ORDER.length - 1) % PARTY_BOARD_ORDER.length;
+            updateBoardSelectActive();
+            playMoveSound();
+          } else if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl)) {
+            e.preventDefault();
+            partyBoardSelectIdx = (partyBoardSelectIdx + 1) % PARTY_BOARD_ORDER.length;
+            updateBoardSelectActive();
+            playMoveSound();
+          } else if (k === 'Enter' || k === ' ') {
+            e.preventDefault();
+            const targetId = PARTY_BOARD_ORDER[partyBoardSelectIdx] === 'underground-cave' ? 'btnBoardCavern' : 'btnBoardTropical';
+            $(targetId).click();
           } else if (k === 'Escape' || k === 'Backspace') {
             e.preventDefault();
             $('boardBackBtn').click();
