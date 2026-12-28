@@ -4943,14 +4943,63 @@
       box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
     }
     #partyTeleOverlay .is-tele-focus,
-    #partyItemFillOverlay .is-fill-focus {
+    #partyItemFillOverlay .is-fill-focus,
+    #partyBatOverlay .is-bat-focus {
       outline: 3px solid #22d3ee;
       outline-offset: 2px;
       box-shadow: 0 0 16px rgba(34, 211, 238, 0.55);
     }
+    .bat-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      margin: 4px 0 6px;
+    }
+    .bat-choice-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 2px solid rgba(251, 146, 60, 0.55);
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.92), rgba(67, 20, 7, 0.85));
+      color: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .bat-choice-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(251, 146, 60, 0.42);
+    }
+    .bat-choice-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+    .bat-choice-btn.is-bat-skip {
+      justify-content: center;
+      background: rgba(30, 41, 59, 0.88);
+      border-color: rgba(148, 163, 184, 0.45);
+      padding: 8px 13px;
+    }
+    .bat-choice-meta {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fde047;
+      white-space: nowrap;
+    }
     body.gb-mode #partyShopOverlay,
     body.gb-mode #partyTeleOverlay,
-    body.gb-mode #partyItemFillOverlay {
+    body.gb-mode #partyItemFillOverlay,
+    body.gb-mode #partyBatOverlay {
       position: fixed;
       top: 0;
       left: 0;
@@ -4962,16 +5011,18 @@
     }
     body.gb-mode #partyShopOverlay .party-turnorder-card,
     body.gb-mode #partyTeleOverlay .party-turnorder-card,
-    body.gb-mode #partyItemFillOverlay .party-turnorder-card {
+    body.gb-mode #partyItemFillOverlay .party-turnorder-card,
+    body.gb-mode #partyBatOverlay .party-turnorder-card {
       width: 100%;
       max-width: 360px;
       max-height: calc(100dvh - var(--gb-deck-h) - 18px);
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      overflow-y: auto;
       padding: 10px 11px 9px;
       border-radius: 14px;
     }
+    body.gb-mode #partyBatOverlay .bat-choice-btn { padding: 8px 10px; font-size: 11px; }
     body.gb-mode #partyShopOverlay .screen-title { font-size: 13.5px !important; margin: 0 0 2px; }
     body.gb-mode #partyShopOverlay .party-item-owner { margin: 2px auto 6px; padding: 3px 9px; font-size: 10px; gap: 5px; }
     body.gb-mode #partyShopStatus { font-size: 10px; margin: 0 0 7px !important; line-height: 1.25; }
@@ -6426,6 +6477,29 @@
                 <div class="toll-actions">
                   <button id="partyItemFillSkipBtn" class="btn-secondary font-arcade" type="button">Skip</button>
                   <button id="partyItemFillBuyBtn" class="btn-primary font-arcade" type="button">🎁 Fill! (10 🪙)</button>
+                </div>
+              </div>
+            </div>
+            <div id="partyBatOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Cave Bat Steal">
+              <div class="party-turnorder-card" style="max-width:420px;">
+                <h3 class="screen-title font-arcade" style="font-size:16px;">🦇 Sneaky Bat!</h3>
+                <div id="partyBatOwner" class="party-item-owner"></div>
+                <div style="font-size:40px;line-height:1.05;margin:2px 0;filter:drop-shadow(0 0 16px rgba(251,146,60,0.8));">🦇</div>
+                <p id="partyBatSub" class="screen-sub" style="margin:2px 0 8px;">Pick a steal option!</p>
+                <div id="partyBatActions" class="bat-actions-stack">
+                  <button id="partyBatCoinsBtn" class="bat-choice-btn font-arcade" type="button">
+                    <span>🪙 Steal 15 Coins</span>
+                    <span class="bat-choice-meta">FREE</span>
+                  </button>
+                  <button id="partyBatStarBtn" class="bat-choice-btn font-arcade" type="button">
+                    <span>⭐ Steal 1 Star</span>
+                    <span class="bat-choice-meta">50 🪙</span>
+                  </button>
+                  <button id="partyBatSkipBtn" class="bat-choice-btn is-bat-skip font-arcade" type="button">Skip</button>
+                </div>
+                <div id="partyBatTargetWrap" class="hidden" style="width:100%;">
+                  <div id="partyBatTargetGrid" class="party-target-grid"></div>
+                  <button id="partyBatBackBtn" class="btn-secondary font-arcade" type="button" style="margin-top:6px;">← Back</button>
                 </div>
               </div>
             </div>
@@ -26887,7 +26961,15 @@
       const PARTY_FREE_COINS_AMT = 10;
       const PARTY_ITEM_FILL_COST = 10;
       const PARTY_FLIP_SHOP_PRICE = 10;
-      const UC_EVENT_SPACES = new Set([10, 29]);
+      const PARTY_BANK_TOLL = 3;
+      const PARTY_BAT_COIN_STEAL = 15;
+      const PARTY_BAT_STAR_COST = 50;
+      const UC_EVENT_SPACES = new Set([10, 29, 63, 64]);
+      const UC_ROLL_AGAIN_SPACES = new Set([63, 64]);
+      const UC_BANK_SPACES = new Set([47]);
+      function getPartyItemShopPrice(itemId) {
+        return itemId === 'dirSwitch' ? PARTY_FLIP_SHOP_PRICE : PARTY_SHOP_PRICE;
+      }
       const UC_PASS_EVENTS = {
         coins10: {
           id: 'coins10',
@@ -26902,10 +26984,31 @@
           iconPos: pt(50.66, 72.2), // centered cleanly inside the bottom arch below 41-42
           edge: [41, 42],
           r: 8.2
+        },
+        broker: {
+          id: 'broker',
+          spot: pt(89.80, 85.90),   // exact road midpoint between 32 & 33
+          iconPos: pt(85.50, 76.80), // tucked cleanly inside bottom-right cavern pocket
+          edge: [32, 33],
+          r: 7.4
+        },
+        bat: {
+          id: 'bat',
+          spot: pt(48.80, 31.65),   // exact road midpoint between 55 & 56
+          iconPos: pt(48.80, 25.60), // centered cleanly between Flip Shop and 55-56 road
+          edge: [55, 56],
+          activeDirs: ['ccw'],       // Underground Cave: active ONLY during orange CCW mode!
+          r: 7.4
         }
       };
+      function isCavePassEventActive(ev) {
+        if (!ev) return false;
+        if (ev.activeDirs && !ev.activeDirs.includes(getCaveDir())) return false;
+        return true;
+      }
       function getCavePassEventEdge(fromId, toId) {
         for (const ev of Object.values(UC_PASS_EVENTS)) {
+          if (!isCavePassEventActive(ev)) continue;
           const [a, b] = ev.edge;
           if ((fromId === a && toId === b) || (fromId === b && toId === a)) return ev;
         }
@@ -27048,7 +27151,8 @@
           isToll: false,
           isStarSpot: false,
           isShopSpot: false,
-          type: i === 0 ? 'start' : (UC_EVENT_SPACES.has(i) ? 'event' : 'blue'),
+          type: i === 0 ? 'start' : (UC_BANK_SPACES.has(i) ? 'bank' : (UC_EVENT_SPACES.has(i) ? 'event' : 'blue')),
+          eventKind: UC_ROLL_AGAIN_SPACES.has(i) ? 'rollAgain' : (UC_EVENT_SPACES.has(i) ? 'flipDir' : null),
           next
         };
       });
@@ -28123,7 +28227,7 @@
         drawCrystalCluster(pt(76.2, 15.8).x, pt(76.2, 15.8).y, 'purple', 0.9);
         drawCrystalCluster(pt(83.5, 42.5).x, pt(83.5, 42.5).y, 'amber', 0.85);
         drawCrystalCluster(pt(75.5, 65.5).x, pt(75.5, 65.5).y, 'cyan', 0.85);
-        drawCrystalCluster(pt(84.5, 76.2).x, pt(84.5, 76.2).y, 'purple', 0.8);
+        drawCrystalCluster(pt(76.2, 76.8).x, pt(76.2, 76.8).y, 'purple', 0.8);
         drawCrystalCluster(pt(21.6, 73.8).x, pt(21.6, 73.8).y, 'amber', 0.8);
         drawCrystalCluster(pt(25.0, 70.2).x, pt(25.0, 70.2).y, 'cyan', 0.72);
         drawCrystalCluster(pt(39.0, 56.2).x, pt(39.0, 56.2).y, 'cyan', 0.7);
@@ -28319,9 +28423,9 @@
           ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
           ctx.beginPath(); ctx.ellipse(n.x, n.y + 2.5, r + 0.5, r - 1.5, 0, 0, Math.PI * 2); ctx.fill();
           const bg = ctx.createRadialGradient(n.x - 4, n.y - 5, 2, n.x, n.y, r);
-          if (n.type === 'event') {
+          if (n.type === 'event' || n.type === 'bank') {
             bg.addColorStop(0, '#86efac');
-            bg.addColorStop(0.45, '#16a34a');
+            bg.addColorStop(0.45, n.type === 'bank' ? '#15803d' : '#16a34a');
             bg.addColorStop(1, '#14532d');
           } else {
             bg.addColorStop(0, '#93c5fd');
@@ -28330,13 +28434,47 @@
           }
           ctx.fillStyle = bg;
           ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#ffffff';
+          ctx.strokeStyle = n.type === 'bank' ? '#fef08a' : '#ffffff';
           ctx.lineWidth = 2.5;
           ctx.stroke();
           // Gloss shine
           ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
           ctx.beginPath(); ctx.ellipse(n.x - 3.5, n.y - 5.5, 4.4, 2.1, -0.45, 0, Math.PI * 2); ctx.fill();
-          if (n.type === 'event') {
+          if (n.type === 'bank') {
+            // Crisp green Bank Space building icon (roof pediment + 3 pillars + base)
+            ctx.save();
+            ctx.translate(n.x, n.y - 1);
+            ctx.fillStyle = '#fef08a';
+            ctx.strokeStyle = '#052e16';
+            ctx.lineWidth = 1.4;
+            ctx.lineJoin = 'round';
+            // Triangular roof
+            ctx.beginPath();
+            ctx.moveTo(0, -8.2);
+            ctx.lineTo(8.5, -2.6);
+            ctx.lineTo(-8.5, -2.6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Columns
+            ctx.fillStyle = '#f8fafc';
+            [-5.2, -1.2, 2.8].forEach((cx) => {
+              ctx.fillRect(cx, -2.6, 2.4, 6.2);
+            });
+            // Base slab
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-8, 3.6, 16, 2.6);
+            ctx.strokeRect(-8, 3.6, 16, 2.6);
+            ctx.restore();
+            ctx.font = '900 7.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.lineWidth = 2.3;
+            ctx.strokeText(String(n.id), n.x, n.y + 12);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText(String(n.id), n.x, n.y + 12);
+          } else if (n.type === 'event') {
             // Classic green Event Space exclamation mark (!) icon
             ctx.font = '900 17px system-ui, sans-serif';
             ctx.textAlign = 'center';
@@ -28347,6 +28485,20 @@
             ctx.strokeText('!', n.x, n.y - 1);
             ctx.fillStyle = '#ffffff';
             ctx.fillText('!', n.x, n.y - 1);
+            if (n.eventKind === 'rollAgain') {
+              // Mini white die badge on top-right edge to distinguish Roll-Again Event Spaces
+              ctx.save();
+              ctx.translate(n.x + 10.5, n.y - 9.5);
+              ctx.fillStyle = '#f8fafc';
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.roundRect(-5.2, -5.2, 10.4, 10.4, 2.6); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#15803d';
+              [[-2.2, -2.2], [2.2, 2.2], [0, 0]].forEach(([px, py]) => {
+                ctx.beginPath(); ctx.arc(px, py, 1.15, 0, Math.PI * 2); ctx.fill();
+              });
+              ctx.restore();
+            }
             ctx.font = '900 7.5px system-ui, sans-serif';
             ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
             ctx.lineWidth = 2.3;
@@ -28868,25 +29020,34 @@
           return;
         }
         if (partyState.phase === 'roll') {
+          const isBonus = !!partyState.isBonusRoll;
           const dc = partyState.activeDiceCount || 1;
           const bon = partyState.activeRollBonus || 0;
           const sides = partyState.activeDiceSides || 10;
           const isRev = !!partyState.activeReverse;
           const buffParts = [];
+          if (isBonus) buffParts.push('Roll Again • No Items');
           if (sides === 4) buffParts.push('D4 Cursed');
           if (isRev) buffParts.push('Reverse');
           if (dc > 1) buffParts.push(`${dc} Dice`);
           if (bon > 0) buffParts.push(`+${bon}`);
           const buffLbl = buffParts.length ? ` (${buffParts.join(' • ')})` : '';
           if (p.isHuman) {
-            promptEl.innerHTML = `${nameTag}'s turn! Press <strong>Roll Dice${buffLbl}</strong>.`;
-            btnsEl.innerHTML = `<button id="partyRollBtn" class="party-roll-btn font-arcade" type="button">${isRev ? '↩️' : (sides === 4 ? '💀' : '🎲')} Roll${dc > 1 ? ` ${dc} Dice` : (sides === 4 ? ' D4' : ' Dice')}${isRev ? ' Back' : ''}${bon > 0 ? ` (+${bon})` : ''}</button>`;
+            promptEl.innerHTML = isBonus
+              ? `${nameTag} landed on a <strong>Roll Again Event</strong>! Roll another <strong>D10</strong> (no items).`
+              : `${nameTag}'s turn! Press <strong>Roll Dice${buffLbl}</strong>.`;
+            btnsEl.innerHTML = `<button id="partyRollBtn" class="party-roll-btn font-arcade" type="button">${isBonus ? '🎲 Roll Again!' : `${isRev ? '↩️' : (sides === 4 ? '💀' : '🎲')} Roll${dc > 1 ? ` ${dc} Dice` : (sides === 4 ? ' D4' : ' Dice')}${isRev ? ' Back' : ''}${bon > 0 ? ` (+${bon})` : ''}`}</button>`;
             const rb = $('partyRollBtn');
             if (rb) rb.addEventListener('click', triggerPartyRoll);
           } else {
             promptEl.innerHTML = `${nameTag} is about to roll${buffLbl}…`;
             btnsEl.innerHTML = `<button class="party-roll-btn font-arcade" type="button" disabled>🎲 CPU Rolling…</button>`;
           }
+          return;
+        }
+        if (partyState.phase === 'batOffer') {
+          promptEl.innerHTML = `${nameTag} met the <strong>🦇 Sneaky Bat</strong>! Pick a steal!`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#7e22ce;color:#faf5ff;">🦇 Steal?</span>`;
           return;
         }
         if (partyState.phase === 'rolled') {
@@ -29022,6 +29183,7 @@
       function beginPartyTurn() {
         if (!partyState) return;
         partyState.manualPan = false;
+        partyState.isBonusRoll = false;
         partyState.phase = 'roll';
         partyState.phaseTimer = 0;
         partyState.diceShow = 1;
@@ -29044,6 +29206,34 @@
         }
         renderPartyHud();
         renderPartyDock();
+        updatePartyToolBtns();
+      }
+
+      function beginBonusPartyRoll() {
+        if (!partyState) return;
+        partyState.manualPan = false;
+        partyState.itemMenuOpen = false;
+        const itemOv = $('partyItemOverlay');
+        if (itemOv) itemOv.classList.add('hidden');
+        partyState.isBonusRoll = true;
+        partyState.phase = 'roll';
+        partyState.phaseTimer = 0;
+        partyState.diceShow = 1;
+        partyState.diceShows = [1, 1, 1];
+        partyState.diceRolls = [];
+        partyState.activeDiceCount = 1;
+        partyState.activeRollBonus = 0;
+        partyState.activeReverse = false;
+        partyState.activeDiceSides = 10;
+        partyState.usedItemThisTurn = true;
+        partyState.diceCycleTimer = 0;
+        const p = getPartyActivePlayer();
+        if (p && !p.isHuman) {
+          partyState.cpuWait = getPartySpeed().cpuWait;
+        }
+        renderPartyHud();
+        renderPartyDock();
+        updatePartyToolBtns();
       }
 
       function dismissPartyTurnOrder() {
@@ -29791,7 +29981,10 @@
         if (!partyState || !p) return;
         const ov = $('partyItemFillOverlay');
         if (ov) ov.classList.add('hidden');
+        const batOv = $('partyBatOverlay');
+        if (batOv) batOv.classList.add('hidden');
         partyState.itemFillModal = null;
+        partyState.batModal = null;
         partyState.caveEventNextNode = null;
         if (isCaveStarBoard() && nextNode === partyState.caveStarNode) {
           const curPos = getPartyPlayerPos(p);
@@ -29884,6 +30077,278 @@
         if (!partyState || !partyState.itemFillModal) return;
         const { playerId, nextAfterEvent } = partyState.itemFillModal;
         const p = partyState.players[playerId];
+        playBackSound();
+        continueFromCaveEvent(p, nextAfterEvent);
+      }
+
+      // Reusable Bat Steal event modal (active on Underground Cave during CCW; ready for future boards)
+      function getBatEligibleTargets(actorId, kind) {
+        if (!partyState) return [];
+        return partyState.players.filter((pl) => {
+          if (pl.id === actorId) return false;
+          if (kind === 'star') return pl.stars > 0;
+          return pl.coins > 0;
+        });
+      }
+
+      function renderPartyBatModal() {
+        if (!partyState || !partyState.batModal) return;
+        const bm = partyState.batModal;
+        const p = partyState.players[bm.playerId];
+        if (!p) return;
+        const c = getCharacterById(selectedCharacters[p.id]);
+        const owner = $('partyBatOwner');
+        if (owner) {
+          owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name} • ⭐ ${p.stars} • 🪙 ${p.coins}`;
+        }
+        const coinTargets = getBatEligibleTargets(p.id, 'coins');
+        const starTargets = getBatEligibleTargets(p.id, 'star');
+        const canCoin = coinTargets.length > 0;
+        const canStar = p.coins >= PARTY_BAT_STAR_COST && starTargets.length > 0;
+
+        const actionsEl = $('partyBatActions');
+        const targetWrap = $('partyBatTargetWrap');
+        const subEl = $('partyBatSub');
+        const coinsBtn = $('partyBatCoinsBtn');
+        const starBtn = $('partyBatStarBtn');
+        const skipBtn = $('partyBatSkipBtn');
+
+        if (bm.step === 'action') {
+          if (actionsEl) actionsEl.classList.remove('hidden');
+          if (targetWrap) targetWrap.classList.add('hidden');
+          if (subEl) subEl.textContent = 'Pick a steal option! (CCW cave bat)';
+          if (coinsBtn) {
+            coinsBtn.disabled = !canCoin;
+            coinsBtn.classList.toggle('is-bat-focus', bm.cursor === 0);
+            const meta = coinsBtn.querySelector('.bat-choice-meta');
+            if (meta) meta.textContent = canCoin ? 'FREE' : 'NO COINS';
+          }
+          if (starBtn) {
+            starBtn.disabled = !canStar;
+            starBtn.classList.toggle('is-bat-focus', bm.cursor === 1);
+            const meta = starBtn.querySelector('.bat-choice-meta');
+            if (meta) {
+              meta.textContent = starTargets.length === 0
+                ? 'NO STARS'
+                : (p.coins < PARTY_BAT_STAR_COST ? `NEED ${PARTY_BAT_STAR_COST} 🪙` : `${PARTY_BAT_STAR_COST} 🪙`);
+            }
+          }
+          if (skipBtn) skipBtn.classList.toggle('is-bat-focus', bm.cursor === 2);
+        } else {
+          if (actionsEl) actionsEl.classList.add('hidden');
+          if (targetWrap) targetWrap.classList.remove('hidden');
+          const targets = getBatEligibleTargets(p.id, bm.kind);
+          if (subEl) {
+            subEl.textContent = bm.kind === 'star'
+              ? `Pay ${PARTY_BAT_STAR_COST} 🪙 to steal 1 Star from:`
+              : `Steal up to ${PARTY_BAT_COIN_STEAL} Coins (free) from:`;
+          }
+          const grid = $('partyBatTargetGrid');
+          if (grid) {
+            grid.innerHTML = targets.map((t, idx) => {
+              const tc = getCharacterById(selectedCharacters[t.id]);
+              const valLbl = bm.kind === 'star'
+                ? `⭐ ${t.stars} → ${Math.max(0, t.stars - 1)}`
+                : `🪙 ${t.coins} (-${Math.min(PARTY_BAT_COIN_STEAL, t.coins)})`;
+              return `<button type="button" class="party-target-btn${idx === bm.targetCursor ? ' is-bat-focus' : ''}" data-bat-target="${t.id}" data-bat-idx="${idx}">
+                <span style="font-size:20px;">${tc.emoji}</span>
+                <span>
+                  <div class="font-arcade" style="font-size:11px;">P${t.id + 1} ${t.isHuman ? '' : '(CPU) '}${tc.name}</div>
+                  <div style="font-size:10px;color:#fde047;">${valLbl}</div>
+                </span>
+              </button>`;
+            }).join('');
+            grid.querySelectorAll('[data-bat-target]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                executePartyBatSteal(Number(btn.getAttribute('data-bat-target')), bm.kind);
+              });
+              btn.addEventListener('mouseenter', () => {
+                if (partyState && partyState.batModal && partyState.batModal.step === 'target') {
+                  partyState.batModal.targetCursor = Number(btn.getAttribute('data-bat-idx'));
+                  updatePartyBatFocus();
+                }
+              });
+            });
+          }
+          const backBtn = $('partyBatBackBtn');
+          if (backBtn) backBtn.classList.toggle('is-bat-focus', bm.targetCursor === targets.length);
+        }
+      }
+
+      function updatePartyBatFocus() {
+        if (!partyState || !partyState.batModal) return;
+        const bm = partyState.batModal;
+        if (bm.step === 'action') {
+          const coinsBtn = $('partyBatCoinsBtn');
+          const starBtn = $('partyBatStarBtn');
+          const skipBtn = $('partyBatSkipBtn');
+          if (coinsBtn) coinsBtn.classList.toggle('is-bat-focus', bm.cursor === 0);
+          if (starBtn) starBtn.classList.toggle('is-bat-focus', bm.cursor === 1);
+          if (skipBtn) skipBtn.classList.toggle('is-bat-focus', bm.cursor === 2);
+        } else {
+          const targets = getBatEligibleTargets(bm.playerId, bm.kind);
+          const grid = $('partyBatTargetGrid');
+          if (grid) {
+            grid.querySelectorAll('[data-bat-idx]').forEach((btn) => {
+              btn.classList.toggle('is-bat-focus', Number(btn.getAttribute('data-bat-idx')) === bm.targetCursor);
+            });
+          }
+          const backBtn = $('partyBatBackBtn');
+          if (backBtn) backBtn.classList.toggle('is-bat-focus', bm.targetCursor === targets.length);
+        }
+      }
+
+      function movePartyBatCursor(delta) {
+        if (!partyState || !partyState.batModal) return;
+        const bm = partyState.batModal;
+        if (bm.step === 'action') {
+          const coinOk = getBatEligibleTargets(bm.playerId, 'coins').length > 0;
+          const actor = partyState.players[bm.playerId];
+          const starOk = !!(actor && actor.coins >= PARTY_BAT_STAR_COST && getBatEligibleTargets(bm.playerId, 'star').length > 0);
+          const enabled = [coinOk, starOk, true];
+          let next = bm.cursor;
+          for (let i = 0; i < 3; i++) {
+            next = ((next + delta) % 3 + 3) % 3;
+            if (enabled[next]) break;
+          }
+          bm.cursor = next;
+        } else {
+          const count = getBatEligibleTargets(bm.playerId, bm.kind).length + 1; // +1 for Back button
+          bm.targetCursor = ((bm.targetCursor + delta) % count + count) % count;
+        }
+        playMoveSound();
+        updatePartyBatFocus();
+      }
+
+      function openPartyBatModal(p, nextAfterEvent) {
+        const coinOk = getBatEligibleTargets(p.id, 'coins').length > 0;
+        const starOk = p.coins >= PARTY_BAT_STAR_COST && getBatEligibleTargets(p.id, 'star').length > 0;
+        partyState.phase = 'batOffer';
+        partyState.batModal = {
+          playerId: p.id,
+          nextAfterEvent,
+          step: 'action',
+          kind: null,
+          cursor: starOk ? 1 : (coinOk ? 0 : 2),
+          targetCursor: 0
+        };
+        const ov = $('partyBatOverlay');
+        if (ov) ov.classList.remove('hidden');
+        renderPartyBatModal();
+        playTone(392, 0.08, 'sawtooth', 0.045, 523);
+        setTimeout(() => playTone(523, 0.1, 'triangle', 0.05, 659), 70);
+        renderPartyDock();
+      }
+
+      function pickPartyBatAction(kind) {
+        if (!partyState || !partyState.batModal) return;
+        const bm = partyState.batModal;
+        const p = partyState.players[bm.playerId];
+        if (!p) return;
+        if (kind === 'skip') { skipPartyBat(); return; }
+        const targets = getBatEligibleTargets(p.id, kind);
+        if (kind === 'star' && p.coins < PARTY_BAT_STAR_COST) { playBackSound(); return; }
+        if (targets.length === 0) { playBackSound(); return; }
+        bm.step = 'target';
+        bm.kind = kind;
+        bm.targetCursor = 0;
+        playSelectSound();
+        renderPartyBatModal();
+      }
+
+      function backPartyBatStep() {
+        if (!partyState || !partyState.batModal) return;
+        if (partyState.batModal.step === 'target') {
+          partyState.batModal.step = 'action';
+          partyState.batModal.kind = null;
+          playBackSound();
+          renderPartyBatModal();
+        } else {
+          skipPartyBat();
+        }
+      }
+
+      function confirmPartyBatSelection() {
+        if (!partyState || !partyState.batModal) return;
+        const bm = partyState.batModal;
+        if (bm.step === 'action') {
+          if (bm.cursor === 0) pickPartyBatAction('coins');
+          else if (bm.cursor === 1) pickPartyBatAction('star');
+          else skipPartyBat();
+        } else {
+          const targets = getBatEligibleTargets(bm.playerId, bm.kind);
+          if (bm.targetCursor >= targets.length) backPartyBatStep();
+          else executePartyBatSteal(targets[bm.targetCursor].id, bm.kind);
+        }
+      }
+
+      function executePartyBatSteal(targetId, kind) {
+        if (!partyState || !partyState.batModal) return false;
+        const { playerId, nextAfterEvent } = partyState.batModal;
+        const actor = partyState.players[playerId];
+        const target = partyState.players[targetId];
+        if (!actor || !target || actor.id === target.id) { skipPartyBat(); return false; }
+
+        const ov = $('partyBatOverlay');
+        if (ov) ov.classList.add('hidden');
+        partyState.batModal = null;
+
+        const ac = getCharacterById(selectedCharacters[actor.id]);
+        const tc = getCharacterById(selectedCharacters[target.id]);
+        const evPos = UC_PASS_EVENTS.bat.spot;
+        const tPos = getPartyPlayerPos(target);
+
+        if (kind === 'star') {
+          if (actor.coins < PARTY_BAT_STAR_COST || target.stars <= 0) {
+            continueFromCaveEvent(actor, nextAfterEvent);
+            return false;
+          }
+          actor.coins = Math.max(0, actor.coins - PARTY_BAT_STAR_COST);
+          target.stars = Math.max(0, target.stars - 1);
+          actor.stars += 1;
+          clampPartyStats(actor);
+          clampPartyStats(target);
+          spawnPartyPuff(evPos.x, evPos.y - 8, '#fb923c');
+          spawnPartyPuff(tPos.x, tPos.y - 12, '#f43f5e');
+          spawnPartyFloat(evPos.x, evPos.y - 40, '🦇 +1 ⭐ STOLEN!', '#fde047');
+          spawnPartyFloat(tPos.x, tPos.y - 36, '-1 ⭐!', '#fda4af');
+          playTone(587, 0.08, 'triangle', 0.065, 880);
+          setTimeout(() => playTone(988, 0.14, 'triangle', 0.065, 1319), 75);
+          partyState.caveEventMsg = `<strong>P${actor.id + 1} ${ac.name}</strong> paid <strong>${PARTY_BAT_STAR_COST} 🪙</strong> — the Bat stole <strong>1 ⭐</strong> from <strong>P${target.id + 1} ${tc.name}</strong>!`;
+          partyState.caveEventPill = '🦇 +1 ⭐';
+          partyState.caveEventColor = '#f59e0b';
+          renderPartyHud(actor.id, '+1 ⭐', false);
+        } else {
+          const stolen = Math.min(PARTY_BAT_COIN_STEAL, Math.max(0, target.coins));
+          target.coins = Math.max(0, target.coins - stolen);
+          actor.coins += stolen;
+          clampPartyStats(actor);
+          clampPartyStats(target);
+          spawnPartyPuff(evPos.x, evPos.y - 8, '#c084fc');
+          spawnPartyPuff(tPos.x, tPos.y - 12, '#f87171');
+          spawnPartyFloat(evPos.x, evPos.y - 40, `🦇 +${stolen} 🪙!`, '#fde047');
+          spawnPartyFloat(tPos.x, tPos.y - 36, `-${stolen} 🪙!`, '#fda4af');
+          playTone(440, 0.08, 'sawtooth', 0.05, 659);
+          setTimeout(() => playTone(784, 0.12, 'triangle', 0.06, 1047), 70);
+          partyState.caveEventMsg = `The Bat stole <strong>${stolen} 🪙</strong> from <strong>P${target.id + 1} ${tc.name}</strong> for <strong>P${actor.id + 1} ${ac.name}</strong>!`;
+          partyState.caveEventPill = `🦇 +${stolen} 🪙`;
+          partyState.caveEventColor = '#a855f7';
+          renderPartyHud(actor.id, `+${stolen} 🪙`, false);
+        }
+        partyState.caveEventNextNode = nextAfterEvent;
+        partyState.phase = 'caveEventPause';
+        partyState.phaseTimer = Math.max(0.22, getPartySpeed().landPause * 1.05);
+        renderPartyDock();
+        return true;
+      }
+
+      function skipPartyBat() {
+        if (!partyState || !partyState.batModal) return;
+        const { playerId, nextAfterEvent } = partyState.batModal;
+        const p = partyState.players[playerId];
+        const ov = $('partyBatOverlay');
+        if (ov) ov.classList.add('hidden');
+        partyState.batModal = null;
         playBackSound();
         continueFromCaveEvent(p, nextAfterEvent);
       }
@@ -30299,6 +30764,14 @@
           setTimeout(() => playTone(988, 0.14, 'triangle', 0.065, 1319), 150);
           renderPartyHud(p.id, '⭐ SWAPPED', false);
         } else if (partyState.board === 'underground-cave') {
+          if (UC_ROLL_AGAIN_SPACES.has(p.node)) {
+            spawnPartyPuff(pos.x, pos.y - 6, '#4ade80');
+            spawnPartyFloat(pos.x, pos.y - 36, '🎲 ROLL AGAIN!', '#fde047');
+            playTone(587, 0.07, 'triangle', 0.065, 880);
+            setTimeout(() => playTone(880, 0.11, 'triangle', 0.065, 1175), 65);
+            beginBonusPartyRoll();
+            return;
+          }
           flipCaveDirection();
           const isNowCCW = partyState.caveDir === 'ccw';
           partyState.landMsg = `landed on an <strong>Event Space!</strong> Direction flipped to <strong>${isNowCCW ? '↺ CCW' : '↻ CW'}</strong> & timer reset to <strong>${CAVE_FLIP_EVERY}</strong>!`;
@@ -30325,6 +30798,32 @@
           partyState.landPill = 'START';
           partyState.landColor = '#16a34a';
           renderPartyHud();
+          renderPartyDock();
+          return;
+        }
+        if (node.type === 'bank') {
+          const payout = Math.max(0, partyState.caveBankCoins || 0);
+          p.coins += payout;
+          partyState.caveBankCoins = 0;
+          clampPartyStats(p);
+          partyState.phase = 'landed';
+          partyState.phaseTimer = getPartySpeed().landPause * 1.15;
+          partyState.landMsg = payout > 0
+            ? `landed on the <strong>🏦 Bank Space!</strong> Collected <strong>+${payout} ${payout === 1 ? 'Coin' : 'Coins'}</strong>! Bank reset to 0.`
+            : `landed on the <strong>🏦 Bank Space!</strong> (Bank was empty — 0 coins.)`;
+          partyState.landPill = `🏦 +${payout} 🪙`;
+          partyState.landColor = '#16a34a';
+          const pos = getPartyPlayerPos(p);
+          spawnPartyFloat(pos.x, pos.y - 38, payout > 0 ? `🏦 +${payout} 🪙!` : '🏦 Empty!', '#fde047');
+          spawnPartyPuff(pos.x, pos.y, payout > 0 ? '#fde047' : '#86efac');
+          if (payout > 0) {
+            playTone(587, 0.08, 'triangle', 0.065, 880);
+            setTimeout(() => playTone(880, 0.09, 'triangle', 0.065, 1175), 75);
+            setTimeout(() => playTone(1175, 0.16, 'triangle', 0.07, 1568), 150);
+          } else {
+            playTone(440, 0.09, 'sine', 0.05, 523);
+          }
+          renderPartyHud(p.id, payout > 0 ? `+${payout} 🪙` : '', false);
           renderPartyDock();
           return;
         }
@@ -30502,7 +31001,7 @@
           });
         }
 
-        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal) return;
+        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal) return;
 
         const p = getPartyActivePlayer();
         if (!p) return;
@@ -30697,6 +31196,75 @@
                   continueFromCaveEvent(p, nextAfterEvent);
                 }
               }
+            } else if (evId === 'broker') {
+              const evPos = UC_PASS_EVENTS.broker.spot;
+              const isCCW = getCaveDir() === 'ccw';
+              const c = getCharacterById(selectedCharacters[p.id]);
+              if (!p.items || p.items.length === 0) {
+                spawnPartyFloat(evPos.x, evPos.y - 36, 'No items to sell!', '#cbd5e1');
+                playBackSound();
+                partyState.caveEventMsg = `<strong>P${p.id + 1} ${c.name}</strong> passed the Broker, but had <strong>no items</strong> to sell!`;
+                partyState.caveEventPill = 'No Items';
+                partyState.caveEventColor = '#64748b';
+                partyState.caveEventNextNode = nextAfterEvent;
+                partyState.phase = 'caveEventPause';
+                partyState.phaseTimer = Math.max(0.16, getPartySpeed().rollPause * 0.85);
+                renderPartyDock();
+              } else {
+                const rIdx = Math.floor(Math.random() * p.items.length);
+                const soldId = p.items.splice(rIdx, 1)[0];
+                const item = getPartyItemById(soldId);
+                const basePrice = getPartyItemShopPrice(soldId);
+                const salePrice = isCCW
+                  ? Math.max(1, Math.floor(basePrice / 2))
+                  : (basePrice * 2);
+                p.coins += salePrice;
+                clampPartyStats(p);
+                spawnPartyPuff(evPos.x, evPos.y - 8, isCCW ? '#fb923c' : '#38bdf8');
+                spawnPartyFloat(evPos.x, evPos.y - 40, `Sold ${item ? item.icon : '🎒'} +${salePrice} 🪙`, isCCW ? '#fed7aa' : '#7dd3fc');
+                if (isCCW) {
+                  playTone(330, 0.09, 'sawtooth', 0.045, 262);
+                  setTimeout(() => playTone(262, 0.13, 'sawtooth', 0.045, 220), 75);
+                } else {
+                  playTone(659, 0.08, 'triangle', 0.06, 880);
+                  setTimeout(() => playTone(988, 0.14, 'triangle', 0.06, 1319), 75);
+                }
+                const rateLbl = isCCW ? '½× CCW' : '2× CW';
+                partyState.caveEventMsg = `The Broker bought <strong>${item ? `${item.icon} ${item.name}` : 'an item'}</strong> from <strong>P${p.id + 1} ${c.name}</strong> for <strong>+${salePrice} 🪙</strong> (${rateLbl})!`;
+                partyState.caveEventPill = `🤝 +${salePrice} 🪙`;
+                partyState.caveEventColor = isCCW ? '#ea580c' : '#0284c7';
+                partyState.caveEventNextNode = nextAfterEvent;
+                partyState.phase = 'caveEventPause';
+                partyState.phaseTimer = Math.max(0.22, getPartySpeed().landPause * 1.0);
+                renderPartyHud(p.id, `+${salePrice} 🪙`, false);
+                renderPartyDock();
+              }
+            } else if (evId === 'bat') {
+              if (!isCavePassEventActive(UC_PASS_EVENTS.bat)) {
+                continueFromCaveEvent(p, nextAfterEvent);
+              } else {
+                const coinTargets = getBatEligibleTargets(p.id, 'coins');
+                const starTargets = getBatEligibleTargets(p.id, 'star');
+                const canStar = p.coins >= PARTY_BAT_STAR_COST && starTargets.length > 0;
+                const canCoin = coinTargets.length > 0;
+                if (!canStar && !canCoin) {
+                  spawnPartyFloat(UC_PASS_EVENTS.bat.spot.x, UC_PASS_EVENTS.bat.spot.y - 36, 'Nothing to steal!', '#cbd5e1');
+                  playBackSound();
+                  continueFromCaveEvent(p, nextAfterEvent);
+                } else if (p.isHuman) {
+                  openPartyBatModal(p, nextAfterEvent);
+                } else {
+                  // Smart CPU choice: steal star from leader if affordable; else steal 15 coins from richest target
+                  partyState.batModal = { playerId: p.id, nextAfterEvent, step: 'action', kind: null, cursor: 0, targetCursor: 0 };
+                  if (canStar) {
+                    const best = starTargets.slice().sort((a, b) => b.stars - a.stars || b.coins - a.coins)[0];
+                    executePartyBatSteal(best.id, 'star');
+                  } else {
+                    const best = coinTargets.slice().sort((a, b) => b.coins - a.coins || b.stars - a.stars)[0];
+                    executePartyBatSteal(best.id, 'coins');
+                  }
+                }
+              }
             } else {
               continueFromCaveEvent(p, nextAfterEvent);
             }
@@ -30821,8 +31389,19 @@
             const n = getBoardNodes()[dest];
             if (n) spawnPartyPuff(n.x, n.y + 4, '#ffffff');
             playTone(340 + (10 - partyState.stepsLeft) * 26, 0.045, 'sine', 0.045);
-            if (partyState.stepsLeft > 0) stepActivePartyPlayer();
-            else landOnPartySpace(p);
+            if (partyState.stepsLeft > 0) {
+              if (n && n.type === 'bank') {
+                const paid = Math.min(PARTY_BANK_TOLL, Math.max(0, p.coins));
+                p.coins = Math.max(0, p.coins - paid);
+                partyState.caveBankCoins = (partyState.caveBankCoins || 0) + paid;
+                clampPartyStats(p);
+                spawnPartyFloat(n.x, n.y - 34, paid > 0 ? `🏦 -${paid} 🪙` : '🏦 0 🪙', paid > 0 ? '#fde047' : '#cbd5e1');
+                spawnPartyPuff(n.x, n.y - 4, '#4ade80');
+                playTone(paid > 0 ? 523 : 330, 0.065, 'triangle', 0.055, paid > 0 ? 392 : 294);
+                renderPartyHud(p.id, paid > 0 ? `-${paid} 🪙` : '', paid > 0);
+              }
+              stepActivePartyPlayer();
+            } else landOnPartySpace(p);
           }
         } else if (partyState.phase === 'lucky' && partyState.lucky) {
           const lk = partyState.lucky;
@@ -31137,19 +31716,34 @@
             ctx.restore();
           });
 
-          // Non-space Free +10 Coins (between 1-38) & Item Chest (between 41-42) pass-through events
+          // Non-space pass-through events: +10 Coins (1-38), Item Chest (41-42), Broker (32-33), Bat (55-56, CCW-only)
           Object.values(UC_PASS_EVENTS).forEach((ev) => {
             const sp = ev.spot;
             const ip = ev.iconPos;
+            const isCCW = caveDir === 'ccw';
+            const isActive = isCavePassEventActive(ev);
             const isCoin = ev.id === 'coins10';
-            const pulse = 0.5 + 0.5 * Math.sin(t * 4.2 + (isCoin ? 0 : 1.5));
+            const isBroker = ev.id === 'broker';
+            const isBat = ev.id === 'bat';
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.2 + (isCoin ? 0 : (isBroker ? 2.4 : (isBat ? 3.2 : 1.5))));
             ctx.save();
 
             // Subtle dotted conduit connecting road white dot to nearby icon
-            ctx.strokeStyle = isCoin ? 'rgba(253, 224, 71, 0.78)' : 'rgba(216, 180, 254, 0.8)';
+            if (isBat && !isActive) {
+              ctx.globalAlpha = 0.28;
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.7)';
+            } else if (isCoin) {
+              ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)';
+            } else if (isBroker) {
+              ctx.strokeStyle = isCCW ? 'rgba(251, 146, 60, 0.85)' : 'rgba(56, 189, 248, 0.85)';
+            } else if (isBat) {
+              ctx.strokeStyle = 'rgba(249, 115, 22, 0.88)';
+            } else {
+              ctx.strokeStyle = 'rgba(216, 180, 254, 0.8)';
+            }
             ctx.lineWidth = 2.2;
             ctx.setLineDash([4, 4]);
-            ctx.lineDashOffset = -t * 16;
+            ctx.lineDashOffset = isActive ? -t * 16 : 0;
             ctx.beginPath();
             ctx.moveTo(sp.x, sp.y);
             ctx.lineTo(ip.x, ip.y);
@@ -31157,38 +31751,57 @@
             ctx.setLineDash([]);
 
             // White event trigger circle directly on the road (does NOT count as a space)
-            ctx.strokeStyle = isCoin
-              ? `rgba(250, 204, 21, ${0.42 + pulse * 0.45})`
-              : `rgba(192, 132, 252, ${0.42 + pulse * 0.45})`;
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(sp.x, sp.y, ev.r + 3.1 + pulse * 1.8, 0, Math.PI * 2); ctx.stroke();
+            if (isActive) {
+              ctx.strokeStyle = isCoin
+                ? `rgba(250, 204, 21, ${0.42 + pulse * 0.45})`
+                : (isBroker
+                  ? (isCCW ? `rgba(251, 146, 60, ${0.42 + pulse * 0.45})` : `rgba(56, 189, 248, ${0.42 + pulse * 0.45})`)
+                  : (isBat
+                    ? `rgba(249, 115, 22, ${0.48 + pulse * 0.45})`
+                    : `rgba(192, 132, 252, ${0.42 + pulse * 0.45})`));
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(sp.x, sp.y, ev.r + 3.1 + pulse * 1.8, 0, Math.PI * 2); ctx.stroke();
+            }
             ctx.fillStyle = 'rgba(2, 6, 23, 0.4)';
             ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.8, ev.r + 0.8, ev.r - 0.5, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = isActive ? '#ffffff' : '#cbd5e1';
             ctx.strokeStyle = '#334155';
             ctx.lineWidth = 1.9;
             ctx.beginPath(); ctx.arc(sp.x, sp.y, ev.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.fillStyle = isActive ? 'rgba(255, 255, 255, 0.92)' : 'rgba(226, 232, 240, 0.65)';
             ctx.beginPath(); ctx.arc(sp.x - ev.r * 0.24, sp.y - ev.r * 0.24, Math.max(1.6, ev.r * 0.26), 0, Math.PI * 2); ctx.fill();
 
             // Nearby themed icon pedestal
             ctx.translate(ip.x, ip.y);
-            const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
-            if (isCoin) {
-              halo.addColorStop(0, `rgba(250, 204, 21, ${0.38 + pulse * 0.2})`);
+            if (isActive) {
+              const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
+              if (isCoin) {
+                halo.addColorStop(0, `rgba(250, 204, 21, ${0.38 + pulse * 0.2})`);
+              } else if (isBroker) {
+                halo.addColorStop(0, isCCW ? `rgba(249, 115, 22, ${0.4 + pulse * 0.2})` : `rgba(56, 189, 248, ${0.4 + pulse * 0.2})`);
+              } else if (isBat) {
+                halo.addColorStop(0, `rgba(249, 115, 22, ${0.48 + pulse * 0.24})`);
+              } else {
+                halo.addColorStop(0, `rgba(192, 132, 252, ${0.4 + pulse * 0.2})`);
+              }
               halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            } else {
-              halo.addColorStop(0, `rgba(192, 132, 252, ${0.4 + pulse * 0.2})`);
-              halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.fillStyle = halo;
+              ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
             }
-            ctx.fillStyle = halo;
-            ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
 
             // Pedestal shadow + body
             ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
             ctx.beginPath(); ctx.ellipse(0, 3, 18.5, 15.5, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = isCoin ? '#422006' : '#2e1065';
-            ctx.strokeStyle = isCoin ? '#fde047' : '#d8b4fe';
+            if (isBat) {
+              ctx.fillStyle = isActive ? '#3b0764' : '#1e293b';
+              ctx.strokeStyle = isActive ? '#fb923c' : '#64748b';
+            } else if (isBroker) {
+              ctx.fillStyle = isCCW ? '#431407' : '#0c4a6e';
+              ctx.strokeStyle = isCCW ? '#fb923c' : '#38bdf8';
+            } else {
+              ctx.fillStyle = isCoin ? '#422006' : '#2e1065';
+              ctx.strokeStyle = isCoin ? '#fde047' : '#d8b4fe';
+            }
             ctx.lineWidth = 2.4;
             ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
@@ -31202,6 +31815,72 @@
                 ctx.fillStyle = '#fef9c3';
                 ctx.beginPath(); ctx.arc(cx - 1.5, cy - 1.8, 1.8, 0, Math.PI * 2); ctx.fill();
               });
+            } else if (isBroker) {
+              // Charming pixel/vector Merchant/Broker Guy (top hat, face, bow tie, gold coin)
+              ctx.fillStyle = '#1e293b';
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 1.3;
+              // Suit shoulders
+              ctx.beginPath(); ctx.roundRect(-8.5, 4, 17, 8.5, 4); ctx.fill(); ctx.stroke();
+              // Head
+              ctx.fillStyle = '#fde68a';
+              ctx.beginPath(); ctx.arc(0, 0.5, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              // Top hat
+              ctx.fillStyle = '#0f172a';
+              ctx.fillRect(-7.5, -5.5, 15, 2.5);
+              ctx.fillRect(-5, -12, 10, 7);
+              ctx.fillStyle = isCCW ? '#fb923c' : '#38bdf8';
+              ctx.fillRect(-5, -6.8, 10, 1.8);
+              // Eyes + monocle
+              ctx.fillStyle = '#0f172a';
+              ctx.beginPath(); ctx.arc(-2.2, 0, 1, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = 1.1;
+              ctx.beginPath(); ctx.arc(2.3, 0, 1.9, 0, Math.PI * 2); ctx.stroke();
+              // Tiny bow tie
+              ctx.fillStyle = isCCW ? '#f97316' : '#38bdf8';
+              ctx.beginPath();
+              ctx.moveTo(0, 6.8); ctx.lineTo(-3.6, 5); ctx.lineTo(-3.6, 8.6); ctx.closePath();
+              ctx.moveTo(0, 6.8); ctx.lineTo(3.6, 5); ctx.lineTo(3.6, 8.6); ctx.closePath();
+              ctx.fill();
+            } else if (isBat) {
+              // Animated winged Bat (flaps eagerly in orange CCW; folded & translucent in blue CW!)
+              const flap = isActive ? Math.sin(t * 9.5) * 4.2 : -1.5;
+              ctx.save();
+              ctx.translate(0, -1 + (isActive ? Math.sin(t * 4.5) * 1.4 : 0));
+              // Wings
+              ctx.fillStyle = isActive ? '#1e1b4b' : '#475569';
+              ctx.strokeStyle = isActive ? '#fb923c' : '#94a3b8';
+              ctx.lineWidth = 1.4;
+              ctx.lineJoin = 'round';
+              [-1, 1].forEach((dir) => {
+                ctx.beginPath();
+                ctx.moveTo(dir * 3, 0);
+                ctx.quadraticCurveTo(dir * 11, -8 + flap, dir * 14.5, -1 + flap * 0.7);
+                ctx.lineTo(dir * 10.5, 4 + flap * 0.2);
+                ctx.lineTo(dir * 7, 2);
+                ctx.lineTo(dir * 4, 5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+              });
+              // Body + pointy ears
+              ctx.fillStyle = isActive ? '#0f172a' : '#334155';
+              ctx.beginPath(); ctx.ellipse(0, 1, 5.2, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(-4, -3.5); ctx.lineTo(-5.2, -9); ctx.lineTo(-1, -4.5);
+              ctx.moveTo(4, -3.5); ctx.lineTo(5.2, -9); ctx.lineTo(1, -4.5);
+              ctx.fill();
+              // Glowing eyes
+              ctx.fillStyle = isActive ? '#fb923c' : '#94a3b8';
+              ctx.beginPath(); ctx.arc(-2, 0, 1.3, 0, Math.PI * 2); ctx.arc(2, 0, 1.3, 0, Math.PI * 2); ctx.fill();
+              if (isActive) {
+                // Cute fangs
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-2, 3.2, 1.2, 1.8);
+                ctx.fillRect(0.8, 3.2, 1.2, 1.8);
+              }
+              ctx.restore();
             } else {
               // Crisp miniature treasure/item chest icon
               ctx.fillStyle = '#92400e';
@@ -31217,19 +31896,58 @@
             }
 
             // Compact label badge underneath
-            const bTxt = isCoin ? '+10 🪙' : 'ITEMS 10🪙';
+            const bTxt = isCoin
+              ? '+10 🪙'
+              : (isBroker
+                ? (isCCW ? 'SELL ½×' : 'SELL 2×')
+                : (isBat
+                  ? (isActive ? 'STEAL!' : 'ZZZ CCW')
+                  : 'ITEMS 10🪙'));
             ctx.font = '900 7.2px system-ui, sans-serif';
-            const bw = Math.max(36, ctx.measureText(bTxt).width + 8);
+            const bw = Math.max(38, ctx.measureText(bTxt).width + 9);
             ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = isCoin ? '#fde047' : '#d8b4fe';
+            ctx.strokeStyle = isCoin
+              ? '#fde047'
+              : (isBroker
+                ? (isCCW ? '#fb923c' : '#38bdf8')
+                : (isBat
+                  ? (isActive ? '#fb923c' : '#64748b')
+                  : '#d8b4fe'));
             ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.roundRect(-bw / 2, 12, bw, 12, 6); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = isCoin ? '#fef08a' : '#f3e8ff';
+            ctx.fillStyle = isCoin
+              ? '#fef08a'
+              : (isBroker
+                ? (isCCW ? '#fed7aa' : '#bae6fd')
+                : (isBat
+                  ? (isActive ? '#fed7aa' : '#cbd5e1')
+                  : '#f3e8ff'));
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(bTxt, 0, 18.5);
             ctx.restore();
           });
+
+          // Live Bank Vault balance badge next to green Bank Space 47
+          {
+            const bNode = UC_NODES[47];
+            const bankAmt = partyState.caveBankCoins || 0;
+            const bPulse = bankAmt > 0 ? (0.5 + 0.5 * Math.sin(t * 4.6)) : 0;
+            ctx.save();
+            ctx.translate(bNode.x + 31, bNode.y + 18);
+            const txt = `🏦 ${bankAmt}`;
+            ctx.font = '900 8.5px system-ui, sans-serif';
+            const pw = Math.max(38, ctx.measureText(txt).width + 10);
+            ctx.fillStyle = '#052e16';
+            ctx.strokeStyle = bankAmt > 0 ? `rgba(253, 224, 71, ${0.72 + bPulse * 0.28})` : '#4ade80';
+            ctx.lineWidth = bankAmt > 0 ? 2 : 1.5;
+            ctx.beginPath(); ctx.roundRect(-pw / 2, -8, pw, 16, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = bankAmt > 0 ? '#fef08a' : '#bbf7d0';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, 0, 0.5);
+            ctx.restore();
+          }
 
           // Non-space Underground Cave Shops: 13-14 Regular Item Shop & 19-20 Special Flip Shop (distinct style!)
           Object.values(UC_CAVE_SHOPS).forEach((cs) => {
@@ -31549,7 +32267,7 @@
               // Pulsing ring around destination space
               if (trace.destNode) {
                 const dn = trace.destNode;
-                const ringCol = dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' || dn.type === 'event' ? '#4ade80' : '#fde047');
+                const ringCol = dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' || dn.type === 'event' || dn.type === 'bank' ? '#4ade80' : '#fde047');
                 const rr = 19 + Math.sin(t * 7) * 2.5;
                 ctx.strokeStyle = ringCol;
                 ctx.lineWidth = 4;
@@ -31935,7 +32653,7 @@
         if (branchPreviewToDraw && branchPreviewToDraw.trace && branchPreviewToDraw.trace.destNode) {
           const { opt, trace } = branchPreviewToDraw;
           const dn = trace.destNode;
-          const typeLbl = dn.type === 'red' ? 'Red Space' : (dn.type === 'lucky' ? 'Lucky Space' : (dn.type === 'event' ? 'Event Space' : 'Blue Space'));
+          const typeLbl = dn.type === 'red' ? 'Red Space' : (dn.type === 'lucky' ? 'Lucky Space' : (dn.type === 'bank' ? 'Bank Space' : (dn.type === 'event' ? 'Event Space' : 'Blue Space')));
           const line1 = `${trace.stepsLeft} ${trace.stepsLeft === 1 ? 'space' : 'spaces'} left`;
           const line2 = trace.hitFork ? 'Fork Ahead' : typeLbl;
           const tCost = opt.tollGate ? getTollCost(opt.tollGate) : 0;
@@ -31963,7 +32681,7 @@
           const px = Math.max(8, Math.min(PARTY_W - pw - 8, opt.arrowPos.x + offX));
           const py = Math.max(8, Math.min(PARTY_H - ph - 8, opt.arrowPos.y + offY));
           ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-          ctx.strokeStyle = tLocked ? '#f87171' : (dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' || dn.type === 'event' ? '#4ade80' : '#fde047'));
+          ctx.strokeStyle = tLocked ? '#f87171' : (dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' || dn.type === 'event' || dn.type === 'bank' ? '#4ade80' : '#fde047'));
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill(); ctx.stroke();
           ctx.textAlign = 'center';
@@ -32077,6 +32795,9 @@
           targetModal: null,
           teleModal: null,
           itemFillModal: null,
+          batModal: null,
+          caveBankCoins: 0,
+          isBonusRoll: false,
           caveEventMsg: '',
           caveEventPill: '',
           caveEventColor: '#eab308',
@@ -32139,6 +32860,8 @@
         if (teleOv) teleOv.classList.add('hidden');
         const fillOv = $('partyItemFillOverlay');
         if (fillOv) fillOv.classList.add('hidden');
+        const batOv = $('partyBatOverlay');
+        if (batOv) batOv.classList.add('hidden');
         stopPartyTollHold();
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
@@ -32166,7 +32889,8 @@
           if (wrap && wrap.classList) wrap.classList.toggle('is-zoomed', isZ);
         }
         if (ib) {
-          ib.disabled = !ready;
+          const noItems = !!(partyState && partyState.isBonusRoll);
+          ib.disabled = !ready || noItems;
           const isOpen = !!(partyState && partyState.itemMenuOpen);
           ib.classList.toggle('is-active', isOpen);
         }
@@ -32496,7 +33220,7 @@
       }
 
       function openPartyItemMenu() {
-        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.phase === 'caveEventPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal) return;
+        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.phase === 'caveEventPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.isBonusRoll) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
@@ -32543,7 +33267,7 @@
         };
         partyCanvasEl.addEventListener('pointerdown', (ev) => {
           lastPartyDragMoved = false;
-          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
+          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
           partyDrag = { active: true, pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, lastX: ev.clientX, lastY: ev.clientY, moved: false };
           if (partyCanvasEl.setPointerCapture) {
             try { partyCanvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -32603,7 +33327,7 @@
         partyCanvasEl.addEventListener('pointercancel', endPartyDrag);
         partyCanvasEl.addEventListener('click', (ev) => {
           if (lastPartyDragMoved) { lastPartyDragMoved = false; return; }
-          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal) return;
+          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal) return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
@@ -32683,6 +33407,18 @@
           partyState.itemFillModal.cursor = 0;
           renderPartyItemFillSelection();
         }
+      });
+      $('partyBatCoinsBtn').addEventListener('click', () => pickPartyBatAction('coins'));
+      $('partyBatStarBtn').addEventListener('click', () => pickPartyBatAction('star'));
+      $('partyBatSkipBtn').addEventListener('click', skipPartyBat);
+      $('partyBatBackBtn').addEventListener('click', backPartyBatStep);
+      [['partyBatCoinsBtn', 0], ['partyBatStarBtn', 1], ['partyBatSkipBtn', 2]].forEach(([id, idx]) => {
+        $(id).addEventListener('mouseenter', () => {
+          if (partyState && partyState.batModal && partyState.batModal.step === 'action' && !$(id).disabled) {
+            partyState.batModal.cursor = idx;
+            updatePartyBatFocus();
+          }
+        });
       });
       $('partyShopExitBtn').addEventListener('click', exitPartyShop);
       $('partyShopExitBtn').addEventListener('mouseenter', () => {
@@ -33792,6 +34528,13 @@
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyItemFill(); }
             return;
           }
+          if (partyState.batModal) {
+            if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl === 'a' || kl === 'w' ? kl : k)) { e.preventDefault(); movePartyBatCursor(-1); }
+            else if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl === 'd' || kl === 's' ? kl : k)) { e.preventDefault(); movePartyBatCursor(1); }
+            else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmPartyBatSelection(); }
+            else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); backPartyBatStep(); }
+            return;
+          }
           if (partyState.tollModal) {
             if (['ArrowLeft','a','ArrowDown','s'].includes(kl)) {
               e.preventDefault();
@@ -34170,6 +34913,9 @@
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.itemFillModal) {
           if (dc < 0 || dr < 0) movePartyItemFillCursor(-1);
           else if (dc > 0 || dr > 0) movePartyItemFillCursor(1);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.batModal) {
+          if (dc < 0 || dr < 0) movePartyBatCursor(-1);
+          else if (dc > 0 || dr > 0) movePartyBatCursor(1);
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.tollModal) {
           const delta = isRepeat ? 5 : 1;
           if (Math.abs(dc) >= Math.abs(dr) && dc !== 0) stepPartyToll(dc < 0 ? -delta : delta);
@@ -34438,6 +35184,7 @@
           if (partyState.shopModal) { confirmPartyShopSelection(); return; }
           if (partyState.teleModal) { confirmPartyTeleSelection(); return; }
           if (partyState.itemFillModal) { confirmPartyItemFillSelection(); return; }
+          if (partyState.batModal) { confirmPartyBatSelection(); return; }
           if (partyState.starModal) { buyPartyStar(); return; }
           if (partyState.tollModal) { const tm = partyState.tollModal; confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount); return; }
           if (partyState.itemMenuOpen) closePartyItemMenu();
@@ -34473,6 +35220,10 @@
         }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.itemFillModal) {
           skipPartyItemFill();
+          return;
+        }
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.batModal) {
+          backPartyBatStep();
           return;
         }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.targetModal) {
