@@ -4865,6 +4865,10 @@
       margin: 8px 0 12px;
       text-align: center;
     }
+    .party-shop-grid.is-single-item {
+      grid-template-columns: minmax(0, 230px);
+      justify-content: center;
+    }
     .party-shop-card {
       display: flex;
       flex-direction: column;
@@ -4877,6 +4881,11 @@
       color: #f8fafc;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .party-shop-card.is-flip-card {
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.24), rgba(249, 115, 22, 0.24));
+      border-color: rgba(251, 146, 60, 0.85);
+      padding: 14px 12px;
     }
     .party-shop-card:hover:not(:disabled),
     .party-shop-card.is-selected:not(:disabled) {
@@ -6376,7 +6385,7 @@
             </div>
             <div id="partyShopOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Item Shop">
               <div class="party-turnorder-card" style="max-width:430px;">
-                <h3 class="screen-title font-arcade" style="font-size:16px;">🏪 Item Shop</h3>
+                <h3 id="partyShopTitle" class="screen-title font-arcade" style="font-size:16px;">🏪 Item Shop</h3>
                 <div id="partyShopOwner" class="party-item-owner"></div>
                 <div id="partyShopGrid" class="party-shop-grid"></div>
                 <p id="partyShopStatus" class="screen-sub" style="margin:0 0 10px;">Buy 1 item (3 🪙 each) or exit!</p>
@@ -26603,6 +26612,15 @@
           icon: '🔔',
           badge: 'MOVE ⭐',
           desc: 'Moves the Star to the other spot on the board!'
+        },
+        {
+          id: 'dirSwitch',
+          name: 'Flip Switch',
+          icon: '🔄',
+          badge: 'CAVE ONLY',
+          boardOnly: 'underground-cave',
+          specialShopOnly: true,
+          desc: 'Flips Underground Cave between CW & CCW and resets the timer to 3!'
         }
       ];
       const TI_LUCKY_SPACES = new Set([4, 5, 15, 19, 20, 28, 35, 39, 49, 57]);
@@ -26868,18 +26886,20 @@
       // Additional non-space pass-through event spots on Underground Cave (do NOT count as movement spaces!)
       const PARTY_FREE_COINS_AMT = 10;
       const PARTY_ITEM_FILL_COST = 10;
+      const PARTY_FLIP_SHOP_PRICE = 10;
+      const UC_EVENT_SPACES = new Set([10, 29]);
       const UC_PASS_EVENTS = {
         coins10: {
           id: 'coins10',
           spot: pt(50.50, 88.07),   // exact road midpoint between 1 & 38
-          iconPos: pt(54.8, 81.0),  // tucked cleanly to the right of shifted START pad
+          iconPos: pt(50.66, 81.4), // centered directly under the Item Chest!
           edge: [1, 38],
           r: 6.8
         },
         itemFill: {
           id: 'itemFill',
           spot: pt(50.66, 65.20),   // exact road midpoint between 41 & 42
-          iconPos: pt(50.66, 72.8), // centered cleanly inside the bottom arch below 41-42
+          iconPos: pt(50.66, 72.2), // centered cleanly inside the bottom arch below 41-42
           edge: [41, 42],
           r: 8.2
         }
@@ -26888,6 +26908,36 @@
         for (const ev of Object.values(UC_PASS_EVENTS)) {
           const [a, b] = ev.edge;
           if ((fromId === a && toId === b) || (fromId === b && toId === a)) return ev;
+        }
+        return null;
+      }
+      // Non-space shop trigger dots on Underground Cave (do NOT count as movement spaces!)
+      const UC_CAVE_SHOPS = {
+        shop1314: {
+          id: 'shop1314',
+          mode: 'regular',
+          title: '🏪 Item Shop',
+          price: PARTY_SHOP_PRICE,
+          spot: pt(9.33, 11.04),  // exact road midpoint between 13 & 14
+          stall: pt(13.8, 17.8),  // tucked cleanly in top-left cavern pocket
+          edge: [13, 14],
+          r: 7.0
+        },
+        flipShop: {
+          id: 'flipShop',
+          mode: 'flip',
+          title: '🔄 Flip Shop',
+          price: PARTY_FLIP_SHOP_PRICE,
+          spot: pt(47.75, 7.04),  // exact road midpoint between 19 & 20
+          stall: pt(47.75, 17.4), // centered below 19-20 where the decorative flag pedestal sat
+          edge: [19, 20],
+          r: 8.0
+        }
+      };
+      function getCaveShopEdge(fromId, toId) {
+        for (const sh of Object.values(UC_CAVE_SHOPS)) {
+          const [a, b] = sh.edge;
+          if ((fromId === a && toId === b) || (fromId === b && toId === a)) return sh;
         }
         return null;
       }
@@ -26998,7 +27048,7 @@
           isToll: false,
           isStarSpot: false,
           isShopSpot: false,
-          type: i === 0 ? 'start' : 'blue',
+          type: i === 0 ? 'start' : (UC_EVENT_SPACES.has(i) ? 'event' : 'blue'),
           next
         };
       });
@@ -27082,7 +27132,7 @@
           shopEntry: {},
           shopPrevEntry: {},
           shopStallOffsets: {},
-          shopEntries: [],
+          shopEntries: [13],
           startStarSpot: null,
           buildBg: () => buildUndergroundCaveBg()
         }
@@ -27139,7 +27189,29 @@
       }
       function getCaveTurnsLeft() {
         if (!partyState) return CAVE_FLIP_EVERY;
+        if (typeof partyState.caveTurnsLeft === 'number') {
+          return Math.max(1, Math.min(CAVE_FLIP_EVERY, partyState.caveTurnsLeft));
+        }
         return CAVE_FLIP_EVERY - ((Math.max(1, partyState.turn || 1) - 1) % CAVE_FLIP_EVERY);
+      }
+      function flipCaveDirection() {
+        if (!partyState || partyState.board !== 'underground-cave') return;
+        partyState.caveDir = partyState.caveDir === 'cw' ? 'ccw' : 'cw';
+        partyState.caveTurnsLeft = CAVE_FLIP_EVERY;
+        partyState.caveFlipFlash = 1.65;
+        const cPos = pt(50.0, 48.0);
+        const isNowCCW = partyState.caveDir === 'ccw';
+        spawnPartyPuff(cPos.x, cPos.y, isNowCCW ? '#fb923c' : '#38bdf8');
+        spawnPartyFloat(cPos.x, cPos.y - 82, isNowCCW ? '↺ COUNTERCLOCKWISE!' : '↻ CLOCKWISE!', isNowCCW ? '#fb923c' : '#38bdf8');
+        if (isCaveStarBoard()) {
+          const sPos = getCaveStarPos();
+          spawnPartyPuff(sPos.x, sPos.y - 10, isNowCCW ? '#f43f5e' : '#fde047');
+          spawnPartyFloat(sPos.x, sPos.y - 44, isNowCCW ? '😈 DARK STAR!' : '⭐ STAR RETURNS!', isNowCCW ? '#fda4af' : '#fef08a');
+        }
+        playTone(isNowCCW ? 523 : 440, 0.12, 'sawtooth', 0.06, isNowCCW ? 330 : 660);
+        setTimeout(() => playTone(isNowCCW ? 392 : 660, 0.16, 'triangle', 0.065, isNowCCW ? 262 : 880), 95);
+        updatePartyCaveDirPill();
+        updatePartyStarDistPill();
       }
       function updatePartyCaveDirPill() {
         const el = $('partyCavernDirPill');
@@ -27999,7 +28071,7 @@
           ctx.beginPath(); ctx.arc(0, 6, 14, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         };
-        drawCaveArch(17.2, 17.5);
+        drawCaveArch(21.6, 17.8);
         drawCaveArch(16.0, 52.0);
 
         // Cute flanking mine-carts on short rail stubs (keeps the center clear for the Item Chest, START pad, and +10 Coins!)
@@ -28046,12 +28118,7 @@
         ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
 
-        // Top-center banner stone (echoing the Mario flag pedestal)
-        const flagP = pt(49.2, 16.5);
-        drawStoneLedge(flagP.x, flagP.y, 26, 18, 0);
-        drawCrystalCluster(flagP.x, flagP.y - 4, 'amber', 0.85);
-
-        // Decorative crystals tucked cleanly off the roads
+        // Decorative crystals tucked cleanly off the roads (top-center cleared for 19-20 Flip Shop!)
         drawCrystalCluster(pt(24.8, 28.0).x, pt(24.8, 28.0).y, 'cyan', 0.85);
         drawCrystalCluster(pt(76.2, 15.8).x, pt(76.2, 15.8).y, 'purple', 0.9);
         drawCrystalCluster(pt(83.5, 42.5).x, pt(83.5, 42.5).y, 'amber', 0.85);
@@ -28252,9 +28319,15 @@
           ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
           ctx.beginPath(); ctx.ellipse(n.x, n.y + 2.5, r + 0.5, r - 1.5, 0, 0, Math.PI * 2); ctx.fill();
           const bg = ctx.createRadialGradient(n.x - 4, n.y - 5, 2, n.x, n.y, r);
-          bg.addColorStop(0, '#93c5fd');
-          bg.addColorStop(0.45, '#2563eb');
-          bg.addColorStop(1, '#1e3a8a');
+          if (n.type === 'event') {
+            bg.addColorStop(0, '#86efac');
+            bg.addColorStop(0.45, '#16a34a');
+            bg.addColorStop(1, '#14532d');
+          } else {
+            bg.addColorStop(0, '#93c5fd');
+            bg.addColorStop(0.45, '#2563eb');
+            bg.addColorStop(1, '#1e3a8a');
+          }
           ctx.fillStyle = bg;
           ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#ffffff';
@@ -28263,16 +28336,35 @@
           // Gloss shine
           ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
           ctx.beginPath(); ctx.ellipse(n.x - 3.5, n.y - 5.5, 4.4, 2.1, -0.45, 0, Math.PI * 2); ctx.fill();
-          // Space number (1..66)
-          ctx.font = n.id >= 10 ? '900 10px system-ui, sans-serif' : '900 11px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
-          ctx.lineWidth = 3;
-          ctx.lineJoin = 'round';
-          ctx.strokeText(String(n.id), n.x, n.y + 0.6);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(String(n.id), n.x, n.y + 0.6);
+          if (n.type === 'event') {
+            // Classic green Event Space exclamation mark (!) icon
+            ctx.font = '900 17px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = 'rgba(5, 46, 22, 0.92)';
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+            ctx.strokeText('!', n.x, n.y - 1);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('!', n.x, n.y - 1);
+            ctx.font = '900 7.5px system-ui, sans-serif';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.lineWidth = 2.3;
+            ctx.strokeText(String(n.id), n.x, n.y + 12);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText(String(n.id), n.x, n.y + 12);
+          } else {
+            // Space number (1..66)
+            ctx.font = n.id >= 10 ? '900 10px system-ui, sans-serif' : '900 11px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+            ctx.strokeText(String(n.id), n.x, n.y + 0.6);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(String(n.id), n.x, n.y + 0.6);
+          }
         });
 
         return cv;
@@ -28315,6 +28407,10 @@
         if (p.atCaveEventId && UC_PASS_EVENTS[p.atCaveEventId]) {
           const ev = UC_PASS_EVENTS[p.atCaveEventId].spot;
           return { x: ev.x, y: ev.y, groundY: ev.y };
+        }
+        if (p.atCaveShopId && UC_CAVE_SHOPS[p.atCaveShopId]) {
+          const cs = UC_CAVE_SHOPS[p.atCaveShopId].spot;
+          return { x: cs.x, y: cs.y, groundY: cs.y };
         }
         const n = nodes[p.node] || nodes[0];
         return { x: n.x, y: n.y, groundY: n.y };
@@ -29006,6 +29102,7 @@
         p.atShopSpot = null;
         p.atTeleSpot = null;
         p.atCaveEventId = null;
+        p.atCaveShopId = null;
         p.anim = {
           from: { x: curPos.x, y: curPos.groundY },
           mid,
@@ -29082,6 +29179,21 @@
                   from: { x: curPos.x, y: curPos.groundY }, mid: null,
                   to: { x: ev.spot.x, y: ev.spot.y },
                   toEventId: ev.id, nextAfterEvent: prevId,
+                  t: 0, dur: getPartySpeed().glideDur, noHop: true
+                };
+                renderPartyDock();
+                return;
+              }
+            }
+            if (def.id === 'underground-cave' && !p.atCaveShopId) {
+              const cs = getCaveShopEdge(p.node, prevId);
+              if (cs) {
+                const curPos = getPartyPlayerPos(p);
+                partyState.phase = 'toShop';
+                p.anim = {
+                  from: { x: curPos.x, y: curPos.groundY }, mid: null,
+                  to: { x: cs.spot.x, y: cs.spot.y },
+                  toCaveShopId: cs.id, nextAfterShop: prevId,
                   t: 0, dur: getPartySpeed().glideDur, noHop: true
                 };
                 renderPartyDock();
@@ -29197,6 +29309,21 @@
             return;
           }
         }
+        if (def.id === 'underground-cave' && !p.atCaveShopId) {
+          const cs = getCaveShopEdge(p.node, nextId);
+          if (cs) {
+            const curPos = getPartyPlayerPos(p);
+            partyState.phase = 'toShop';
+            p.anim = {
+              from: { x: curPos.x, y: curPos.groundY }, mid: null,
+              to: { x: cs.spot.x, y: cs.spot.y },
+              toCaveShopId: cs.id, nextAfterShop: nextId,
+              t: 0, dur: getPartySpeed().glideDur, noHop: true
+            };
+            renderPartyDock();
+            return;
+          }
+        }
         if (isCaveStarBoard() && nextId === partyState.caveStarNode) {
           const curPos = getPartyPlayerPos(p);
           const sNode = nodes[nextId];
@@ -29218,8 +29345,13 @@
         renderPartyDock();
       }
 
+      function getNormalItemPool() {
+        const boardId = partyState ? partyState.board : selectedPartyBoard;
+        return PARTY_ITEMS.filter((it) => !it.specialShopOnly && (!it.boardOnly || it.boardOnly === boardId));
+      }
+
       function sampleShopItems(count = 4) {
-        const pool = PARTY_ITEMS.slice();
+        const pool = getNormalItemPool();
         for (let i = pool.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -29252,36 +29384,41 @@
         const sm = partyState.shopModal;
         const p = partyState.players[sm.playerId];
         const count = sm.stock.length;
-        const canBuy = p && p.coins >= PARTY_SHOP_PRICE;
+        const price = sm.price || PARTY_SHOP_PRICE;
+        const canBuy = p && p.coins >= price;
         if (!canBuy) {
           sm.cursor = count;
           renderPartyShopSelection();
           return;
         }
         let cur = sm.cursor;
-        if (cur < count) sm.lastCol = cur % 2;
-        if (dc !== 0) {
-          if (cur < count) {
-            const row = Math.floor(cur / 2);
-            const col = (cur % 2 + (dc > 0 ? 1 : -1) + 2) % 2;
-            const next = row * 2 + col;
-            if (next < count) {
-              cur = next;
-              sm.lastCol = col;
+        if (count === 1) {
+          if (dr !== 0) cur = cur === 0 ? 1 : 0;
+        } else {
+          if (cur < count) sm.lastCol = cur % 2;
+          if (dc !== 0) {
+            if (cur < count) {
+              const row = Math.floor(cur / 2);
+              const col = (cur % 2 + (dc > 0 ? 1 : -1) + 2) % 2;
+              const next = row * 2 + col;
+              if (next < count) {
+                cur = next;
+                sm.lastCol = col;
+              }
             }
-          }
-        } else if (dr !== 0) {
-          if (cur === count) {
-            cur = dr < 0 ? Math.min(count - 1, 2 + (sm.lastCol || 0)) : Math.min(count - 1, sm.lastCol || 0);
-          } else {
-            const col = cur % 2;
-            const row = Math.floor(cur / 2);
-            const nextRow = row + (dr > 0 ? 1 : -1);
-            if (nextRow < 0 || nextRow > 1) {
-              cur = count;
+          } else if (dr !== 0) {
+            if (cur === count) {
+              cur = dr < 0 ? Math.min(count - 1, 2 + (sm.lastCol || 0)) : Math.min(count - 1, sm.lastCol || 0);
             } else {
-              const next = nextRow * 2 + col;
-              cur = next < count ? next : count;
+              const col = cur % 2;
+              const row = Math.floor(cur / 2);
+              const nextRow = row + (dr > 0 ? 1 : -1);
+              if (nextRow < 0 || nextRow > 1) {
+                cur = count;
+              } else {
+                const next = nextRow * 2 + col;
+                cur = next < count ? next : count;
+              }
             }
           }
         }
@@ -29302,11 +29439,16 @@
         return buyPartyShopItem(sm.cursor);
       }
 
-      function openPartyShopModal(p, spot, nextNode) {
-        const stock = sampleShopItems(4);
-        const startCursor = p.coins < PARTY_SHOP_PRICE ? stock.length : 0;
+      function openPartyShopModal(p, spot, nextNode, opts = null) {
+        const price = (opts && typeof opts.price === 'number') ? opts.price : PARTY_SHOP_PRICE;
+        const titleTxt = (opts && opts.title) ? opts.title : '🏪 Item Shop';
+        const isFlip = !!(opts && opts.mode === 'flip');
+        const stock = (opts && Array.isArray(opts.stock) && opts.stock.length) ? opts.stock : sampleShopItems(4);
+        const startCursor = p.coins < price ? stock.length : 0;
         partyState.phase = 'shop';
-        partyState.shopModal = { playerId: p.id, spot, nextNode, stock, cursor: startCursor, lastCol: 0 };
+        partyState.shopModal = { playerId: p.id, spot, nextNode, stock, price, isFlip, cursor: startCursor, lastCol: 0 };
+        const titleEl = $('partyShopTitle');
+        if (titleEl) titleEl.textContent = titleTxt;
         const owner = $('partyShopOwner');
         if (owner) {
           const c = getCharacterById(selectedCharacters[p.id]);
@@ -29314,13 +29456,14 @@
         }
         const grid = $('partyShopGrid');
         if (grid) {
+          grid.classList.toggle('is-single-item', stock.length === 1);
           grid.innerHTML = stock.map((it, idx) => {
-            const cantAfford = p.coins < PARTY_SHOP_PRICE;
-            return `<button class="party-shop-card" type="button" data-shop-idx="${idx}" ${cantAfford ? 'disabled' : ''}>
+            const cantAfford = p.coins < price;
+            return `<button class="party-shop-card ${isFlip ? 'is-flip-card' : ''}" type="button" data-shop-idx="${idx}" ${cantAfford ? 'disabled' : ''}>
               <span class="party-shop-icon">${it.icon}</span>
               <span class="party-shop-name font-arcade">${it.name}</span>
               <span class="party-shop-desc">${it.desc}</span>
-              <span class="party-shop-price">${PARTY_SHOP_PRICE} 🪙</span>
+              <span class="party-shop-price">${price} 🪙</span>
             </button>`;
           }).join('');
           grid.querySelectorAll('[data-shop-idx]').forEach((btn) => {
@@ -29337,9 +29480,15 @@
         }
         const status = $('partyShopStatus');
         if (status) {
-          status.textContent = p.coins < PARTY_SHOP_PRICE
-            ? `Not enough coins (items cost ${PARTY_SHOP_PRICE} 🪙).`
-            : `Buy 1 item (${PARTY_SHOP_PRICE} 🪙 each) or exit!`;
+          if (p.coins < price) {
+            status.textContent = isFlip
+              ? `Not enough coins (Flip Switch costs ${price} 🪙).`
+              : `Not enough coins (items cost ${price} 🪙).`;
+          } else {
+            status.textContent = isFlip
+              ? `Special Cavern Shop — ${price} 🪙 to buy Flip Switch!`
+              : `Buy 1 item (${price} 🪙 each) or exit!`;
+          }
         }
         renderPartyShopSelection();
         const ov = $('partyShopOverlay');
@@ -29353,6 +29502,22 @@
         const ov = $('partyShopOverlay');
         if (ov) ov.classList.add('hidden');
         partyState.shopModal = null;
+        if (isCaveStarBoard() && nextNode === partyState.caveStarNode) {
+          const curPos = getPartyPlayerPos(p);
+          const sNode = getBoardNodes()[nextNode];
+          partyState.phase = 'toCaveStar';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY },
+            mid: null,
+            to: { x: sNode.x, y: sNode.y },
+            toNodeId: nextNode,
+            t: 0,
+            dur: getPartySpeed().hopDur,
+            noHop: false
+          };
+          renderPartyDock();
+          return;
+        }
         partyState.phase = 'moving';
         startHopTo(p, nextNode, null, false);
         renderPartyDock();
@@ -29360,11 +29525,11 @@
 
       function buyPartyShopItem(stockIdx) {
         if (!partyState || !partyState.shopModal) return false;
-        const { playerId, nextNode, stock } = partyState.shopModal;
+        const { playerId, nextNode, stock, price = PARTY_SHOP_PRICE } = partyState.shopModal;
         const p = partyState.players[playerId];
         const it = stock[stockIdx];
-        if (!p || !it || p.coins < PARTY_SHOP_PRICE) { playBackSound(); return false; }
-        p.coins = Math.max(0, p.coins - PARTY_SHOP_PRICE);
+        if (!p || !it || p.coins < price) { playBackSound(); return false; }
+        p.coins = Math.max(0, p.coins - price);
         clampPartyStats(p);
         const ov = $('partyShopOverlay');
         if (ov) ov.classList.add('hidden');
@@ -29683,8 +29848,9 @@
         partyState.itemFillModal = null;
         p.coins = Math.max(0, p.coins - PARTY_ITEM_FILL_COST);
         const gained = [];
+        const fillPool = getNormalItemPool();
         for (let i = 0; i < missing; i++) {
-          const it = PARTY_ITEMS[Math.floor(Math.random() * PARTY_ITEMS.length)];
+          const it = fillPool[Math.floor(Math.random() * fillPool.length)];
           p.items.push(it.id);
           gained.push(it);
         }
@@ -30128,6 +30294,15 @@
           setTimeout(() => playTone(784, 0.08, 'triangle', 0.06, 659), 75);
           setTimeout(() => playTone(988, 0.14, 'triangle', 0.065, 1319), 150);
           renderPartyHud(p.id, '⭐ SWAPPED', false);
+        } else if (partyState.board === 'underground-cave') {
+          flipCaveDirection();
+          const isNowCCW = partyState.caveDir === 'ccw';
+          partyState.landMsg = `landed on an <strong>Event Space!</strong> Direction flipped to <strong>${isNowCCW ? '↺ CCW' : '↻ CW'}</strong> & timer reset to <strong>${CAVE_FLIP_EVERY}</strong>!`;
+          partyState.landPill = isNowCCW ? '↺ CCW • 3' : '↻ CW • 3';
+          partyState.landColor = isNowCCW ? '#ea580c' : '#0284c7';
+          spawnPartyPuff(pos.x, pos.y, '#86efac');
+          spawnPartyFloat(pos.x, pos.y - 34, `! ${isNowCCW ? '↺ CCW!' : '↻ CW!'}`, '#4ade80');
+          renderPartyHud(p.id, isNowCCW ? '↺ FLIPPED!' : '↻ FLIPPED!', false);
         } else {
           partyState.landMsg = 'landed on an <strong>Event Space!</strong>';
           partyState.landPill = '! Event';
@@ -30204,20 +30379,12 @@
             showPartyFinale();
             return;
           }
-          if (partyState.board === 'underground-cave' && (partyState.turn - 1) % CAVE_FLIP_EVERY === 0) {
-            partyState.caveDir = partyState.caveDir === 'cw' ? 'ccw' : 'cw';
-            partyState.caveFlipFlash = 1.65;
-            const cPos = pt(50.0, 48.0);
-            const isNowCCW = partyState.caveDir === 'ccw';
-            spawnPartyPuff(cPos.x, cPos.y, isNowCCW ? '#fb923c' : '#38bdf8');
-            spawnPartyFloat(cPos.x, cPos.y - 82, isNowCCW ? '↺ COUNTERCLOCKWISE!' : '↻ CLOCKWISE!', isNowCCW ? '#fb923c' : '#38bdf8');
-            if (isCaveStarBoard()) {
-              const sPos = getCaveStarPos();
-              spawnPartyPuff(sPos.x, sPos.y - 10, isNowCCW ? '#f43f5e' : '#fde047');
-              spawnPartyFloat(sPos.x, sPos.y - 44, isNowCCW ? '😈 DARK STAR!' : '⭐ STAR RETURNS!', isNowCCW ? '#fda4af' : '#fef08a');
+          if (partyState.board === 'underground-cave') {
+            if (typeof partyState.caveTurnsLeft !== 'number') partyState.caveTurnsLeft = CAVE_FLIP_EVERY;
+            partyState.caveTurnsLeft -= 1;
+            if (partyState.caveTurnsLeft <= 0) {
+              flipCaveDirection();
             }
-            playTone(isNowCCW ? 523 : 440, 0.12, 'sawtooth', 0.06, isNowCCW ? 330 : 660);
-            setTimeout(() => playTone(isNowCCW ? 392 : 660, 0.16, 'triangle', 0.065, isNowCCW ? 262 : 880), 95);
           }
         }
         updatePartyCaveDirPill();
@@ -30410,22 +30577,44 @@
         } else if (partyState.phase === 'toShop' && p.anim) {
           p.anim.t += dt / p.anim.dur;
           if (p.anim.t >= 1) {
+            const caveShopId = p.anim.toCaveShopId || null;
+            const cs = caveShopId ? UC_CAVE_SHOPS[caveShopId] : null;
             const spot = p.anim.toShopSpot;
             const nextNode = p.anim.nextAfterShop;
             p.anim = null;
-            p.atShopSpot = spot;
-            if (p.isHuman) {
-              openPartyShopModal(p, spot, nextNode);
-            } else {
-              // CPU buys 1 random item when affordable and has room
-              const buyChance = p.items.length === 0 ? 0.8 : 0.45;
-              if (p.coins >= PARTY_SHOP_PRICE && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
-                const stock = sampleShopItems(4);
-                const pick = Math.floor(Math.random() * stock.length);
-                partyState.shopModal = { playerId: p.id, spot, nextNode, stock };
-                buyPartyShopItem(pick);
+            if (cs) {
+              p.atCaveShopId = caveShopId;
+              const isFlip = cs.mode === 'flip';
+              const price = cs.price;
+              const stock = isFlip ? [getPartyItemById('dirSwitch')].filter(Boolean) : sampleShopItems(4);
+              if (p.isHuman) {
+                openPartyShopModal(p, null, nextNode, { price, title: cs.title, mode: cs.mode, stock });
               } else {
-                continueAfterShop(p, nextNode);
+                const buyChance = isFlip ? 0.35 : (p.items.length === 0 ? 0.8 : 0.45);
+                const minCoins = isFlip ? price + 4 : price;
+                if (p.coins >= minCoins && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
+                  const pick = Math.floor(Math.random() * stock.length);
+                  partyState.shopModal = { playerId: p.id, spot: null, nextNode, stock, price, isFlip };
+                  buyPartyShopItem(pick);
+                } else {
+                  continueAfterShop(p, nextNode);
+                }
+              }
+            } else {
+              p.atShopSpot = spot;
+              if (p.isHuman) {
+                openPartyShopModal(p, spot, nextNode);
+              } else {
+                // CPU buys 1 random item when affordable and has room
+                const buyChance = p.items.length === 0 ? 0.8 : 0.45;
+                if (p.coins >= PARTY_SHOP_PRICE && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
+                  const stock = sampleShopItems(4);
+                  const pick = Math.floor(Math.random() * stock.length);
+                  partyState.shopModal = { playerId: p.id, spot, nextNode, stock, price: PARTY_SHOP_PRICE, isFlip: false };
+                  buyPartyShopItem(pick);
+                } else {
+                  continueAfterShop(p, nextNode);
+                }
               }
             }
           }
@@ -31030,6 +31219,136 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(bTxt, 0, 18.5);
+            ctx.restore();
+          });
+
+          // Non-space Underground Cave Shops: 13-14 Regular Item Shop & 19-20 Special Flip Shop (distinct style!)
+          Object.values(UC_CAVE_SHOPS).forEach((cs) => {
+            const sp = cs.spot;
+            const st = cs.stall;
+            const isFlip = cs.mode === 'flip';
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.0 + (isFlip ? 0.9 : 0));
+            ctx.save();
+
+            // Subtle dotted connector between road white dot and side shop stall
+            ctx.strokeStyle = isFlip ? 'rgba(251, 146, 60, 0.8)' : 'rgba(255, 255, 255, 0.72)';
+            ctx.lineWidth = 2.1;
+            ctx.setLineDash([3, 3]);
+            ctx.lineDashOffset = isFlip ? -t * 14 : 0;
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y);
+            ctx.lineTo(st.x, st.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Non-space white trigger circle on the road
+            if (isFlip) {
+              ctx.strokeStyle = `rgba(251, 146, 60, ${0.42 + pulse * 0.42})`;
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(sp.x, sp.y, cs.r + 3 + pulse * 1.6, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.36)';
+            ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.8, cs.r + 0.8, cs.r - 0.6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.9;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, cs.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.beginPath(); ctx.arc(sp.x - cs.r * 0.24, sp.y - cs.r * 0.24, Math.max(1.5, cs.r * 0.26), 0, Math.PI * 2); ctx.fill();
+
+            ctx.translate(st.x, st.y);
+            if (isFlip) {
+              // DISTINCT SPECIAL FLIP SHOP (split blue/orange awning + dark stone booth + spinning CW/CCW arrows!)
+              const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
+              halo.addColorStop(0, `rgba(56, 189, 248, ${0.26 + pulse * 0.14})`);
+              halo.addColorStop(0.55, `rgba(249, 115, 22, ${0.22 + pulse * 0.12})`);
+              halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.fillStyle = halo;
+              ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
+
+              // Dark carved stone platform
+              ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
+              ctx.beginPath(); ctx.roundRect(-23, -14, 46, 35, 9); ctx.fill();
+              ctx.fillStyle = '#1e293b';
+              ctx.strokeStyle = '#94a3b8';
+              ctx.lineWidth = 1.8;
+              ctx.beginPath(); ctx.roundRect(-22, -16, 44, 32, 8); ctx.fill(); ctx.stroke();
+
+              // Booth body
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = '#fb923c';
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.roundRect(-16, -11, 32, 23, 5); ctx.fill(); ctx.stroke();
+
+              // Split blue/orange striped awning roof
+              for (let ai = 0; ai < 4; ai++) {
+                ctx.fillStyle = ai % 2 === 0 ? '#0ea5e9' : '#f97316';
+                ctx.fillRect(-17.5 + ai * 8.75, -18, 8.75, 9.5);
+              }
+              ctx.strokeStyle = '#e2e8f0';
+              ctx.lineWidth = 1.7;
+              ctx.strokeRect(-17.5, -18, 35, 9.5);
+
+              // Animated dual-arrow CW/CCW emblem inside booth
+              ctx.save();
+              ctx.translate(0, 0.5);
+              ctx.rotate(t * 2.1);
+              ctx.lineWidth = 2.4;
+              ctx.lineCap = 'round';
+              ctx.strokeStyle = '#38bdf8';
+              ctx.beginPath(); ctx.arc(0, 0, 7, 0.15, Math.PI - 0.35); ctx.stroke();
+              ctx.strokeStyle = '#fb923c';
+              ctx.beginPath(); ctx.arc(0, 0, 7, Math.PI + 0.15, Math.PI * 2 - 0.35); ctx.stroke();
+              ctx.fillStyle = '#e0f2fe';
+              ctx.beginPath(); ctx.moveTo(-7, 2.5); ctx.lineTo(-10, -2); ctx.lineTo(-4, -1.5); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = '#ffedd5';
+              ctx.beginPath(); ctx.moveTo(7, -2.5); ctx.lineTo(10, 2); ctx.lineTo(4, 1.5); ctx.closePath(); ctx.fill();
+              ctx.restore();
+
+              // FLIP 10🪙 badge underneath
+              ctx.font = '900 7.2px system-ui, sans-serif';
+              const fw = 48;
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = '#fb923c';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.roundRect(-fw / 2, 12, fw, 12.5, 6); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#fed7aa';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('FLIP 10🪙', 0, 18.7);
+            } else {
+              // Regular Underground Cave Item Shop (matching Tropical Island blue-striped stall style!)
+              ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+              ctx.beginPath(); ctx.roundRect(-22, -14, 44, 34, 8); ctx.fill();
+              ctx.fillStyle = '#78716c';
+              ctx.strokeStyle = '#44403c';
+              ctx.lineWidth = 1.8;
+              ctx.beginPath(); ctx.roundRect(-21, -15, 42, 31, 7); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+              ctx.beginPath(); ctx.roundRect(-16, -10, 34, 27, 5); ctx.fill();
+              ctx.fillStyle = '#fef3c7';
+              ctx.strokeStyle = '#92400e';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.roundRect(-16, -11, 32, 24, 5); ctx.fill(); ctx.stroke();
+              for (let ai = 0; ai < 4; ai++) {
+                ctx.fillStyle = ai % 2 === 0 ? '#0284c7' : '#f8fafc';
+                ctx.fillRect(-17 + ai * 8.5, -17, 8.5, 9);
+              }
+              ctx.strokeStyle = '#0c4a6e';
+              ctx.lineWidth = 1.8;
+              ctx.strokeRect(-17, -17, 34, 9);
+              ctx.font = '13px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('🎒', 0, 2);
+              ctx.font = '900 7.5px system-ui, sans-serif';
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = '#38bdf8';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.roundRect(-18, 12, 36, 12, 6); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#e0f2fe';
+              ctx.fillText('SHOP', 0, 18.5);
+            }
             ctx.restore();
           });
         }
@@ -31756,6 +32075,7 @@
           activeDiceSides: 10,
           activeReverse: false,
           caveDir: 'cw',
+          caveTurnsLeft: CAVE_FLIP_EVERY,
           caveFlipFlash: 0,
           caveStarNode: def.id === 'underground-cave' ? 8 : null,
           caveStarStepsLeft: 0,
@@ -31787,6 +32107,7 @@
             atShopSpot: null,
             atTeleSpot: null,
             atCaveEventId: null,
+            atCaveShopId: null,
             cursedNextRoll: false,
             anim: null
           }))
@@ -31942,7 +32263,8 @@
           spawnPartyPuff(pos.x, pos.y - 16, '#22d3ee');
           playTone(660, 0.08, 'triangle', 0.07, 440);
         } else if (it.id === 'shopWarp') {
-          const shopEntries = getBoardDef().shopEntries;
+          const isCave = partyState.board === 'underground-cave';
+          const shopEntries = isCave ? [getCaveDir() === 'cw' ? 13 : 14] : getBoardDef().shopEntries;
           if (!shopEntries.length) {
             spawnPartyFloat(pos.x, pos.y - 44, 'No shops on this board yet!', '#fca5a5');
             playBackSound();
@@ -31956,6 +32278,7 @@
           p.atShopSpot = null;
           p.atTeleSpot = null;
           p.atCaveEventId = null;
+          p.atCaveShopId = null;
           p.anim = null;
           partyState.manualPan = false;
           const newP = getPartyPlayerPos(p);
@@ -31989,6 +32312,15 @@
             playTone(988, 0.12, 'triangle', 0.075, 1047);
             setTimeout(() => playTone(1319, 0.2, 'triangle', 0.07, 1319), 95);
           }
+        } else if (it.id === 'dirSwitch') {
+          if (partyState.board !== 'underground-cave') {
+            spawnPartyFloat(pos.x, pos.y - 44, 'Cavern Only!', '#fca5a5');
+            playBackSound();
+            return false;
+          }
+          flipCaveDirection();
+          const isNowCCW = partyState.caveDir === 'ccw';
+          spawnPartyFloat(pos.x, pos.y - 44, isNowCCW ? '🔄 TO CCW!' : '🔄 TO CW!', isNowCCW ? '#fb923c' : '#38bdf8');
         } else if (it.id === 'swapRandom') {
           const others = partyState.players.filter((pl) => pl.id !== p.id);
           if (others.length > 0) {
