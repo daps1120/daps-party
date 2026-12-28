@@ -28602,24 +28602,28 @@
       function processNextCaveStarOffer() {
         if (!partyState) return;
         if (isEvilCaveStar()) {
-          let hitAny = false;
+          const hitLabels = [];
           while (partyState.caveStarQueue && partyState.caveStarQueue.length > 0) {
             const pid = partyState.caveStarQueue.shift();
             const p = partyState.players[pid];
             if (!p) continue;
             const res = applyEvilCaveStarHit(p);
-            partyState.caveStarEvilMsg = `<strong>P${p.id + 1}</strong> hit by the Dark Star! <strong>${res.text}</strong>`;
-            hitAny = true;
+            hitLabels.push(`<strong>P${p.id + 1}</strong> (${res.text})`);
+          }
+          if (hitLabels.length > 0) {
+            teleportCaveStarForward(33);
+            setTimeout(() => playTone(320, 0.14, 'sine', 0.06, 140), 160);
+            partyState.caveStarStepsLeft = 0;
+            partyState.caveStarEvilMsg = `${hitLabels.join(', ')} hit by the Dark Star! It warped <strong>33 spaces</strong> away!`;
+            partyState.phase = 'caveStarEvilPause';
+            partyState.caveStarEvilResume = 'turnStart';
+            partyState.phaseTimer = Math.max(0.18, getPartySpeed().rollPause * 1.15);
+            updatePartyStarDistPill();
+            renderPartyDock();
+            return;
           }
           if (partyState.caveStarStepsLeft <= 0) {
             partyState.caveStarStepsLeft = 1;
-          }
-          if (hitAny) {
-            partyState.phase = 'caveStarEvilPause';
-            partyState.caveStarEvilResume = 'star';
-            partyState.phaseTimer = Math.max(0.14, getPartySpeed().rollPause * 0.95);
-            renderPartyDock();
-            return;
           }
           partyState.phase = 'caveStarMoving';
           startCaveStarStep();
@@ -30461,7 +30465,7 @@
             partyState.panY = Math.max(halfH, Math.min(PARTY_H - halfH, partyState.panY + (pdy / mag) * panSpeed * dt));
           }
         }
-        const isStarFocus = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || (partyState.phase === 'caveStarEvilPause' && partyState.caveStarEvilResume === 'star');
+        const isStarFocus = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || (partyState.phase === 'caveStarEvilPause' && (partyState.caveStarEvilResume === 'star' || partyState.caveStarEvilResume === 'turnStart'));
         const camActive = getPartyActivePlayer();
         const rawTarget = (partyState.zoomed && partyState.manualPan)
           ? { x: partyState.panX, y: partyState.panY }
@@ -30744,6 +30748,8 @@
               if (partyState.caveStarStepsLeft <= 0) partyState.caveStarStepsLeft = 1;
               partyState.phase = 'caveStarMoving';
               startCaveStarStep();
+            } else if (resume === 'turnStart') {
+              beginPartyTurn();
             } else {
               partyState.phase = 'moving';
               stepActivePartyPlayer();
@@ -30783,10 +30789,13 @@
             p.node = spot;
             if (isEvilCaveStar() && partyState.caveStarNode === spot) {
               const res = applyEvilCaveStarHit(p);
-              partyState.caveStarEvilMsg = `<strong>P${p.id + 1}</strong> ran into the Dark Star! <strong>${res.text}</strong>`;
+              teleportCaveStarForward(33);
+              setTimeout(() => playTone(320, 0.14, 'sine', 0.06, 140), 160);
+              partyState.caveStarEvilMsg = `<strong>P${p.id + 1}</strong> ran into the Dark Star! <strong>${res.text}</strong> It warped <strong>33 spaces</strong> away!`;
               partyState.phase = 'caveStarEvilPause';
               partyState.caveStarEvilResume = 'player';
-              partyState.phaseTimer = Math.max(0.14, getPartySpeed().rollPause * 0.95);
+              partyState.phaseTimer = Math.max(0.18, getPartySpeed().rollPause * 1.15);
+              updatePartyStarDistPill();
               renderPartyDock();
             } else if (p.coins < PARTY_STAR_COST || !isCaveStarBoard() || partyState.caveStarNode !== spot) {
               if (isCaveStarBoard() && partyState.caveStarNode === spot) {
