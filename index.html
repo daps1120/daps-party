@@ -4933,13 +4933,15 @@
       border-color: #fde047;
       box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
     }
-    #partyTeleOverlay .is-tele-focus {
+    #partyTeleOverlay .is-tele-focus,
+    #partyItemFillOverlay .is-fill-focus {
       outline: 3px solid #22d3ee;
       outline-offset: 2px;
       box-shadow: 0 0 16px rgba(34, 211, 238, 0.55);
     }
     body.gb-mode #partyShopOverlay,
-    body.gb-mode #partyTeleOverlay {
+    body.gb-mode #partyTeleOverlay,
+    body.gb-mode #partyItemFillOverlay {
       position: fixed;
       top: 0;
       left: 0;
@@ -4950,7 +4952,8 @@
       background: rgba(2, 6, 23, 0.72);
     }
     body.gb-mode #partyShopOverlay .party-turnorder-card,
-    body.gb-mode #partyTeleOverlay .party-turnorder-card {
+    body.gb-mode #partyTeleOverlay .party-turnorder-card,
+    body.gb-mode #partyItemFillOverlay .party-turnorder-card {
       width: 100%;
       max-width: 360px;
       max-height: calc(100dvh - var(--gb-deck-h) - 18px);
@@ -6397,6 +6400,23 @@
                 <div class="toll-actions">
                   <button id="partyTeleSkipBtn" class="btn-secondary font-arcade" type="button">Stay</button>
                   <button id="partyTeleWarpBtn" class="btn-primary font-arcade" type="button">🌀 Teleport!</button>
+                </div>
+              </div>
+            </div>
+            <div id="partyItemFillOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Max Out Items">
+              <div class="party-turnorder-card" style="max-width:400px;">
+                <h3 class="screen-title font-arcade" style="font-size:16px;">🎁 Item Chest!</h3>
+                <div id="partyItemFillOwner" class="party-item-owner"></div>
+                <div style="font-size:46px;line-height:1.1;margin:4px 0;filter:drop-shadow(0 0 18px rgba(250,204,21,0.75));">🧰</div>
+                <div class="toll-meta-row">
+                  <span class="toll-meta-pill">Cost: <strong>10</strong> 🪙</span>
+                  <span class="toll-meta-pill">You have: <strong id="partyItemFillCoins">10</strong> 🪙</span>
+                  <span class="toll-meta-pill">Left: <strong id="partyItemFillAfter">0</strong> 🪙</span>
+                </div>
+                <p id="partyItemFillSub" class="screen-sub" style="margin:2px 0 12px;">Pay 10 🪙 to fill your empty item slots with random items!</p>
+                <div class="toll-actions">
+                  <button id="partyItemFillSkipBtn" class="btn-secondary font-arcade" type="button">Skip</button>
+                  <button id="partyItemFillBuyBtn" class="btn-primary font-arcade" type="button">🎁 Fill! (10 🪙)</button>
                 </div>
               </div>
             </div>
@@ -26845,10 +26865,36 @@
         }
         return null;
       }
+      // Additional non-space pass-through event spots on Underground Cave (do NOT count as movement spaces!)
+      const PARTY_FREE_COINS_AMT = 10;
+      const PARTY_ITEM_FILL_COST = 10;
+      const UC_PASS_EVENTS = {
+        coins10: {
+          id: 'coins10',
+          spot: pt(50.50, 88.07),   // exact road midpoint between 1 & 38
+          iconPos: pt(54.8, 81.0),  // tucked cleanly to the right of shifted START pad
+          edge: [1, 38],
+          r: 6.8
+        },
+        itemFill: {
+          id: 'itemFill',
+          spot: pt(50.66, 65.20),   // exact road midpoint between 41 & 42
+          iconPos: pt(50.66, 72.8), // centered cleanly inside the bottom arch below 41-42
+          edge: [41, 42],
+          r: 8.2
+        }
+      };
+      function getCavePassEventEdge(fromId, toId) {
+        for (const ev of Object.values(UC_PASS_EVENTS)) {
+          const [a, b] = ev.edge;
+          if ((fromId === a && toId === b) || (fromId === b && toId === a)) return ev;
+        }
+        return null;
+      }
 
       // Underground Cave (clockwise from bottom-center START; 66 evenly spaced numbered blue spaces + START)
       const UC_RAW_NODES = [
-        [50.5, 81.2], // 0  START pad (off-path centered between 38 & 1!)
+        [44.2, 81.0], // 0  START pad (off-path shifted left so it clears the +10 Coins event icon!)
         // Bottom middle (6 even spaces: 36, 37, 38, 1, 2, 3 between fBotR and mBotL)
         [48.1, 88.1], // 1  O0
         [43.3, 88.0], // 2  O1
@@ -27956,23 +28002,22 @@
         drawCaveArch(17.2, 17.5);
         drawCaveArch(16.0, 52.0);
 
-        // Bottom-center mine-cart tracks & tiny glowing lanterns flanking the bridge (echoing the pink/yellow cars)
-        const railL = pt(41.5, 73.6);
-        const railR = pt(58.5, 73.6);
+        // Cute flanking mine-carts on short rail stubs (keeps the center clear for the Item Chest, START pad, and +10 Coins!)
+        const railL = pt(40.5, 76.2);
+        const railR = pt(60.5, 76.2);
         ctx.save();
-        ctx.strokeStyle = '#78716c';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(railL.x - 16, railL.y - 6); ctx.lineTo(railR.x + 16, railR.y - 6);
-        ctx.moveTo(railL.x - 16, railL.y + 6); ctx.lineTo(railR.x + 16, railR.y + 6);
-        ctx.stroke();
-        ctx.strokeStyle = '#57534e';
-        ctx.lineWidth = 4;
-        for (let rx = railL.x - 12; rx <= railR.x + 12; rx += 14) {
-          ctx.beginPath(); ctx.moveTo(rx, railL.y - 10); ctx.lineTo(rx, railL.y + 10); ctx.stroke();
-        }
-        // Cute tiny mine-carts on each end
         [[railL.x, railL.y, '#f472b6'], [railR.x, railR.y, '#facc15']].forEach(([mx, my, col]) => {
+          ctx.strokeStyle = '#78716c';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(mx - 18, my - 5); ctx.lineTo(mx + 18, my - 5);
+          ctx.moveTo(mx - 18, my + 5); ctx.lineTo(mx + 18, my + 5);
+          ctx.stroke();
+          ctx.strokeStyle = '#57534e';
+          ctx.lineWidth = 3.5;
+          for (let rx = mx - 12; rx <= mx + 12; rx += 12) {
+            ctx.beginPath(); ctx.moveTo(rx, my - 9); ctx.lineTo(rx, my + 9); ctx.stroke();
+          }
           ctx.fillStyle = 'rgba(0,0,0,0.4)';
           ctx.beginPath(); ctx.roundRect(mx - 12, my - 9, 24, 18, 4); ctx.fill();
           ctx.fillStyle = col;
@@ -28266,6 +28311,10 @@
         if (p.atTeleSpot && UC_TELEPORTERS[p.atTeleSpot]) {
           const tp = UC_TELEPORTERS[p.atTeleSpot].spot;
           return { x: tp.x, y: tp.y, groundY: tp.y };
+        }
+        if (p.atCaveEventId && UC_PASS_EVENTS[p.atCaveEventId]) {
+          const ev = UC_PASS_EVENTS[p.atCaveEventId].spot;
+          return { x: ev.x, y: ev.y, groundY: ev.y };
         }
         const n = nodes[p.node] || nodes[0];
         return { x: n.x, y: n.y, groundY: n.y };
@@ -28793,7 +28842,17 @@
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#0891b2;color:#ecfeff;">🌀 Warp?</span>`;
           return;
         }
-        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toCaveStar' || partyState.phase === 'toShop' || partyState.phase === 'toTeleporter') {
+        if (partyState.phase === 'itemFillOffer') {
+          promptEl.innerHTML = `${nameTag} reached the <strong>🧰 Item Chest</strong>! Fill empty slots for <strong>${PARTY_ITEM_FILL_COST} 🪙</strong>?`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#9333ea;color:#faf5ff;">🧰 ${PARTY_ITEM_FILL_COST} 🪙</span>`;
+          return;
+        }
+        if (partyState.phase === 'caveEventPause') {
+          promptEl.innerHTML = partyState.caveEventMsg || `${nameTag} triggered a board event!`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:${partyState.caveEventColor || '#eab308'};color:#0f172a;">${partyState.caveEventPill || '✨ Event!'}</span>`;
+          return;
+        }
+        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toCaveStar' || partyState.phase === 'toShop' || partyState.phase === 'toTeleporter' || partyState.phase === 'toCaveEvent') {
           promptEl.innerHTML = `${nameTag} is moving… (<strong>${partyState.stepsLeft}</strong> ${partyState.stepsLeft === 1 ? 'space' : 'spaces'} left)`;
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade">${partyState.stepsLeft} Left</span>`;
           return;
@@ -28946,6 +29005,7 @@
         p.atStarSpot = null;
         p.atShopSpot = null;
         p.atTeleSpot = null;
+        p.atCaveEventId = null;
         p.anim = {
           from: { x: curPos.x, y: curPos.groundY },
           mid,
@@ -29007,6 +29067,21 @@
                   from: { x: curPos.x, y: curPos.groundY }, mid: null,
                   to: { x: tp.spot.x, y: tp.spot.y },
                   toTeleId: tp.id, nextAfterTele: prevId,
+                  t: 0, dur: getPartySpeed().glideDur, noHop: true
+                };
+                renderPartyDock();
+                return;
+              }
+            }
+            if (def.id === 'underground-cave' && !p.atCaveEventId) {
+              const ev = getCavePassEventEdge(p.node, prevId);
+              if (ev) {
+                const curPos = getPartyPlayerPos(p);
+                partyState.phase = 'toCaveEvent';
+                p.anim = {
+                  from: { x: curPos.x, y: curPos.groundY }, mid: null,
+                  to: { x: ev.spot.x, y: ev.spot.y },
+                  toEventId: ev.id, nextAfterEvent: prevId,
                   t: 0, dur: getPartySpeed().glideDur, noHop: true
                 };
                 renderPartyDock();
@@ -29101,6 +29176,21 @@
               from: { x: curPos.x, y: curPos.groundY }, mid: null,
               to: { x: tp.spot.x, y: tp.spot.y },
               toTeleId: tp.id, nextAfterTele: nextId,
+              t: 0, dur: getPartySpeed().glideDur, noHop: true
+            };
+            renderPartyDock();
+            return;
+          }
+        }
+        if (def.id === 'underground-cave' && !p.atCaveEventId) {
+          const ev = getCavePassEventEdge(p.node, nextId);
+          if (ev) {
+            const curPos = getPartyPlayerPos(p);
+            partyState.phase = 'toCaveEvent';
+            p.anim = {
+              from: { x: curPos.x, y: curPos.groundY }, mid: null,
+              to: { x: ev.spot.x, y: ev.spot.y },
+              toEventId: ev.id, nextAfterEvent: nextId,
               t: 0, dur: getPartySpeed().glideDur, noHop: true
             };
             renderPartyDock();
@@ -29505,6 +29595,127 @@
         const p = partyState.players[playerId];
         playBackSound();
         continueFromTeleSpot(p, nextAfterTele);
+      }
+
+      function renderPartyItemFillSelection() {
+        const skipBtn = $('partyItemFillSkipBtn');
+        const buyBtn = $('partyItemFillBuyBtn');
+        const cursor = (partyState && partyState.itemFillModal) ? partyState.itemFillModal.cursor : 1;
+        if (skipBtn) skipBtn.classList.toggle('is-fill-focus', cursor === 0);
+        if (buyBtn) buyBtn.classList.toggle('is-fill-focus', cursor === 1);
+      }
+
+      function movePartyItemFillCursor(delta) {
+        if (!partyState || !partyState.itemFillModal) return;
+        partyState.itemFillModal.cursor = ((partyState.itemFillModal.cursor + delta) % 2 + 2) % 2;
+        playMoveSound();
+        renderPartyItemFillSelection();
+      }
+
+      function confirmPartyItemFillSelection() {
+        if (!partyState || !partyState.itemFillModal) return;
+        if (partyState.itemFillModal.cursor === 0) skipPartyItemFill();
+        else buyPartyItemFill();
+      }
+
+      function continueFromCaveEvent(p, nextNode) {
+        if (!partyState || !p) return;
+        const ov = $('partyItemFillOverlay');
+        if (ov) ov.classList.add('hidden');
+        partyState.itemFillModal = null;
+        partyState.caveEventNextNode = null;
+        if (isCaveStarBoard() && nextNode === partyState.caveStarNode) {
+          const curPos = getPartyPlayerPos(p);
+          const sNode = getBoardNodes()[nextNode];
+          partyState.phase = 'toCaveStar';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY },
+            mid: null,
+            to: { x: sNode.x, y: sNode.y },
+            toNodeId: nextNode,
+            t: 0,
+            dur: getPartySpeed().hopDur,
+            noHop: false
+          };
+          renderPartyDock();
+          return;
+        }
+        partyState.phase = 'moving';
+        startHopTo(p, nextNode, null, false);
+        renderPartyDock();
+      }
+
+      function openPartyItemFillModal(p, nextAfterEvent) {
+        const missing = Math.max(0, PARTY_MAX_ITEMS - p.items.length);
+        partyState.phase = 'itemFillOffer';
+        partyState.itemFillModal = { playerId: p.id, nextAfterEvent, missing, cursor: 1 };
+        const owner = $('partyItemFillOwner');
+        if (owner) {
+          const c = getCharacterById(selectedCharacters[p.id]);
+          owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name} • ${p.items.length}/${PARTY_MAX_ITEMS} items`;
+        }
+        const cEl = $('partyItemFillCoins');
+        const aEl = $('partyItemFillAfter');
+        if (cEl) cEl.textContent = String(p.coins);
+        if (aEl) aEl.textContent = String(Math.max(0, p.coins - PARTY_ITEM_FILL_COST));
+        const sub = $('partyItemFillSub');
+        if (sub) {
+          sub.textContent = `Pay ${PARTY_ITEM_FILL_COST} 🪙 to get ${missing} random ${missing === 1 ? 'item' : 'items'} and max out your bag (${PARTY_MAX_ITEMS}/${PARTY_MAX_ITEMS})!`;
+        }
+        const ov = $('partyItemFillOverlay');
+        if (ov) ov.classList.remove('hidden');
+        renderPartyItemFillSelection();
+        playTone(659, 0.08, 'triangle', 0.06, 988);
+        renderPartyDock();
+      }
+
+      function buyPartyItemFill() {
+        if (!partyState || !partyState.itemFillModal) return false;
+        const { playerId, nextAfterEvent } = partyState.itemFillModal;
+        const p = partyState.players[playerId];
+        const missing = p ? Math.max(0, PARTY_MAX_ITEMS - p.items.length) : 0;
+        if (!p || missing <= 0 || p.coins < PARTY_ITEM_FILL_COST) {
+          skipPartyItemFill();
+          return false;
+        }
+        const ov = $('partyItemFillOverlay');
+        if (ov) ov.classList.add('hidden');
+        partyState.itemFillModal = null;
+        p.coins = Math.max(0, p.coins - PARTY_ITEM_FILL_COST);
+        const gained = [];
+        for (let i = 0; i < missing; i++) {
+          const it = PARTY_ITEMS[Math.floor(Math.random() * PARTY_ITEMS.length)];
+          p.items.push(it.id);
+          gained.push(it);
+        }
+        clampPartyStats(p);
+        const pos = UC_PASS_EVENTS.itemFill.spot;
+        const iconsTxt = gained.map((g) => g.icon).join(' ');
+        const namesTxt = gained.map((g) => `${g.icon} ${g.name}`).join(', ');
+        spawnPartyPuff(pos.x, pos.y - 8, '#c084fc');
+        spawnPartyPuff(UC_PASS_EVENTS.itemFill.iconPos.x, UC_PASS_EVENTS.itemFill.iconPos.y, '#fde047');
+        spawnPartyFloat(pos.x, pos.y - 40, `+${gained.length} ${iconsTxt}`, '#e9d5ff');
+        [523, 659, 784, 1047].forEach((freq, idx) => {
+          setTimeout(() => playTone(freq, idx === 3 ? 0.22 : 0.08, 'triangle', 0.06, freq * 1.03), idx * 60);
+        });
+        const c = getCharacterById(selectedCharacters[p.id]);
+        partyState.caveEventMsg = `<strong>P${p.id + 1} ${c.name}</strong> maxed out items! Got: <strong>${namesTxt}</strong>`;
+        partyState.caveEventPill = `🧰 +${gained.length}`;
+        partyState.caveEventColor = '#a855f7';
+        partyState.caveEventNextNode = nextAfterEvent;
+        partyState.phase = 'caveEventPause';
+        partyState.phaseTimer = Math.max(0.18, getPartySpeed().landPause * 0.95);
+        renderPartyHud(p.id, `+${gained.length} 🧰`, false);
+        renderPartyDock();
+        return true;
+      }
+
+      function skipPartyItemFill() {
+        if (!partyState || !partyState.itemFillModal) return;
+        const { playerId, nextAfterEvent } = partyState.itemFillModal;
+        const p = partyState.players[playerId];
+        playBackSound();
+        continueFromCaveEvent(p, nextAfterEvent);
       }
 
       let partyTollHoldDelay = null;
@@ -30120,7 +30331,7 @@
           });
         }
 
-        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal) return;
+        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal) return;
 
         const p = getPartyActivePlayer();
         if (!p) return;
@@ -30243,6 +30454,66 @@
               if (shouldWarp) usePartyTeleporter();
               else skipPartyTeleporter();
             }
+          }
+        } else if (partyState.phase === 'toCaveEvent' && p.anim) {
+          p.anim.t += dt / p.anim.dur;
+          if (p.anim.t >= 1) {
+            const evId = p.anim.toEventId;
+            const nextAfterEvent = p.anim.nextAfterEvent;
+            p.anim = null;
+            p.atCaveEventId = evId;
+            if (evId === 'coins10') {
+              p.coins += PARTY_FREE_COINS_AMT;
+              clampPartyStats(p);
+              const evPos = UC_PASS_EVENTS.coins10.spot;
+              const icPos = UC_PASS_EVENTS.coins10.iconPos;
+              spawnPartyPuff(evPos.x, evPos.y - 6, '#fde047');
+              spawnPartyPuff(icPos.x, icPos.y, '#fef08a');
+              spawnPartyFloat(evPos.x, evPos.y - 38, `+${PARTY_FREE_COINS_AMT} 🪙!`, '#fde047');
+              playTone(784, 0.08, 'triangle', 0.065, 988);
+              setTimeout(() => playTone(1175, 0.14, 'triangle', 0.065, 1568), 70);
+              const c = getCharacterById(selectedCharacters[p.id]);
+              partyState.caveEventMsg = `<strong>P${p.id + 1} ${c.name}</strong> got <strong>+${PARTY_FREE_COINS_AMT} free coins</strong>!`;
+              partyState.caveEventPill = `+${PARTY_FREE_COINS_AMT} 🪙`;
+              partyState.caveEventColor = '#eab308';
+              partyState.caveEventNextNode = nextAfterEvent;
+              partyState.phase = 'caveEventPause';
+              partyState.phaseTimer = Math.max(0.16, getPartySpeed().rollPause * 0.9);
+              renderPartyHud(p.id, `+${PARTY_FREE_COINS_AMT} 🪙`, false);
+              renderPartyDock();
+            } else if (evId === 'itemFill') {
+              const missing = Math.max(0, PARTY_MAX_ITEMS - p.items.length);
+              const evPos = UC_PASS_EVENTS.itemFill.spot;
+              if (missing <= 0) {
+                spawnPartyFloat(evPos.x, evPos.y - 36, 'Items Full!', '#cbd5e1');
+                playBackSound();
+                continueFromCaveEvent(p, nextAfterEvent);
+              } else if (p.coins < PARTY_ITEM_FILL_COST) {
+                spawnPartyFloat(evPos.x, evPos.y - 36, `Need ${PARTY_ITEM_FILL_COST} 🪙`, '#fca5a5');
+                playBackSound();
+                continueFromCaveEvent(p, nextAfterEvent);
+              } else if (p.isHuman) {
+                openPartyItemFillModal(p, nextAfterEvent);
+              } else {
+                // Smart CPU decision: always buy when missing 2+ items, or 55% when missing 1 with spare coins
+                const shouldBuy = missing >= 2 || (p.coins >= PARTY_ITEM_FILL_COST + 5 && Math.random() < 0.55);
+                if (shouldBuy) {
+                  partyState.itemFillModal = { playerId: p.id, nextAfterEvent, missing, cursor: 1 };
+                  buyPartyItemFill();
+                } else {
+                  continueFromCaveEvent(p, nextAfterEvent);
+                }
+              }
+            } else {
+              continueFromCaveEvent(p, nextAfterEvent);
+            }
+          }
+        } else if (partyState.phase === 'caveEventPause') {
+          partyState.phaseTimer -= dt;
+          if (partyState.phaseTimer <= 0) {
+            const nextN = partyState.caveEventNextNode;
+            partyState.caveEventNextNode = null;
+            continueFromCaveEvent(p, nextN);
           }
         } else if (partyState.phase === 'caveStarRoll') {
           partyState.caveStarDiceTimer += dt;
@@ -30665,6 +30936,100 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('WARP', 0, 20.5);
+            ctx.restore();
+          });
+
+          // Non-space Free +10 Coins (between 1-38) & Item Chest (between 41-42) pass-through events
+          Object.values(UC_PASS_EVENTS).forEach((ev) => {
+            const sp = ev.spot;
+            const ip = ev.iconPos;
+            const isCoin = ev.id === 'coins10';
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.2 + (isCoin ? 0 : 1.5));
+            ctx.save();
+
+            // Subtle dotted conduit connecting road white dot to nearby icon
+            ctx.strokeStyle = isCoin ? 'rgba(253, 224, 71, 0.78)' : 'rgba(216, 180, 254, 0.8)';
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([4, 4]);
+            ctx.lineDashOffset = -t * 16;
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y);
+            ctx.lineTo(ip.x, ip.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // White event trigger circle directly on the road (does NOT count as a space)
+            ctx.strokeStyle = isCoin
+              ? `rgba(250, 204, 21, ${0.42 + pulse * 0.45})`
+              : `rgba(192, 132, 252, ${0.42 + pulse * 0.45})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, ev.r + 3.1 + pulse * 1.8, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.4)';
+            ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.8, ev.r + 0.8, ev.r - 0.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.9;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, ev.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.beginPath(); ctx.arc(sp.x - ev.r * 0.24, sp.y - ev.r * 0.24, Math.max(1.6, ev.r * 0.26), 0, Math.PI * 2); ctx.fill();
+
+            // Nearby themed icon pedestal
+            ctx.translate(ip.x, ip.y);
+            const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
+            if (isCoin) {
+              halo.addColorStop(0, `rgba(250, 204, 21, ${0.38 + pulse * 0.2})`);
+              halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            } else {
+              halo.addColorStop(0, `rgba(192, 132, 252, ${0.4 + pulse * 0.2})`);
+              halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            }
+            ctx.fillStyle = halo;
+            ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+
+            // Pedestal shadow + body
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
+            ctx.beginPath(); ctx.ellipse(0, 3, 18.5, 15.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = isCoin ? '#422006' : '#2e1065';
+            ctx.strokeStyle = isCoin ? '#fde047' : '#d8b4fe';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            if (isCoin) {
+              // Crisp stacked golden coins icon
+              [[-4, 3], [4, 3], [0, -3]].forEach(([cx, cy]) => {
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#713f12';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.arc(cx, cy, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fef9c3';
+                ctx.beginPath(); ctx.arc(cx - 1.5, cy - 1.8, 1.8, 0, Math.PI * 2); ctx.fill();
+              });
+            } else {
+              // Crisp miniature treasure/item chest icon
+              ctx.fillStyle = '#92400e';
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = 1.7;
+              ctx.beginPath(); ctx.roundRect(-10, -4, 20, 13, 3); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#b45309';
+              ctx.beginPath(); ctx.roundRect(-10.5, -10, 21, 7.5, 3); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#fde047';
+              ctx.fillRect(-2.5, -4, 5, 6);
+              ctx.fillStyle = '#c084fc';
+              ctx.beginPath(); ctx.arc(0, -1, 1.6, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Compact label badge underneath
+            const bTxt = isCoin ? '+10 🪙' : 'ITEMS 10🪙';
+            ctx.font = '900 7.2px system-ui, sans-serif';
+            const bw = Math.max(36, ctx.measureText(bTxt).width + 8);
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = isCoin ? '#fde047' : '#d8b4fe';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.roundRect(-bw / 2, 12, bw, 12, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = isCoin ? '#fef08a' : '#f3e8ff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(bTxt, 0, 18.5);
             ctx.restore();
           });
         }
@@ -31383,6 +31748,11 @@
           shopModal: null,
           targetModal: null,
           teleModal: null,
+          itemFillModal: null,
+          caveEventMsg: '',
+          caveEventPill: '',
+          caveEventColor: '#eab308',
+          caveEventNextNode: null,
           activeDiceSides: 10,
           activeReverse: false,
           caveDir: 'cw',
@@ -31416,6 +31786,7 @@
             atStarSpot: null,
             atShopSpot: null,
             atTeleSpot: null,
+            atCaveEventId: null,
             cursedNextRoll: false,
             anim: null
           }))
@@ -31436,6 +31807,8 @@
         if (targOv) targOv.classList.add('hidden');
         const teleOv = $('partyTeleOverlay');
         if (teleOv) teleOv.classList.add('hidden');
+        const fillOv = $('partyItemFillOverlay');
+        if (fillOv) fillOv.classList.add('hidden');
         stopPartyTollHold();
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
@@ -31582,6 +31955,7 @@
           p.atStarSpot = null;
           p.atShopSpot = null;
           p.atTeleSpot = null;
+          p.atCaveEventId = null;
           p.anim = null;
           partyState.manualPan = false;
           const newP = getPartyPlayerPos(p);
@@ -31781,7 +32155,7 @@
       }
 
       function openPartyItemMenu() {
-        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal) return;
+        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.phase === 'caveEventPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
@@ -31828,7 +32202,7 @@
         };
         partyCanvasEl.addEventListener('pointerdown', (ev) => {
           lastPartyDragMoved = false;
-          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
+          if (!partyState || !partyState.zoomed || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.phase === 'lucky' || partyState.phase === 'turnOrder') return;
           partyDrag = { active: true, pointerId: ev.pointerId, startX: ev.clientX, startY: ev.clientY, lastX: ev.clientX, lastY: ev.clientY, moved: false };
           if (partyCanvasEl.setPointerCapture) {
             try { partyCanvasEl.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -31888,7 +32262,7 @@
         partyCanvasEl.addEventListener('pointercancel', endPartyDrag);
         partyCanvasEl.addEventListener('click', (ev) => {
           if (lastPartyDragMoved) { lastPartyDragMoved = false; return; }
-          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal) return;
+          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal) return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
@@ -31955,6 +32329,20 @@
           renderPartyTeleSelection();
         }
       });
+      $('partyItemFillBuyBtn').addEventListener('click', buyPartyItemFill);
+      $('partyItemFillSkipBtn').addEventListener('click', skipPartyItemFill);
+      $('partyItemFillBuyBtn').addEventListener('mouseenter', () => {
+        if (partyState && partyState.itemFillModal) {
+          partyState.itemFillModal.cursor = 1;
+          renderPartyItemFillSelection();
+        }
+      });
+      $('partyItemFillSkipBtn').addEventListener('mouseenter', () => {
+        if (partyState && partyState.itemFillModal) {
+          partyState.itemFillModal.cursor = 0;
+          renderPartyItemFillSelection();
+        }
+      });
       $('partyShopExitBtn').addEventListener('click', exitPartyShop);
       $('partyShopExitBtn').addEventListener('mouseenter', () => {
         if (partyState && partyState.shopModal) {
@@ -31980,7 +32368,7 @@
             partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.rollPauseBonus);
           } else if (partyState.phase === 'landed') {
             partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.landPause);
-          } else if (partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarEvilPause') {
+          } else if (partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarEvilPause' || partyState.phase === 'caveEventPause') {
             partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.rollPause);
           }
           if (partyState.caveStarAnim) {
@@ -33056,6 +33444,13 @@
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyTeleporter(); }
             return;
           }
+          if (partyState.itemFillModal) {
+            if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl === 'a' || kl === 'w' ? kl : k)) { e.preventDefault(); movePartyItemFillCursor(-1); }
+            else if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl === 'd' || kl === 's' ? kl : k)) { e.preventDefault(); movePartyItemFillCursor(1); }
+            else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmPartyItemFillSelection(); }
+            else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyItemFill(); }
+            return;
+          }
           if (partyState.tollModal) {
             if (['ArrowLeft','a','ArrowDown','s'].includes(kl)) {
               e.preventDefault();
@@ -33431,6 +33826,9 @@
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.teleModal) {
           if (dc < 0 || dr < 0) movePartyTeleCursor(-1);
           else if (dc > 0 || dr > 0) movePartyTeleCursor(1);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.itemFillModal) {
+          if (dc < 0 || dr < 0) movePartyItemFillCursor(-1);
+          else if (dc > 0 || dr > 0) movePartyItemFillCursor(1);
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.tollModal) {
           const delta = isRepeat ? 5 : 1;
           if (Math.abs(dc) >= Math.abs(dr) && dc !== 0) stepPartyToll(dc < 0 ? -delta : delta);
@@ -33698,6 +34096,7 @@
           if (partyState.discardOpen || partyState.targetModal) return;
           if (partyState.shopModal) { confirmPartyShopSelection(); return; }
           if (partyState.teleModal) { confirmPartyTeleSelection(); return; }
+          if (partyState.itemFillModal) { confirmPartyItemFillSelection(); return; }
           if (partyState.starModal) { buyPartyStar(); return; }
           if (partyState.tollModal) { const tm = partyState.tollModal; confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount); return; }
           if (partyState.itemMenuOpen) closePartyItemMenu();
@@ -33729,6 +34128,10 @@
         }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.teleModal) {
           skipPartyTeleporter();
+          return;
+        }
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.itemFillModal) {
+          skipPartyItemFill();
           return;
         }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.targetModal) {
