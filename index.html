@@ -29132,8 +29132,12 @@
         const totT = partyState.totalTurns || partyTurnCount || PARTY_TOTAL_TURNS;
         if (turnPill) turnPill.textContent = `TURN ${Math.min(partyState.turn, totT)} / ${totT}`;
         const active = getPartyActivePlayer();
+        const isStarTurnNow = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || (partyState.phase === 'caveStarEvilPause' && (partyState.caveStarEvilResume === 'star' || partyState.caveStarEvilResume === 'turnStart'));
         const chip = $('partyActiveChip');
-        if (chip && active) {
+        if (chip && isStarTurnNow && isCaveStarBoard()) {
+          const evil = isEvilCaveStar();
+          chip.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${evil ? '#f43f5e' : '#facc15'};display:inline-block;"></span> ${evil ? '😈 Dark Star' : '⭐ Winged Star'}`;
+        } else if (chip && active) {
           const c = getCharacterById(selectedCharacters[active.id]);
           chip.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[active.id]};display:inline-block;"></span> P${active.id + 1} ${active.isHuman ? '' : '(CPU) '}${c.name}`;
         }
@@ -29151,7 +29155,7 @@
         side.innerHTML = partyState.turnOrder.map((pid, orderIdx) => {
           const p = partyState.players[pid];
           const c = getCharacterById(selectedCharacters[pid]);
-          const isAct = partyState.phase !== 'turnOrder' && active && active.id === pid;
+          const isAct = !isStarTurnNow && partyState.phase !== 'turnOrder' && active && active.id === pid;
           const pop = popPlayerId === pid && popText ? `<span class="party-stat-pop ${popIsLoss ? 'is-loss' : ''}">${popText}</span>` : '';
           return `<div class="party-player-card ${isAct ? 'is-active' : ''}" data-pid="${pid}">
             ${pop}
@@ -29177,10 +29181,11 @@
         const promptEl = $('partyDockPrompt');
         const btnsEl = $('partyDockBtns');
         if (!promptEl || !btnsEl) return;
+        const isStarPhase = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause';
         const p = getPartyActivePlayer();
-        if (!p) return;
-        const c = getCharacterById(selectedCharacters[p.id]);
-        const nameTag = `<strong>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</strong>`;
+        if (!p && !isStarPhase) return;
+        const c = p ? getCharacterById(selectedCharacters[p.id]) : null;
+        const nameTag = p && c ? `<strong>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</strong>` : '<strong>Player</strong>';
 
         if (partyState.phase === 'turnOrder') {
           promptEl.innerHTML = `Random turn order ready! Press <strong>Start Game</strong> to begin Turn 1.`;
@@ -31275,6 +31280,7 @@
         if (partyState.turnIdx >= partyState.turnOrder.length) {
           // On Underground Cave, Star / Evil Dark Star ALWAYS rolls last at the end of every round!
           if (isCaveStarBoard()) {
+            partyState.turnIdx = Math.max(0, partyState.turnOrder.length - 1);
             partyState.caveStarEndOfRound = true;
             startCaveStarTurn();
             return;
@@ -31391,8 +31397,9 @@
 
         if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.phase === 'roundMgSplash') return;
 
+        const isStarPhase = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || (partyState.phase === 'caveStarEvilPause' && (partyState.caveStarEvilResume === 'star' || partyState.caveStarEvilResume === 'turnStart'));
         const p = getPartyActivePlayer();
-        if (!p) return;
+        if (!p && !isStarPhase) return;
 
         if (partyState.phase === 'roll') {
           partyState.diceCycleTimer += dt;
@@ -31741,6 +31748,10 @@
               }
             }
           }
+        } else if (partyState.phase === 'caveStarMoving' && !partyState.caveStarAnim) {
+          if (partyState.caveStarStepsLeft > 0) startCaveStarStep();
+          else if (partyState.caveStarEndOfRound) finishCaveRoundAfterStar();
+          else beginPartyTurn();
         } else if (partyState.phase === 'toCaveStar' && p.anim) {
           p.anim.t += dt / p.anim.dur;
           if (p.anim.t >= 1) {
