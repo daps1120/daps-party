@@ -26794,7 +26794,7 @@
       const UC_MERGE_BOT_L = pt(33.8, 87.8);
       const UC_MERGE_LEFT = pt(6.7, 30.4);
       const UC_MERGE_TOP_R = pt(69.0, 7.1);
-      const UC_FORK_RIGHT_LOW = pt(94.3, 65.6);
+      const UC_FORK_RIGHT_LOW = pt(94.3, 67.4);
 
       // Underground Cave (clockwise from bottom-center START; 66 evenly spaced numbered blue spaces + START)
       const UC_RAW_NODES = [
@@ -27031,8 +27031,8 @@
         31: {
           anchor: UC_FORK_RIGHT_LOW,
           options: [
-            { to: 30, label: '↑ Outer Wall',  short: '↑', arrowPos: { x: UC_FORK_RIGHT_LOW.x + 0.5,  y: UC_FORK_RIGHT_LOW.y - 28 },   angle: -1.555, dirKeys: ['up'] },
-            { to: 66, label: '↖ Inner Right', short: '←', arrowPos: { x: UC_FORK_RIGHT_LOW.x - 25.8, y: UC_FORK_RIGHT_LOW.y - 10.8 }, angle: -2.747, dirKeys: ['left'] }
+            { to: 30, label: '↑ Outer Wall',  short: '↑', arrowPos: { x: UC_FORK_RIGHT_LOW.x + 0.4,  y: UC_FORK_RIGHT_LOW.y - 28 },   angle: -1.557, dirKeys: ['up'] },
+            { to: 66, label: '↖ Inner Right', short: '←', arrowPos: { x: UC_FORK_RIGHT_LOW.x - 24.0, y: UC_FORK_RIGHT_LOW.y - 14.4 }, angle: -2.602, dirKeys: ['left'] }
           ]
         }
       };
@@ -27873,13 +27873,17 @@
         drawStoneLedge(ledge3.x, ledge3.y, 50, 36, 0.42);
         drawStoneLedge(ledge4.x, ledge4.y, 50, 36, -0.42);
 
-        // Tall rock shelves behind left & right stacked column spaces (9..11 and 28..30)
+        // Tall rock shelves behind left & right short-path column spaces (9..11 and 28..30 — Star never takes these!)
         const drawRockShelf = (cx, cy) => {
-          ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
-          ctx.beginPath(); ctx.roundRect(cx - 24, cy - 86, 48, 174, 18); ctx.fill();
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
-          ctx.lineWidth = 2;
+          ctx.save();
+          ctx.fillStyle = 'rgba(76, 18, 42, 0.72)';
+          ctx.beginPath(); ctx.roundRect(cx - 26, cy - 88, 52, 176, 20); ctx.fill();
+          ctx.strokeStyle = 'rgba(244, 114, 182, 0.58)';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([6, 5]);
           ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
         };
         drawRockShelf(UC_NODES[10].x, UC_NODES[10].y);
         drawRockShelf(UC_NODES[29].x, UC_NODES[29].y);
@@ -27971,7 +27975,7 @@
         const botArchPts = [UC_NODES[35], UC_FORK_BOT_R, UC_NODES[39], UC_NODES[40], UC_NODES[41], UC_NODES[42], UC_NODES[43], UC_NODES[44], UC_MERGE_BOT_L, UC_NODES[4]];
         const leftWingPts = [UC_NODES[8], UC_FORK_LEFT, UC_NODES[45], UC_NODES[46], UC_NODES[47], UC_NODES[48], UC_NODES[49], UC_NODES[50], UC_NODES[51], mergeLeft, UC_NODES[12]];
         const topWavePts = [UC_NODES[16], UC_FORK_TOP_L, UC_NODES[52], UC_NODES[53], UC_NODES[54], UC_NODES[55], UC_NODES[56], UC_NODES[57], UC_NODES[58], UC_NODES[59], mergeTopR, UC_NODES[23]];
-        const rightWingPts = [UC_NODES[27], UC_FORK_RIGHT, UC_NODES[60], UC_NODES[61], UC_NODES[62], UC_NODES[63], UC_NODES[64], UC_NODES[65], UC_NODES[66], UC_NODES[31]];
+        const rightWingPts = [UC_NODES[27], UC_FORK_RIGHT, UC_NODES[60], UC_NODES[61], UC_NODES[62], UC_NODES[63], UC_NODES[64], UC_NODES[65], UC_NODES[66], UC_FORK_RIGHT_LOW, UC_NODES[31]];
 
         const strokeCaveRoad = (col, lw) => {
           ctx.strokeStyle = col;
@@ -27987,6 +27991,66 @@
         strokeCaveRoad('rgba(2, 6, 23, 0.65)', 42);
         strokeCaveRoad('#475569', 36);
         strokeCaveRoad('#64748b', 30);
+
+        // Distinct tinted stone ribbons + subtle badges on the two SHORT side paths the Winged Star NEVER takes (left 9-11, right 28-30)
+        const midLerp = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+        const shortLeftPts = [midLerp(UC_FORK_LEFT, UC_NODES[9], 0.36), UC_NODES[9], UC_NODES[10], UC_NODES[11], midLerp(UC_NODES[11], mergeLeft, 0.64)];
+        const shortRightPts = [midLerp(UC_FORK_RIGHT, UC_NODES[28], 0.36), UC_NODES[28], UC_NODES[29], UC_NODES[30], midLerp(UC_NODES[30], UC_FORK_RIGHT_LOW, 0.56)];
+        const drawShortPathTint = (pts) => {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = 'rgba(76, 18, 42, 0.92)';
+          ctx.lineWidth = 40;
+          drawSmoothPath(ctx, pts, false); ctx.stroke();
+          ctx.strokeStyle = '#6d2542';
+          ctx.lineWidth = 34;
+          drawSmoothPath(ctx, pts, false); ctx.stroke();
+          ctx.strokeStyle = '#8b3256';
+          ctx.lineWidth = 28;
+          drawSmoothPath(ctx, pts, false); ctx.stroke();
+          ctx.strokeStyle = 'rgba(253, 164, 175, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 6]);
+          drawSmoothPath(ctx, pts, false); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        };
+        drawShortPathTint(shortLeftPts);
+        drawShortPathTint(shortRightPts);
+
+        // Crisp "No Star" emblem badges tucked cleanly beside each short path (left & right)
+        const drawNoStarBadge = (bx, by) => {
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.fillStyle = 'rgba(59, 13, 33, 0.92)';
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Tiny muted gold 5-point star
+          ctx.beginPath();
+          for (let si = 0; si < 10; si++) {
+            const rad = si % 2 === 0 ? 7.6 : 3.5;
+            const ang = (si * Math.PI) / 5 - Math.PI / 2;
+            const sx = Math.cos(ang) * rad;
+            const sy = Math.sin(ang) * rad;
+            if (si === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.72)';
+          ctx.fill();
+          // Red diagonal slash across the star
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-8.5, -8.5);
+          ctx.lineTo(8.5, 8.5);
+          ctx.stroke();
+          ctx.restore();
+        };
+        drawNoStarBadge(pt(11.5, 48.1).x, pt(11.5, 48.1).y);
+        drawNoStarBadge(pt(88.6, 47.0).x, pt(88.6, 47.0).y);
 
         // Subtle dashed entry guide from off-path START (0) down to space 1
         ctx.save();
@@ -28059,7 +28123,7 @@
           // CCW: exact opposite! Former 1-arrow merges become 2-arrow forks, former 2-arrow forks become 1-arrow merges!
           drawSplitWhiteArrows(mergeLeft.x,         mergeLeft.y,         [Math.PI / 2 + 0.08, 0.06],       21); // fork after 12: DOWN -> 11, RIGHT -> 51
           drawSplitWhiteArrows(mergeTopR.x,         mergeTopR.y,         [Math.PI, Math.PI / 2 + 0.05],    21); // fork after 23: LEFT -> 22, DOWN -> 59
-          drawSplitWhiteArrows(UC_FORK_RIGHT_LOW.x, UC_FORK_RIGHT_LOW.y, [-1.555, -2.747],  21); // fork after 31: UP -> 30, UP-LEFT -> 66
+          drawSplitWhiteArrows(UC_FORK_RIGHT_LOW.x, UC_FORK_RIGHT_LOW.y, [-1.557, -2.602],  21); // fork after 31: UP -> 30, UP-LEFT -> 66
           drawSplitWhiteArrows(UC_MERGE_BOT_L.x,    UC_MERGE_BOT_L.y,    [0, -Math.PI / 2 + 0.1],          21); // fork after 4: RIGHT -> 3, UP -> 44
 
           drawCaveArrow(UC_FORK_LEFT.x,  UC_FORK_LEFT.y,  28, Math.PI / 2 - 0.1,  0.85); // merge DOWN -> 8
@@ -28196,11 +28260,22 @@
         return { x: n.x, y: n.y, groundY: n.y };
       }
 
+      // On Underground Cave's left & right forks, the Winged Star ALWAYS takes the long path (top & bottom remain 50/50 random).
+      const CAVE_STAR_LONG_CHOICE = {
+        cw:  { 8: 45, 27: 60 },
+        ccw: { 12: 51, 31: 66 }
+      };
+
       function pickNextStarNode(fromNodeId) {
         const nodes = getBoardNodes();
         const nexts = (nodes[fromNodeId] && nodes[fromNodeId].next) || [];
         if (!nexts.length) return fromNodeId;
         if (nexts.length === 1) return nexts[0];
+        if (isCaveStarBoard()) {
+          const dirMap = CAVE_STAR_LONG_CHOICE[getCaveDir()];
+          const forced = dirMap && dirMap[fromNodeId];
+          if (forced !== undefined && nexts.includes(forced)) return forced;
+        }
         return nexts[Math.floor(Math.random() * nexts.length)];
       }
 
@@ -28270,7 +28345,7 @@
         const nodes = getBoardNodes();
         const fromId = partyState.caveStarNode;
         const nexts = (nodes[fromId] && nodes[fromId].next) || [];
-        const nextId = nexts.length > 1 ? nexts[Math.floor(Math.random() * nexts.length)] : (nexts[0] ?? fromId);
+        const nextId = pickNextStarNode(fromId);
         const fromNode = nodes[fromId];
         const toNode = nodes[nextId];
         if (!fromNode || !toNode) {
