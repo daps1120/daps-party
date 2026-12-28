@@ -4841,6 +4841,11 @@
       font-weight: 900;
       white-space: nowrap;
     }
+    .party-stardist-pill.is-evil-star {
+      background: rgba(159, 18, 57, 0.34);
+      border-color: rgba(251, 113, 133, 0.85);
+      color: #fecdd3;
+    }
     .party-curse-badge {
       display: inline-block;
       margin-left: 4px;
@@ -28233,6 +28238,36 @@
         return !!(partyState && partyState.board === 'underground-cave' && partyState.caveStarNode !== null && partyState.caveStarNode !== undefined);
       }
 
+      function isEvilCaveStar() {
+        return isCaveStarBoard() && getCaveDir() === 'ccw';
+      }
+
+      function applyEvilCaveStarHit(p) {
+        if (!p || !partyState) return { text: '', lostStar: false, lostCoins: 0 };
+        const pos = getBoardNodes()[partyState.caveStarNode] || getPartyPlayerPos(p);
+        let text = '';
+        let lostStar = false;
+        let lostCoins = 0;
+        if (p.stars > 0) {
+          p.stars = Math.max(0, p.stars - 1);
+          lostStar = true;
+          text = '-1 ⭐!';
+        } else {
+          lostCoins = Math.min(PARTY_STAR_COST, Math.max(0, p.coins));
+          p.coins = Math.max(0, p.coins - PARTY_STAR_COST);
+          text = lostCoins > 0 ? `-${lostCoins} 🪙!` : '0 🪙 (Safe!)';
+        }
+        clampPartyStats(p);
+        if (pos) {
+          spawnPartyPuff(pos.x, pos.y - 10, '#f43f5e');
+          spawnPartyFloat(pos.x, pos.y - 46, `😈 ${text}`, '#fda4af');
+        }
+        playTone(220, 0.14, 'sawtooth', 0.07, 130);
+        setTimeout(() => playTone(165, 0.24, 'sawtooth', 0.065, 98), 110);
+        renderPartyHud(p.id, text, true);
+        return { text, lostStar, lostCoins };
+      }
+
       function isNodeOccupiedByPlayer(nodeId) {
         if (!partyState) return false;
         return partyState.players.some((pl) => pl.node === nodeId);
@@ -28256,7 +28291,7 @@
           const lift = Math.sin(t * Math.PI) * 14;
           return { x, y: y - lift, groundY: y };
         }
-        const n = nodes[partyState.caveStarNode] || nodes[4] || nodes[0];
+        const n = nodes[partyState.caveStarNode] || nodes[8] || nodes[0];
         return { x: n.x, y: n.y, groundY: n.y };
       }
 
@@ -28283,7 +28318,7 @@
         if (!isCaveStarBoard()) return null;
         const nodes = getBoardNodes();
         const oldNode = partyState.caveStarNode;
-        const oldPos = nodes[oldNode] || nodes[4];
+        const oldPos = nodes[oldNode] || nodes[8];
         const path = [oldNode];
         let cur = oldNode;
         for (let i = 0; i < steps; i++) {
@@ -28314,11 +28349,12 @@
         }
         partyState.caveStarNode = chosen;
         partyState.caveStarAnim = null;
+        const evil = isEvilCaveStar();
         const newPos = nodes[chosen] || oldPos;
-        if (oldPos) spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
+        if (oldPos) spawnPartyPuff(oldPos.x, oldPos.y - 10, evil ? '#f43f5e' : '#fde047');
         if (newPos) {
-          spawnPartyPuff(newPos.x, newPos.y - 10, '#fef08a');
-          spawnPartyFloat(newPos.x, newPos.y - 46, '⭐ HERE!', '#fef08a');
+          spawnPartyPuff(newPos.x, newPos.y - 10, evil ? '#c084fc' : '#fef08a');
+          spawnPartyFloat(newPos.x, newPos.y - 46, evil ? '😈 HERE!' : '⭐ HERE!', evil ? '#fda4af' : '#fef08a');
         }
         return chosen;
       }
@@ -28335,7 +28371,8 @@
         partyState.caveStarQueue = [];
         partyState.caveStarAnim = null;
         const pos = getCaveStarPos();
-        spawnPartyFloat(pos.x, pos.y - 52, '⭐ STAR ROLL!', '#fde047');
+        const evil = isEvilCaveStar();
+        spawnPartyFloat(pos.x, pos.y - 52, evil ? '😈 DARK STAR ROLL!' : '⭐ STAR ROLL!', evil ? '#fda4af' : '#fde047');
         renderPartyHud();
         renderPartyDock();
       }
@@ -28353,7 +28390,7 @@
           return;
         }
         if (nexts.length > 1) {
-          spawnPartyPuff(fromNode.x, fromNode.y - 10, '#fef08a');
+          spawnPartyPuff(fromNode.x, fromNode.y - 10, isEvilCaveStar() ? '#c084fc' : '#fef08a');
         }
         const sp = getPartySpeed();
         partyState.phase = 'caveStarMoving';
@@ -28370,6 +28407,30 @@
 
       function processNextCaveStarOffer() {
         if (!partyState) return;
+        if (isEvilCaveStar()) {
+          let hitAny = false;
+          while (partyState.caveStarQueue && partyState.caveStarQueue.length > 0) {
+            const pid = partyState.caveStarQueue.shift();
+            const p = partyState.players[pid];
+            if (!p) continue;
+            const res = applyEvilCaveStarHit(p);
+            partyState.caveStarEvilMsg = `<strong>P${p.id + 1}</strong> hit by the Dark Star! <strong>${res.text}</strong>`;
+            hitAny = true;
+          }
+          if (partyState.caveStarStepsLeft <= 0) {
+            partyState.caveStarStepsLeft = 1;
+          }
+          if (hitAny) {
+            partyState.phase = 'caveStarEvilPause';
+            partyState.caveStarEvilResume = 'star';
+            partyState.phaseTimer = Math.max(0.14, getPartySpeed().rollPause * 0.95);
+            renderPartyDock();
+            return;
+          }
+          partyState.phase = 'caveStarMoving';
+          startCaveStarStep();
+          return;
+        }
         while (partyState.caveStarQueue && partyState.caveStarQueue.length > 0) {
           const pid = partyState.caveStarQueue.shift();
           const p = partyState.players[pid];
@@ -28470,7 +28531,9 @@
         } else {
           dist = getStarDistanceFrom(p.node, !hasCaveStar && p.atStarSpot === partyState.starSpot);
         }
-        el.textContent = `⭐ ${dist} ${dist === 1 ? 'space' : 'spaces'} to Star${suffix}`;
+        const evil = isEvilCaveStar();
+        el.classList.toggle('is-evil-star', evil);
+        el.textContent = `${evil ? '😈' : '⭐'} ${dist} ${dist === 1 ? 'space' : 'spaces'} to ${evil ? 'Dark Star' : 'Star'}${suffix}`;
       }
 
       function tracePartyBranch(opt, stepsLeft) {
@@ -28652,18 +28715,28 @@
           return;
         }
         if (partyState.phase === 'caveStarRoll') {
-          promptEl.innerHTML = `New round! The <strong>⭐ Winged Star</strong> is rolling a D10…`;
-          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#eab308;color:#0f172a;">⭐ Rolling…</span>`;
+          const evil = isEvilCaveStar();
+          promptEl.innerHTML = evil
+            ? `New round! The <strong>😈 Dark Winged Star</strong> is rolling a D10…`
+            : `New round! The <strong>⭐ Winged Star</strong> is rolling a D10…`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:${evil ? '#9f1239;color:#ffe4e6' : '#eab308;color:#0f172a'};">${evil ? '😈' : '⭐'} Rolling…</span>`;
           return;
         }
         if (partyState.phase === 'caveStarRolled') {
-          promptEl.innerHTML = `The <strong>⭐ Winged Star</strong> rolled <strong>${partyState.caveStarRollVal}</strong>!`;
-          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#facc15;color:#0f172a;">🎲 ${partyState.caveStarRollVal}</span>`;
+          const evil = isEvilCaveStar();
+          promptEl.innerHTML = `The <strong>${evil ? '😈 Dark Winged Star' : '⭐ Winged Star'}</strong> rolled <strong>${partyState.caveStarRollVal}</strong>!`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:${evil ? '#be123c;color:#ffe4e6' : '#facc15;color:#0f172a'};">🎲 ${partyState.caveStarRollVal}</span>`;
           return;
         }
         if (partyState.phase === 'caveStarMoving') {
-          promptEl.innerHTML = `The <strong>⭐ Winged Star</strong> is flying… (<strong>${partyState.caveStarStepsLeft}</strong> ${partyState.caveStarStepsLeft === 1 ? 'space' : 'spaces'} left)`;
-          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#eab308;color:#0f172a;">⭐ ${partyState.caveStarStepsLeft} Left</span>`;
+          const evil = isEvilCaveStar();
+          promptEl.innerHTML = `The <strong>${evil ? '😈 Dark Winged Star' : '⭐ Winged Star'}</strong> is ${evil ? 'prowling' : 'flying'}… (<strong>${partyState.caveStarStepsLeft}</strong> ${partyState.caveStarStepsLeft === 1 ? 'space' : 'spaces'} left)`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:${evil ? '#9f1239;color:#ffe4e6' : '#eab308;color:#0f172a'};">${evil ? '😈' : '⭐'} ${partyState.caveStarStepsLeft} Left</span>`;
+          return;
+        }
+        if (partyState.phase === 'caveStarEvilPause') {
+          promptEl.innerHTML = partyState.caveStarEvilMsg || `Hit by the <strong>😈 Dark Winged Star</strong>!`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#be123c;color:#ffe4e6;">😈 Ouch!</span>`;
           return;
         }
         if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toCaveStar' || partyState.phase === 'toShop') {
@@ -29735,6 +29808,11 @@
             const isNowCCW = partyState.caveDir === 'ccw';
             spawnPartyPuff(cPos.x, cPos.y, isNowCCW ? '#fb923c' : '#38bdf8');
             spawnPartyFloat(cPos.x, cPos.y - 82, isNowCCW ? '↺ COUNTERCLOCKWISE!' : '↻ CLOCKWISE!', isNowCCW ? '#fb923c' : '#38bdf8');
+            if (isCaveStarBoard()) {
+              const sPos = getCaveStarPos();
+              spawnPartyPuff(sPos.x, sPos.y - 10, isNowCCW ? '#f43f5e' : '#fde047');
+              spawnPartyFloat(sPos.x, sPos.y - 44, isNowCCW ? '😈 DARK STAR!' : '⭐ STAR RETURNS!', isNowCCW ? '#fda4af' : '#fef08a');
+            }
             playTone(isNowCCW ? 523 : 440, 0.12, 'sawtooth', 0.06, isNowCCW ? 330 : 660);
             setTimeout(() => playTone(isNowCCW ? 392 : 660, 0.16, 'triangle', 0.065, isNowCCW ? 262 : 880), 95);
           }
@@ -29813,7 +29891,7 @@
             partyState.panY = Math.max(halfH, Math.min(PARTY_H - halfH, partyState.panY + (pdy / mag) * panSpeed * dt));
           }
         }
-        const isStarFocus = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving';
+        const isStarFocus = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || (partyState.phase === 'caveStarEvilPause' && partyState.caveStarEvilResume === 'star');
         const camActive = getPartyActivePlayer();
         const rawTarget = (partyState.zoomed && partyState.manualPan)
           ? { x: partyState.panX, y: partyState.panY }
@@ -29963,15 +30041,35 @@
             partyState.phase = 'caveStarRolled';
             partyState.phaseTimer = Math.max(0.22, getPartySpeed().rollPause * 0.9);
             const sp = getCaveStarPos();
-            spawnPartyPuff(sp.x, sp.y - 42, '#fde047');
-            playTone(659, 0.08, 'triangle', 0.065, 988);
-            setTimeout(() => playTone(1047, 0.14, 'triangle', 0.06, 1319), 70);
+            const evil = isEvilCaveStar();
+            spawnPartyPuff(sp.x, sp.y - 42, evil ? '#f43f5e' : '#fde047');
+            if (evil) {
+              playTone(262, 0.1, 'sawtooth', 0.055, 196);
+              setTimeout(() => playTone(196, 0.14, 'sawtooth', 0.055, 147), 75);
+            } else {
+              playTone(659, 0.08, 'triangle', 0.065, 988);
+              setTimeout(() => playTone(1047, 0.14, 'triangle', 0.06, 1319), 70);
+            }
             renderPartyDock();
           }
         } else if (partyState.phase === 'caveStarRolled') {
           partyState.phaseTimer -= dt;
           if (partyState.phaseTimer <= 0) {
             startCaveStarStep();
+          }
+        } else if (partyState.phase === 'caveStarEvilPause') {
+          partyState.phaseTimer -= dt;
+          if (partyState.phaseTimer <= 0) {
+            const resume = partyState.caveStarEvilResume;
+            partyState.caveStarEvilResume = null;
+            if (resume === 'star') {
+              if (partyState.caveStarStepsLeft <= 0) partyState.caveStarStepsLeft = 1;
+              partyState.phase = 'caveStarMoving';
+              startCaveStarStep();
+            } else {
+              partyState.phase = 'moving';
+              stepActivePartyPlayer();
+            }
           }
         } else if (partyState.phase === 'caveStarMoving' && partyState.caveStarAnim) {
           partyState.caveStarAnim.t += dt / partyState.caveStarAnim.dur;
@@ -29980,20 +30078,21 @@
             partyState.caveStarAnim = null;
             partyState.caveStarNode = dest;
             const dn = getBoardNodes()[dest];
-            if (dn) spawnPartyPuff(dn.x, dn.y - 6, '#fef08a');
+            const evil = isEvilCaveStar();
+            if (dn) spawnPartyPuff(dn.x, dn.y - 6, evil ? '#c084fc' : '#fef08a');
             const occupants = partyState.turnOrder.filter((pid) => partyState.players[pid].node === dest);
             if (occupants.length > 0) {
-              // Players do NOT count as a space for the Star's movement — offer to buy without decrementing!
+              // Players do NOT count as a space for the Star's movement — offer to buy or apply evil hit without decrementing!
               partyState.caveStarQueue = occupants.slice();
               processNextCaveStarOffer();
             } else {
               partyState.caveStarStepsLeft -= 1;
-              playTone(587 + (10 - Math.max(0, partyState.caveStarStepsLeft)) * 28, 0.04, 'triangle', 0.04);
+              playTone(evil ? 240 + (10 - Math.max(0, partyState.caveStarStepsLeft)) * 12 : 587 + (10 - Math.max(0, partyState.caveStarStepsLeft)) * 28, 0.04, evil ? 'sawtooth' : 'triangle', evil ? 0.032 : 0.04);
               if (partyState.caveStarStepsLeft > 0) {
                 startCaveStarStep();
               } else {
                 // Finished flying onto an empty space -> start the round's first player turn!
-                if (dn) spawnPartyPuff(dn.x, dn.y - 8, '#fde047');
+                if (dn) spawnPartyPuff(dn.x, dn.y - 8, evil ? '#f43f5e' : '#fde047');
                 beginPartyTurn();
               }
             }
@@ -30004,7 +30103,14 @@
             const spot = p.anim.toNodeId;
             p.anim = null;
             p.node = spot;
-            if (p.coins < PARTY_STAR_COST || !isCaveStarBoard() || partyState.caveStarNode !== spot) {
+            if (isEvilCaveStar() && partyState.caveStarNode === spot) {
+              const res = applyEvilCaveStarHit(p);
+              partyState.caveStarEvilMsg = `<strong>P${p.id + 1}</strong> ran into the Dark Star! <strong>${res.text}</strong>`;
+              partyState.phase = 'caveStarEvilPause';
+              partyState.caveStarEvilResume = 'player';
+              partyState.phaseTimer = Math.max(0.14, getPartySpeed().rollPause * 0.95);
+              renderPartyDock();
+            } else if (p.coins < PARTY_STAR_COST || !isCaveStarBoard() || partyState.caveStarNode !== spot) {
               if (isCaveStarBoard() && partyState.caveStarNode === spot) {
                 const spPos = getBoardNodes()[spot];
                 if (spPos) spawnPartyFloat(spPos.x, spPos.y - 38, `Need ${PARTY_STAR_COST} 🪙`, '#fca5a5');
@@ -30550,89 +30656,143 @@
           ctx.fillText(String(p.id + 1), x + pr * 0.72, y - 10 + pr * 0.62 + 0.5);
         });
 
-        // Flying Winged Star on Underground Cave (same golden star + eyes + halo + flapping wings!)
+        // Flying Winged Star on Underground Cave (Golden Star in CW, Evil Dark Star in CCW!)
         if (isCaveStarBoard()) {
           const sp = getCaveStarPos();
+          const evil = isEvilCaveStar();
           const isFlying = partyState.phase === 'caveStarMoving';
           const isRolling = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled';
-          const bob = Math.sin(t * (isFlying ? 9.5 : 4.6)) * (isFlying ? 5 : 4);
-          const pulse = 1 + Math.sin(t * 5.2) * 0.08;
-          const flap = Math.sin(t * (isFlying ? 19 : 9.2)) * (isFlying ? 0.56 : 0.3);
+          const bob = Math.sin(t * (isFlying ? 9.5 : (evil ? 5.6 : 4.6))) * (isFlying ? 5 : 4);
+          const pulse = 1 + Math.sin(t * (evil ? 6.4 : 5.2)) * 0.08;
+          const flap = Math.sin(t * (isFlying ? 19 : (evil ? 11.5 : 9.2))) * (isFlying ? 0.56 : 0.3);
           const sx = sp.x;
           const sy = sp.y - 12 + bob;
 
           ctx.save();
           // Ground shadow directly over the space the Star is sitting/flying above
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
           ctx.beginPath(); ctx.ellipse(sp.x, sp.groundY + 7, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
-          // Subtle golden ring highlighting the space underneath when parked
+          // Highlight ring on the space underneath when parked
           if (!isFlying) {
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+            ctx.strokeStyle = evil ? 'rgba(244, 63, 94, 0.88)' : 'rgba(253, 224, 71, 0.85)';
             ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.arc(sp.x, sp.groundY, 17 + Math.sin(t * 5) * 1.5, 0, Math.PI * 2); ctx.stroke();
           }
           // Halo glow
-          ctx.fillStyle = 'rgba(253, 224, 71, 0.36)';
-          ctx.beginPath(); ctx.arc(sx, sy, 24 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = evil ? 'rgba(225, 29, 72, 0.38)' : 'rgba(253, 224, 71, 0.36)';
+          ctx.beginPath(); ctx.arc(sx, sy, 25 * pulse, 0, Math.PI * 2); ctx.fill();
 
-          // Flapping feathery wings behind the star shoulders
+          // Flapping wings (cream feathery wings in CW; jagged shadow bat-wings in CCW!)
           [-1, 1].forEach((side) => {
             ctx.save();
             ctx.translate(sx + side * 8, sy + 2);
             ctx.scale(side, 1);
             ctx.rotate(flap);
-            const wg = ctx.createLinearGradient(0, -14, 24, 6);
-            wg.addColorStop(0, '#ffffff');
-            wg.addColorStop(0.65, '#fef9c3');
-            wg.addColorStop(1, '#fde68a');
-            ctx.fillStyle = wg;
-            ctx.strokeStyle = '#92400e';
-            ctx.lineWidth = 2;
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.bezierCurveTo(6, -15, 21, -18, 26, -8);
-            ctx.bezierCurveTo(21, -4, 15, -3, 12, -1);
-            ctx.bezierCurveTo(18, 0, 21, 3, 20, 7);
-            ctx.bezierCurveTo(14, 8, 7, 7, 0, 5);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-            // Subtle feather vein
-            ctx.strokeStyle = 'rgba(180, 83, 9, 0.35)';
-            ctx.lineWidth = 1.1;
-            ctx.beginPath();
-            ctx.moveTo(4, -2); ctx.quadraticCurveTo(12, -9, 20, -7);
-            ctx.stroke();
+            if (evil) {
+              const wg = ctx.createLinearGradient(0, -16, 26, 8);
+              wg.addColorStop(0, '#581c87');
+              wg.addColorStop(0.55, '#1e1b4b');
+              wg.addColorStop(1, '#09050f');
+              ctx.fillStyle = wg;
+              ctx.strokeStyle = '#f43f5e';
+              ctx.lineWidth = 2;
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.quadraticCurveTo(9, -18, 27, -14);
+              ctx.quadraticCurveTo(20, -6, 22, -1);
+              ctx.quadraticCurveTo(15, -3, 14, 4);
+              ctx.quadraticCurveTo(8, 2, 0, 5);
+              ctx.closePath();
+              ctx.fill(); ctx.stroke();
+              // Glowing vein rib
+              ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(2, -1); ctx.quadraticCurveTo(12, -10, 22, -11);
+              ctx.stroke();
+            } else {
+              const wg = ctx.createLinearGradient(0, -14, 24, 6);
+              wg.addColorStop(0, '#ffffff');
+              wg.addColorStop(0.65, '#fef9c3');
+              wg.addColorStop(1, '#fde68a');
+              ctx.fillStyle = wg;
+              ctx.strokeStyle = '#92400e';
+              ctx.lineWidth = 2;
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.bezierCurveTo(6, -15, 21, -18, 26, -8);
+              ctx.bezierCurveTo(21, -4, 15, -3, 12, -1);
+              ctx.bezierCurveTo(18, 0, 21, 3, 20, 7);
+              ctx.bezierCurveTo(14, 8, 7, 7, 0, 5);
+              ctx.closePath();
+              ctx.fill(); ctx.stroke();
+              // Subtle feather vein
+              ctx.strokeStyle = 'rgba(180, 83, 9, 0.35)';
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.moveTo(4, -2); ctx.quadraticCurveTo(12, -9, 20, -7);
+              ctx.stroke();
+            }
             ctx.restore();
           });
 
-          // Same 5-point Star sprite + eyes as Tropical Island
+          // 5-point Star sprite (Golden friendly in CW, Dark Obsidian/Purple angry in CCW!)
           ctx.save();
           ctx.translate(sx, sy);
           ctx.scale(pulse, pulse);
           const stg = ctx.createRadialGradient(-4, -6, 2, 0, 0, 17);
-          stg.addColorStop(0, '#fef9c3');
-          stg.addColorStop(0.55, '#facc15');
-          stg.addColorStop(1, '#ca8a04');
+          if (evil) {
+            stg.addColorStop(0, '#9333ea');
+            stg.addColorStop(0.5, '#3b0764');
+            stg.addColorStop(1, '#09050f');
+          } else {
+            stg.addColorStop(0, '#fef9c3');
+            stg.addColorStop(0.55, '#facc15');
+            stg.addColorStop(1, '#ca8a04');
+          }
           ctx.fillStyle = stg;
-          ctx.strokeStyle = '#713f12';
+          ctx.strokeStyle = evil ? '#f43f5e' : '#713f12';
           ctx.lineWidth = 2.6;
           drawStarShape(ctx, 0, 0, 16, 7.5, 5);
           ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#422006';
-          ctx.fillRect(-3.8, -3.5, 2.5, 5);
-          ctx.fillRect(1.5, -3.5, 2.5, 5);
+          if (evil) {
+            // Slanted angry glowing red eyes + brows + wicked grin
+            ctx.fillStyle = '#fb7185';
+            ctx.fillRect(-5.2, -2.5, 3.4, 3.6);
+            ctx.fillRect(1.8, -2.5, 3.4, 3.6);
+            ctx.fillStyle = '#fef2f2';
+            ctx.fillRect(-4.1, -1.8, 1.4, 1.5);
+            ctx.fillRect(2.9, -1.8, 1.4, 1.5);
+            ctx.strokeStyle = '#09050f';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-6.2, -5.2); ctx.lineTo(-1.2, -2.4);
+            ctx.moveTo(6.2, -5.2); ctx.lineTo(1.2, -2.4);
+            ctx.stroke();
+            ctx.strokeStyle = '#fda4af';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(0, 2.2, 4.2, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#422006';
+            ctx.fillRect(-3.8, -3.5, 2.5, 5);
+            ctx.fillRect(1.5, -3.5, 2.5, 5);
+          }
           ctx.restore();
 
-          // Price badge
-          const pTxt = `${PARTY_STAR_COST} 🪙`;
+          // Price / penalty badge
+          const pTxt = evil ? '-1 ⭐' : `${PARTY_STAR_COST} 🪙`;
           ctx.font = '900 9.5px system-ui, sans-serif';
           const pw = Math.max(36, ctx.measureText(pTxt).width + 9);
-          ctx.fillStyle = '#0f172a';
-          ctx.strokeStyle = '#fde047';
+          ctx.fillStyle = evil ? '#1f0716' : '#0f172a';
+          ctx.strokeStyle = evil ? '#fb7185' : '#fde047';
           ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(sx - pw / 2, sy + 14, pw, 15, 7.5); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fde047';
+          ctx.fillStyle = evil ? '#fda4af' : '#fde047';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(pTxt, sx, sy + 21.8);
@@ -30648,13 +30808,18 @@
             ctx.fillStyle = 'rgba(0,0,0,0.34)';
             ctx.fillRect(-dSize / 2 + 2, -dSize / 2 + 4, dSize, dSize);
             const sdg = ctx.createLinearGradient(0, -dSize / 2, 0, dSize / 2);
-            sdg.addColorStop(0, '#fef9c3');
-            sdg.addColorStop(1, '#eab308');
+            if (evil) {
+              sdg.addColorStop(0, '#c084fc');
+              sdg.addColorStop(1, '#881337');
+            } else {
+              sdg.addColorStop(0, '#fef9c3');
+              sdg.addColorStop(1, '#eab308');
+            }
             ctx.fillStyle = sdg;
-            ctx.strokeStyle = '#713f12';
+            ctx.strokeStyle = evil ? '#fda4af' : '#713f12';
             ctx.lineWidth = 3;
             ctx.beginPath(); ctx.roundRect(-dSize / 2, -dSize / 2, dSize, dSize, 8); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#0f172a';
+            ctx.fillStyle = evil ? '#fff1f2' : '#0f172a';
             ctx.font = `900 ${isRolled ? 21 : 18}px system-ui, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -30665,11 +30830,11 @@
             const dy = Math.max(24, sy - 38);
             ctx.save();
             ctx.translate(dx, dy);
-            ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = '#fde047';
+            ctx.fillStyle = evil ? '#1f0716' : '#0f172a';
+            ctx.strokeStyle = evil ? '#fb7185' : '#fde047';
             ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#fef08a';
+            ctx.fillStyle = evil ? '#fecdd3' : '#fef08a';
             ctx.font = '900 13.5px system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -30777,7 +30942,8 @@
           const tCost = opt.tollGate ? getTollCost(opt.tollGate) : 0;
           const tLocked = !!(opt.tollGate && active && active.coins < tCost);
           const hasStar = def.starSpots.size > 0 || isCaveStarBoard();
-          const lineStar = hasStar ? `⭐ ${trace.starDistFromFork} to Star` : '';
+          const evilStar = isEvilCaveStar();
+          const lineStar = hasStar ? `${evilStar ? '😈' : '⭐'} ${trace.starDistFromFork} to ${evilStar ? 'Dark Star' : 'Star'}` : '';
           const line3 = opt.tollGate ? (tLocked ? `🔒 Need ${tCost}+ 🪙` : `Toll: ${tCost}+ 🪙`) : '';
           ctx.save();
           ctx.font = '900 12px system-ui, sans-serif';
@@ -30914,13 +31080,15 @@
           activeReverse: false,
           caveDir: 'cw',
           caveFlipFlash: 0,
-          caveStarNode: def.id === 'underground-cave' ? 4 : null,
+          caveStarNode: def.id === 'underground-cave' ? 8 : null,
           caveStarStepsLeft: 0,
           caveStarAnim: null,
           caveStarDiceShow: 1,
           caveStarDiceTimer: 0,
           caveStarRollVal: 0,
           caveStarQueue: [],
+          caveStarEvilMsg: '',
+          caveStarEvilResume: null,
           tolls: def.tollGates.size ? { 31: 1, 61: 1 } : {},
           tollOpen: def.tollGates.size ? { 31: 0, 61: 0 } : {},
           tollModal: null,
@@ -31302,7 +31470,7 @@
       }
 
       function openPartyItemMenu() {
-        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
+        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
@@ -31487,7 +31655,7 @@
             partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.rollPauseBonus);
           } else if (partyState.phase === 'landed') {
             partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.landPause);
-          } else if (partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled') {
+          } else if (partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarEvilPause') {
             partyState.phaseTimer = Math.min(partyState.phaseTimer, sp.rollPause);
           }
           if (partyState.caveStarAnim) {
