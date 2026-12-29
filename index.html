@@ -33972,10 +33972,11 @@
         const ctx = cv.getContext('2d');
         const def = getBoardDef();
         const isTI = def.id === 'tropical-island';
+        const isCave = def.id === 'underground-cave';
         const caveDir = getCaveDir();
-        const cacheKey = isTI ? def.id : `${def.id}-${caveDir}`;
+        const cacheKey = isCave ? `${def.id}-${caveDir}` : def.id;
         if (!partyBgCache[cacheKey]) {
-          partyBgCache[cacheKey] = isTI ? def.buildBg() : buildUndergroundCaveBg(caveDir);
+          partyBgCache[cacheKey] = isCave ? buildUndergroundCaveBg(caveDir) : def.buildBg();
         }
         ctx.clearRect(0, 0, PARTY_W, PARTY_H);
 
@@ -34773,10 +34774,26 @@
             ctx.strokeStyle = ev.type === 'flower' ? '#60a5fa' : (ev.type === 'mirror' ? '#67e8f9' : '#c084fc');
             ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.arc(0, 0, 16 + pulse * 1.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.font = '15px system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(ev.type === 'flower' ? '💠' : (ev.type === 'mirror' ? '🪞' : '🧛'), 0, 0.5);
+            if (ev.type === 'flower') {
+              for (let fi = 0; fi < 6; fi++) {
+                ctx.save();
+                ctx.rotate((fi / 6) * Math.PI * 2 + t * 0.7);
+                ctx.fillStyle = fi % 2 === 0 ? '#60a5fa' : '#93c5fd';
+                ctx.strokeStyle = '#1d4ed8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.ellipse(0, -7, 4.2, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.restore();
+              }
+              ctx.fillStyle = '#fde047';
+              ctx.strokeStyle = '#ca8a04';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else {
+              ctx.font = '15px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(ev.type === 'mirror' ? '🪞' : '🧛', 0, 0.5);
+            }
             const pillTxt = ev.type === 'flower' ? 'WARP +5' : (ev.type === 'mirror' ? 'MIRROR' : 'STEAL');
             const pw = pillTxt.length * 5.2 + 12;
             ctx.font = '900 7.2px system-ui, sans-serif';
