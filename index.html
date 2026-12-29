@@ -13461,11 +13461,11 @@
             b.t += clampedDt / BALLOON_BUBBLE_TRAVEL;
             if (b.t >= 1) {
               p.bubbles.splice(bi, 1);
-              p.radius += puffR;
+              p.radius = Math.round((p.radius + puffR) * 1000) / 1000;
               p.score = Math.round(p.radius);
               p.inflatePulse = 1.0;
               hudDirty = true;
-              if (p.radius > balloonState.maxRadius) {
+              if (p.radius > balloonState.maxRadius + 0.001) {
                 popBalloonPlayer(p);
                 return;
               }
