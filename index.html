@@ -28071,9 +28071,9 @@
         [71.0, 25.0], // 48 ! (Sunflower Shop white dot -> 49)
         [78.0, 24.2], // 49 (pink arrow →)
         [84.4, 26.8], // 50 (Shop #3 white dot -> 51)
-        [87.8, 33.4], // 51 (Star Spot 64 -> 52)
-        [85.8, 41.2], // 52
-        [80.2, 44.6], // 53
+        [87.8, 31.4], // 51 (Star Spot 64 -> 52)
+        [85.6, 42.8], // 52
+        [80.2, 44.8], // 53
         [73.6, 45.2], // 54 -> 15
         // Bottom-Right Vampire Petal (55..62, behind KEY GATE #2)
         [76.4, 52.8], // 55 (first space after Key Gate #2)
@@ -28086,7 +28086,7 @@
         [67.4, 68.4], // 62 -> 1
         // Non-space rotating Star pedestals (pass-throughs!)
         [10.8, 66.2], // 63 Star Spot A (between 29 & 30)
-        [87.0, 37.3]  // 64 Star Spot B (between 51 & 52)
+        [87.0, 37.1]  // 64 Star Spot B (between 51 & 52)
       ];
       const SG_NODES = SG_RAW_NODES.map(([px, py], i) => {
         let next = [];
@@ -28181,8 +28181,8 @@
       // Non-space Item Shops (3 regular Item Shops + 1 Sunflower Shop)
       const SG_SHOPS = {
         shop1: { id: 'shop1', from: 23, to: 24, spot: pt(61.3, 79.3), iconPos: pt(50.8, 77.2), r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
-        shop2: { id: 'shop2', from: 27, to: 28, spot: pt(19.8, 74.6), iconPos: pt(8.4, 71.2),  r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
-        shop3: { id: 'shop3', from: 50, to: 51, spot: pt(86.1, 30.1), iconPos: pt(92.4, 21.0), r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
+        shop2: { id: 'shop2', from: 27, to: 28, spot: pt(19.8, 74.6), iconPos: pt(5.6, 73.2),  r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
+        shop3: { id: 'shop3', from: 50, to: 51, spot: pt(86.1, 29.1), iconPos: pt(92.6, 20.6), r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
         sunflowerShop: {
           id: 'sunflowerShop', from: 48, to: 49,
           spot: pt(74.5, 24.6), iconPos: pt(74.0, 13.8), r: 7.6,
@@ -28194,7 +28194,7 @@
       const SG_PASS_EVENTS = {
         flowerA: { id: 'flowerA', type: 'flower', pairId: 'flowerB', from: 35, to: 36, spot: pt(15.3, 32.1), iconPos: pt(7.6, 30.6), r: 7.4 },
         flowerB: { id: 'flowerB', type: 'flower', pairId: 'flowerA', from: 59, to: 60, spot: pt(80.5, 75.2), iconPos: pt(82.4, 84.4), r: 7.4 },
-        mirrorEv: { id: 'mirrorEv', type: 'mirror', from: 37, to: 38, spot: pt(21.7, 19.9), iconPos: pt(21.6, 10.6), r: 7.4 },
+        mirrorEv: { id: 'mirrorEv', type: 'mirror', from: 37, to: 38, spot: pt(21.7, 19.9), iconPos: pt(23.6, 10.6), r: 7.4 },
         vampire: { id: 'vampire', type: 'bat', from: 56, to: 57, spot: pt(84.1, 57.6), iconPos: pt(93.6, 56.8), r: 7.6 }
       };
       function getSgShopBetween(fromId, toId) {
@@ -29775,7 +29775,7 @@
         });
 
         // Garden caretakers (top-left gardener & top-right couple!)
-        const gl = pt(17.5, 11.2);
+        const gl = pt(15.2, 11.2);
         ctx.fillStyle = '#fef9c3';
         ctx.strokeStyle = '#92400e';
         ctx.lineWidth = 3;
@@ -34003,7 +34003,7 @@
             ctx.lineTo(sx + wave + 10, sy);
             ctx.stroke();
           });
-        } else {
+        } else if (isCave) {
           const isCCW = caveDir === 'ccw';
           const glintCol = isCCW ? '#fdba74' : '#7dd3fc';
           const accentCol = isCCW ? '#fb923c' : '#38bdf8';
@@ -34801,6 +34801,8 @@
             ctx.strokeStyle = ev.type === 'flower' ? '#60a5fa' : (ev.type === 'mirror' ? '#67e8f9' : '#c084fc');
             ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.roundRect(-pw / 2, 13, pw, 12, 6); ctx.fill(); ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
             ctx.fillStyle = '#f8fafc';
             ctx.fillText(pillTxt, 0, 19.5);
             ctx.restore();
