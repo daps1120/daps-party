@@ -31090,6 +31090,12 @@
           }
         }
         const br = getBoardBranches()[p.node];
+        const autoFreeIdx = br ? getAutoKeyGateFreeIdx(p, br) : -1;
+        if (autoFreeIdx !== -1) {
+          partyState.phase = 'branch';
+          choosePartyBranch(autoFreeIdx, null, true);
+          return;
+        }
         if (br && !p.atJunctionAnchor) {
           // First glide smoothly onto the split arrow sign and pause there!
           const curPos = getPartyPlayerPos(p);
@@ -32260,7 +32266,21 @@
         return true;
       }
 
-      function choosePartyBranch(optionIdx, cpuTollPay = null) {
+      function getAutoKeyGateFreeIdx(p, br) {
+        if (!br || !Array.isArray(br.options) || br.options.length < 2) return -1;
+        const openOpts = [];
+        let hasLockedKeyGate = false;
+        br.options.forEach((o, idx) => {
+          if (o.keyGate && !playerHasPartyKey(p)) {
+            hasLockedKeyGate = true;
+          } else {
+            openOpts.push(idx);
+          }
+        });
+        return (hasLockedKeyGate && openOpts.length === 1) ? openOpts[0] : -1;
+      }
+
+      function choosePartyBranch(optionIdx, cpuTollPay = null, silent = false) {
         if (!partyState || partyState.phase !== 'branch' || partyState.tollModal) return;
         const p = getPartyActivePlayer();
         if (!p) return;
@@ -32300,7 +32320,7 @@
           setTimeout(() => playTone(988, 0.14, 'triangle', 0.07, 1319), 75);
           renderPartyHud(p.id, '🔓 KEY', false);
         }
-        playSelectSound();
+        if (!silent) playSelectSound();
         partyState.branchSel = optionIdx;
         if (partyState.board === 'sunflower-garden' && chosen.to === partyState.starSpot) {
           const curPos = getPartyPlayerPos(p);
@@ -33656,9 +33676,15 @@
             p.anim = null;
             p.atJunctionAnchor = true;
             partyState.phase = 'branch';
-            partyState.branchSel = 0;
-            partyState.cpuWait = getPartySpeed().cpuBranchWait;
-            renderPartyDock();
+            const brEnd = getBoardBranches()[p.node];
+            const autoEnd = brEnd ? getAutoKeyGateFreeIdx(p, brEnd) : -1;
+            if (autoEnd !== -1) {
+              choosePartyBranch(autoEnd, null, true);
+            } else {
+              partyState.branchSel = 0;
+              partyState.cpuWait = getPartySpeed().cpuBranchWait;
+              renderPartyDock();
+            }
           }
         } else if (partyState.phase === 'branch' && !p.isHuman) {
           partyState.cpuWait -= dt;
