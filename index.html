@@ -965,6 +965,20 @@
     .dpad-right { grid-column: 3; grid-row: 2; }
 
     .controls-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 11px; color: #cbd5e1; }
+    .char-ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+    .char-ico svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
     .legend-chip { padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.25); }
 
     #screen-laser .btn-row, #screen-react .btn-row, #screen-swipe .btn-row, #screen-bomb .btn-row, #screen-memflip .btn-row, #screen-like .btn-row, #screen-tower .btn-row, #screen-bike .btn-row, #screen-catch .btn-row, #screen-race .btn-row, #screen-balloon .btn-row, #screen-trace .btn-row, #screen-fire .btn-row, #screen-plat .btn-row, #screen-spin .btn-row, #screen-chop .btn-row, #screen-shock .btn-row, #screen-toss .btn-row, #screen-clock .btn-row, #screen-ghost .btn-row, #screen-bug .btn-row, #screen-flap .btn-row, #screen-area .btn-row, #screen-dog .btn-row, #screen-drop .btn-row, #screen-dizzy .btn-row, #screen-cups .btn-row, #screen-bow .btn-row, #screen-path .btn-row, #screen-brawl .btn-row { margin-top: 8px; }
@@ -8709,7 +8723,7 @@
           const char = getCharacterById(selectedCharacters[i]);
           const pill = document.createElement('div');
           pill.className = `flex items-center gap-2 px-3 py-2 rounded-2xl border-2 ${isHuman ? humanClasses[i] : 'cpu-slot'}`;
-          pill.innerHTML = `<span class="text-lg">${char.emoji}</span><div class="text-left leading-tight"><div class="font-arcade text-[9px]">P${i + 1} ${isHuman ? '' : '(CPU)'}</div><div class="text-[11px] font-bold">${char.name}</div></div>`;
+          pill.innerHTML = `${charIconHtml(char, 22)}<div class="text-left leading-tight"><div class="font-arcade text-[9px]">P${i + 1} ${isHuman ? '' : '(CPU)'}</div><div class="text-[11px] font-bold">${char.name}</div></div>`;
           mgLineupPreview.appendChild(pill);
         }
       }
@@ -8760,7 +8774,7 @@
           const isActive = i === pickingPlayerIndex && pickingPlayerIndex < selectedHumanCount;
           const pill = document.createElement('div');
           pill.className = `flex items-center gap-2 px-3 py-2 rounded-2xl border-2 ${isHuman ? humanClasses[i] : 'cpu-slot'} ${isActive ? 'ring-2 ring-yellow-300' : ''}`;
-          pill.innerHTML = `<span class="text-lg">${char.emoji}</span><div class="text-left leading-tight"><div class="font-arcade text-[9px]">P${i + 1} ${isHuman ? '' : '(CPU)'}</div><div class="text-[11px] font-bold">${i < pickingPlayerIndex || !isHuman ? char.name : (isActive ? 'Picking...' : 'Waiting')}</div></div>`;
+          pill.innerHTML = `${charIconHtml(char, 22)}<div class="text-left leading-tight"><div class="font-arcade text-[9px]">P${i + 1} ${isHuman ? '' : '(CPU)'}</div><div class="text-[11px] font-bold">${i < pickingPlayerIndex || !isHuman ? char.name : (isActive ? 'Picking...' : 'Waiting')}</div></div>`;
           charLineupPreview.appendChild(pill);
         }
 
@@ -8884,7 +8898,7 @@
             ? rankLabelFn(p, i, bestScore, medals, rankIdx)
             : medals[Math.min(rankIdx, 3)];
           const scoreTxt = scoreLabelFn ? scoreLabelFn(p) : `${p.score} pts`;
-          return `<div class="result-row"><div class="result-left"><span class="result-rank">${rankLabel}</span><span>${c.emoji}</span><span>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</span></div><span class="result-points">${scoreTxt}</span></div>`;
+          return `<div class="result-row"><div class="result-left"><span class="result-rank">${rankLabel}</span>${charIconHtml(c, 20)}<span>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</span></div><span class="result-points">${scoreTxt}</span></div>`;
         }).join('');
 
         // Party Mode Pre-Round Minigame: award +10/+5/+2/0 coins (ties share rank prize) & set turn order
@@ -8903,7 +8917,7 @@
             const scoreTxt = scoreLabelFn ? scoreLabelFn(p) : `${p.score} pts`;
             const prize = prizeLabels[p.id] || 0;
             const prizePill = `<span class="party-mg-prize-pill${prize === 0 ? ' is-zero' : ''}">${prize > 0 ? `+${prize}` : '0'} 🪙</span>`;
-            return `<div class="result-row"><div class="result-left"><span class="result-rank">${rankLabel}</span><span>${c.emoji}</span><span>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</span></div><span class="result-points">${scoreTxt}${prizePill}</span></div>`;
+            return `<div class="result-row"><div class="result-left"><span class="result-rank">${rankLabel}</span>${charIconHtml(c, 20)}<span>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</span></div><span class="result-points">${scoreTxt}${prizePill}</span></div>`;
           }).join('');
           const roundTag = `Round ${partyMinigameState.round} Minigame`;
           resultsEl.innerHTML = `<button class="res-min-btn" type="button" title="Minimize to view board" aria-label="Minimize results">—</button><h3 class="results-title font-arcade">${heading}</h3><div style="font-size:11px;color:#fde047;margin:-4px 0 8px;font-weight:800;">🎉 Party Mode • ${roundTag} • Sets Turn Order!</div><div class="results-list">${pmRowsHtml}</div><div class="results-actions btn-row"><button class="btn-primary font-arcade res-party-back-btn" type="button">← Back to Board!</button></div><div class="results-min-bar"><button class="res-restore-btn font-arcade" type="button">🏆 Show Results ▲</button></div>`;
@@ -9526,7 +9540,7 @@
           const pct = swipeState.isTrial ? 0 : Math.min(100, (p.score / SWIPE_TARGET) * 100);
           lane.innerHTML = `
             <div class="swipe-lane-head">
-              <span>${char.emoji} P${p.id + 1}${p.isHuman ? '' : ' CPU'}</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;">${charIconHtml(char, 16)} P${p.id + 1}${p.isHuman ? '' : ' CPU'}</span>
               <span class="swipe-lane-keys">${p.isHuman ? SWIPE_KEY_HINTS[p.id] : 'BOT'}</span>
             </div>
             <div class="swipe-lane-bar"><div class="swipe-lane-fill" id="swipeFill-${idx}" style="width:${pct}%"></div></div>
@@ -9696,6 +9710,22 @@
         }
         return CHAR_IMG_CACHE[charId];
       }
+      function charIconHtml(c, size = 18) {
+        return `<span class="char-ico" style="width:${size}px;height:${size}px;">${c.svg}</span>`;
+      }
+      function drawCharSprite(ctx, charId, x, y, size, fallbackEmoji = '') {
+        const img = getCharImage(charId);
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+          ctx.restore();
+          return true;
+        }
+        if (fallbackEmoji) ctx.fillText(fallbackEmoji, x, y + 1);
+        return false;
+      }
+      CHARACTERS.forEach((c) => getCharImage(c.id));
 
       function buildPlinkoPegs() {
         const pegs = [];
@@ -16288,7 +16318,7 @@
       function getSpinTurnCountdownLabel(p) {
         if (!p) return 'Get Ready!';
         const c = getCharacterById(selectedCharacters[p.id]);
-        return `${c.emoji} P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}'s Turn!`;
+        return `P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}'s Turn!`;
       }
 
       function launchSpinTurnCountdown(turnIdx) {
@@ -17787,7 +17817,7 @@
         $('tossPhaseText').className = 'status-phase warn font-arcade';
         renderTossAll();
         if (bannerEl) {
-          bannerEl.innerHTML = `<span class="toss-turn-avatar" style="background:${nextChar.color}">${nextChar.svg}</span><span class="toss-turn-text font-arcade">${nextChar.emoji} ${whoText}</span>`;
+          bannerEl.innerHTML = `<span class="toss-turn-avatar" style="background:${nextChar.color}">${nextChar.svg}</span><span class="toss-turn-text font-arcade">${whoText}</span>`;
           bannerEl.classList.remove('hidden');
         }
         playTone(nextP.isHuman ? 520 : 420, 0.11, 'triangle', 0.05, nextP.isHuman ? 700 : 560);
@@ -18424,7 +18454,7 @@
             if (!tossState) return;
             tossState.phase = 'play';
             updateTossControlsUI();
-          }, `${c1.emoji} P1 ${c1.name}, your turn!`);
+          }, `P1 ${c1.name}, your turn!`);
         }
       }
 
@@ -19802,9 +19832,9 @@
           const c = getCharacterById(selectedCharacters[i]);
           const lbl = getChopLabels(i);
           if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${c.emoji} P1: <b>A</b> <b>B</b> <b>Y</b> <b>X</b></span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>A</b> <b>B</b> <b>Y</b> <b>X</b></span>`);
           } else {
-            chips.push(`<span class="legend-chip">${c.emoji} P${i + 1}: <b>${lbl[0]}</b>/<b>${lbl[1]}</b>/<b>${lbl[2]}</b>/<b>${lbl[3]}</b></span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${lbl[0]}</b>/<b>${lbl[1]}</b>/<b>${lbl[2]}</b>/<b>${lbl[3]}</b></span>`);
           }
         }
         el.innerHTML = chips.join('');
@@ -19942,7 +19972,7 @@
           ctx.textBaseline = 'middle';
           ctx.fillText(`P${p.id + 1}${p.isHuman ? '' : '·C'}`, 12, cy - 1);
           ctx.font = '15px sans-serif';
-          ctx.fillText(ch.emoji, 50, cy);
+          drawCharSprite(ctx, ch.id, 50, cy, 18, ch.emoji);
 
           // Racer bug position
           const jitterX = p.shakeTimer > 0 ? Math.sin(now * 65) * 4 : 0;
@@ -20069,7 +20099,7 @@
             + `</div><div class="bug-submeta">Hops ${p.altCount}/${BUG_HOP_TOTAL} • Alternate!</div>`;
         }
 
-        return `<div class="bug-card-head"><span class="bug-card-name" style="color:${BUG_PLAYER_COLORS[p.id]}">${ch.emoji} P${p.id + 1} ${p.isHuman ? '' : '(CPU)'}</span><span class="bug-card-pct">${headBadge}</span></div>${bodyHtml}`;
+        return `<div class="bug-card-head"><span class="bug-card-name" style="color:${BUG_PLAYER_COLORS[p.id]};display:inline-flex;align-items:center;gap:4px;">${charIconHtml(ch, 15)} P${p.id + 1} ${p.isHuman ? '' : '(CPU)'}</span><span class="bug-card-pct">${headBadge}</span></div>${bodyHtml}`;
       }
 
       function renderBugCards() {
@@ -20516,7 +20546,7 @@
           const hint = (pickerId === 0 && isGb)
             ? 'Stick / Y-A to choose • A to lock in'
             : `${pm[2]}/${pm[0]} or click to choose • Enter/${pm[1]} to lock in`;
-          $('bugPickerTitle').textContent = `${ch.emoji} P${pickerId + 1} ${ch.name} picks the Bug!`;
+          $('bugPickerTitle').innerHTML = `${charIconHtml(ch, 20)} P${pickerId + 1} ${ch.name} picks the Bug!`;
           $('bugPickerSub').textContent = `One bug for all 4 racers! (${hint})`;
           $('bugPhaseText').textContent = `P${pickerId + 1} is picking the bug...`;
           $('bugTimerText').textContent = 'PICK BUG';
@@ -20668,10 +20698,10 @@
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
           if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${c.emoji} P1: <b>A</b> / <b>B</b> / <b>X</b> Flap</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>A</b> / <b>B</b> / <b>X</b> Flap</span>`);
           } else {
             const extra = (i === 0 && selectedHumanCount === 1) ? ' or <b>Space</b>' : '';
-            chips.push(`<span class="legend-chip">${c.emoji} P${i + 1}: <b>${FLAP_KEYS_LABEL[i]}</b>${extra} Flap</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${FLAP_KEYS_LABEL[i]}</b>${extra} Flap</span>`);
           }
         }
         el.innerHTML = chips.join('');
@@ -20686,7 +20716,7 @@
           const keyHint = !p.isHuman ? 'CPU' : (p.id === 0 && isGb ? 'A' : FLAP_KEYS_LABEL[p.id]);
           return `<div class="flap-pane" id="flapPane${p.id}" style="border-color:${FLAP_COLORS[p.id]}66;">`
             + `<div class="flap-pane-head">`
-            + `<span class="flap-pane-name" style="color:${FLAP_COLORS[p.id]};">${ch.emoji} P${p.id + 1}</span>`
+            + `<span class="flap-pane-name" style="color:${FLAP_COLORS[p.id]};display:inline-flex;align-items:center;gap:4px;">${charIconHtml(ch, 15)} P${p.id + 1}</span>`
             + `<span class="flap-pane-meta"><span class="flap-key-tag">${keyHint}</span><span id="flapScore${p.id}" class="flap-score-tag">0</span></span>`
             + `</div>`
             + `<canvas id="flapCanvas${p.id}" class="flap-canvas" width="${FLAP_W}" height="${FLAP_H}"></canvas>`
@@ -21322,7 +21352,7 @@
           for (let i = 0; i < selectedHumanCount; i++) {
             const c = getCharacterById(selectedCharacters[i]);
             const lbl = getChopLabels(i);
-            chips.push(`<span class="legend-chip">${c.emoji} P${i + 1}: <b style="color:#4ade80">${lbl[0]}</b> <b style="color:#fb7185">${lbl[1]}</b> <b style="color:#fde047">${lbl[2]}</b> <b style="color:#60a5fa">${lbl[3]}</b></span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b style="color:#4ade80">${lbl[0]}</b> <b style="color:#fb7185">${lbl[1]}</b> <b style="color:#fde047">${lbl[2]}</b> <b style="color:#60a5fa">${lbl[3]}</b></span>`);
           }
           leg.innerHTML = chips.join('');
         }
@@ -21335,13 +21365,13 @@
         el.innerHTML = st.players.map((p) => {
           const ch = getCharacterById(selectedCharacters[p.id]);
           const pk = st.picks[p.id];
-          if (!pk) return `<span class="area-pick-chip">${ch.emoji} P${p.id + 1}: …</span>`;
+          if (!pk) return `<span class="area-pick-chip">${charIconHtml(ch, 14)} P${p.id + 1}: …</span>`;
           if (st.phase === 'reveal') {
             const col = AREA_COLORS[pk.color];
             const txt = pk.correct ? `${col.emoji} +${pk.pts}` : `${col.emoji} ❌`;
-            return `<span class="area-pick-chip ${pk.correct ? 'is-right' : 'is-wrong'}">${ch.emoji} P${p.id + 1}: ${txt}</span>`;
+            return `<span class="area-pick-chip ${pk.correct ? 'is-right' : 'is-wrong'}">${charIconHtml(ch, 14)} P${p.id + 1}: ${txt}</span>`;
           }
-          return `<span class="area-pick-chip is-locked">${ch.emoji} P${p.id + 1}: ✓</span>`;
+          return `<span class="area-pick-chip is-locked">${charIconHtml(ch, 14)} P${p.id + 1}: ✓</span>`;
         }).join('');
       }
 
@@ -21914,10 +21944,10 @@
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
           if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${c.emoji} P1: <b>A</b> / <b>B</b> / <b>X</b> Go!</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>A</b> / <b>B</b> / <b>X</b> Go!</span>`);
           } else {
             const extra = (i === 0 && selectedHumanCount === 1) ? ' or <b>Space</b>' : '';
-            chips.push(`<span class="legend-chip">${c.emoji} P${i + 1}: <b>${DOG_KEYS_LABEL[i]}</b>${extra} Go!</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${DOG_KEYS_LABEL[i]}</b>${extra} Go!</span>`);
           }
         }
         el.innerHTML = chips.join('');
@@ -21932,7 +21962,7 @@
           const keyHint = !p.isHuman ? 'CPU' : (p.id === 0 && isGb ? 'A' : DOG_KEYS_LABEL[p.id]);
           return `<div class="dog-pane" style="border-color:${DOG_COLORS[p.id]}66;">`
             + `<div class="dog-pane-head">`
-            + `<span class="dog-pane-name" style="color:${DOG_COLORS[p.id]};">${ch.emoji} P${p.id + 1}</span>`
+            + `<span class="dog-pane-name" style="color:${DOG_COLORS[p.id]};display:inline-flex;align-items:center;gap:4px;">${charIconHtml(ch, 15)} P${p.id + 1}</span>`
             + `<span class="dog-pane-meta"><span class="dog-key-tag">${keyHint}</span><span id="dogPct${p.id}" class="dog-pct-tag">0%</span></span>`
             + `</div>`
             + `<canvas id="dogCanvas${p.id}" class="dog-canvas" width="${DOG_W}" height="${DOG_H}"></canvas>`
@@ -22606,10 +22636,10 @@
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
           if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${c.emoji} P1: <b>A</b> / <b>B</b> / <b>X</b> Stop!</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>A</b> / <b>B</b> / <b>X</b> Stop!</span>`);
           } else {
             const extra = (i === 0 && selectedHumanCount === 1) ? ' or <b>Space</b>' : '';
-            chips.push(`<span class="legend-chip">${c.emoji} P${i + 1}: <b>${DROP_KEYS_LABEL[i]}</b>${extra} Stop!</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${DROP_KEYS_LABEL[i]}</b>${extra} Stop!</span>`);
           }
         }
         el.innerHTML = chips.join('');
@@ -23150,7 +23180,7 @@
           ctx.font = '19px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(ch.emoji, 0, 1);
+          drawCharSprite(ctx, ch.id, 0, 0, 22, ch.emoji);
           ctx.restore();
 
           // Tiny P# tag underneath/above player
@@ -23561,10 +23591,10 @@
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
           if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${c.emoji} P1: <b>360° Stick</b> Move</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>360° Stick</b> Move</span>`);
           } else {
             const labels = ['Arrows', 'WASD', 'IJKL', '8456'];
-            chips.push(`<span class="legend-chip">${c.emoji} P${i + 1}: <b>${labels[i]}</b> Move</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${labels[i]}</b> Move</span>`);
           }
         }
         el.innerHTML = chips.join('');
@@ -23850,7 +23880,7 @@
           ctx.font = '18px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(ch.emoji, 0, 1);
+          drawCharSprite(ctx, ch.id, 0, 0, 22, ch.emoji);
           ctx.restore();
 
           // Orbiting golden dizzy stars above player!
@@ -24384,10 +24414,10 @@
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
           if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${c.emoji} P1: <b>◀ ▶</b> Choose • <b>A</b> Lock In</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>◀ ▶</b> Choose • <b>A</b> Lock In</span>`);
           } else {
             const extra = (i === 0 && selectedHumanCount === 1) ? ' / Click' : '';
-            chips.push(`<span class="legend-chip">${c.emoji} P${i + 1}: <b>${CUP_KEY_MAPS[i].label}</b>${extra}</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${CUP_KEY_MAPS[i].label}</b>${extra}</span>`);
           }
         }
         el.innerHTML = chips.join('');
@@ -24588,7 +24618,7 @@
               ctx.font = '24px sans-serif';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText(ch.emoji, cx, cy + 1);
+              drawCharSprite(ctx, ch.id, cx, cy, 30, ch.emoji);
               ctx.font = 'bold 10px system-ui, sans-serif';
               ctx.fillStyle = '#0f172a';
               ctx.fillText(`P${pid + 1}`, cx + 1, cy - 26);
@@ -24940,10 +24970,10 @@
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
           if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${c.emoji} P1: Hold <b>A</b> Draw • Release Shoot</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: Hold <b>A</b> Draw • Release Shoot</span>`);
           } else {
             const extra = (i === 0 && selectedHumanCount === 1) ? ' / <b>Space</b> / Hold Click' : '';
-            chips.push(`<span class="legend-chip">${c.emoji} P${i + 1}: Hold <b>${BOW_KEY_LABELS[i]}</b>${extra}</span>`);
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: Hold <b>${BOW_KEY_LABELS[i]}</b>${extra}</span>`);
           }
         }
         el.innerHTML = chips.join('');
@@ -25231,7 +25261,7 @@
           ctx.font = '15px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(ch.emoji, lx - 22, BOW_Y + 20);
+          drawCharSprite(ctx, ch.id, lx - 22, BOW_Y + 20, 20, ch.emoji);
           ctx.font = 'bold 11px system-ui, sans-serif';
           ctx.fillStyle = '#fef08a';
           ctx.fillText(`P${p.id + 1}`, lx + 20, BOW_Y + 21);
@@ -25773,7 +25803,8 @@
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = col;
-          ctx.fillText(`${ch.emoji} P${p.id + 1}${p.isHuman ? '' : ' CPU'}`, rect.x + 10, rect.y + 15);
+          drawCharSprite(ctx, ch.id, rect.x + 16, rect.y + 15, 16, ch.emoji);
+          ctx.fillText(`P${p.id + 1}${p.isHuman ? '' : ' CPU'}`, rect.x + 28, rect.y + 15);
 
           // Status badge
           const statusLabel = p.phase === 'clear'
@@ -25983,7 +26014,7 @@
             ctx.font = '12px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(ch.emoji, 0, 0.5);
+            drawCharSprite(ctx, ch.id, 0, 0, 16, ch.emoji);
             ctx.restore();
           }
 
@@ -26591,7 +26622,7 @@
           ctx.font = '18px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(ch.emoji, p.x, p.y + 1);
+          drawCharSprite(ctx, ch.id, p.x, p.y, 24, ch.emoji);
 
           // Tiny bow facing strictly left or right!
           ctx.save();
@@ -27243,7 +27274,7 @@
           return `<div class="tourney-row">
             <div class="tourney-row-left">
               <span class="tourney-rank-badge">${medals[Math.min(p.rankIdx, 3)]}</span>
-              <span style="font-size:20px;">${c.emoji}</span>
+              ${charIconHtml(c, 22)}
               <span>P${p.id + 1} ${role}${c.name}</span>
               <span class="tourney-wins">🏆 ${p.wins}</span>
             </div>
@@ -27277,7 +27308,7 @@
           return `<div class="tourney-row finale-row ${isChamp ? 'is-champ' : ''}" style="animation-delay:${delaySec}s;">
             <div class="tourney-row-left">
               <span class="tourney-rank-badge">${badge}</span>
-              <span style="font-size:${isChamp ? 26 : 20}px;">${c.emoji}</span>
+              ${charIconHtml(c, isChamp ? 28 : 22)}
               <span>P${p.id + 1} ${role}${c.name}</span>
               <span class="tourney-wins">🏆 ${p.wins} ${p.wins === 1 ? 'win' : 'wins'}</span>
             </div>
@@ -31956,7 +31987,7 @@
                 ? `⭐ ${t.stars} → ${Math.max(0, t.stars - 1)}`
                 : `🪙 ${t.coins} (-${Math.min(PARTY_BAT_COIN_STEAL, t.coins)})`;
               return `<button type="button" class="party-target-btn${idx === bm.targetCursor ? ' is-bat-focus' : ''}" data-bat-target="${t.id}" data-bat-idx="${idx}">
-                <span style="font-size:20px;">${tc.emoji}</span>
+                ${charIconHtml(tc, 22)}
                 <span>
                   <div class="font-arcade" style="font-size:11px;">P${t.id + 1} ${t.isHuman ? '' : '(CPU) '}${tc.name}</div>
                   <div style="font-size:10px;color:#fde047;">${valLbl}</div>
@@ -33552,7 +33583,7 @@
           return `<div class="tourney-row party-finale-row-hidden" data-finale-rank="${p.rankIdx}">
             <div class="tourney-row-left">
               <span class="tourney-rank-badge">${labels[Math.min(p.rankIdx, 3)]}</span>
-              <span style="font-size:22px;">${c.emoji}</span>
+              ${charIconHtml(c, 24)}
               <span>P${p.id + 1} ${role}${c.name}</span>
             </div>
             <div class="party-finale-stats">
