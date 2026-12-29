@@ -5623,7 +5623,168 @@
         0%, 100% { box-shadow: 0 5px 0 #a16207, 0 0 18px rgba(250, 204, 21, 0.38); }
         50% { box-shadow: 0 5px 0 #a16207, 0 0 32px rgba(250, 204, 21, 0.72); }
       }
+      /* Desktop Fullscreen Minigame Scaling — fills large monitors cleanly across all 30 minigames! */
+      body.is-minigame-active:not(.gb-mode) .app-shell {
+        max-width: none;
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 6px 22px 12px;
+      }
+      body.is-minigame-active:not(.gb-mode) .top-bar {
+        width: 100%;
+        max-width: min(1560px, 96vw);
+        margin: 0 auto 6px;
+        padding: 5px 12px;
+        flex-shrink: 0;
+      }
+      body.is-minigame-active:not(.gb-mode) .screen:not(.hidden) {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      body.is-minigame-active:not(.gb-mode) .screen .hud-row,
+      body.is-minigame-active:not(.gb-mode) .screen .hud-strip,
+      body.is-minigame-active:not(.gb-mode) .screen .hud-grid {
+        width: 100%;
+        max-width: min(1480px, 95vw);
+        flex-shrink: 0;
+      }
+      body.is-minigame-active:not(.gb-mode) .screen .arena-status-bar,
+      body.is-minigame-active:not(.gb-mode) .screen .timer-bar-wrap {
+        width: 100%;
+        max-width: min(1480px, 95vw);
+        flex-shrink: 0;
+      }
+      body.is-minigame-active:not(.gb-mode) .screen .arena-status-bar {
+        margin-top: 4px;
+        margin-bottom: 4px;
+        padding: 6px 14px;
+      }
+      /* Override tiny 600–820px max-width caps — bound cleanly by both vw and dvh! */
+      body.is-minigame-active:not(.gb-mode) .trace-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 235px) * 1.92));
+      }
+      body.is-minigame-active:not(.gb-mode) .plat-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 250px) * 1.78));
+      }
+      body.is-minigame-active:not(.gb-mode) .flap-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 250px) * 1.72));
+      }
+      body.is-minigame-active:not(.gb-mode) .dog-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 250px) * 1.72));
+      }
+      body.is-minigame-active:not(.gb-mode) .trace-arena,
+      body.is-minigame-active:not(.gb-mode) .plat-arena,
+      body.is-minigame-active:not(.gb-mode) .flap-arena,
+      body.is-minigame-active:not(.gb-mode) .dog-arena {
+        gap: 10px;
+      }
+      /* Single-canvas arenas (exact native W/H aspect ratios, bounded by viewport height) */
+      body.is-minigame-active:not(.gb-mode) .bomb-arena-wrap {
+        width: min(1520px, 95vw, calc((100dvh - 230px) * 720 / 380));
+        max-width: none;
+      }
+      body.is-minigame-active:not(.gb-mode) #bombCanvas {
+        max-height: none;
+      }
+      body.is-minigame-active:not(.gb-mode) .race-arena-wrap {
+        width: min(1520px, 95vw, calc((100dvh - 230px) * 760 / 390));
+        max-width: none;
+      }
+      body.is-minigame-active:not(.gb-mode) #raceCanvas {
+        max-height: none;
+      }
+      body.is-minigame-active:not(.gb-mode) .balloon-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 285px) * 760 / 344));
+      }
+      body.is-minigame-active:not(.gb-mode) .fire-arena-wrap {
+        max-width: min(1400px, 95vw, calc((100dvh - 235px) * 640 / 380));
+      }
+      body.is-minigame-active:not(.gb-mode) .toss-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 285px) * 720 / 310));
+      }
+      body.is-minigame-active:not(.gb-mode) .ghost-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 235px) * 760 / 420));
+      }
+      body.is-minigame-active:not(.gb-mode) .bug-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 375px) * 760 / 220));
+      }
+      body.is-minigame-active:not(.gb-mode) .bug-cards-grid {
+        max-width: min(1520px, 95vw);
+      }
+      body.is-minigame-active:not(.gb-mode) .area-arena-wrap {
+        max-width: min(760px, 90vw, calc(100dvh - 295px));
+      }
+      body.is-minigame-active:not(.gb-mode) .drop-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 245px) * 740 / 340));
+      }
+      body.is-minigame-active:not(.gb-mode) .dizzy-arena-wrap {
+        max-width: min(1280px, 95vw, calc((100dvh - 235px) * 680 / 510));
+      }
+      body.is-minigame-active:not(.gb-mode) .cups-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 245px) * 720 / 340));
+      }
+      body.is-minigame-active:not(.gb-mode) .bow-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 245px) * 720 / 380));
+      }
+      body.is-minigame-active:not(.gb-mode) .path-arena-wrap {
+        max-width: min(1400px, 95vw, calc((100dvh - 235px) * 720 / 452));
+      }
+      body.is-minigame-active:not(.gb-mode) .brawl-arena-wrap {
+        max-width: min(1440px, 95vw, calc((100dvh - 235px) * 720 / 440));
+      }
+      /* 4-column, lane, grid, & DOM stage minigames */
+      body.is-minigame-active:not(.gb-mode) .swipe-arena,
+      body.is-minigame-active:not(.gb-mode) #swipeArenaWrap {
+        max-width: min(1440px, 95vw) !important;
+      }
+      body.is-minigame-active:not(.gb-mode) .like-arena-wrap {
+        max-width: min(1440px, 95vw);
+      }
+      body.is-minigame-active:not(.gb-mode) .tower-arena-wrap,
+      body.is-minigame-active:not(.gb-mode) .catch-arena-wrap {
+        max-width: min(1440px, 95vw);
+      }
+      body.is-minigame-active:not(.gb-mode) .tower-canvas,
+      body.is-minigame-active:not(.gb-mode) .catch-canvas {
+        height: clamp(290px, calc(100dvh - 300px), 620px);
+      }
+      body.is-minigame-active:not(.gb-mode) .bike-arena-wrap {
+        max-width: min(1480px, 95vw);
+      }
+      body.is-minigame-active:not(.gb-mode) .bike-canvas {
+        height: clamp(82px, calc((100dvh - 320px) / 4), 170px);
+      }
+      body.is-minigame-active:not(.gb-mode) .mem-arena-wrap {
+        width: min(92vw, calc(100dvh - 245px), 680px);
+      }
+      body.is-minigame-active:not(.gb-mode) .laser-arena-wrap {
+        width: min(92vw, calc(100dvh - 245px), 680px);
+      }
+      body.is-minigame-active:not(.gb-mode) .react-stage {
+        width: min(92vw, 760px);
+        height: clamp(290px, calc(100dvh - 290px), 480px);
+      }
+      body.is-minigame-active:not(.gb-mode) .spin-arena-wrap {
+        max-width: min(92vw, 840px);
+      }
+      body.is-minigame-active:not(.gb-mode) .chop-arena-wrap,
+      body.is-minigame-active:not(.gb-mode) .shock-arena-wrap {
+        max-width: min(92vw, 1080px);
+      }
+      body.is-minigame-active:not(.gb-mode) .clock-arena-wrap {
+        max-width: min(92vw, 1040px);
+      }
+      body.is-minigame-active:not(.gb-mode) .screen .controls-legend {
+        margin-top: 8px;
+        flex-shrink: 0;
+      }
     }
+
 
     body.gb-mode .items-guide-backdrop {
       bottom: var(--gb-deck-h);
@@ -8726,6 +8887,13 @@
         screens.forEach((s) => s.classList.toggle('hidden', s.id !== screenId));
         currentScreenId = screenId;
         document.body.classList.toggle('is-party-board-active', screenId === 'screen-party-board');
+        document.body.classList.toggle('is-minigame-active', screenId.startsWith('screen-') && ![
+          'screen-title', 'screen-player-setup', 'screen-cpu-difficulty',
+          'screen-character-select', 'screen-board-select', 'screen-party-turns',
+          'screen-party-board', 'screen-party-finale', 'screen-mg-mode',
+          'screen-tourney-setup', 'screen-tourney-standings', 'screen-tourney-finale',
+          'screen-minigame-select'
+        ].includes(screenId));
         if (screenId !== 'screen-title' && partyNotice) partyNotice.classList.add('hidden');
         if (screenId !== 'screen-title') { const ig = $('itemsGuideOverlay'); if (ig) ig.classList.add('hidden'); }
         if (screenId !== 'screen-board-select') {
