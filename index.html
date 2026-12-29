@@ -29833,18 +29833,21 @@
         }
       }
 
+      function wrapFlipFrame(n) {
+        return ((n % FLIP_TOTAL_FRAMES) + FLIP_TOTAL_FRAMES) % FLIP_TOTAL_FRAMES;
+      }
+
+      function flipCyclicDist(a, b) {
+        const diff = Math.abs(wrapFlipFrame(a) - wrapFlipFrame(b));
+        return Math.min(diff, FLIP_TOTAL_FRAMES - diff);
+      }
+
       function handleFlipStep(idx, delta, isCpu = false) {
         if (!flipState || flipState.phase !== 'play') return false;
         const p = flipState.players[idx];
         if (!p || (p.lockTimer > 0)) return false;
         if (!isCpu && !p.isHuman) return false;
-        const next = Math.max(0, Math.min(FLIP_TOTAL_FRAMES - 1, p.frame + delta));
-        if (next === p.frame) {
-          // Gentle edge bump feedback at page 0 / 23
-          p.shakeTimer = Math.max(p.shakeTimer, 0.08);
-          return false;
-        }
-        p.frame = next;
+        p.frame = wrapFlipFrame(p.frame + delta);
         p.flipDir = delta > 0 ? 1 : -1;
         p.flipAnim = 1;
         if (!isCpu) playTone(delta > 0 ? 520 : 440, 0.032, 'triangle', 0.04, delta > 0 ? 640 : 360);
@@ -29905,7 +29908,7 @@
         clearGameLoop();
         const ranked = [...st.players].sort((a, b) => {
           if (b.score !== a.score) return b.score - a.score;
-          return Math.abs(a.frame - st.targetFrame) - Math.abs(b.frame - st.targetFrame);
+          return flipCyclicDist(a.frame, st.targetFrame) - flipCyclicDist(b.frame, st.targetFrame);
         });
         const winC = getCharacterById(selectedCharacters[ranked[0].id]);
         $('flipPhaseText').textContent = `📖 P${ranked[0].id + 1} ${winC.name} Wins Ocean Flipbook!`;
@@ -30014,28 +30017,26 @@
           if (st.isTrial) {
             // Ambiance browse in Trial mode so human owns the practice round
             const dir = Math.random() < 0.5 ? -1 : 1;
-            if (p.frame === 0) handleFlipStep(idx, 1, true);
-            else if (p.frame === FLIP_TOTAL_FRAMES - 1) handleFlipStep(idx, -1, true);
-            else handleFlipStep(idx, dir, true);
+            handleFlipStep(idx, dir, true);
             return;
           }
 
           let goal = st.targetFrame;
           if (p.cpuOvershootAmt > 0 && !p.cpuOvershootDone) {
-            goal = Math.max(0, Math.min(FLIP_TOTAL_FRAMES - 1, st.targetFrame + p.cpuOvershootDir * p.cpuOvershootAmt));
+            goal = wrapFlipFrame(st.targetFrame + p.cpuOvershootDir * p.cpuOvershootAmt);
             if (p.frame === goal) p.cpuOvershootDone = true;
           }
-          if (p.cpuWillErr && Math.abs(p.frame - st.targetFrame) <= Math.max(1, prof.flipErrFrames) && p.frame !== st.targetFrame) {
+          if (p.cpuWillErr && flipCyclicDist(p.frame, st.targetFrame) <= Math.max(1, prof.flipErrFrames) && p.frame !== st.targetFrame) {
             p.cpuWillErr = false;
             handleFlipConfirm(idx, true);
             return;
           }
           if (p.frame === st.targetFrame && (!p.cpuOvershootAmt || p.cpuOvershootDone)) {
             handleFlipConfirm(idx, true);
-          } else if (p.frame < goal) {
-            handleFlipStep(idx, 1, true);
-          } else if (p.frame > goal) {
-            handleFlipStep(idx, -1, true);
+          } else if (p.frame !== goal) {
+            const cw = wrapFlipFrame(goal - p.frame);
+            const ccw = wrapFlipFrame(p.frame - goal);
+            handleFlipStep(idx, cw <= ccw ? 1 : -1, true);
           } else {
             // Reached overshoot target -> turn back toward exact match!
             p.cpuOvershootDone = true;
