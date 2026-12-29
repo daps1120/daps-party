@@ -7177,6 +7177,17 @@
       .gp-vis-face.gp-f-a { top: 22px; }
       .gp-vis-face.gp-f-b { left: 22px; }
     }
+    #partyPauseOverlay { z-index: 40; }
+    #mgPauseOverlay { z-index: 105; }
+    #mgPauseOverlay .party-turnorder-card { max-width: 380px; }
+    .title-items-btn.is-kb-focus,
+    .results-card .btn-row button.is-kb-focus,
+    .gp-modal-card button.is-kb-focus {
+      outline: 3px solid #fde047 !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.65) !important;
+      border-color: #fde047 !important;
+    }
     body.gb-mode .gp-modal-backdrop {
       bottom: var(--gb-deck-h);
       padding: 8px 10px;
@@ -8872,10 +8883,22 @@
       <div class="gp-bind-scroll">
         <div id="gpBindGrid" class="gp-bind-grid"></div>
       </div>
-      <div class="gp-tip">Click <strong>Bind</strong>, then press a button or push the stick on your USB controller. Press <strong>Esc</strong> to cancel binding. Changes save automatically.</div>
+      <div class="gp-tip">Use <strong>D-Pad / Stick</strong> + <strong>A</strong> to remap or press <strong>Bind</strong>. <strong>Start (+)</strong> pauses/closes • <strong>Minus (-)</strong> minimizes pop-ups.</div>
       <div class="gp-modal-footer">
         <button id="gpResetBtn" class="btn-secondary font-arcade" type="button" style="font-size:10px;padding:7px 12px;">↻ Reset Nintendo Defaults</button>
         <button id="gpDoneBtn" class="btn-primary font-arcade" type="button" style="font-size:11px;padding:7px 18px;">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mgPauseOverlay" class="gp-modal-backdrop hidden" role="dialog" aria-label="Minigame Pause Menu">
+    <div class="party-turnorder-card">
+      <h3 class="screen-title font-arcade" style="font-size:18px;">⏸ Paused</h3>
+      <p class="screen-sub" style="margin:4px 0 10px;">Press <strong>A</strong> or <strong>Start (+)</strong> to resume, or pick an option below.</p>
+      <div class="party-pause-actions">
+        <button id="mgPauseResumeBtn" class="btn-primary font-arcade" type="button">▶ Resume</button>
+        <button id="mgPausePadBtn" class="btn-secondary font-arcade" type="button">🕹️ Controller</button>
+        <button id="mgPauseExitBtn" class="btn-secondary font-arcade" type="button">🚪 Exit Game</button>
       </div>
     </div>
   </div>
@@ -9261,7 +9284,7 @@
 
       const $ = (id) => document.getElementById(id);
       const screens = Array.from(document.querySelectorAll('.screen'));
-      const titleButtons = [$('btnModeParty'), $('btnModeMinigame')];
+      const titleButtons = [$('btnModeParty'), $('btnModeMinigame'), $('titleItemsBtn'), $('titlePadBtn')];
       const partyNotice = $('partyNotice');
       const setupCards = Array.from(document.querySelectorAll('.setup-card'));
       const diffCards = Array.from(document.querySelectorAll('.diff-card'));
@@ -9406,11 +9429,18 @@
         if (screenId !== 'screen-party-finale' && typeof stopPartyFinaleStage === 'function') stopPartyFinaleStage();
         if (screenId !== 'screen-party-turns' && typeof stopPartyTurnHold === 'function') stopPartyTurnHold();
         if (screenId !== 'screen-party-board' && typeof stopPartyTollHold === 'function') stopPartyTollHold();
+        if (typeof closeMgPauseMenu === 'function' && typeof mgPaused !== 'undefined' && mgPaused) closeMgPauseMenu(true);
         if (typeof updateGbLabels === 'function') updateGbLabels();
       }
       function goToTitle() { if (typeof partyMinigameState !== 'undefined') partyMinigameState = null; playBackSound(); showScreen('screen-title'); }
       function goToPlayers() { playBackSound(); showScreen('screen-player-setup'); updateSetupActive(); }
-      function updateTitleActive() { titleButtons.forEach((b, i) => b.classList.toggle('active', i === activeTitleIndex)); }
+      function updateTitleActive() {
+        titleButtons.forEach((b, i) => {
+          if (!b) return;
+          if (i < 2) b.classList.toggle('active', i === activeTitleIndex);
+          else b.classList.toggle('is-kb-focus', i === activeTitleIndex);
+        });
+      }
       function updateSetupActive() { setupCards.forEach((c, i) => c.classList.toggle('active', i === activeSetupIndex)); }
       function updateDiffActive() { diffCards.forEach((c, i) => c.classList.toggle('active', i === activeDiffIndex)); }
       function updateMgActive() {
@@ -9587,16 +9617,42 @@
       }
 
       let lastResultsShownAt = 0;
-      function getVisibleResultsPrimaryBtn() {
+      let resultsFocusIdx = 0;
+      function getVisibleResultsCard() {
         const scr = currentScreenId ? $(currentScreenId) : null;
         if (!scr || !scr.querySelector) return null;
-        const card = scr.querySelector('.results-card:not(.hidden):not(.minimized)');
+        return scr.querySelector('.results-card:not(.hidden):not(.minimized)');
+      }
+      function getVisibleResultsButtons() {
+        const card = getVisibleResultsCard();
+        if (!card) return [];
+        return Array.from(card.querySelectorAll('.results-actions button:not(.hidden):not([disabled])'));
+      }
+      function updateVisibleResultsFocus() {
+        const btns = getVisibleResultsButtons();
+        if (!btns.length) return [];
+        if (resultsFocusIdx >= btns.length) resultsFocusIdx = 0;
+        if (resultsFocusIdx < 0) resultsFocusIdx = btns.length - 1;
+        btns.forEach((b, i) => b.classList.toggle('is-kb-focus', btns.length > 1 && i === resultsFocusIdx));
+        return btns;
+      }
+      function moveVisibleResultsFocus(delta) {
+        const btns = getVisibleResultsButtons();
+        if (btns.length <= 1) return false;
+        resultsFocusIdx = (resultsFocusIdx + delta + btns.length) % btns.length;
+        updateVisibleResultsFocus();
+        playMoveSound();
+        return true;
+      }
+      function getVisibleResultsPrimaryBtn() {
+        const card = getVisibleResultsCard();
         if (!card) return null;
         const btn = card.querySelector('.res-party-back-btn, .res-tourney-next-btn, .res-retry-btn, .btn-primary');
         return (btn && !btn.disabled && !btn.classList.contains('hidden')) ? btn : null;
       }
       function confirmVisibleResultsCard(minDelayMs = 0) {
-        const btn = getVisibleResultsPrimaryBtn();
+        const btns = getVisibleResultsButtons();
+        const btn = (btns.length && btns[resultsFocusIdx]) ? btns[resultsFocusIdx] : getVisibleResultsPrimaryBtn();
         if (!btn) return false;
         if (minDelayMs > 0 && performance.now() - lastResultsShownAt < minDelayMs) return true;
         btn.click();
@@ -9614,6 +9670,7 @@
 
       function finishMinigameResults(ranked, resultsEl, retryFn, scoreLabelFn, rankLabelFn = null) {
         lastResultsShownAt = performance.now();
+        resultsFocusIdx = 0;
         playWinSound();
         const medals = ['1st', '2nd', '3rd', '4th'];
         const bestScore = ranked[0].score;
@@ -9696,6 +9753,7 @@
           launchRandomMinigame(currId);
         });
         resultsEl.querySelector('.res-menu-btn').addEventListener('click', () => { playBackSound(); resultsEl.classList.remove('minimized'); renderMinigameLineup(); showScreen('screen-minigame-select'); });
+        updateVisibleResultsFocus();
       }
 
       const START_POS = [{ r: 1, c: 1 }, { r: 1, c: 4 }, { r: 4, c: 1 }, { r: 4, c: 4 }];
@@ -32423,6 +32481,8 @@
         if (aEl) aEl.textContent = String(Math.max(0, p.coins - PARTY_STAR_COST));
         const ov = $('partyStarOverlay');
         if (ov) ov.classList.remove('hidden');
+        partyState.starCursor = p.coins >= PARTY_STAR_COST ? 1 : 0;
+        if (typeof updatePartyStarFocus === 'function') updatePartyStarFocus();
         playTone(659, 0.08, 'triangle', 0.07, 988);
         renderPartyDock();
       }
@@ -38463,6 +38523,95 @@
         updatePartyListFocus(selector, cursorKey, wrapId);
       }
 
+      function updatePartyStarFocus() {
+        const skip = $('partyStarSkipBtn');
+        const buy = $('partyStarBuyBtn');
+        const cur = partyState ? (partyState.starCursor === 1 ? 1 : 0) : 0;
+        if (skip) skip.classList.toggle('is-kb-focus', cur === 0);
+        if (buy) buy.classList.toggle('is-kb-focus', cur === 1 && !buy.disabled);
+      }
+
+      let mgPaused = false;
+      let mgPauseCursor = 0;
+      function updateMgPauseFocus() {
+        const res = $('mgPauseResumeBtn');
+        const pad = $('mgPausePadBtn');
+        const ex = $('mgPauseExitBtn');
+        if (res) res.classList.toggle('is-kb-focus', mgPauseCursor === 0);
+        if (pad) pad.classList.toggle('is-kb-focus', mgPauseCursor === 1);
+        if (ex) ex.classList.toggle('is-kb-focus', mgPauseCursor === 2);
+      }
+      function openMgPauseMenu() {
+        mgPaused = true;
+        mgPauseCursor = 0;
+        const ov = $('mgPauseOverlay');
+        if (ov) ov.classList.remove('hidden');
+        playSelectSound();
+        updateMgPauseFocus();
+      }
+      function closeMgPauseMenu(silent = false) {
+        mgPaused = false;
+        const ov = $('mgPauseOverlay');
+        if (ov) ov.classList.add('hidden');
+        if (!silent) playBackSound();
+      }
+      function confirmMgPauseMenu() {
+        if (!mgPaused) return;
+        if (mgPauseCursor === 1) {
+          openGamepadConfig();
+        } else if (mgPauseCursor === 2) {
+          closeMgPauseMenu(true);
+          exitMinigame();
+        } else {
+          closeMgPauseMenu();
+        }
+      }
+
+      function toggleActiveMinimize() {
+        // 1. Minigame results card (visible or minimized)
+        const scr = currentScreenId ? $(currentScreenId) : null;
+        if (scr && scr.querySelector) {
+          const resCard = scr.querySelector('.results-card:not(.hidden)');
+          if (resCard) {
+            if (resCard.classList.contains('minimized')) {
+              const restBtn = resCard.querySelector('.res-restore-btn');
+              if (restBtn) { restBtn.click(); return true; }
+              resCard.classList.remove('minimized');
+              playSelectSound();
+              return true;
+            }
+            const minBtn = resCard.querySelector('.res-min-btn');
+            if (minBtn) { minBtn.click(); return true; }
+            resCard.classList.add('minimized');
+            playBackSound();
+            return true;
+          }
+        }
+        // 2. Party Board pop-up overlay (exclude Pause overlay)
+        if (currentScreenId === 'screen-party-board' && partyState && !partyState.paused) {
+          const overlays = Array.from(document.querySelectorAll('#screen-party-board .party-turnorder-overlay:not(.hidden)'))
+            .filter((el) => el.id !== 'partyPauseOverlay');
+          if (overlays.length) {
+            // Prefer an expanded overlay to minimize; otherwise restore the top minimized overlay
+            const expanded = overlays.filter((el) => !el.classList.contains('is-party-min'));
+            const target = expanded.length ? expanded[expanded.length - 1] : overlays[overlays.length - 1];
+            if (target.classList.contains('is-party-min')) {
+              const restBtn = target.querySelector('.party-modal-restore-btn');
+              if (restBtn) { restBtn.click(); return true; }
+              target.classList.remove('is-party-min');
+              playSelectSound();
+              return true;
+            }
+            const minBtn = target.querySelector('.party-modal-min-btn');
+            if (minBtn) { minBtn.click(); return true; }
+            target.classList.add('is-party-min');
+            playBackSound();
+            return true;
+          }
+        }
+        return false;
+      }
+
       function updatePartyPauseFocus() {
         const res = $('partyPauseResumeBtn');
         const pad = $('partyPausePadBtn');
@@ -38792,6 +38941,12 @@
       });
       $('partyPauseResumeBtn').addEventListener('click', closePartyPauseMenu);
       if ($('partyPausePadBtn')) $('partyPausePadBtn').addEventListener('click', () => openGamepadConfig());
+      if ($('mgPauseResumeBtn')) $('mgPauseResumeBtn').addEventListener('click', () => closeMgPauseMenu());
+      if ($('mgPausePadBtn')) $('mgPausePadBtn').addEventListener('click', () => openGamepadConfig());
+      if ($('mgPauseExitBtn')) $('mgPauseExitBtn').addEventListener('click', () => {
+        closeMgPauseMenu(true);
+        exitMinigame();
+      });
       $('partyPauseExitBtn').addEventListener('click', () => {
         if (!partyState) return;
         partyState.paused = false;
@@ -38835,13 +38990,15 @@
 
       titleButtons.forEach((b, i) => {
         b.addEventListener('mouseenter', () => { activeTitleIndex = i; updateTitleActive(); });
-        b.addEventListener('click', () => {
-          selectedMode = b.dataset.mode === 'party' ? 'party' : 'minigame';
-          if (partyNotice) partyNotice.classList.add('hidden');
-          playSelectSound();
-          showScreen('screen-player-setup');
-          updateSetupActive();
-        });
+        if (i < 2) {
+          b.addEventListener('click', () => {
+            selectedMode = b.dataset.mode === 'party' ? 'party' : 'minigame';
+            if (partyNotice) partyNotice.classList.add('hidden');
+            playSelectSound();
+            showScreen('screen-player-setup');
+            updateSetupActive();
+          });
+        }
       });
 
       function stopPartyTurnHold() {
@@ -39298,15 +39455,43 @@
           }
           return;
         }
+        if (typeof mgPaused !== 'undefined' && mgPaused) {
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 's', 'a', 'd'].includes(kl)) {
+            e.preventDefault();
+            const isPrevKey = ['ArrowUp', 'ArrowLeft', 'w', 'a'].includes(kl);
+            mgPauseCursor = (mgPauseCursor + (isPrevKey ? 2 : 1)) % 3;
+            playMoveSound();
+            updateMgPauseFocus();
+          } else if (k === 'Enter' || k === ' ') {
+            e.preventDefault();
+            if (!e.repeat) confirmMgPauseMenu();
+          } else if (k === 'Escape' || k === 'Backspace') {
+            e.preventDefault();
+            closeMgPauseMenu();
+          }
+          return;
+        }
         heldKeys.add(kl);
 
         if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow' || currentScreenId === 'screen-path' || currentScreenId === 'screen-brawl') {
           if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
           if (k === 'Escape') { e.preventDefault(); exitMinigame(); return; }
-          if ((k === ' ' || k === 'Enter') && getVisibleResultsPrimaryBtn()) {
-            e.preventDefault();
-            if (!e.repeat) confirmVisibleResultsCard(320);
-            return;
+          if (getVisibleResultsCard()) {
+            if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl)) {
+              e.preventDefault();
+              moveVisibleResultsFocus(-1);
+              return;
+            }
+            if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl)) {
+              e.preventDefault();
+              moveVisibleResultsFocus(1);
+              return;
+            }
+            if (k === ' ' || k === 'Enter') {
+              e.preventDefault();
+              if (!e.repeat) confirmVisibleResultsCard(320);
+              return;
+            }
           }
           if (isCountingDown) { e.preventDefault(); return; }
           const st = currentScreenId === 'screen-laser'
@@ -39730,14 +39915,30 @@
             }
             return;
           }
-          if (['ArrowUp','ArrowDown','w','s'].includes(kl)) {
+          if (['ArrowUp', 'w'].includes(kl)) {
             e.preventDefault();
-            activeTitleIndex = (activeTitleIndex + 1) % 2;
+            if (activeTitleIndex === 0) activeTitleIndex = 2;
+            else if (activeTitleIndex === 1) activeTitleIndex = 0;
+            else activeTitleIndex = 1;
             updateTitleActive();
             playMoveSound();
+          } else if (['ArrowDown', 's'].includes(kl)) {
+            e.preventDefault();
+            if (activeTitleIndex === 0) activeTitleIndex = 1;
+            else if (activeTitleIndex === 1) activeTitleIndex = 2;
+            else activeTitleIndex = 0;
+            updateTitleActive();
+            playMoveSound();
+          } else if (['ArrowLeft', 'a', 'ArrowRight', 'd'].includes(kl)) {
+            if (activeTitleIndex === 2 || activeTitleIndex === 3) {
+              e.preventDefault();
+              activeTitleIndex = activeTitleIndex === 2 ? 3 : 2;
+              updateTitleActive();
+              playMoveSound();
+            }
           } else if (k === 'Enter' || k === ' ') {
             e.preventDefault();
-            titleButtons[activeTitleIndex].click();
+            if (titleButtons[activeTitleIndex]) titleButtons[activeTitleIndex].click();
           }
         } else if (currentScreenId === 'screen-player-setup') {
           if (['ArrowLeft','a'].includes(kl)) { e.preventDefault(); activeSetupIndex = (activeSetupIndex + 3) % 4; updateSetupActive(); playMoveSound(); }
@@ -39835,6 +40036,18 @@
             }
             return;
           }
+          if (typeof isAnyPartyModalMinimized === 'function' && isAnyPartyModalMinimized()) {
+            if (kl === 'z') {
+              e.preventDefault();
+              togglePartyZoom();
+            } else if (partyState.zoomed && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) {
+              e.preventDefault();
+            } else if (k === 'Escape') {
+              e.preventDefault();
+              openPartyPauseMenu();
+            }
+            return;
+          }
           if (partyState.discardOpen) {
             if (isPrev) { e.preventDefault(); movePartyListFocus('#partyDiscardGrid button:not([disabled])', 'discardCursor', 'partyDiscardOverlay', -1); }
             else if (isNext) { e.preventDefault(); movePartyListFocus('#partyDiscardGrid button:not([disabled])', 'discardCursor', 'partyDiscardOverlay', 1); }
@@ -39890,8 +40103,25 @@
             return;
           }
           if (partyState.starModal) {
-            if (isConfirmKey) { e.preventDefault(); if (!e.repeat) buyPartyStar(); }
-            else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyStar(); }
+            if (isPrev || isNext) {
+              e.preventDefault();
+              const buyBtn = $('partyStarBuyBtn');
+              const canBuy = !!(buyBtn && !buyBtn.disabled);
+              if (canBuy) {
+                partyState.starCursor = partyState.starCursor === 1 ? 0 : 1;
+                playMoveSound();
+              } else {
+                partyState.starCursor = 0;
+              }
+              if (typeof updatePartyStarFocus === 'function') updatePartyStarFocus();
+            } else if (isConfirmKey) {
+              e.preventDefault();
+              if (!e.repeat) {
+                const buyBtn = $('partyStarBuyBtn');
+                if (partyState.starCursor === 1 && buyBtn && !buyBtn.disabled) buyPartyStar();
+                else skipPartyStar();
+              }
+            } else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyStar(); }
             return;
           }
           if (partyState.teleModal) {
@@ -40850,8 +41080,8 @@
         { key: 'b',      label: 'B (Bottom)', role: 'Back / Secondary' },
         { key: 'x',      label: 'X (Top)',    role: 'Up / 4-Btn Top' },
         { key: 'y',      label: 'Y (Left)',   role: 'Left / 4-Btn Left' },
-        { key: 'start',  label: '+ Start',    role: 'Pause / Confirm' },
-        { key: 'select', label: '- Select',   role: 'Back / Exit Game' },
+        { key: 'start',  label: '+ Start',    role: 'Pause / Resume Menu' },
+        { key: 'select', label: '- Minus',    role: 'Minimize / Restore Pop-Up' },
         { key: 'l',      label: 'L Shoulder', role: 'Zoom Map / Scroll Up' },
         { key: 'r',      label: 'R Shoulder', role: 'Items Menu / Scroll Down' }
       ];
@@ -41066,15 +41296,19 @@
         releaseAllGpInputs();
         gpListenAction = null;
         gpCaptureBaseline = null;
+        gpConfigFocusIdx = -1;
         gpCaptureCooldownUntil = performance.now() + 260;
         if (gpOverlayEl) gpOverlayEl.classList.remove('hidden');
         renderGpBindGrid();
+        updateGpConfigFocus();
         syncGpStatusUi(getActiveGamepad());
         playSelectSound();
       }
       function closeGamepadConfig() {
         gpListenAction = null;
         gpCaptureBaseline = null;
+        gpConfigFocusIdx = -1;
+        updateGpConfigFocus();
         if (gpOverlayEl) gpOverlayEl.classList.add('hidden');
         // Sync previous state so holding a button while closing doesn't misfire into menus
         const pad = getActiveGamepad();
@@ -41153,17 +41387,39 @@
         }
       }
       function shouldGpRepeatDir() {
+        if (typeof mgPaused !== 'undefined' && mgPaused) return true;
+        if (getVisibleResultsCard && getVisibleResultsCard()) return true;
         if (GB_MENU_SCREENS.has(currentScreenId)) return true;
         if (currentScreenId === 'screen-title') return true;
         if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-cups') return true;
         if (currentScreenId === 'screen-party-board' && partyState) {
-          return !!(partyState.paused || partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.gardenModal);
+          return !!(partyState.paused || partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.gardenModal || partyState.starModal);
         }
         return false;
       }
       function isPartyBlockingModalOpen() {
         if (!partyState) return false;
         return !!(partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.starModal || partyState.gardenModal || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash' || partyState.phase === 'lucky');
+      }
+      let gpConfigFocusIdx = -1;
+      function getGpConfigButtons() {
+        if (!gpOverlayEl) return [];
+        return Array.from(gpOverlayEl.querySelectorAll('button:not(.hidden):not([disabled])'));
+      }
+      function updateGpConfigFocus() {
+        const btns = getGpConfigButtons();
+        btns.forEach((b, i) => b.classList.toggle('is-kb-focus', i === gpConfigFocusIdx));
+        if (gpConfigFocusIdx >= 0 && btns[gpConfigFocusIdx] && btns[gpConfigFocusIdx].scrollIntoView) {
+          btns[gpConfigFocusIdx].scrollIntoView({ block: 'nearest' });
+        }
+      }
+      function moveGpConfigFocus(delta) {
+        const btns = getGpConfigButtons();
+        if (!btns.length) return;
+        if (gpConfigFocusIdx < 0) gpConfigFocusIdx = delta > 0 ? 0 : btns.length - 1;
+        else gpConfigFocusIdx = (gpConfigFocusIdx + delta + btns.length) % btns.length;
+        updateGpConfigFocus();
+        playMoveSound();
       }
       function setGpHeldKey(key, held) {
         if (held) {
@@ -41175,9 +41431,17 @@
         }
       }
       function triggerGpAEdge() {
+        if (typeof mgPaused !== 'undefined' && mgPaused) {
+          confirmMgPauseMenu();
+          return;
+        }
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.paused) {
+          confirmPartyPauseMenu();
+          return;
+        }
         if (isCountingDown) return;
         const onMinigame = GP_MINIGAME_SCREENS.has(currentScreenId);
-        if (onMinigame && getVisibleResultsPrimaryBtn()) {
+        if (onMinigame && getVisibleResultsCard && getVisibleResultsCard()) {
           confirmVisibleResultsCard(320);
           return;
         }
@@ -41207,6 +41471,10 @@
         }
       }
       function triggerGpBEdge() {
+        if (typeof mgPaused !== 'undefined' && mgPaused) {
+          closeMgPauseMenu();
+          return;
+        }
         if (isCountingDown) return;
         const igOv = $('itemsGuideOverlay');
         if (currentScreenId === 'screen-title' && igOv && !igOv.classList.contains('hidden')) {
@@ -41218,13 +41486,16 @@
           return;
         }
         if (currentScreenId === 'screen-party-board' && partyState) {
-          if (partyState.paused || isPartyBlockingModalOpen()) {
+          if (partyState.paused) {
+            closePartyPauseMenu();
+          } else if (isPartyBlockingModalOpen() && !(typeof isAnyPartyModalMinimized === 'function' && isAnyPartyModalMinimized())) {
             dispatchKeyEx('Escape', false);
           }
           return;
         }
         if (GP_MINIGAME_SCREENS.has(currentScreenId)) {
-          // Never exit minigame on B; use Select (-) for exit.
+          // Never exit minigame on B; use Start (+) pause menu to exit.
+          if (getVisibleResultsCard && getVisibleResultsCard()) return;
           if (currentScreenId === 'screen-spin') handleSpinPress(1, false);
           else if (currentScreenId === 'screen-chop') handleChopPress(1, 0, false);
           else if (currentScreenId === 'screen-bug') handleBugInput(1, 0, false);
@@ -41255,6 +41526,7 @@
         }
       }
       function triggerGpXEdge() {
+        if (typeof mgPaused !== 'undefined' && mgPaused) return;
         if (isCountingDown) return;
         if (GB_MENU_SCREENS.has(currentScreenId)) { dispatchKeyEx('ArrowUp', false); return; }
         if (currentScreenId === 'screen-spin') handleSpinPress(3, false);
@@ -41274,6 +41546,7 @@
         if (currentScreenId === 'screen-ghost') ghostHoldJump = false;
       }
       function triggerGpYEdge() {
+        if (typeof mgPaused !== 'undefined' && mgPaused) return;
         if (isCountingDown) return;
         if (GB_MENU_SCREENS.has(currentScreenId)) { dispatchKeyEx('ArrowLeft', false); return; }
         if (currentScreenId === 'screen-spin') handleSpinPress(2, false);
@@ -41290,16 +41563,20 @@
         else if (currentScreenId === 'screen-shock') handleShockInput(0, 'left', false);
       }
       function triggerGpStartEdge() {
+        // Start (+) is Pause / Resume ONLY (never Confirm).
         if (currentScreenId === 'screen-party-board' && partyState) {
           if (partyState.paused) closePartyPauseMenu();
-          else if (!isPartyBlockingModalOpen()) openPartyPauseMenu();
-          else dispatchKeyEx('Enter', false);
+          else openPartyPauseMenu();
           return;
         }
-        dispatchKeyEx('Enter', false);
+        if (GP_MINIGAME_SCREENS.has(currentScreenId)) {
+          if (mgPaused) closeMgPauseMenu();
+          else openMgPauseMenu();
+        }
       }
       function triggerGpSelectEdge() {
-        dispatchKeyEx('Escape', false);
+        // Minus (-) ONLY minimizes / restores pop-up windows (never exits the game).
+        if (typeof toggleActiveMinimize === 'function') toggleActiveMinimize();
       }
 
       const GP_DIR_KEYS = [
@@ -41315,6 +41592,7 @@
 
         if (gpIsConfigOpen()) {
           if (pad) {
+            const st = readGpActionState(pad);
             const fresh = detectFreshGpInput(pad);
             if (fresh) {
               gpLastInputLabel = formatGpBinding(fresh);
@@ -41336,13 +41614,38 @@
               gpCaptureCooldownUntil = now + 340;
               playSelectSound();
               renderGpBindGrid();
+              updateGpConfigFocus();
               const row = gpBindGridEl && gpBindGridEl.querySelector(`[data-gp-row="${target}"]`);
               if (row) {
                 row.classList.add('is-live');
                 setTimeout(() => row.classList.remove('is-live'), 280);
               }
+            } else if (!gpListenAction && now >= gpCaptureCooldownUntil) {
+              // Full mouse-free navigation inside Controller modal once user moves D-Pad/Stick
+              if (st.start && !gpPrevState.start) {
+                closeGamepadConfig();
+              } else {
+                for (let i = 0; i < GP_DIR_KEYS.length; i++) {
+                  const { k } = GP_DIR_KEYS[i];
+                  const pressed = !!st[k];
+                  const prev = !!gpPrevState[k];
+                  const delta = (k === 'up' || k === 'left') ? -1 : 1;
+                  if (pressed && !prev) {
+                    moveGpConfigFocus(delta);
+                    gpRepeatInfo[k].nextAt = now + 320;
+                  } else if (pressed && prev && now >= gpRepeatInfo[k].nextAt) {
+                    moveGpConfigFocus(delta);
+                    gpRepeatInfo[k].nextAt = now + 170;
+                  }
+                }
+                if (st.a && !gpPrevState.a && gpConfigFocusIdx >= 0) {
+                  const btns = getGpConfigButtons();
+                  if (btns[gpConfigFocusIdx]) btns[gpConfigFocusIdx].click();
+                }
+              }
             }
-            updateGpVisualizer(pad, readGpActionState(pad));
+            Object.keys(gpPrevState).forEach((k) => { gpPrevState[k] = !!st[k]; });
+            updateGpVisualizer(pad, st);
           } else {
             updateGpVisualizer(null, { up: false, down: false, left: false, right: false, a: false, b: false, x: false, y: false, start: false, select: false, l: false, r: false });
           }
