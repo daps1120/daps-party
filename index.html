@@ -4422,6 +4422,58 @@
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
+    .party-dock-prompt.is-empty { display: none; }
+    .is-kb-focus {
+      outline: 3px solid #fde047 !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.85), 0 0 18px rgba(250, 204, 21, 0.65) !important;
+      transform: translateY(-1px);
+    }
+    .party-player-body {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .party-player-body .party-player-stats {
+      flex: 1;
+      min-width: 0;
+    }
+    .party-card-items {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .party-mini-item {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .party-mini-item.is-empty {
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.25);
+      color: rgba(148, 163, 184, 0.35);
+      font-size: 11px;
+    }
+    body.gb-mode .party-player-body { gap: 4px; }
+    body.gb-mode .party-card-items { gap: 2px; }
+    body.gb-mode .party-mini-item { width: 18px; height: 18px; font-size: 10px; border-radius: 5px; }
+    .party-pause-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
     .party-player-card.is-active {
       border-color: #fde047;
       box-shadow: 0 0 20px rgba(250, 204, 21, 0.42), 0 8px 18px rgba(0, 0, 0, 0.45);
@@ -5472,15 +5524,15 @@
         flex: 1;
         min-height: 0;
         width: 100%;
-        grid-template-columns: minmax(0, auto) clamp(265px, 18vw, 340px);
-        gap: 18px;
+        grid-template-columns: minmax(0, auto) clamp(275px, 20vw, 348px);
+        gap: 16px;
         align-items: center;
         justify-content: center;
       }
       body.is-party-board-active:not(.gb-mode) .party-canvas-wrap {
-        width: min(calc(100vw - clamp(265px, 18vw, 340px) - 58px), calc((100dvh - 184px) * 1024 / 676));
+        width: min(calc(100vw - clamp(275px, 20vw, 348px) - 52px), calc((100dvh - 142px) * 1024 / 676));
         max-width: 100%;
-        max-height: calc(100dvh - 184px);
+        max-height: calc(100dvh - 142px);
         aspect-ratio: 1024 / 676;
         border-width: 3px;
         border-radius: 18px;
@@ -5523,43 +5575,48 @@
       }
       body.is-party-board-active:not(.gb-mode) .party-action-dock {
         flex-shrink: 0;
-        padding: 11px 22px;
-        min-height: 70px;
-        border-radius: 16px;
-        gap: 14px;
+        padding: 6px 16px;
+        min-height: 48px;
+        border-radius: 14px;
+        gap: 12px;
         flex-wrap: nowrap;
+        justify-content: center;
       }
       body.is-party-board-active:not(.gb-mode) .party-dock-prompt {
-        font-size: clamp(14px, 1.15vw, 17.5px);
+        font-size: clamp(12.5px, 1vw, 15px);
         min-width: 0;
       }
+      body.is-party-board-active:not(.gb-mode) .party-dock-prompt.is-empty {
+        display: none;
+      }
       body.is-party-board-active:not(.gb-mode) .party-roll-btn {
-        padding: 14px 36px;
-        font-size: 15px;
-        border-radius: 14px;
-        border-width: 3px;
+        padding: 9px 26px;
+        font-size: 13px;
+        border-radius: 12px;
+        border-width: 2.5px;
         letter-spacing: 0.04em;
-        box-shadow: 0 5px 0 #a16207, 0 0 20px rgba(250, 204, 21, 0.42);
+        box-shadow: 0 4px 0 #a16207, 0 0 18px rgba(250, 204, 21, 0.4);
       }
       body.is-party-board-active:not(.gb-mode) .party-roll-btn:not(:disabled) {
         animation: partyRollPulse 1.8s ease-in-out infinite;
       }
       body.is-party-board-active:not(.gb-mode) .party-branch-btn {
-        padding: 12px 22px;
-        font-size: 13.5px;
-        border-radius: 13px;
+        padding: 8px 18px;
+        font-size: 12px;
+        border-radius: 11px;
       }
       body.is-party-board-active:not(.gb-mode) .party-tool-btn {
-        padding: 12px 20px;
-        font-size: 13px;
-        border-radius: 13px;
+        padding: 9px 16px;
+        font-size: 12px;
+        border-radius: 11px;
       }
       body.is-party-board-active:not(.gb-mode) .party-dock-right {
-        gap: 12px;
+        gap: 10px;
         flex-wrap: nowrap;
+        justify-content: center;
       }
       body.is-party-board-active:not(.gb-mode) .party-dock-tools {
-        gap: 10px;
+        gap: 8px;
         flex-wrap: nowrap;
       }
       @keyframes partyRollPulse {
@@ -6731,7 +6788,7 @@
           </div>
           <div class="party-topbar-left">
             <button id="partyCpuSpeedBtn" class="party-skip-btn is-speed-normal font-arcade" type="button" title="Toggle board movement speed (Normal, Medium, Fast)">▶️ Speed: Normal</button>
-            <button id="partyQuitBtn" class="party-skip-btn font-arcade" style="border-color:rgba(148,163,184,0.55);background:rgba(30,41,59,0.85);color:#f1f5f9;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" type="button">← Boards</button>
+            <button id="partyPauseBtn" class="party-skip-btn font-arcade" style="border-color:rgba(250,204,21,0.55);background:rgba(30,41,59,0.88);color:#fef08a;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" type="button">⏸ Pause</button>
           </div>
         </div>
         <div class="party-main-grid">
@@ -6928,6 +6985,16 @@
                 <div id="partyMgLaunchName" class="font-arcade" style="font-size:17px;color:#fde047;margin-bottom:6px;">Random Minigame</div>
                 <p class="screen-sub" style="margin:2px 0 10px;font-size:11.5px;">1st: <strong>+10 🪙</strong> • 2nd: <strong>+5 🪙</strong> • 3rd: <strong>+2 🪙</strong> • 4th: <strong>0 🪙</strong><br>Ranking sets this round's turn order!</p>
                 <button id="partyMgLaunchBtn" class="btn-primary font-arcade" type="button">▶ Play Minigame!</button>
+              </div>
+            </div>
+            <div id="partyPauseOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Pause Menu">
+              <div class="party-turnorder-card" style="max-width:380px;">
+                <h3 class="screen-title font-arcade" style="font-size:18px;">⏸ Paused</h3>
+                <p class="screen-sub" style="margin:2px 0 8px;">Game is paused. Pick an option below!</p>
+                <div class="party-pause-actions">
+                  <button id="partyPauseResumeBtn" class="btn-primary font-arcade" type="button">▶ Resume</button>
+                  <button id="partyPauseExitBtn" class="btn-secondary font-arcade" type="button">🚪 Exit</button>
+                </div>
               </div>
             </div>
           </div>
@@ -30681,9 +30748,18 @@
               </div>
               <span class="party-order-tag font-arcade">${ordLabels[orderIdx]}</span>
             </div>
-            <div class="party-player-stats">
-              <div class="party-stat-box is-star"><span>⭐</span><span>${p.stars}</span></div>
-              <div class="party-stat-box is-coin"><span>🪙</span><span>${p.coins}</span></div>
+            <div class="party-player-body">
+              <div class="party-player-stats">
+                <div class="party-stat-box is-star"><span>⭐</span><span>${p.stars}</span></div>
+                <div class="party-stat-box is-coin"><span>🪙</span><span>${p.coins}</span></div>
+              </div>
+              <div class="party-card-items" aria-label="Player items">${Array.from({ length: PARTY_MAX_ITEMS }, (_, si) => {
+                const iid = p.items && p.items[si];
+                const it = iid ? getPartyItemById(iid) : null;
+                return it
+                  ? `<span class="party-mini-item" title="${it.name}: ${it.desc}">${it.icon}</span>`
+                  : `<span class="party-mini-item is-empty">·</span>`;
+              }).join('')}</div>
             </div>
           </div>`;
         }).join('');
@@ -30747,18 +30823,32 @@
           if (bon > 0) buffParts.push(`+${bon}`);
           const buffLbl = buffParts.length ? ` (${buffParts.join(' • ')})` : '';
           if (p.isHuman) {
-            promptEl.innerHTML = isBonus
-              ? `${nameTag} landed on a <strong>Roll Again Event</strong>! Roll another <strong>D10</strong> (no items).`
-              : `${nameTag}'s turn! Press <strong>Roll Dice${buffLbl}</strong>.`;
+            if (isBonus || buffParts.length) {
+              promptEl.classList.remove('is-empty');
+              promptEl.innerHTML = isBonus
+                ? `<strong>Roll Again!</strong> (No items)`
+                : `<strong>${buffParts.join(' • ')}</strong>`;
+            } else {
+              promptEl.innerHTML = '';
+              promptEl.classList.add('is-empty');
+            }
             btnsEl.innerHTML = `<button id="partyRollBtn" class="party-roll-btn font-arcade" type="button">${isBonus ? '🎲 Roll Again!' : `${partyState.activeHammer ? '🔨' : (isRev ? '↩️' : (sides === 4 ? '💀' : (partyState.activePaydayDice ? '💰' : '🎲')))} Roll${dc > 1 ? ` ${dc} Dice` : (sides === 4 ? ' D4' : ' Dice')}${isRev ? ' Back' : ''}${bon > 0 ? ` (+${bon})` : ''}`}</button>`;
             const rb = $('partyRollBtn');
-            if (rb) rb.addEventListener('click', triggerPartyRoll);
+            if (rb) {
+              rb.addEventListener('click', triggerPartyRoll);
+              rb.addEventListener('mouseenter', () => { if (partyState) { partyState.dockFocus = 0; updatePartyDockFocus(); } });
+            }
+            if (typeof updatePartyDockFocus === 'function') updatePartyDockFocus();
           } else {
-            promptEl.innerHTML = `${nameTag} is about to roll${buffLbl}…`;
+            promptEl.innerHTML = '';
+            promptEl.classList.add('is-empty');
             btnsEl.innerHTML = `<button class="party-roll-btn font-arcade" type="button" disabled>🎲 CPU Rolling…</button>`;
+            if (typeof updatePartyDockFocus === 'function') updatePartyDockFocus();
           }
           return;
         }
+        promptEl.classList.remove('is-empty');
+        if (typeof updatePartyDockFocus === 'function') updatePartyDockFocus();
         if (partyState.phase === 'roundMgSplash') {
           promptEl.innerHTML = `Round <strong>${partyState.turn}</strong> minigame ready! Play to earn coins & set turn order!`;
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#7c3aed;color:#faf5ff;">🎮 Minigame</span>`;
@@ -30947,6 +31037,7 @@
           spawnPartyFloat(hp.x, hp.y - 58, '🔨 HAMMER 2×!', '#fb923c');
         }
         partyState.usedItemThisTurn = false;
+        partyState.dockFocus = 0;
         partyState.diceCycleTimer = 0;
         if (p && !p.isHuman) {
           partyState.cpuWait = getPartySpeed().cpuWait;
@@ -33714,7 +33805,7 @@
       }
 
       function updatePartyBoard(dt) {
-        if (!partyState) return;
+        if (!partyState || partyState.paused) return;
         partyState.clock += dt;
         if (partyState.caveFlipFlash > 0) partyState.caveFlipFlash = Math.max(0, partyState.caveFlipFlash - dt);
 
@@ -36276,6 +36367,13 @@
           diceRolls: [],
           itemMenuOpen: false,
           discardOpen: false,
+          paused: false,
+          pauseCursor: 0,
+          dockFocus: 0,
+          itemCursor: 0,
+          discardCursor: 0,
+          targetCursor: 0,
+          gardenCursor: 0,
           pendingDiscard: null,
           sgStarCycle: def.id === 'sunflower-garden' ? shuffleSgStarCycle() : [],
           sgStarIdx: 0,
@@ -36378,6 +36476,8 @@
         if (sgOv) sgOv.classList.add('hidden');
         const mgOv = $('partyMgLaunchOverlay');
         if (mgOv) mgOv.classList.add('hidden');
+        const pauseOv = $('partyPauseOverlay');
+        if (pauseOv) pauseOv.classList.add('hidden');
         stopPartyTollHold();
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
@@ -36407,7 +36507,8 @@
         ['partyBatOverlay', '🦇 Bat ▲'],
         ['partyCustomDiceOverlay', '🎯 Custom Dice ▲'],
         ['partyGardenChoiceOverlay', '🪞 Mirror Garden ▲'],
-        ['partyMgLaunchOverlay', '🎮 Minigame ▲']
+        ['partyMgLaunchOverlay', '🎮 Minigame ▲'],
+        ['partyPauseOverlay', '⏸ Paused ▲']
       ];
       let partyModalMinBound = false;
       function isAnyPartyModalMinimized() {
@@ -36478,11 +36579,12 @@
           if (wrap && wrap.classList) wrap.classList.toggle('is-zoomed', isZ);
         }
         if (ib) {
-          const noItems = !!(partyState && (partyState.isBonusRoll || partyState.trapModal));
+          const noItems = !!(partyState && (partyState.isBonusRoll || partyState.trapModal || partyState.paused));
           ib.disabled = !ready || noItems;
           const isOpen = !!(partyState && partyState.itemMenuOpen);
           ib.classList.toggle('is-active', isOpen);
         }
+        if (typeof updatePartyDockFocus === 'function') updatePartyDockFocus();
       }
 
       function togglePartyZoom() {
@@ -36944,6 +37046,8 @@
         }
         const ov = $('partyDiscardOverlay');
         if (ov) ov.classList.remove('hidden');
+        partyState.discardCursor = 0;
+        updatePartyListFocus('#partyDiscardGrid button:not([disabled])', 'discardCursor', 'partyDiscardOverlay');
         updatePartyToolBtns();
         return false;
       }
@@ -37005,6 +37109,8 @@
         }
         const ov = $('partyTargetOverlay');
         if (ov) ov.classList.remove('hidden');
+        partyState.targetCursor = 0;
+        updatePartyListFocus('#partyTargetGrid button:not([disabled])', 'targetCursor', 'partyTargetOverlay');
         playSelectSound();
       }
 
@@ -37532,6 +37638,8 @@
             btn.addEventListener('click', () => summonPlayerToGardenMirror(Number(btn.dataset.sgSummon)));
           });
         }
+        partyState.gardenCursor = 0;
+        updatePartyListFocus('#partyGardenChoiceStep2 button:not([disabled])', 'gardenCursor', 'partyGardenChoiceOverlay');
         playSelectSound();
       }
 
@@ -37542,6 +37650,7 @@
         if (step1) step1.classList.remove('hidden');
         if (step2) step2.classList.add('hidden');
         if (sub) sub.textContent = 'Choose a reward!';
+        if (partyState) { partyState.gardenCursor = 0; updatePartyListFocus('#partyGardenChoiceStep1 button:not([disabled])', 'gardenCursor', 'partyGardenChoiceOverlay'); }
         playBackSound();
       }
 
@@ -37593,8 +37702,134 @@
         if (sub) sub.textContent = 'Choose a reward!';
         const ov = $('partyGardenChoiceOverlay');
         if (ov) ov.classList.remove('hidden');
+        partyState.gardenCursor = 0;
+        updatePartyListFocus('#partyGardenChoiceStep1 button:not([disabled])', 'gardenCursor', 'partyGardenChoiceOverlay');
         playTone(587, 0.08, 'sine', 0.06, 988);
         renderPartyDock();
+      }
+
+      function getPartyDockButtons() {
+        const list = [];
+        const rb = $('partyRollBtn');
+        const zb = $('partyZoomBtn');
+        const ib = $('partyItemBtn');
+        if (rb && !rb.disabled) list.push(rb);
+        if (zb && !zb.disabled) list.push(zb);
+        if (ib && !ib.disabled) list.push(ib);
+        return list;
+      }
+      function updatePartyDockFocus() {
+        ['partyRollBtn', 'partyZoomBtn', 'partyItemBtn'].forEach((id) => {
+          const el = $(id);
+          if (el) el.classList.remove('is-kb-focus');
+        });
+        if (!partyState || partyState.paused || partyState.phase !== 'roll' || partyState.zoomed) return;
+        const ap = getPartyActivePlayer();
+        if (!ap || !ap.isHuman) return;
+        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.gardenModal) return;
+        const btns = getPartyDockButtons();
+        if (!btns.length) return;
+        partyState.dockFocus = Math.max(0, Math.min(btns.length - 1, partyState.dockFocus || 0));
+        btns[partyState.dockFocus].classList.add('is-kb-focus');
+      }
+      function movePartyDockFocus(delta) {
+        if (!partyState) return;
+        const btns = getPartyDockButtons();
+        if (!btns.length) return;
+        const cur = Math.max(0, Math.min(btns.length - 1, partyState.dockFocus || 0));
+        partyState.dockFocus = (cur + delta + btns.length) % btns.length;
+        playMoveSound();
+        updatePartyDockFocus();
+      }
+      function confirmPartyDockFocus() {
+        const btns = getPartyDockButtons();
+        if (!btns.length) return false;
+        const idx = Math.max(0, Math.min(btns.length - 1, (partyState && partyState.dockFocus) || 0));
+        btns[idx].click();
+        return true;
+      }
+
+      function getPartyItemFocusables() {
+        const list = Array.from(document.querySelectorAll('#partyItemSlots button[data-use-slot]:not([disabled])'));
+        const cb = $('partyItemCloseBtn');
+        if (cb) list.push(cb);
+        return list;
+      }
+      function updatePartyItemFocus() {
+        document.querySelectorAll('#partyItemOverlay .is-kb-focus').forEach((el) => el.classList.remove('is-kb-focus'));
+        if (!partyState || !partyState.itemMenuOpen) return;
+        const list = getPartyItemFocusables();
+        if (!list.length) return;
+        partyState.itemCursor = Math.max(0, Math.min(list.length - 1, partyState.itemCursor || 0));
+        list[partyState.itemCursor].classList.add('is-kb-focus');
+      }
+      function movePartyItemCursor(delta) {
+        const list = getPartyItemFocusables();
+        if (!list.length || !partyState) return;
+        partyState.itemCursor = ((partyState.itemCursor || 0) + delta + list.length) % list.length;
+        playMoveSound();
+        updatePartyItemFocus();
+      }
+      function confirmPartyItemCursor() {
+        const list = getPartyItemFocusables();
+        if (!list.length || !partyState) { closePartyItemMenu(); return; }
+        const idx = Math.max(0, Math.min(list.length - 1, partyState.itemCursor || 0));
+        list[idx].click();
+      }
+
+      function updatePartyListFocus(selector, cursorKey, wrapId) {
+        const wrap = $(wrapId);
+        if (!wrap) return [];
+        wrap.querySelectorAll('.is-kb-focus').forEach((el) => el.classList.remove('is-kb-focus'));
+        const list = Array.from(wrap.querySelectorAll(selector));
+        if (!list.length || !partyState) return list;
+        partyState[cursorKey] = Math.max(0, Math.min(list.length - 1, partyState[cursorKey] || 0));
+        list[partyState[cursorKey]].classList.add('is-kb-focus');
+        return list;
+      }
+      function movePartyListFocus(selector, cursorKey, wrapId, delta) {
+        const list = Array.from($(wrapId) ? $(wrapId).querySelectorAll(selector) : []);
+        if (!list.length || !partyState) return;
+        partyState[cursorKey] = ((partyState[cursorKey] || 0) + delta + list.length) % list.length;
+        playMoveSound();
+        updatePartyListFocus(selector, cursorKey, wrapId);
+      }
+
+      function updatePartyPauseFocus() {
+        const res = $('partyPauseResumeBtn');
+        const ex = $('partyPauseExitBtn');
+        if (res) res.classList.toggle('is-kb-focus', !!(partyState && partyState.pauseCursor === 0));
+        if (ex) ex.classList.toggle('is-kb-focus', !!(partyState && partyState.pauseCursor === 1));
+      }
+      function openPartyPauseMenu() {
+        if (!partyState) return;
+        partyState.paused = true;
+        partyState.pauseCursor = 0;
+        const ov = $('partyPauseOverlay');
+        if (ov) ov.classList.remove('hidden', 'is-party-min');
+        playSelectSound();
+        updatePartyPauseFocus();
+        updatePartyToolBtns();
+      }
+      function closePartyPauseMenu() {
+        if (!partyState) return;
+        partyState.paused = false;
+        const ov = $('partyPauseOverlay');
+        if (ov) ov.classList.add('hidden', 'is-party-min');
+        playBackSound();
+        updatePartyToolBtns();
+      }
+      function confirmPartyPauseMenu() {
+        if (!partyState || !partyState.paused) return;
+        if (partyState.pauseCursor === 1) {
+          partyState.paused = false;
+          const ov = $('partyPauseOverlay');
+          if (ov) ov.classList.add('hidden', 'is-party-min');
+          playBackSound();
+          openBoardSelectScreen();
+        } else {
+          closePartyPauseMenu();
+        }
       }
 
       function openPartyItemMenu() {
@@ -37603,6 +37838,8 @@
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
         if (ov) ov.classList.remove('hidden');
+        partyState.itemCursor = 0;
+        updatePartyItemFocus();
         playSelectSound();
         updatePartyToolBtns();
       }
@@ -37876,10 +38113,22 @@
         playMoveSound();
         renderPartyHud();
       });
-      $('partyQuitBtn').addEventListener('click', () => {
+      $('partyPauseBtn').addEventListener('click', () => {
+        if (!partyState) return;
+        if (partyState.paused) closePartyPauseMenu();
+        else openPartyPauseMenu();
+      });
+      $('partyPauseResumeBtn').addEventListener('click', closePartyPauseMenu);
+      $('partyPauseExitBtn').addEventListener('click', () => {
+        if (!partyState) return;
+        partyState.paused = false;
+        const ov = $('partyPauseOverlay');
+        if (ov) ov.classList.add('hidden', 'is-party-min');
         playBackSound();
         openBoardSelectScreen();
       });
+      if ($('partyZoomBtn')) $('partyZoomBtn').addEventListener('mouseenter', () => { if (partyState) { partyState.dockFocus = 1; updatePartyDockFocus(); } });
+      if ($('partyItemBtn')) $('partyItemBtn').addEventListener('mouseenter', () => { if (partyState) { partyState.dockFocus = 2; updatePartyDockFocus(); } });
       $('partyFinaleAgainBtn').addEventListener('click', () => {
         playSelectSound();
         startTropicalIslandBoard();
@@ -38884,21 +39133,48 @@
         } else if (currentScreenId === 'screen-party-board') {
           if (!partyState) return;
           const isConfirmKey = (k === 'Enter' || k === ' ');
-          if (partyState.discardOpen) {
-            if (isConfirmKey) {
+          const navPrev = ['ArrowLeft', 'ArrowUp', 'a', 'w', 'j', 'i', '4', '8'];
+          const navNext = ['ArrowRight', 'ArrowDown', 'd', 's', 'l', 'k', '6', '5'];
+          const isPrev = navPrev.includes(k) || navPrev.includes(kl);
+          const isNext = navNext.includes(k) || navNext.includes(kl);
+          if (partyState.paused) {
+            if (isPrev || isNext) {
               e.preventDefault();
-              if (!e.repeat) clickVisibleOverlayPrimaryBtn('partyDiscardOverlay', '#partyDiscardGrid button:not([disabled])');
+              partyState.pauseCursor = partyState.pauseCursor === 0 ? 1 : 0;
+              playMoveSound();
+              updatePartyPauseFocus();
+            } else if (isConfirmKey) {
+              e.preventDefault();
+              if (!e.repeat) confirmPartyPauseMenu();
+            } else if (k === 'Escape' || k === 'Backspace') {
+              e.preventDefault();
+              closePartyPauseMenu();
+            }
+            return;
+          }
+          if (partyState.discardOpen) {
+            if (isPrev) { e.preventDefault(); movePartyListFocus('#partyDiscardGrid button:not([disabled])', 'discardCursor', 'partyDiscardOverlay', -1); }
+            else if (isNext) { e.preventDefault(); movePartyListFocus('#partyDiscardGrid button:not([disabled])', 'discardCursor', 'partyDiscardOverlay', 1); }
+            else if (isConfirmKey) {
+              e.preventDefault();
+              if (!e.repeat) {
+                const dList = updatePartyListFocus('#partyDiscardGrid button:not([disabled])', 'discardCursor', 'partyDiscardOverlay');
+                if (dList.length) dList[partyState.discardCursor].click();
+              }
             }
             return;
           }
           if (partyState.gardenModal) {
             const step2 = $('partyGardenChoiceStep2');
             const inStep2 = !!(step2 && !step2.classList.contains('hidden'));
-            if (isConfirmKey) {
+            const gSel = inStep2 ? '#partyGardenTargetGrid button:not([disabled])' : '#partyGardenChoiceStep1 button:not([disabled])';
+            if (isPrev) { e.preventDefault(); movePartyListFocus(gSel, 'gardenCursor', 'partyGardenChoiceOverlay', -1); }
+            else if (isNext) { e.preventDefault(); movePartyListFocus(gSel, 'gardenCursor', 'partyGardenChoiceOverlay', 1); }
+            else if (isConfirmKey) {
               e.preventDefault();
               if (!e.repeat) {
-                if (inStep2) clickVisibleOverlayPrimaryBtn('partyGardenChoiceOverlay', '#partyGardenTargetGrid button:not([disabled])');
-                else clickVisibleOverlayPrimaryBtn('partyGardenChoiceOverlay', '#partyGardenChoiceOpt1');
+                const gList = updatePartyListFocus(gSel, 'gardenCursor', 'partyGardenChoiceOverlay');
+                if (gList.length) gList[partyState.gardenCursor].click();
               }
             } else if ((k === 'Escape' || k === 'Backspace') && inStep2) {
               e.preventDefault();
@@ -38916,9 +39192,14 @@
             return;
           }
           if (partyState.targetModal) {
-            if (isConfirmKey) {
+            if (isPrev) { e.preventDefault(); movePartyListFocus('#partyTargetGrid button:not([disabled])', 'targetCursor', 'partyTargetOverlay', -1); }
+            else if (isNext) { e.preventDefault(); movePartyListFocus('#partyTargetGrid button:not([disabled])', 'targetCursor', 'partyTargetOverlay', 1); }
+            else if (isConfirmKey) {
               e.preventDefault();
-              if (!e.repeat) clickVisibleOverlayPrimaryBtn('partyTargetOverlay', '#partyTargetGrid button:not([disabled])');
+              if (!e.repeat) {
+                const tList = updatePartyListFocus('#partyTargetGrid button:not([disabled])', 'targetCursor', 'partyTargetOverlay');
+                if (tList.length) tList[partyState.targetCursor].click();
+              }
             } else if (k === 'Escape' || k === 'Backspace') {
               e.preventDefault();
               cancelPartyTargetModal();
@@ -38998,7 +39279,10 @@
             return;
           }
           if (partyState.itemMenuOpen) {
-            if (k === 'Escape' || k === 'Backspace' || kl === 'i' || k === 'Enter' || k === ' ') {
+            if (isPrev) { e.preventDefault(); movePartyItemCursor(-1); }
+            else if (isNext) { e.preventDefault(); movePartyItemCursor(1); }
+            else if (isConfirmKey) { e.preventDefault(); if (!e.repeat) confirmPartyItemCursor(); }
+            else if (k === 'Escape' || k === 'Backspace' || kl === 'i') {
               e.preventDefault();
               closePartyItemMenu();
             }
@@ -39020,9 +39304,21 @@
           } else if (partyState.phase === 'turnOrder' && isConfirmKey) {
             e.preventDefault();
             if (!e.repeat) dismissPartyTurnOrder();
+          } else if (partyState.phase === 'roll' && !partyState.zoomed && (isPrev || isNext)) {
+            const ap = getPartyActivePlayer();
+            if (ap && ap.isHuman) {
+              e.preventDefault();
+              if (!e.repeat) movePartyDockFocus(isPrev ? -1 : 1);
+            }
           } else if (partyState.phase === 'roll' && isConfirmKey) {
             const ap = getPartyActivePlayer();
-            if (ap && ap.isHuman) { e.preventDefault(); if (!e.repeat) triggerPartyRoll(); }
+            if (ap && ap.isHuman) {
+              e.preventDefault();
+              if (!e.repeat) {
+                if (partyState.zoomed) triggerPartyRoll();
+                else confirmPartyDockFocus();
+              }
+            }
           } else if (partyState.phase === 'branch') {
             const ap = getPartyActivePlayer();
             if (ap && ap.isHuman) {
@@ -39039,7 +39335,7 @@
             e.preventDefault();
           } else if (k === 'Escape') {
             e.preventDefault();
-            openBoardSelectScreen();
+            openPartyPauseMenu();
           }
         } else if (currentScreenId === 'screen-party-finale') {
           if (k === 'Enter' || k === ' ') { e.preventDefault(); startTropicalIslandBoard(); }
@@ -39364,6 +39660,22 @@
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.batModal) {
           if (dc < 0 || dr < 0) movePartyBatCursor(-1);
           else if (dc > 0 || dr > 0) movePartyBatCursor(1);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.paused) {
+          if (dc !== 0 || dr !== 0) { partyState.pauseCursor = partyState.pauseCursor === 0 ? 1 : 0; playMoveSound(); updatePartyPauseFocus(); }
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.itemMenuOpen) {
+          if (dc < 0 || dr < 0) movePartyItemCursor(-1);
+          else if (dc > 0 || dr > 0) movePartyItemCursor(1);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.discardOpen) {
+          if (dc < 0 || dr < 0) movePartyListFocus('#partyDiscardGrid button:not([disabled])', 'discardCursor', 'partyDiscardOverlay', -1);
+          else if (dc > 0 || dr > 0) movePartyListFocus('#partyDiscardGrid button:not([disabled])', 'discardCursor', 'partyDiscardOverlay', 1);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.targetModal) {
+          if (dc < 0 || dr < 0) movePartyListFocus('#partyTargetGrid button:not([disabled])', 'targetCursor', 'partyTargetOverlay', -1);
+          else if (dc > 0 || dr > 0) movePartyListFocus('#partyTargetGrid button:not([disabled])', 'targetCursor', 'partyTargetOverlay', 1);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.gardenModal) {
+          const step2 = $('partyGardenChoiceStep2');
+          const gSel = (step2 && !step2.classList.contains('hidden')) ? '#partyGardenTargetGrid button:not([disabled])' : '#partyGardenChoiceStep1 button:not([disabled])';
+          if (dc < 0 || dr < 0) movePartyListFocus(gSel, 'gardenCursor', 'partyGardenChoiceOverlay', -1);
+          else if (dc > 0 || dr > 0) movePartyListFocus(gSel, 'gardenCursor', 'partyGardenChoiceOverlay', 1);
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.trapModal) {
           if (dr < 0 || dc > 0) movePartyTrapCursor(1);
           else if (dr > 0 || dc < 0) movePartyTrapCursor(-1);
@@ -39638,7 +39950,8 @@
         else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
         else if (currentScreenId === 'screen-party-board' && partyState) {
           const ap = getPartyActivePlayer();
-          if (partyState.discardOpen) { clickVisibleOverlayPrimaryBtn('partyDiscardOverlay', '#partyDiscardGrid button:not([disabled])'); return; }
+          if (partyState.paused) { confirmPartyPauseMenu(); return; }
+          if (partyState.discardOpen) { const dL = updatePartyListFocus('#partyDiscardGrid button:not([disabled])', 'discardCursor', 'partyDiscardOverlay'); if (dL.length) dL[partyState.discardCursor].click(); return; }
           if (partyState.targetModal) { clickVisibleOverlayPrimaryBtn('partyTargetOverlay', '#partyTargetGrid button:not([disabled])'); return; }
           if (partyState.gardenModal) {
             const step2 = $('partyGardenChoiceStep2');
@@ -39654,7 +39967,7 @@
           if (partyState.customDiceModal) { confirmPartyCustomDice(); return; }
           if (partyState.starModal) { buyPartyStar(); return; }
           if (partyState.tollModal) { const tm = partyState.tollModal; confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount); return; }
-          if (partyState.itemMenuOpen) closePartyItemMenu();
+          if (partyState.itemMenuOpen) confirmPartyItemCursor();
           else if (partyState.phase === 'lucky' && partyState.lucky && partyState.lucky.state === 'result' && ap && ap.isHuman) finishLuckyWheel();
           else if (partyState.phase === 'roundMgSplash') launchPartyRoundMinigame();
           else if (partyState.phase === 'turnOrder') dismissPartyTurnOrder();
@@ -39678,6 +39991,10 @@
         e.preventDefault();
         gbBtnB.classList.add('pressed');
         if (isCountingDown) return;
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.paused) {
+          closePartyPauseMenu();
+          return;
+        }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.shopModal) {
           exitPartyShop();
           return;
