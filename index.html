@@ -28125,14 +28125,31 @@
         const elapsed = st.elapsed;
         const speed = st.beltSpeed;
         const t = st.isTrial ? 0 : Math.min(1, elapsed / HURDLE_DURATION);
-        const final10 = !st.isTrial && elapsed >= HURDLE_DURATION - 10.0;
+        const final15 = !st.isTrial && elapsed >= HURDLE_DURATION - 15.0;
+        const baseX = HURDLE_W + 26;
 
-        // Tall hurdle chance grows steadily; slightly more shorts in final 10s so rapid hops stay crisp & possible
-        const tallChance = st.isTrial ? 0.22 : (elapsed < 3.5 ? 0 : (final10 ? 0.44 : Math.min(0.54, 0.18 + t * 0.36)));
+        if (final15) {
+          // FINAL 15s: nonstop rapid-fire hurdle stream — zero wave pauses! (~25-26 hurdles in 15s!)
+          const hTall = Math.random() < (st.prevHurdleTall ? 0.14 : 0.36);
+          st.hurdles.push({
+            x: baseX,
+            w: hTall ? 20 : 18,
+            h: hTall ? 56 : 40,
+            tall: hTall,
+            seed: Math.random() * 10
+          });
+          // Tightest fair jumpable rhythm: short->short 0.54-0.62s, involving tall 0.64-0.72s
+          const needBig = st.prevHurdleTall || hTall;
+          st.nextSpawnIn = (needBig ? 0.64 : 0.54) + Math.random() * 0.08;
+          st.prevHurdleTall = hTall;
+          return;
+        }
+
+        // First 20s: aggressive ramp from singles -> frequent doubles -> triples!
+        const tallChance = st.isTrial ? 0.22 : (elapsed < 3.5 ? 0 : Math.min(0.46, 0.16 + t * 0.30));
         const h1Tall = Math.random() < tallChance;
         const h1W = h1Tall ? 20 : 18;
         const h1H = h1Tall ? 56 : 40;
-        const baseX = HURDLE_W + 26;
         st.hurdles.push({
           x: baseX,
           w: h1W,
@@ -28141,28 +28158,19 @@
           seed: Math.random() * 10
         });
 
-        // Escalating combos: singles early, doubles mid, triples late, 3-5 hurdle BARRAGE in final 10s!
         let extraOffset = 0;
-        let count;
-        if (st.isTrial) {
-          count = 1;
-        } else if (final10) {
-          const r = Math.random();
-          count = r < 0.30 ? 5 : (r < 0.72 ? 4 : 3);
-        } else {
-          const doubleChance = elapsed < 5.0 ? 0 : Math.min(0.75, 0.22 + (t - 0.14) * 0.68);
-          const tripleChance = elapsed < 15.0 ? 0 : Math.min(0.36, (t - 0.42) * 0.68);
+        let count = 1;
+        if (!st.isTrial) {
+          const doubleChance = elapsed < 4.5 ? 0 : Math.min(0.75, 0.22 + (t - 0.12) * 0.75);
+          const tripleChance = elapsed < 13.0 ? 0 : Math.min(0.42, (t - 0.36) * 0.78);
           count = (Math.random() < tripleChance) ? 3 : ((Math.random() < doubleChance) ? 2 : 1);
         }
 
         let prevTall = h1Tall;
         for (let k = 1; k < count; k++) {
-          const hTall = Math.random() < (prevTall ? 0.24 : (final10 ? 0.42 : 0.46));
-          // Safe rhythm spacing scaled by belt speed so short-hops cleanly clear every combo!
-          const gapTime = final10
-            ? ((prevTall || hTall ? 0.66 : 0.56) + Math.random() * 0.08)
-            : (Math.max(0.68, 0.92 - t * 0.24) + Math.random() * 0.13);
-          extraOffset += Math.max(160, speed * gapTime);
+          const hTall = Math.random() < (prevTall ? 0.22 : 0.42);
+          const gapTime = Math.max(0.60, 0.86 - t * 0.26) + Math.random() * 0.11;
+          extraOffset += Math.max(155, speed * gapTime);
           st.hurdles.push({
             x: baseX + extraOffset,
             w: hTall ? 20 : 18,
@@ -28172,10 +28180,10 @@
           });
           prevTall = hTall;
         }
+        st.prevHurdleTall = prevTall;
 
-        // Rest measured from the LAST hurdle in the wave — safe transition even after a tall hurdle!
-        const minRest = st.isTrial ? 1.55 : (final10 ? (prevTall ? 0.60 : 0.50) : Math.max(0.56, 1.18 - t * 0.62));
-        const spanRest = st.isTrial ? 0.45 : (final10 ? 0.12 : Math.max(0.14, 0.36 - t * 0.22));
+        const minRest = st.isTrial ? 1.55 : Math.max(0.50, 1.06 - t * 0.56);
+        const spanRest = st.isTrial ? 0.45 : Math.max(0.10, 0.28 - t * 0.18);
         st.nextSpawnIn = (extraOffset / Math.max(120, speed)) + minRest + Math.random() * spanRest;
       }
 
@@ -28262,14 +28270,14 @@
               : '⚡ FAST BELT! Stuns Are Deadly!';
           }
         }
-        if (!st.isTrial && !st.finalBarrageActive && st.timer <= 10.0) {
+        if (!st.isTrial && !st.finalBarrageActive && st.timer <= 15.0) {
           st.finalBarrageActive = true;
           playTone(720, 0.16, 'sawtooth', 0.06, 1080);
           st.shakeTimer = Math.max(st.shakeTimer, 0.24);
-          $('hurdlePhaseText').textContent = '⚡⚡⚡ FINAL 10s! HURDLE BARRAGE!';
+          $('hurdlePhaseText').textContent = '⚡⚡⚡ FINAL 15s! HURDLE BARRAGE!';
           const lastH = st.hurdles.length ? st.hurdles[st.hurdles.length - 1] : null;
-          if (!lastH || lastH.x < HURDLE_W - 210) {
-            st.nextSpawnIn = Math.min(st.nextSpawnIn, 0.30);
+          if (!lastH || lastH.x < HURDLE_W - 140) {
+            st.nextSpawnIn = Math.min(st.nextSpawnIn, 0.18);
           }
         }
         if (st.shakeTimer > 0) st.shakeTimer = Math.max(0, st.shakeTimer - dt);
@@ -28392,7 +28400,7 @@
                   const relMax = st.beltSpeed + HURDLE_AIR_SPEED;
                   if (distFront < Math.max(160, relMax * 0.44)) {
                     const candMoves = p.x < targetX - 40 ? [1, 0, -1] : (p.x > targetX + 40 ? [-1, 0, 1] : [1, 0, -1]);
-                    const holdCands = prof.hurdleSmartHop ? [0.45, 0.28, 0.18, 0.12] : [0.45, 0.30];
+                    const holdCands = prof.hurdleSmartHop ? [0.45, 0.28, 0.16, 0.12, 0.10] : [0.45, 0.30];
                     const padX = prof.hurdlePadX ?? 4;
                     const padY = prof.hurdlePadY ?? 4;
                     let best = null;
@@ -28406,7 +28414,7 @@
                           const gapScore = Math.min(180, res.minSafeNext);
                           const posScore = -Math.abs(res.landX - targetX) * 0.24;
                           const airBonus = cm === 1 ? 22 : (cm === 0 ? 8 : 0);
-                          const hopBonus = (prof.hurdleSmartHop && hd < 0.3) ? (hd < 0.19 ? 22 : 16) : 0;
+                          const hopBonus = (prof.hurdleSmartHop && hd < 0.3) ? (hd < 0.11 ? 30 : (hd < 0.17 ? 24 : 16)) : 0;
                           const score = gapScore + posScore + pitPenalty + airBonus + hopBonus;
                           if (!best || score > best.score) best = { cm, hd, score, res };
                         }
@@ -28433,7 +28441,7 @@
                           p.jumpBuf = HURDLE_JUMP_BUF;
                           p.cpuAirMove = best.cm;
                           p.cpuJumpHold = best.hd;
-                          p.cpuJumpCd = 0.05;
+                          p.cpuJumpCd = 0.03;
                           p.cpuLastJumpHurdle = nearest;
                           p.cpuJumpJitter = (Math.random() * 2 - 1) * prof.hurdleReactNoise;
                           moveInput = best.cm;
@@ -28443,7 +28451,7 @@
                     } else if (distFront < 85 && distFront > -4) {
                       // Emergency unpadded jump search — try every air move & hop height!
                       let saved = false;
-                      const eHolds = [0.45, 0.28, 0.18, 0.12];
+                      const eHolds = [0.45, 0.28, 0.16, 0.12, 0.10];
                       for (let mi = 0; mi < 3 && !saved; mi++) {
                         const cm = [1, 0, -1][mi];
                         for (let hi = 0; hi < eHolds.length; hi++) {
@@ -28957,6 +28965,7 @@
           beltOffset: 0,
           speedTier: isTrial ? 0 : 1,
           finalBarrageActive: false,
+          prevHurdleTall: false,
           shakeTimer: 0,
           nextSpawnIn: isTrial ? 1.05 : 0.62,
           hurdles: [],
