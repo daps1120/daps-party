@@ -27458,6 +27458,14 @@
           badge: 'PICK 1–10',
           price: 12,
           desc: 'Choose your exact roll from 1 to 10!'
+        },
+        {
+          id: 'mirror',
+          name: 'Mirror',
+          icon: '🪞',
+          badge: 'SWAP PICK',
+          price: 15,
+          desc: 'Pick another player and swap positions with them on the board!'
         }
       ];
       const PARTY_MG_COIN_PRIZES = [10, 5, 2, 0];
@@ -34886,6 +34894,19 @@
           openPartyTargetModal(p, slotIdx, 'stealItem');
           return true;
         }
+        if (it.id === 'mirror') {
+          const hasOther = partyState.players.some((pl) => pl.id !== p.id);
+          if (!hasOther) {
+            spawnPartyFloat(getPartyPlayerPos(p).x, getPartyPlayerPos(p).y - 44, 'No one to swap with!', '#fca5a5');
+            playBackSound();
+            return false;
+          }
+          partyState.itemMenuOpen = false;
+          const ov = $('partyItemOverlay');
+          if (ov) ov.classList.add('hidden');
+          openPartyTargetModal(p, slotIdx, 'swapPick');
+          return true;
+        }
         if (PARTY_TRAP_ITEM_IDS.has(it.id)) {
           const cands = getTrapCandidateSpaces(p);
           if (!cands.length) {
@@ -35184,18 +35205,22 @@
         if (titleEl) {
           titleEl.textContent = mode === 'stealItem'
             ? '🪝 Loot Hook (Steal Item)'
-            : (mode === 'hammer' ? '🔨 Hammer (2× • Steal 6)' : '💀 Cursed Dice (D4)');
+            : (mode === 'hammer'
+              ? '🔨 Hammer (2× • Steal 6)'
+              : (mode === 'swapPick' ? '🪞 Mirror (Swap Positions)' : '💀 Cursed Dice (D4)'));
         }
         if (subEl) {
           subEl.textContent = mode === 'stealItem'
             ? 'Pick another player to steal 1 random item from!'
             : (mode === 'hammer'
               ? 'Pick any player (even yourself) to roll 2× D10 & steal 6 🪙 per player passed! Skips Star & white board events.'
-              : 'Pick a player to roll a D4 on their next roll!');
+              : (mode === 'swapPick'
+                ? 'Pick another player to swap positions with on the board!'
+                : 'Pick a player to roll a D4 on their next roll!'));
         }
         const grid = $('partyTargetGrid');
         if (grid) {
-          const list = mode === 'stealItem'
+          const list = (mode === 'stealItem' || mode === 'swapPick')
             ? partyState.players.filter((pl) => pl.id !== p.id)
             : partyState.players;
           grid.innerHTML = list.map((pl) => {
@@ -35206,9 +35231,14 @@
               : (mode === 'hammer' && pl.hammerNextRoll ? '<span class="party-curse-badge" style="background:rgba(245,158,11,0.28);border-color:#fbbf24;color:#fde047;">🔨2×</span>' : '');
             const itemCount = pl.items ? pl.items.length : 0;
             const disabled = mode === 'stealItem' && itemCount === 0;
+            const starDist = mode === 'swapPick'
+              ? getStarDistanceFrom(pl.node, !isCaveStarBoard() && pl.atStarSpot === partyState.starSpot)
+              : 0;
             const roleSub = mode === 'stealItem'
               ? `${itemCount} ${itemCount === 1 ? 'item' : 'items'}${itemCount > 0 ? ' (random steal)' : ''}`
-              : (pl.isHuman ? 'HUMAN' : 'CPU');
+              : (mode === 'swapPick'
+                ? `Space ${pl.node}${starDist > 0 ? ` • ⭐ ${starDist}` : ''}`
+                : (pl.isHuman ? 'HUMAN' : 'CPU'));
             return `<button class="party-target-btn" type="button" data-curse-target="${pl.id}" ${disabled ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>
               <div class="party-p-avatar" style="background:${c.bg};border-color:${PARTY_PLAYER_COLORS[pl.id]};width:30px;height:30px;">${c.svg}</div>
               <div class="party-p-meta">
@@ -35241,6 +35271,45 @@
         const { playerId, slotIdx, mode = 'curse' } = partyState.targetModal;
         const caster = partyState.players[playerId];
         const target = partyState.players[targetId];
+        if (mode === 'swapPick') {
+          if (!caster || !target || target.id === caster.id || caster.items[slotIdx] !== 'mirror') {
+            cancelPartyTargetModal();
+            return false;
+          }
+          caster.items.splice(slotIdx, 1);
+          partyState.usedItemThisTurn = true;
+          partyState.targetModal = null;
+          const ov = $('partyTargetOverlay');
+          if (ov) ov.classList.add('hidden');
+          const cPos = getPartyPlayerPos(caster);
+          const tPos = getPartyPlayerPos(target);
+          const tmpNode = caster.node;
+          caster.node = target.node;
+          target.node = tmpNode;
+          [caster, target].forEach((pl) => {
+            pl.atJunctionAnchor = false;
+            pl.atStarSpot = null;
+            pl.atShopSpot = null;
+            pl.atTeleSpot = null;
+            pl.atCaveEventId = null;
+            pl.atCaveShopId = null;
+            pl.anim = null;
+          });
+          partyState.manualPan = false;
+          spawnPartyPuff(cPos.x, cPos.y - 10, '#67e8f9');
+          spawnPartyPuff(tPos.x, tPos.y - 10, '#c084fc');
+          const newC = getPartyPlayerPos(caster);
+          const newT = getPartyPlayerPos(target);
+          spawnPartyFloat(newC.x, newC.y - 46, '🪞 SWAPPED!', '#67e8f9');
+          spawnPartyFloat(newT.x, newT.y - 46, '🪞 SWAPPED!', '#e879f9');
+          playTone(740, 0.09, 'sine', 0.07, 360);
+          setTimeout(() => playTone(360, 0.14, 'sine', 0.07, 988), 80);
+          updatePartyStarDistPill();
+          renderPartyHud();
+          renderPartyDock();
+          updatePartyToolBtns();
+          return true;
+        }
         if (mode === 'hammer') {
           if (!caster || !target || caster.items[slotIdx] !== 'hammer') {
             cancelPartyTargetModal();
