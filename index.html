@@ -31473,7 +31473,7 @@
           updatePartyToolBtns();
           return;
         }
-        if (isCaveStarBoard() && nextNode === partyState.caveStarNode) {
+        if (!partyState.activeHammer && !partyState.activeRocket && isCaveStarBoard() && nextNode === partyState.caveStarNode) {
           const curPos = getPartyPlayerPos(p);
           const sNode = getBoardNodes()[nextNode];
           partyState.phase = 'toCaveStar';
@@ -31520,6 +31520,12 @@
       }
 
       function openPartyStarModal(p, spot, nextNode, mode = 'ti') {
+        if (partyState.activeHammer || partyState.activeRocket) {
+          partyState.phase = 'moving';
+          startHopTo(p, nextNode, null, false);
+          renderPartyDock();
+          return;
+        }
         partyState.phase = 'starOffer';
         partyState.starModal = { playerId: p.id, spot, nextNode, mode };
         const owner = $('partyStarOwner');
@@ -31724,7 +31730,7 @@
         partyState.teleModal = null;
         partyState.manualPan = false;
         // If the exit space holds the Winged Star / Evil Dark Star, route to it without consuming a step!
-        if (isCaveStarBoard() && exitNode === partyState.caveStarNode) {
+        if (!partyState.activeHammer && !partyState.activeRocket && isCaveStarBoard() && exitNode === partyState.caveStarNode) {
           const curPos = getPartyPlayerPos(p);
           const sNode = getBoardNodes()[exitNode];
           partyState.phase = 'toCaveStar';
@@ -31822,7 +31828,7 @@
         partyState.itemFillModal = null;
         partyState.batModal = null;
         partyState.caveEventNextNode = null;
-        if (isCaveStarBoard() && nextNode === partyState.caveStarNode) {
+        if (!partyState.activeHammer && !partyState.activeRocket && isCaveStarBoard() && nextNode === partyState.caveStarNode) {
           const curPos = getPartyPlayerPos(p);
           const sNode = getBoardNodes()[nextNode];
           partyState.phase = 'toCaveStar';
@@ -32353,7 +32359,8 @@
         }
         if (!silent) playSelectSound();
         partyState.branchSel = optionIdx;
-        if (partyState.board === 'sunflower-garden' && chosen.to === partyState.starSpot) {
+        const skipStarOnBranch = !!(partyState.activeHammer || partyState.activeRocket);
+        if (!skipStarOnBranch && partyState.board === 'sunflower-garden' && chosen.to === partyState.starSpot) {
           const curPos = getPartyPlayerPos(p);
           const sNode = getBoardNodes()[chosen.to];
           p.atJunctionAnchor = false;
@@ -32370,7 +32377,7 @@
           renderPartyDock();
           return;
         }
-        if (isCaveStarBoard() && chosen.to === partyState.caveStarNode) {
+        if (!skipStarOnBranch && isCaveStarBoard() && chosen.to === partyState.caveStarNode) {
           const curPos = getPartyPlayerPos(p);
           const sNode = getBoardNodes()[chosen.to];
           p.atJunctionAnchor = false;
