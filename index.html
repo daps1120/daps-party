@@ -7026,7 +7026,7 @@
             <span class="mg-icon">🐶</span>
             <span class="mg-title font-arcade">Dog Dash</span>
             <span class="mg-popover" role="tooltip">
-              <span class="mg-desc">Stop the sweeping arrow to dash your dog a fixed distance! Dodge park obstacles — each bonk stuns longer! First to finish wins!</span>
+              <span class="mg-desc">Stop the sweeping arrow to dash your dog a fixed distance! Dodge park obstacles — bonks stun you! First to finish wins!</span>
               <span class="mg-tag">Race • Aim</span>
             </span>
           </button>
@@ -7767,7 +7767,7 @@
       <div id="dogTrialBar" class="trial-bar">
         <div class="trial-info">
           <span class="trial-pill font-arcade">Trial</span>
-          <span class="trial-tip">Stop the sweeping arrow to move your dog a fixed distance! Dodge obstacles — each bonk stuns longer (2.5s, 3.5s, 4.5s…)!</span>
+          <span class="trial-tip">Stop the sweeping arrow to move your dog a fixed distance! Dodge obstacles (bonks stun you) and reach the finish!</span>
         </div>
         <button id="dogTrialNextBtn" class="btn-primary trial-next-btn font-arcade" type="button">Next →</button>
       </div>
@@ -21207,8 +21207,7 @@
       const DOG_HIT_R = 8.5;
       const DOG_STEP_DIST = 58;
       const DOG_DASH_SPEED = 240;
-      const DOG_STUN_BASE_SEC = 2.5;
-      const DOG_STUN_STEP_SEC = 1.0;
+      const DOG_STUN_SEC = 1.5;
       const DOG_MAX_SEC = 60;
       const DOG_MAX_ANGLE = 68 * Math.PI / 180;
       const DOG_SWEEP_SPEED = 3.25;
@@ -21390,7 +21389,6 @@
           dashDy: 0,
           dashRem: 0,
           stunTimer: 0,
-          stunDur: DOG_STUN_BASE_SEC,
           stunObIdx: -1,
           removedObs: new Set(),
           shakeTimer: 0,
@@ -21407,23 +21405,6 @@
         };
         if (!p.isHuman) pickDogCpuTarget(p, map, prof, isTrial, 0);
         return p;
-      }
-
-      function getDogStunDuration(bonkCount) {
-        return DOG_STUN_BASE_SEC + Math.max(0, bonkCount - 1) * DOG_STUN_STEP_SEC;
-      }
-
-      function applyDogStun(p, obIdx, label, color) {
-        p.bonks += 1;
-        const dur = getDogStunDuration(p.bonks);
-        p.dashRem = 0;
-        p.mode = 'stun';
-        p.stunDur = dur;
-        p.stunTimer = dur;
-        p.stunObIdx = obIdx;
-        p.shakeTimer = 0.45;
-        dogFloatText(p, `${label} ${dur.toFixed(1)}s`, color, Math.min(1.6, Math.max(1.05, dur * 0.45)));
-        if (p.isHuman) playHitSound();
       }
 
       function dogFloatText(p, txt, color = '#fde047', dur = 0.65) {
@@ -21605,7 +21586,7 @@
           const topY = ob.y - ob.moveAmp;
           const botY = ob.y + ob.moveAmp;
           ctx.save();
-          if (idx === p.stunObIdx) ctx.globalAlpha = Math.max(0.2, p.stunTimer / (p.stunDur || DOG_STUN_BASE_SEC));
+          if (idx === p.stunObIdx) ctx.globalAlpha = Math.max(0.2, p.stunTimer / DOG_STUN_SEC);
           ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
           ctx.lineWidth = 6;
           ctx.lineCap = 'round';
@@ -21648,7 +21629,7 @@
             + (isBreaking ? Math.sin(now * 58) * 3 : 0);
           ctx.save();
           if (isBreaking) {
-            ctx.globalAlpha = Math.max(0.22, p.stunTimer / (p.stunDur || DOG_STUN_BASE_SEC));
+            ctx.globalAlpha = Math.max(0.22, p.stunTimer / DOG_STUN_SEC);
           }
           // Grounded drop shadow
           ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
@@ -21772,7 +21753,7 @@
         ctx.fillText('🐶', 0, 1);
         ctx.restore();
 
-        // Dizzy stars + live stun countdown pill while stunned
+        // Dizzy stars while stunned
         if (p.mode === 'stun') {
           ctx.save();
           ctx.font = '13px sans-serif';
@@ -21780,18 +21761,6 @@
           ctx.textBaseline = 'middle';
           const spin = now * 7;
           ctx.fillText('💫', dx + Math.cos(spin) * 14, dy - 14 + Math.sin(spin) * 3);
-          const remTxt = `${Math.max(0, p.stunTimer).toFixed(1)}s`;
-          const py = Math.min(DOG_H - 18, dy + 22);
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-          ctx.beginPath();
-          ctx.roundRect(dx - 18, py - 8, 36, 15, 7);
-          ctx.fill();
-          ctx.strokeStyle = '#fb7185';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-          ctx.font = 'bold 9.5px system-ui, sans-serif';
-          ctx.fillStyle = '#fef08a';
-          ctx.fillText(remTxt, dx, py + 0.5);
           ctx.restore();
         }
 
@@ -21874,8 +21843,6 @@
               p.camX = 0;
               p.removedObs.clear();
               p.stunObIdx = -1;
-              p.bonks = 0;
-              p.stunDur = DOG_STUN_BASE_SEC;
               p.progress = 0;
               p.finished = false;
               p.mode = 'aim';
@@ -21913,8 +21880,14 @@
               }
             }
             if (bumpedIdx !== -1) {
-              // Stop right here, play escalating stun animation, then remove that bee!
-              applyDogStun(p, bumpedIdx, 'BZZT!', '#fde047');
+              // Stop right here, play stun animation, then remove that bee!
+              p.mode = 'stun';
+              p.stunTimer = DOG_STUN_SEC;
+              p.stunObIdx = bumpedIdx;
+              p.shakeTimer = 0.45;
+              p.bonks += 1;
+              dogFloatText(p, 'BZZT!', '#fde047', 1.05);
+              if (p.isHuman) playHitSound();
             } else {
               const prevAng = p.arrowAngle;
               p.arrowAngle += p.arrowDir * sweepSpeed * dt;
@@ -21970,8 +21943,15 @@
 
             if (hitIdx !== -1) {
               const hitOb = st.map[hitIdx];
-              // Stop right where hit (zero teleport/knockback!), escalating stun, then remove obstacle!
-              applyDogStun(p, hitIdx, hitOb.moveAmp ? 'BZZT!' : 'BONK!', hitOb.moveAmp ? '#fde047' : '#fb7185');
+              // Stop right where hit (zero teleport/knockback!), stun, then remove obstacle!
+              p.dashRem = 0;
+              p.mode = 'stun';
+              p.stunTimer = DOG_STUN_SEC;
+              p.stunObIdx = hitIdx;
+              p.shakeTimer = 0.45;
+              p.bonks += 1;
+              dogFloatText(p, hitOb.moveAmp ? 'BZZT!' : 'BONK!', hitOb.moveAmp ? '#fde047' : '#fb7185', 1.05);
+              if (p.isHuman) playHitSound();
             } else if (p.x >= DOG_FINISH_X) {
               p.finished = true;
               p.finishTime = st.elapsed;
