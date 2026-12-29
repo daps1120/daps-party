@@ -8717,8 +8717,8 @@
       function renderControlsLegend(containerId, customLabels = null) {
         const el = $(containerId);
         const labels = customLabels || [
-          selectedHumanCount === 1 ? 'P1: WASD (or Click / D-Pad)' : 'P1: WASD',
-          'P2: TFGH',
+          selectedHumanCount === 1 ? 'P1: Arrows (or Click / D-Pad)' : 'P1: Arrows',
+          'P2: WASD',
           'P3: IJKL',
           'P4: 8456'
         ];
@@ -9461,7 +9461,7 @@
         { emoji: '🎵', label: 'Music loop' },
         { emoji: '🏎️', label: 'Cool car' }
       ];
-      const SWIPE_KEY_HINTS = ['A / D', 'F / H', 'J / L', '4 / 6'];
+      const SWIPE_KEY_HINTS = ['← / →', 'A / D', 'J / L', '4 / 6'];
       const getSwipeHudMode = () => (swipeState && swipeState.isTrial ? 'trialSwipe' : 'swipePts');
 
       function makeSwipeCard(prevDir = null) {
@@ -9594,8 +9594,8 @@
         $('swipeTrialBar').classList.toggle('hidden', !isTrial);
         $('swipeTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('swipeControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: A / D (or Buttons)' : 'P1: A / D',
-          'P2: F / H',
+          selectedHumanCount === 1 ? 'P1: ← / → (or Buttons)' : 'P1: ← / →',
+          'P2: A / D',
           'P3: J / L',
           'P4: 4 / 6'
         ]);
@@ -9734,8 +9734,8 @@
         }
       }
 
-      const BOMB_LEFT_KEYS = ['a', 'f', 'j', '4'];
-      const BOMB_RIGHT_KEYS = ['d', 'h', 'l', '6'];
+      const BOMB_LEFT_KEYS = ['ArrowLeft', 'a', 'j', '4'];
+      const BOMB_RIGHT_KEYS = ['ArrowRight', 'd', 'l', '6'];
 
       function getBombCpuDir(p) {
         const cpuProf = getCpuProfile();
@@ -10147,8 +10147,8 @@
         $('bombTrialBar').classList.toggle('hidden', !isTrial);
         $('bombTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('bombControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: A / D (or Buttons)' : 'P1: A / D',
-          'P2: F / H',
+          selectedHumanCount === 1 ? 'P1: ← / → (or Buttons)' : 'P1: ← / →',
+          'P2: A / D',
           'P3: J / L',
           'P4: 4 / 6'
         ]);
@@ -10210,8 +10210,8 @@
       const MEM_TRIAL_PEEK_SEC = 6.0;
       const MEM_PLAY_SEC = 20.0;
       const MEM_FLIP_KEYS = [
-        ['e', 'q', ' '],
-        ['y', 'r'],
+        [' ', 'Enter'],
+        ['e', 'q'],
         ['o', 'u'],
         ['9', '7']
       ];
@@ -10484,10 +10484,10 @@
         $('memTrialBar').classList.toggle('hidden', !isTrial);
         $('memTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('memControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: WASD + E / Space (or Click)' : 'P1: WASD + E',
-          'P2: TFGH + Y',
-          'P3: IJKL + O',
-          'P4: 8456 + 9'
+          selectedHumanCount === 1 ? 'P1: Arrows + Space (or Click)' : 'P1: Arrows + Space',
+          'P2: WASD + E/Q',
+          'P3: IJKL + O/U',
+          'P4: 8456 + 9/7'
         ]);
 
         const startCursors = [{ r: 1, c: 1 }, { r: 1, c: 6 }, { r: 6, c: 1 }, { r: 6, c: 6 }];
@@ -10567,8 +10567,8 @@
 
       // === Like Spam (10s button spam — like one viral post!) ===
       const LIKE_DURATION_SEC = 10.0;
-      const LIKE_KEYS = ['s', 'g', 'k', '5'];
-      const LIKE_KEY_LABELS = ['S', 'G', 'K', '5'];
+      const LIKE_KEYS = [' ', 'e', 'o', '9'];
+      const LIKE_KEY_LABELS = ['SPACE', 'E', 'O', '9'];
       const LIKE_HEART_EMOJIS = ['❤️', '💖', '💗', '💕', '🔥', '💛'];
       const VIRAL_POSTS = [
         { handle: '@daps.party', emoji: '🐶', caption: 'best doggo ever', bg: 'linear-gradient(145deg, #ec4899 0%, #8b5cf6 55%, #3b82f6 100%)' },
@@ -10704,10 +10704,10 @@
         $('likeTrialBar').classList.toggle('hidden', !isTrial);
         $('likeTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('likeControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: S (or Click Post/Button)' : 'P1: S',
-          'P2: G',
-          'P3: K',
-          'P4: 5'
+          selectedHumanCount === 1 ? 'P1: Space (or Click Post/Button)' : 'P1: Space',
+          'P2: E',
+          'P3: O',
+          'P4: 9'
         ]);
 
         const cpuProf = getCpuProfile();
@@ -10801,9 +10801,9 @@
       const TOWER_PLAT_H = 14;
       const TOWER_PLAYER_SIZE = 24;
       const TOWER_PLAYER_HALF = TOWER_PLAYER_SIZE / 2;
-      const TOWER_LEFT_KEYS = ['a', 'f', 'j', '4'];
-      const TOWER_RIGHT_KEYS = ['d', 'h', 'l', '6'];
-      const TOWER_KEY_LABELS = ['A / D', 'F / H', 'J / L', '4 / 6'];
+      const TOWER_LEFT_KEYS = ['ArrowLeft', 'a', 'j', '4'];
+      const TOWER_RIGHT_KEYS = ['ArrowRight', 'd', 'l', '6'];
+      const TOWER_KEY_LABELS = ['← / →', 'A / D', 'J / L', '4 / 6'];
 
       function generateTowerPlatforms(isTrial) {
         const plats = [];
@@ -11149,8 +11149,8 @@
         $('towerTrialBar').classList.toggle('hidden', !isTrial);
         $('towerTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('towerControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: A / D (or Buttons)' : 'P1: A / D',
-          'P2: F / H',
+          selectedHumanCount === 1 ? 'P1: ← / → (or Buttons)' : 'P1: ← / →',
+          'P2: A / D',
           'P3: J / L',
           'P4: 4 / 6'
         ]);
@@ -11214,9 +11214,9 @@
       const BIKE_DURATION_SEC = 35.0;
       const BIKE_PX_PER_M = 18;
       const BIKE_SCREEN_X = 128;
-      const BIKE_LEFT_KEYS = ['a', 'f', 'j', '4'];
-      const BIKE_RIGHT_KEYS = ['d', 'h', 'l', '6'];
-      const BIKE_KEY_LABELS = ['A / D', 'F / H', 'J / L', '4 / 6'];
+      const BIKE_LEFT_KEYS = ['ArrowLeft', 'a', 'j', '4'];
+      const BIKE_RIGHT_KEYS = ['ArrowRight', 'd', 'l', '6'];
+      const BIKE_KEY_LABELS = ['← / →', 'A / D', 'J / L', '4 / 6'];
       const BIKE_MAX_ANGLE = 1.18; // ~67 deg tilt before falling off
       const BIKE_TRIAL_MAX_ANGLE = 1.38;
 
@@ -11664,8 +11664,8 @@
         $('bikeTrialBar').classList.toggle('hidden', !isTrial);
         $('bikeTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('bikeControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: A / D (Lean Back / Fwd)' : 'P1: A / D',
-          'P2: F / H',
+          selectedHumanCount === 1 ? 'P1: ← / → (Lean Back / Fwd)' : 'P1: ← / →',
+          'P2: A / D',
           'P3: J / L',
           'P4: 4 / 6'
         ]);
@@ -11739,9 +11739,9 @@
       const CATCH_DURATION_SEC = 35.0;
       const CATCH_PLAYER_Y = 318;
       const CATCH_PLAYER_SIZE = 32;
-      const CATCH_LEFT_KEYS = ['a', 'f', 'j', '4'];
-      const CATCH_RIGHT_KEYS = ['d', 'h', 'l', '6'];
-      const CATCH_KEY_LABELS = ['A / D', 'F / H', 'J / L', '4 / 6'];
+      const CATCH_LEFT_KEYS = ['ArrowLeft', 'a', 'j', '4'];
+      const CATCH_RIGHT_KEYS = ['ArrowRight', 'd', 'l', '6'];
+      const CATCH_KEY_LABELS = ['← / →', 'A / D', 'J / L', '4 / 6'];
 
       function buildCatchArenaDom() {
         const arena = $('catchArena');
@@ -12125,8 +12125,8 @@
         $('catchTrialBar').classList.toggle('hidden', !isTrial);
         $('catchTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('catchControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: Hold A / D (Release = Mid)' : 'P1: A / D',
-          'P2: F / H',
+          selectedHumanCount === 1 ? 'P1: Hold ← / → (Release = Mid)' : 'P1: ← / →',
+          'P2: A / D',
           'P3: J / L',
           'P4: 4 / 6'
         ]);
@@ -12210,8 +12210,8 @@
       const RACE_ARC_LEN = Math.PI * RACE_R;
       const RACE_SEG_STRAIGHT = RACE_STRAIGHT * 2;
       const RACE_PERIMETER = RACE_SEG_STRAIGHT * 2 + RACE_ARC_LEN * 2;
-      const RACE_LEFT_KEYS = ['a', 'f', 'j', '4'];
-      const RACE_RIGHT_KEYS = ['d', 'h', 'l', '6'];
+      const RACE_LEFT_KEYS = ['ArrowLeft', 'a', 'j', '4'];
+      const RACE_RIGHT_KEYS = ['ArrowRight', 'd', 'l', '6'];
       const RACE_TREES = [
         [44, 42, 13], [88, 30, 10], [32, 125, 11], [28, 250, 13], [60, 342, 12],
         [714, 44, 13], [668, 30, 10], [728, 150, 11], [724, 275, 13], [696, 350, 11],
@@ -12669,8 +12669,8 @@
         $('raceTrialBar').classList.toggle('hidden', !isTrial);
         $('raceTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('raceControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: A / D (Left / Right relative to car)' : 'P1: A / D',
-          'P2: F / H',
+          selectedHumanCount === 1 ? 'P1: ← / → (Left / Right relative to car)' : 'P1: ← / →',
+          'P2: A / D',
           'P3: J / L',
           'P4: 4 / 6'
         ]);
@@ -12758,7 +12758,7 @@
       const BALLOON_BUBBLE_TRAVEL = 0.38;
       const BALLOON_HOLD_INTERVAL = 0.40;
       const BALLOON_TAP_COOLDOWN = 0.16;
-      const BALLOON_KEYS = ['s', 'g', 'k', '5'];
+      const BALLOON_KEYS = [' ', 'e', 'o', '9'];
       const BALLOON_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#facc15'];
       const BALLOON_SHADES = ['#991b1b', '#1d4ed8', '#15803d', '#a16207'];
 
@@ -13175,7 +13175,7 @@
           ctx.font = '900 12px system-ui, sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
-          const keyLabel = p.isHuman ? BALLOON_KEYS[idx].toUpperCase() : 'CPU';
+          const keyLabel = p.isHuman ? BALLOON_KEYS[idx] === ' ' ? 'SPACE' : BALLOON_KEYS[idx].toUpperCase() : 'CPU';
           ctx.fillText(`P${idx + 1} • ${keyLabel}`, cx - 24, BALLOON_DECK_Y + 26);
         });
 
@@ -13421,10 +13421,10 @@
         $('balloonTrialBar').classList.toggle('hidden', !isTrial);
         $('balloonTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('balloonControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: Hold or Tap S' : 'P1: S',
-          'P2: G',
-          'P3: K',
-          'P4: 5'
+          selectedHumanCount === 1 ? 'P1: Hold or Tap Space' : 'P1: Space',
+          'P2: E',
+          'P3: O',
+          'P4: 9'
         ]);
 
         selectedCharacters.forEach((cid) => getCharImage(cid));
@@ -13503,8 +13503,8 @@
       const TRACE_ACC_TRIAL = 7.0;
       const TRACE_COLORS = ['#ef4444', '#38bdf8', '#4ade80', '#facc15'];
       const TRACE_KEY_MAPS = [
+        { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight' },
         { u: 'w', d: 's', l: 'a', r: 'd' },
-        { u: 't', d: 'g', l: 'f', r: 'h' },
         { u: 'i', d: 'k', l: 'j', r: 'l' },
         { u: '8', d: '5', l: '4', r: '6' }
       ];
@@ -13633,7 +13633,7 @@
           const lane = document.createElement('div');
           lane.className = 'trace-lane';
           lane.id = `traceLane-${idx}`;
-          const keyLabel = p.isHuman ? ['WASD', 'TFGH', 'IJKL', '8456'][idx] : 'CPU';
+          const keyLabel = p.isHuman ? ['Arrows', 'WASD', 'IJKL', '8456'][idx] : 'CPU';
           const initStat = traceState.isTrial ? '0% • 100% acc' : 'Tracing...';
           lane.innerHTML = `
             <div class="trace-lane-head">
@@ -13999,8 +13999,8 @@
         $('traceTrialBar').classList.toggle('hidden', !isTrial);
         $('traceTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('traceControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: WASD (8-Dir keys) / 360° Joystick' : 'P1: WASD',
-          'P2: TFGH',
+          selectedHumanCount === 1 ? 'P1: Arrows (8-Dir) / 360° Joystick' : 'P1: Arrows',
+          'P2: WASD',
           'P3: IJKL',
           'P4: 8456'
         ]);
@@ -14098,8 +14098,8 @@
       const FIRE_SPEED_TRIAL = 135;
       const FIRE_COLORS = ['#ef4444', '#38bdf8', '#4ade80', '#facc15'];
       const FIRE_KEY_MAPS = [
+        { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight' },
         { u: 'w', d: 's', l: 'a', r: 'd' },
-        { u: 't', d: 'g', l: 'f', r: 'h' },
         { u: 'i', d: 'k', l: 'j', r: 'l' },
         { u: '8', d: '5', l: '4', r: '6' }
       ];
@@ -14611,8 +14611,8 @@
         $('fireTrialBar').classList.toggle('hidden', !isTrial);
         $('fireTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('fireControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: WASD or Joystick (Avoid walls!)' : 'P1: WASD',
-          'P2: TFGH',
+          selectedHumanCount === 1 ? 'P1: Arrows or Joystick (Avoid walls!)' : 'P1: Arrows',
+          'P2: WASD',
           'P3: IJKL',
           'P4: 8456'
         ]);
@@ -14696,10 +14696,10 @@
       const PLAT_JUMP_VY = -268;
       const PLAT_COYOTE = 0.16;
       const PLAT_JUMP_BUF = 0.15;
-      const PLAT_LEFT_KEYS = ['a', 'f', 'j', '4'];
-      const PLAT_RIGHT_KEYS = ['d', 'h', 'l', '6'];
-      const PLAT_JUMP_KEYS = ['w', 't', 'i', '8'];
-      const PLAT_KEY_LABELS = ['A/D + W', 'F/H + T', 'J/L + I', '4/6 + 8'];
+      const PLAT_LEFT_KEYS = ['ArrowLeft', 'a', 'j', '4'];
+      const PLAT_RIGHT_KEYS = ['ArrowRight', 'd', 'l', '6'];
+      const PLAT_JUMP_KEYS = ['ArrowUp', 'w', 'i', '8'];
+      const PLAT_KEY_LABELS = ['←/→ + ↑', 'A/D + W', 'J/L + I', '4/6 + 8'];
 
       function buildPlatLevel(isTrial) {
         if (isTrial) {
@@ -15041,7 +15041,7 @@
               if (heldKeys.has(PLAT_LEFT_KEYS[idx]) || (idx === 0 && platHoldLeft)) moveInput -= 1;
               if (heldKeys.has(PLAT_RIGHT_KEYS[idx]) || (idx === 0 && platHoldRight)) moveInput += 1;
             }
-            const keyJump = heldKeys.has(PLAT_JUMP_KEYS[idx]) && !(idx === 0 && gbJoyVec.active && gbJoyKeys.has('w'));
+            const keyJump = heldKeys.has(PLAT_JUMP_KEYS[idx]) && !(idx === 0 && gbJoyVec.active && gbJoyKeys.has('ArrowUp'));
             jumpHeld = keyJump || (idx === 0 && platHoldJump);
             if (jumpHeld && !p.wasJumpHeld) {
               p.jumpBufTimer = PLAT_JUMP_BUF;
@@ -15672,8 +15672,8 @@
         $('platTrialBar').classList.toggle('hidden', !isTrial);
         $('platTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('platControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: A/D Move + W Jump (or Stick + A)' : 'P1: A/D + W',
-          'P2: F/H + T',
+          selectedHumanCount === 1 ? 'P1: ←/→ Move + ↑ Jump (or Stick + A)' : 'P1: ←/→ + ↑',
+          'P2: A/D + W',
           'P3: J/L + I',
           'P4: 4/6 + 8'
         ]);
@@ -15779,14 +15779,14 @@
       const SPIN_TURN_SEC = 8;
       // Clockwise diamond order matching Switch Pro (Right -> Bottom -> Left -> Top = A -> B -> Y -> X!)
       const SPIN_KEY_MAPS = [
+        ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'],
         ['d', 's', 'a', 'w'],
-        ['h', 'g', 'f', 't'],
         ['l', 'k', 'j', 'i'],
         ['6', '5', '4', '8']
       ];
       const SPIN_KEY_LABELS = [
+        ['→', '↓', '←', '↑'],
         ['D', 'S', 'A', 'W'],
-        ['H', 'G', 'F', 'T'],
         ['L', 'K', 'J', 'I'],
         ['6', '5', '4', '8']
       ];
@@ -16146,8 +16146,8 @@
         $('spinTrialWatermark').classList.toggle('hidden', !isTrial);
         $('spinSkipCpuBtn').classList.add('hidden');
         renderControlsLegend('spinControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: D→S→A→W (or Handheld A→B→Y→X)' : 'P1: D→S→A→W',
-          'P2: H→G→F→T',
+          selectedHumanCount === 1 ? 'P1: Right→Down→Left→Up (or Handheld A→B→Y→X)' : 'P1: Right→Down→Left→Up',
+          'P2: D→S→A→W',
           'P3: L→K→J→I',
           'P4: 6→5→4→8'
         ]);
@@ -16284,14 +16284,14 @@
       const CHOP_STUN_SEC = 0.22;
       // Matching Spin Cycle & Switch Pro layout: 0=A/Right, 1=B/Down, 2=Y/Left, 3=X/Up
       const CHOP_KEY_MAPS = [
+        ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'],
         ['d', 's', 'a', 'w'],
-        ['h', 'g', 'f', 't'],
         ['l', 'k', 'j', 'i'],
         ['6', '5', '4', '8']
       ];
       const CHOP_KEY_LABELS = [
+        ['→', '↓', '←', '↑'],
         ['D', 'S', 'A', 'W'],
-        ['H', 'G', 'F', 'T'],
         ['L', 'K', 'J', 'I'],
         ['6', '5', '4', '8']
       ];
@@ -16743,8 +16743,8 @@
         $('chopTrialBar').classList.toggle('hidden', !isTrial);
         $('chopTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('chopControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: D/S/A/W (or Handheld A/B/Y/X)' : 'P1: D/S/A/W',
-          'P2: H/G/F/T',
+          selectedHumanCount === 1 ? 'P1: →/↓/←/↑ (or Handheld A/B/Y/X)' : 'P1: →/↓/←/↑',
+          'P2: D/S/A/W',
           'P3: L/K/J/I',
           'P4: 6/5/4/8'
         ]);
@@ -16836,12 +16836,12 @@
       const SHOCK_PROMPT_DELAY = 0.11;
       const SHOCK_DIRS = ['left', 'up', 'right'];
       const SHOCK_KEY_MAPS = [
+        { ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down' },
         { a: 'left', w: 'up', d: 'right', s: 'down' },
-        { f: 'left', t: 'up', h: 'right', g: 'down' },
         { j: 'left', i: 'up', l: 'right', k: 'down' },
         { '4': 'left', '8': 'up', '6': 'right', '5': 'down' }
       ];
-      const SHOCK_KEY_LABELS = ['WASD', 'TFGH', 'IJKL', '8456'];
+      const SHOCK_KEY_LABELS = ['Arrows', 'WASD', 'IJKL', '8456'];
 
       function pickNextShockPrompt(prev = '') {
         // ~27% chance for ALL 3 switches (DUCK!), never 3 identical prompts in a row
@@ -17243,8 +17243,8 @@
         $('shockTrialBar').classList.toggle('hidden', !isTrial);
         $('shockTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('shockControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: WASD (or Stick / XYAB)' : 'P1: WASD',
-          'P2: TFGH',
+          selectedHumanCount === 1 ? 'P1: Arrows (or Stick / XYAB)' : 'P1: Arrows',
+          'P2: WASD',
           'P3: IJKL',
           'P4: 8456'
         ]);
@@ -17334,9 +17334,9 @@
       const TOSS_MAX_RANGE = 60.0;
       const TOSS_VMAX = Math.sqrt(TOSS_MAX_RANGE * TOSS_GRAVITY);
       const TOSS_MAX_ANGLE = 95;
-      const TOSS_KEYS = ['s', 'g', 'k', '5'];
+      const TOSS_KEYS = [' ', 'e', 'o', '9'];
       const TOSS_TURN_SEC = 10.0;
-      const TOSS_KEY_LABELS = ['S / Space', 'G', 'K', '5'];
+      const TOSS_KEY_LABELS = ['Space', 'E', 'O', '9'];
 
       function computeTossPhysics(angleDeg, powerFrac) {
         const clampedPow = Math.max(0, Math.min(1, powerFrac));
@@ -17456,9 +17456,7 @@
           }
           if (subEl) {
             if (!tossState.isTrial && p.thrown && p.dist > 0 && p.dist === bestDist) subEl.textContent = '★ BEST';
-            else subEl.textContent = tossState.isTrial
-              ? (p.isHuman ? TOSS_KEY_LABELS[idx] : 'CPU')
-              : (p.isHuman ? (idx === 0 ? 'S / Space' : `${TOSS_KEY_LABELS[idx]} / Space`) : 'CPU');
+            else subEl.textContent = p.isHuman ? TOSS_KEY_LABELS[idx] : 'CPU';
           }
           const tStat = $('tossTrialStat' + idx);
           if (tStat && tossState.isTrial) {
@@ -18308,10 +18306,10 @@
 
         renderControlsLegend('tossControlsLegend', isTrial
           ? (selectedHumanCount === 1
-            ? ['P1: S / Space (or Click Lane / Press A)', 'Angle & Power numbers stay hidden until Results!']
-            : ['P1: S • P2: G • P3: K • P4: 5 (or Click Lane)', 'Angle & Power numbers stay hidden until Results!'])
+            ? ['P1: Space (or Click Lane / Press A)', 'Angle & Power numbers stay hidden until Results!']
+            : ['P1: Space • P2: E • P3: O • P4: 9 (or Click Lane)', 'Angle & Power numbers stay hidden until Results!'])
           : [
-            selectedHumanCount === 1 ? 'Action: S / Space (or Click / Press A)' : 'P1: S • P2: G • P3: K • P4: 5 (or Space)',
+            selectedHumanCount === 1 ? 'Action: Space (or Click / Press A)' : 'P1: Space • P2: E • P3: O • P4: 9',
             'Angles & Power revealed on Results screen!'
           ]);
 
@@ -18345,7 +18343,7 @@
               <div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</div>
               <div class="hud-stats">
                 <span id="tossHudScore${idx}">—</span>
-                <span id="tossHudSub${idx}">${isTrial ? (p.isHuman ? TOSS_KEY_LABELS[idx] : 'CPU') : (p.isHuman ? (idx === 0 ? 'S / Space' : `${TOSS_KEY_LABELS[idx]} / Space`) : 'CPU')}</span>
+                <span id="tossHudSub${idx}">${p.isHuman ? TOSS_KEY_LABELS[idx] : 'CPU'}</span>
               </div>
             </div>
           </div>`;
@@ -18406,8 +18404,8 @@
       // ============================================================
       //  MINIGAME 19: CLOCK STOP (3 Rounds: 7s, 9s, 11s Hidden Timer!)
       // ============================================================
-      const CLOCK_KEYS = ['s', 'g', 'k', '5'];
-      const CLOCK_KEY_LABELS = ['S / Space', 'G', 'K', '5'];
+      const CLOCK_KEYS = [' ', 'e', 'o', '9'];
+      const CLOCK_KEY_LABELS = ['Space', 'E', 'O', '9'];
       const CLOCK_ROUNDS = [
         { goal: 7.0, showFor: 2.5 },
         { goal: 9.0, showFor: 3.0 },
@@ -18448,11 +18446,11 @@
           }
           if (subEl) {
             if (clockState.isTrial) {
-              subEl.textContent = p.isHuman ? (idx === 0 ? 'S / Space' : CLOCK_KEY_LABELS[idx]) : 'CPU';
+              subEl.textContent = p.isHuman ? CLOCK_KEY_LABELS[idx] : 'CPU';
             } else {
               subEl.textContent = p.stopped
                 ? (clockState.phase === 'reveal' ? `Δ ${p.lastErr < 9 ? p.lastErr.toFixed(2) + 's' : 'MISS'}` : 'LOCKED')
-                : (p.isHuman ? (idx === 0 ? 'S / Space' : CLOCK_KEY_LABELS[idx]) : 'CPU');
+                : (p.isHuman ? CLOCK_KEY_LABELS[idx] : 'CPU');
             }
           }
         });
@@ -18548,7 +18546,7 @@
             badgeEl.textContent = 'Waiting for reveal...';
           } else if (clockState.phase === 'wait') {
             timeEl.textContent = '00.00s';
-            badgeEl.textContent = p.isHuman ? `Press ${idx === 0 ? 'S / Space' : CLOCK_KEY_LABELS[idx]}` : 'CPU Ready';
+            badgeEl.textContent = p.isHuman ? `Press ${CLOCK_KEY_LABELS[idx]}` : 'CPU Ready';
           } else if (showLiveTimer) {
             timeEl.textContent = `${clockState.elapsed.toFixed(2).padStart(5, '0')}s`;
             badgeEl.textContent = `Counting... (hides soon)`;
@@ -18730,7 +18728,7 @@
         $('clockTrialWatermark').classList.toggle('hidden', !isTrial);
         $('clockNextRoundBtn').classList.add('hidden');
         renderControlsLegend('clockControlsLegend', [
-          selectedHumanCount === 1 ? 'Stop: S / Space (or Click Lane / Press A)' : 'P1: S • P2: G • P3: K • P4: 5 (or Click Lane)',
+          selectedHumanCount === 1 ? 'Stop: Space (or Click Lane / Press A)' : 'P1: Space • P2: E • P3: O • P4: 9 (or Click Lane)',
           isTrial ? 'Practice Goal: 5.0s (hides at 2.5s)' : 'Goals: R1 7s • R2 9s • R3 11s'
         ]);
 
@@ -18764,7 +18762,7 @@
               <div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</div>
               <div class="hud-stats">
                 <span id="clockHudScore${idx}">${isTrial ? '—' : '0 pts'}</span>
-                <span id="clockHudSub${idx}">${p.isHuman ? (idx === 0 ? 'S / Space' : CLOCK_KEY_LABELS[idx]) : 'CPU'}</span>
+                <span id="clockHudSub${idx}">${p.isHuman ? CLOCK_KEY_LABELS[idx] : 'CPU'}</span>
               </div>
             </div>
           </div>`;
@@ -18819,12 +18817,12 @@
       const GHOST_COYOTE = 0.16;
       const GHOST_JUMP_BUF = 0.15;
       const GHOST_KEY_MAPS = [
+        { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', down: 'ArrowDown' },
         { left: 'a', right: 'd', jump: 'w', down: 's' },
-        { left: 'f', right: 'h', jump: 't', down: 'g' },
         { left: 'j', right: 'l', jump: 'i', down: 'k' },
         { left: '4', right: '6', jump: '8', down: '5' }
       ];
-      const GHOST_KEY_LABELS = ['WASD', 'TFGH', 'IJKL', '8456'];
+      const GHOST_KEY_LABELS = ['Arrows', 'WASD', 'IJKL', '8456'];
       const GHOST_SPAWNS = [
         { x: 88, y: 132 - GHOST_PH },  // P1 top-left
         { x: 644, y: 132 - GHOST_PH }, // P2 top-right
@@ -19557,7 +19555,7 @@
         $('ghostTrialBar').classList.toggle('hidden', !isTrial);
         $('ghostTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('ghostControlsLegend', [
-          selectedHumanCount === 1 ? 'Move: A/D • Jump: W • Drop (Ghost): S (or Stick/A/B)' : 'P1: WASD • P2: TFGH • P3: IJKL • P4: 8456',
+          selectedHumanCount === 1 ? 'Move: ←/→ • Jump: ↑ • Drop (Ghost): ↓ (or Stick/A/B)' : 'P1: Arrows • P2: WASD • P3: IJKL • P4: 8456',
           'Ghost timers stay hidden until 35s ends!'
         ]);
 
@@ -20530,7 +20528,7 @@
       const FLAP_PIPE_SPACING_TRIAL = 156;
       const FLAP_LEAD_IN_SEC = 3.0;
       const FLAP_CRASH_FREEZE = 0.28;
-      const FLAP_KEYS_LABEL = ['W', 'T', 'I', '8'];
+      const FLAP_KEYS_LABEL = ['SPACE', 'E', 'O', '9'];
       const FLAP_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
 
       function makeFlapPipe(x, isTrial, pipeNum = 0, prevGapTop = null) {
@@ -21641,7 +21639,7 @@
       const DOG_MAX_ANGLE = 90 * Math.PI / 180;
       const DOG_SWEEP_SPEED = 3.25;
       const DOG_SWEEP_SPEED_TRIAL = 2.15;
-      const DOG_KEYS_LABEL = ['W', 'T', 'I', '8'];
+      const DOG_KEYS_LABEL = ['SPACE', 'E', 'O', '9'];
       const DOG_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
 
       const DOG_TRIAL_MAP = [
@@ -22495,7 +22493,7 @@
       const DROP_BLDG_W = 500;
       const DROP_LANE_X = [205, 315, 425, 535];
       const DROP_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
-      const DROP_KEYS_LABEL = ['W', 'T', 'I', '8'];
+      const DROP_KEYS_LABEL = ['SPACE', 'E', 'O', '9'];
       const DROP_TOTAL_ROUNDS = 3;
       const DROP_PX_PER_METER = 10; // internal scale used ONLY for reveal readout (never shown on building!)
       const DROP_ROUND_CFGS = [
@@ -23434,8 +23432,8 @@
       const DIZZY_TOTAL_ROUNDS = 3;
       const DIZZY_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
       const DIZZY_KEY_MAPS = [
+        { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight' },
         { u: 'w', d: 's', l: 'a', r: 'd' },
-        { u: 't', d: 'g', l: 'f', r: 'h' },
         { u: 'i', d: 'k', l: 'j', r: 'l' },
         { u: '8', d: '5', l: '4', r: '6' }
       ];
@@ -23538,7 +23536,7 @@
           if (i === 0 && isGb) {
             chips.push(`<span class="legend-chip">${c.emoji} P1: <b>360° Stick</b> Move</span>`);
           } else {
-            const labels = ['WASD', 'TFGH', 'IJKL', '8456'];
+            const labels = ['Arrows', 'WASD', 'IJKL', '8456'];
             chips.push(`<span class="legend-chip">${c.emoji} P${i + 1}: <b>${labels[i]}</b> Move</span>`);
           }
         }
@@ -24247,10 +24245,10 @@
       const CUP_LIFT_MAX = 72;
       const CUP_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
       const CUP_KEY_MAPS = [
-        { l: 'a', r: 'd', ok: 'w', ok2: 's', label: 'A/D + W' },
-        { l: 'f', r: 'h', ok: 't', ok2: 'g', label: 'F/H + T' },
-        { l: 'j', r: 'l', ok: 'i', ok2: 'k', label: 'J/L + I' },
-        { l: '4', r: '6', ok: '8', ok2: '5', label: '4/6 + 8' }
+        { l: 'ArrowLeft', r: 'ArrowRight', ok: ' ', ok2: 'Enter', label: '←/→ + Space' },
+        { l: 'a', r: 'd', ok: 'e', ok2: 'q', label: 'A/D + E/Q' },
+        { l: 'j', r: 'l', ok: 'o', ok2: 'u', label: 'J/L + O/U' },
+        { l: '4', r: '6', ok: '9', ok2: '7', label: '4/6 + 9/7' }
       ];
       const CUP_TRIAL_CFG = { swaps: 5, swapDur: 0.62, label: 'Practice' };
       const CUP_ROUND_CFGS = [
@@ -24835,8 +24833,8 @@
       const BOW_Y = 328;
       const BOW_ROWS_Y = [64, 114, 164, 214];
       const BOW_ROW_DIR = [1, -1, 1, -1]; // Row 1 & 3: L→R; Row 2 & 4: R→L
-      const BOW_KEYS = ['w', 't', 'i', '8'];
-      const BOW_KEY_LABELS = ['W', 'T', 'I', '8'];
+      const BOW_KEYS = [' ', 'e', 'o', '9'];
+      const BOW_KEY_LABELS = ['SPACE', 'E', 'O', '9'];
       const BOW_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
       const BOW_DRAW_RATE = 1.18; // full charge in ~0.85s
       const BOW_MIN_SPEED = 320;
@@ -25481,8 +25479,8 @@
       const PATH_DURATION_SEC = 35;
       const PATH_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
       const PATH_KEY_MAPS = [
+        { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight', label: '↑ ↓ ← →' },
         { u: 'w', d: 's', l: 'a', r: 'd', label: 'W A S D' },
-        { u: 't', d: 'g', l: 'f', r: 'h', label: 'T F G H' },
         { u: 'i', d: 'k', l: 'j', r: 'l', label: 'I J K L' },
         { u: '8', d: '5', l: '4', r: '6', label: '8 4 5 6' }
       ];
@@ -26110,8 +26108,8 @@
           : 'Move When Ready • +3 Clean / +1 Retry!';
 
         renderControlsLegend('pathControlsLegend', [
-          'P1: W/A/S/D (or D-Pad)',
-          'P2: T/F/G/H',
+          'P1: Arrows (or D-Pad)',
+          'P2: W/A/S/D',
           'P3: I/J/K/L',
           'P4: 8/4/5/6'
         ]);
@@ -26195,12 +26193,12 @@
         { cx: 360, cy: 170, rx: 58, ry: 23 },
         { cx: 530, cy: 238, rx: 52, ry: 22 }
       ];
-      // No PC arrow keys! (Mobile uses 360° analog joystick + A/B shoot button)
+      // P1: Arrows + Space/Enter | P2: WASD + E/Q | P3: IJKL + O/U | P4: 8456 + 9/7 (Mobile uses 360° analog joystick + A/B shoot button)
       const BRAWL_KEY_MAPS = [
-        { u: 'w', d: 's', l: 'a', r: 'd', fire: ['e', 'q'], label: 'WASD + E' },
-        { u: 't', d: 'g', l: 'f', r: 'h', fire: ['y', 'r'], label: 'TFGH + Y' },
-        { u: 'i', d: 'k', l: 'j', r: 'l', fire: ['o', 'u'], label: 'IJKL + O' },
-        { u: '8', d: '5', l: '4', r: '6', fire: ['9', '7'], label: '8456 + 9' }
+        { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight', fire: [' ', 'Enter'], label: 'Arrows + Space' },
+        { u: 'w', d: 's', l: 'a', r: 'd', fire: ['e', 'q'], label: 'WASD + E/Q' },
+        { u: 'i', d: 'k', l: 'j', r: 'l', fire: ['o', 'u'], label: 'IJKL + O/U' },
+        { u: '8', d: '5', l: '4', r: '6', fire: ['9', '7'], label: '8456 + 9/7' }
       ];
 
       function getActiveBrawlClouds(st) {
@@ -26912,10 +26910,10 @@
           : 'Pop Rival Balloons! Avoid the Top Bird!';
 
         renderControlsLegend('brawlControlsLegend', [
-          'P1: WASD + E (or Joy + A)',
-          'P2: TFGH + Y',
-          'P3: IJKL + O',
-          'P4: 8456 + 9'
+          'P1: Arrows + Space (or Joy + A)',
+          'P2: WASD + E/Q',
+          'P3: IJKL + O/U',
+          'P4: 8456 + 9/7'
         ]);
 
         const prof = getCpuProfile();
@@ -37917,11 +37915,11 @@
         else if (currentScreenId === 'screen-react') handleReactInput(0, dirFromDelta(dr, dc));
       }));
 
-      // Minigame movement/action keys — NO Arrow keys at all!
-      // P1: WASD | P2: TFGH | P3: IJKL | P4: 8456 (numpad / number row)
+      // Minigame movement/action keys:
+      // P1: Arrow Keys + Space | P2: WASD + E/Q | P3: IJKL + O/U | P4: 8456 + 9/7
       const MAPS = [
+        { ArrowUp: [-1,0], ArrowDown: [1,0], ArrowLeft: [0,-1], ArrowRight: [0,1] },
         { w: [-1,0], s: [1,0], a: [0,-1], d: [0,1] },
-        { t: [-1,0], g: [1,0], f: [0,-1], h: [0,1] },
         { i: [-1,0], k: [1,0], j: [0,-1], l: [0,1] },
         { '8': [-1,0], '5': [1,0], '4': [0,-1], '6': [0,1] }
       ];
@@ -37930,21 +37928,13 @@
         const kl = e.key.length === 1 ? e.key.toLowerCase() : e.key;
         heldKeys.delete(kl);
         if (currentScreenId === 'screen-bow' && bowState && bowState.phase === 'play') {
-          if (e.key === ' ' && selectedHumanCount === 1) {
-            handleBowRelease(0, false);
-          } else {
-            for (let i = 0; i < selectedHumanCount; i++) {
-              if (kl === BOW_KEYS[i]) { handleBowRelease(i, false); break; }
-            }
+          for (let i = 0; i < selectedHumanCount; i++) {
+            if (kl === BOW_KEYS[i]) { handleBowRelease(i, false); break; }
           }
         }
         if (currentScreenId === 'screen-brawl' && brawlState && brawlState.phase === 'play') {
-          if (e.key === ' ' && selectedHumanCount === 1) {
-            handleBrawlRelease(0, false);
-          } else {
-            for (let i = 0; i < selectedHumanCount; i++) {
-              if (BRAWL_KEY_MAPS[i].fire.includes(kl)) { handleBrawlRelease(i, false); break; }
-            }
+          for (let i = 0; i < selectedHumanCount; i++) {
+            if (BRAWL_KEY_MAPS[i].fire.includes(kl)) { handleBrawlRelease(i, false); break; }
           }
         }
       });
@@ -37977,6 +37967,7 @@
         heldKeys.add(kl);
 
         if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow' || currentScreenId === 'screen-path' || currentScreenId === 'screen-brawl') {
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
           if (k === 'Escape') { e.preventDefault(); exitMinigame(); return; }
           if (isCountingDown) { e.preventDefault(); return; }
           const st = currentScreenId === 'screen-laser'
@@ -38073,21 +38064,16 @@
             else startBrawlGame(false);
             return;
           }
-          // Balloon Brawl: 8-dir WASD/TFGH/IJKL/8456 read continuously; hold E/Y/O/9 (+ Space in 1P) to draw & release!
+          // Balloon Brawl: 8-dir Arrows/WASD/IJKL/8456 read continuously; hold Space/E/O/9 (or Enter/Q/U/7) to draw & release!
           if (currentScreenId === 'screen-brawl') {
             if (!e.repeat && brawlState && brawlState.phase === 'play') {
-              if (k === ' ' && selectedHumanCount === 1) {
-                e.preventDefault();
-                handleBrawlDown(0, false);
-                return;
-              }
               for (let i = 0; i < selectedHumanCount; i++) {
                 if (BRAWL_KEY_MAPS[i].fire.includes(kl)) { e.preventDefault(); handleBrawlDown(i, false); return; }
               }
             }
             return;
           }
-          // Path Memory: WASD / TFGH / IJKL / 8456 (no PC arrow keys; mobile D-pad routes P1!)
+          // Path Memory: Arrows / WASD / IJKL / 8456 (mobile D-pad routes P1!)
           if (currentScreenId === 'screen-path') {
             if (!e.repeat && pathState && pathState.phase === 'play') {
               for (let i = 0; i < selectedHumanCount; i++) {
@@ -38100,28 +38086,18 @@
             }
             return;
           }
-          // Bow Range: hold W / T / I / 8 (+ Space in 1P — no arrow keys!) to draw, release to shoot
+          // Bow Range: hold Space / E / O / 9 to draw, release to shoot
           if (currentScreenId === 'screen-bow') {
             if (!e.repeat && bowState && bowState.phase === 'play') {
-              if (k === ' ' && selectedHumanCount === 1) {
-                e.preventDefault();
-                handleBowDown(0, false);
-                return;
-              }
               for (let i = 0; i < selectedHumanCount; i++) {
                 if (kl === BOW_KEYS[i]) { e.preventDefault(); handleBowDown(i, false); return; }
               }
             }
             return;
           }
-          // Cup Shuffle: A/D+W/S, F/H+T/G, J/L+I/K, 4/6+8/5 (+ Space in 1P — no arrow keys!)
+          // Cup Shuffle: Arrows+Space/Enter, A/D+E/Q, J/L+O/U, 4/6+9/7
           if (currentScreenId === 'screen-cups') {
             if (!e.repeat && cupsState && cupsState.phase === 'pick') {
-              if (k === ' ' && selectedHumanCount === 1) {
-                e.preventDefault();
-                handleCupsConfirm(0);
-                return;
-              }
               for (let i = 0; i < selectedHumanCount; i++) {
                 const km = CUP_KEY_MAPS[i];
                 if (kl === km.l) { e.preventDefault(); handleCupsMove(i, -1); return; }
@@ -38131,15 +38107,10 @@
             }
             return;
           }
-          // Sky Drop: one-button parachute stop (W / T / I / 8, plus Space in 1P — no arrow keys!)
+          // Sky Drop: one-button parachute stop (Space / E / O / 9)
           if (currentScreenId === 'screen-drop') {
             if (!e.repeat && dropState && dropState.phase === 'fall') {
-              const dropKeys = ['w', 't', 'i', '8'];
-              if (k === ' ' && selectedHumanCount === 1) {
-                e.preventDefault();
-                handleDropStop(0, false);
-                return;
-              }
+              const dropKeys = [' ', 'e', 'o', '9'];
               for (let pid = 0; pid < selectedHumanCount; pid++) {
                 if (kl === dropKeys[pid]) {
                   e.preventDefault();
@@ -38150,15 +38121,10 @@
             }
             return;
           }
-          // Dog Dash: one-button stop arrow & dash (W / T / I / 8, plus Space in 1P — no arrow keys!)
+          // Dog Dash: one-button stop arrow & dash (Space / E / O / 9)
           if (currentScreenId === 'screen-dog') {
             if (!e.repeat && dogState && dogState.phase === 'play') {
-              const dogKeys = ['w', 't', 'i', '8'];
-              if (k === ' ' && selectedHumanCount === 1) {
-                e.preventDefault();
-                handleDogAction(0, false);
-                return;
-              }
+              const dogKeys = [' ', 'e', 'o', '9'];
               for (let pid = 0; pid < selectedHumanCount; pid++) {
                 if (kl === dogKeys[pid]) {
                   e.preventDefault();
@@ -38183,15 +38149,10 @@
             }
             return;
           }
-          // Flappy Dash: one-button flap per player (W / T / I / 8, plus Space in 1P — no arrow keys!)
+          // Flappy Dash: one-button flap per player (Space / E / O / 9)
           if (currentScreenId === 'screen-flap') {
             if (!e.repeat && flapState && flapState.phase === 'play') {
-              const flapKeys = ['w', 't', 'i', '8'];
-              if (k === ' ' && selectedHumanCount === 1) {
-                e.preventDefault();
-                handleFlapPress(0, false);
-                return;
-              }
+              const flapKeys = [' ', 'e', 'o', '9'];
               for (let pid = 0; pid < selectedHumanCount; pid++) {
                 if (kl === flapKeys[pid]) {
                   e.preventDefault();
@@ -38235,14 +38196,9 @@
             }
             return;
           }
-          // Clock Stop: simultaneous hidden-timer stop (3 rounds: 7s, 9s, 11s; no arrow keys!)
+          // Clock Stop: simultaneous hidden-timer stop (3 rounds: 7s, 9s, 11s; Space / E / O / 9)
           if (currentScreenId === 'screen-clock') {
             if (e.repeat || !clockState || clockState.phase !== 'play') return;
-            if (k === ' ' && selectedHumanCount === 1) {
-              e.preventDefault();
-              handleClockStop(0, false);
-              return;
-            }
             for (let pid = 0; pid < selectedHumanCount; pid++) {
               if (kl === CLOCK_KEYS[pid]) {
                 e.preventDefault();
@@ -38252,7 +38208,7 @@
             }
             return;
           }
-          // Long Toss: simultaneous 4-player Trial practice, turn-based Real mode (no arrow keys!)
+          // Long Toss: simultaneous 4-player Trial practice, turn-based Real mode (Space / E / O / 9)
           if (currentScreenId === 'screen-toss') {
             if (e.repeat || !tossState || tossState.phase !== 'play') return;
             if (tossState.isTrial) {
@@ -38272,7 +38228,7 @@
             }
             const ap = tossState.players[tossState.turnIdx];
             if (!ap || !ap.isHuman) return;
-            if (k === ' ' || kl === TOSS_KEYS[ap.id]) {
+            if ((k === ' ' && (selectedHumanCount === 1 || ap.id === 0)) || kl === TOSS_KEYS[ap.id]) {
               e.preventDefault();
               handleTossAction(false);
             }
@@ -38990,15 +38946,15 @@
         if (dist >= 10) {
           if (Math.abs(dx) >= Math.abs(dy)) {
             dc = dx < 0 ? -1 : 1;
-            heldKeys.add(dc < 0 ? 'a' : 'd');
-            gbJoyKeys.add(dc < 0 ? 'a' : 'd');
+            heldKeys.add(dc < 0 ? 'ArrowLeft' : 'ArrowRight');
+            gbJoyKeys.add(dc < 0 ? 'ArrowLeft' : 'ArrowRight');
             gbDpadBase.classList.add(dc < 0 ? 'press-left' : 'press-right');
             if (dc < 0 && gbDpadLeft) gbDpadLeft.classList.add('lit');
             if (dc > 0 && gbDpadRight) gbDpadRight.classList.add('lit');
           } else {
             dr = dy < 0 ? -1 : 1;
-            heldKeys.add(dr < 0 ? 'w' : 's');
-            gbJoyKeys.add(dr < 0 ? 'w' : 's');
+            heldKeys.add(dr < 0 ? 'ArrowUp' : 'ArrowDown');
+            gbJoyKeys.add(dr < 0 ? 'ArrowUp' : 'ArrowDown');
             gbDpadBase.classList.add(dr < 0 ? 'press-up' : 'press-down');
             if (dr < 0 && gbDpadUp) gbDpadUp.classList.add('lit');
             if (dr > 0 && gbDpadDown) gbDpadDown.classList.add('lit');
@@ -39080,10 +39036,10 @@
             '-1': [-1, 1]
           };
           [dr, dc] = map[String(oct)] || [0, 0];
-          if (dr < 0) { heldKeys.add('w'); gbJoyKeys.add('w'); }
-          if (dr > 0) { heldKeys.add('s'); gbJoyKeys.add('s'); }
-          if (dc < 0) { heldKeys.add('a'); gbJoyKeys.add('a'); }
-          if (dc > 0) { heldKeys.add('d'); gbJoyKeys.add('d'); }
+          if (dr < 0) { heldKeys.add('ArrowUp'); gbJoyKeys.add('ArrowUp'); }
+          if (dr > 0) { heldKeys.add('ArrowDown'); gbJoyKeys.add('ArrowDown'); }
+          if (dc < 0) { heldKeys.add('ArrowLeft'); gbJoyKeys.add('ArrowLeft'); }
+          if (dc > 0) { heldKeys.add('ArrowRight'); gbJoyKeys.add('ArrowRight'); }
         } else {
           gbJoyVec.x = 0;
           gbJoyVec.y = 0;
@@ -39160,9 +39116,9 @@
         else if (currentScreenId === 'screen-shock') handleShockInput(0, 'up', false);
         else if (currentScreenId === 'screen-ghost') { ghostHoldJump = true; triggerGhostJump(0); }
         else if (currentScreenId === 'screen-brawl') return;
-        else if (GB_4WAY_SCREENS.has(currentScreenId)) bindHoldAbKey('w');
+        else if (GB_4WAY_SCREENS.has(currentScreenId)) bindHoldAbKey('ArrowUp');
       });
-      const releaseGbX = () => { gbBtnX.classList.remove('pressed'); ghostHoldJump = false; releaseHoldAbKey('w'); };
+      const releaseGbX = () => { gbBtnX.classList.remove('pressed'); ghostHoldJump = false; releaseHoldAbKey('ArrowUp'); };
       gbBtnX.addEventListener('pointerup', releaseGbX);
       gbBtnX.addEventListener('pointercancel', releaseGbX);
       gbBtnX.addEventListener('pointerleave', releaseGbX);
@@ -39185,9 +39141,9 @@
         else if (currentScreenId === 'screen-area') handleAreaPick(2, 0, false);
         else if (currentScreenId === 'screen-shock') handleShockInput(0, 'left', false);
         else if (currentScreenId === 'screen-brawl') return;
-        else if (GB_LR_SCREENS.has(currentScreenId) || GB_4WAY_SCREENS.has(currentScreenId)) bindHoldAbKey('a');
+        else if (GB_LR_SCREENS.has(currentScreenId) || GB_4WAY_SCREENS.has(currentScreenId)) bindHoldAbKey('ArrowLeft');
       });
-      const releaseGbY = () => { gbBtnY.classList.remove('pressed'); releaseHoldAbKey('a'); };
+      const releaseGbY = () => { gbBtnY.classList.remove('pressed'); releaseHoldAbKey('ArrowLeft'); };
       gbBtnY.addEventListener('pointerup', releaseGbY);
       gbBtnY.addEventListener('pointercancel', releaseGbY);
       gbBtnY.addEventListener('pointerleave', releaseGbY);
@@ -39246,14 +39202,14 @@
           else if (partyState.phase === 'roll' && ap && ap.isHuman) triggerPartyRoll();
           else if (partyState.phase === 'branch' && ap && ap.isHuman) choosePartyBranch(partyState.branchSel);
         }
-        else if (GB_LR_SCREENS.has(currentScreenId) || GB_4WAY_SCREENS.has(currentScreenId)) bindHoldAbKey('d');
+        else if (GB_LR_SCREENS.has(currentScreenId) || GB_4WAY_SCREENS.has(currentScreenId)) bindHoldAbKey('ArrowRight');
       });
       const releaseGbA = () => {
         gbBtnA.classList.remove('pressed');
         balloonHoldP1 = false; platHoldJump = false; ghostHoldJump = false;
         if (currentScreenId === 'screen-bow') handleBowRelease(0, false);
         if (currentScreenId === 'screen-brawl') handleBrawlRelease(0, false);
-        releaseHoldAbKey('d');
+        releaseHoldAbKey('ArrowRight');
       };
       gbBtnA.addEventListener('pointerup', releaseGbA);
       gbBtnA.addEventListener('pointercancel', releaseGbA);
@@ -39318,13 +39274,13 @@
         else if (currentScreenId === 'screen-shock') handleShockInput(0, 'down', false);
         else if (currentScreenId === 'screen-ghost') { ghostHoldDown = true; triggerGhostDrop(0); }
         else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
-        else if (GB_4WAY_SCREENS.has(currentScreenId)) bindHoldAbKey('s');
+        else if (GB_4WAY_SCREENS.has(currentScreenId)) bindHoldAbKey('ArrowDown');
       });
       const releaseGbB = () => {
         gbBtnB.classList.remove('pressed');
         platHoldJump = false; ghostHoldDown = false;
         if (currentScreenId === 'screen-brawl') handleBrawlRelease(0, false);
-        releaseHoldAbKey('s');
+        releaseHoldAbKey('ArrowDown');
       };
       gbBtnB.addEventListener('pointerup', releaseGbB);
       gbBtnB.addEventListener('pointercancel', releaseGbB);
