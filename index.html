@@ -41080,7 +41080,7 @@
         { key: 'b',      label: 'B (Bottom)', role: 'Back / Secondary' },
         { key: 'x',      label: 'X (Top)',    role: 'Up / 4-Btn Top' },
         { key: 'y',      label: 'Y (Left)',   role: 'Left / 4-Btn Left' },
-        { key: 'start',  label: '+ Start',    role: 'Pause / Resume Menu' },
+        { key: 'start',  label: '+ Start',    role: 'Pause / Next in Trial' },
         { key: 'select', label: '- Minus',    role: 'Minimize / Restore Pop-Up' },
         { key: 'l',      label: 'L Shoulder', role: 'Zoom Map / Scroll Up' },
         { key: 'r',      label: 'R Shoulder', role: 'Items Menu / Scroll Down' }
@@ -41562,16 +41562,36 @@
         else if (currentScreenId === 'screen-memflip') moveMemCursor(0, 0, -1);
         else if (currentScreenId === 'screen-shock') handleShockInput(0, 'left', false);
       }
+      function getVisibleTrialNextBtn() {
+        const scr = currentScreenId ? $(currentScreenId) : null;
+        if (!scr || !scr.querySelector) return null;
+        if (scr.querySelector('.results-card:not(.hidden)')) return null;
+        const btn = scr.querySelector('.trial-next-btn');
+        if (!btn || btn.disabled) return null;
+        if (btn.classList.contains('hidden')) return null;
+        const bar = btn.closest('[id$="TrialBar"], .trial-bar');
+        if (bar && bar.classList.contains('hidden')) return null;
+        if (btn.offsetParent === null) return null;
+        return btn;
+      }
       function triggerGpStartEdge() {
-        // Start (+) is Pause / Resume ONLY (never Confirm).
+        // Start (+) is Pause / Resume — EXCEPT during a minigame Trial, where it hits Next → to begin!
         if (currentScreenId === 'screen-party-board' && partyState) {
           if (partyState.paused) closePartyPauseMenu();
           else openPartyPauseMenu();
           return;
         }
         if (GP_MINIGAME_SCREENS.has(currentScreenId)) {
-          if (mgPaused) closeMgPauseMenu();
-          else openMgPauseMenu();
+          if (mgPaused) {
+            closeMgPauseMenu();
+            return;
+          }
+          const trialNextBtn = getVisibleTrialNextBtn();
+          if (trialNextBtn) {
+            trialNextBtn.click();
+            return;
+          }
+          openMgPauseMenu();
         }
       }
       function triggerGpSelectEdge() {
