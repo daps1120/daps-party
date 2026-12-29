@@ -5376,6 +5376,148 @@
       color: #cbd5e1;
       line-height: 1.35;
     }
+
+    /* Fullscreen desktop Party Board layout — maximizes map & primary controls */
+    @media (min-width: 901px) {
+      body.is-party-board-active:not(.gb-mode) .app-shell {
+        max-width: none;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        padding: 8px 18px 12px;
+        overflow: hidden;
+      }
+      body.is-party-board-active:not(.gb-mode) .top-bar {
+        padding: 5px 14px;
+        margin-bottom: 6px;
+        border-radius: 12px;
+        flex-shrink: 0;
+      }
+      body.is-party-board-active:not(.gb-mode) .top-bar .brand-title {
+        font-size: 12.5px;
+      }
+      body.is-party-board-active:not(.gb-mode) .top-bar .icon-btn {
+        padding: 5px 10px;
+        font-size: 11px;
+      }
+      body.is-party-board-active:not(.gb-mode) #screen-party-board:not(.hidden) {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      body.is-party-board-active:not(.gb-mode) #screen-party-board .party-shell {
+        max-width: none;
+        flex: 1;
+        min-height: 0;
+        gap: 8px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-topbar {
+        padding: 6px 14px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        gap: 8px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-main-grid {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        grid-template-columns: minmax(0, auto) clamp(265px, 18vw, 340px);
+        gap: 18px;
+        align-items: center;
+        justify-content: center;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-canvas-wrap {
+        width: min(calc(100vw - clamp(265px, 18vw, 340px) - 58px), calc((100dvh - 184px) * 1024 / 676));
+        max-width: 100%;
+        max-height: calc(100dvh - 184px);
+        aspect-ratio: 1024 / 676;
+        border-width: 3px;
+        border-radius: 18px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-side-hud {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        justify-content: center;
+        gap: clamp(8px, 1.3vh, 14px);
+      }
+      body.is-party-board-active:not(.gb-mode) .party-player-card {
+        padding: clamp(10px, 1.4vh, 17px) clamp(12px, 1vw, 16px);
+        border-radius: 16px;
+        gap: clamp(6px, 1vh, 11px);
+      }
+      body.is-party-board-active:not(.gb-mode) .party-p-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-p-avatar svg {
+        width: 36px;
+        height: 36px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-p-name {
+        font-size: 13.5px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-p-role {
+        font-size: 10px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-order-tag {
+        font-size: 10.5px;
+        padding: 3px 9px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-stat-box {
+        padding: 6px 10px;
+        font-size: 15.5px;
+        border-radius: 10px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-action-dock {
+        flex-shrink: 0;
+        padding: 11px 22px;
+        min-height: 70px;
+        border-radius: 16px;
+        gap: 14px;
+        flex-wrap: nowrap;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-dock-prompt {
+        font-size: clamp(14px, 1.15vw, 17.5px);
+        min-width: 0;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-roll-btn {
+        padding: 14px 36px;
+        font-size: 15px;
+        border-radius: 14px;
+        border-width: 3px;
+        letter-spacing: 0.04em;
+        box-shadow: 0 5px 0 #a16207, 0 0 20px rgba(250, 204, 21, 0.42);
+      }
+      body.is-party-board-active:not(.gb-mode) .party-roll-btn:not(:disabled) {
+        animation: partyRollPulse 1.8s ease-in-out infinite;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-branch-btn {
+        padding: 12px 22px;
+        font-size: 13.5px;
+        border-radius: 13px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-tool-btn {
+        padding: 12px 20px;
+        font-size: 13px;
+        border-radius: 13px;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-dock-right {
+        gap: 12px;
+        flex-wrap: nowrap;
+      }
+      body.is-party-board-active:not(.gb-mode) .party-dock-tools {
+        gap: 10px;
+        flex-wrap: nowrap;
+      }
+      @keyframes partyRollPulse {
+        0%, 100% { box-shadow: 0 5px 0 #a16207, 0 0 18px rgba(250, 204, 21, 0.38); }
+        50% { box-shadow: 0 5px 0 #a16207, 0 0 32px rgba(250, 204, 21, 0.72); }
+      }
+    }
+
     body.gb-mode .items-guide-backdrop {
       bottom: var(--gb-deck-h);
       padding: 8px 10px;
@@ -8436,6 +8578,7 @@
         document.querySelectorAll('.results-card.minimized').forEach((el) => el.classList.remove('minimized'));
         screens.forEach((s) => s.classList.toggle('hidden', s.id !== screenId));
         currentScreenId = screenId;
+        document.body.classList.toggle('is-party-board-active', screenId === 'screen-party-board');
         if (screenId !== 'screen-title' && partyNotice) partyNotice.classList.add('hidden');
         if (screenId !== 'screen-title') { const ig = $('itemsGuideOverlay'); if (ig) ig.classList.add('hidden'); }
         if (screenId !== 'screen-board-select') {
