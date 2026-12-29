@@ -27500,7 +27500,7 @@
           icon: '🎁',
           badge: 'FILL BAG',
           price: 10,
-          desc: 'Fills every empty slot in your bag with random accessible items!'
+          desc: 'Opens immediately when received! Fills every empty slot in your bag with random items.'
         },
         {
           id: 'hammer',
@@ -31881,7 +31881,7 @@
         partyState.itemFillModal = null;
         p.coins = Math.max(0, p.coins - PARTY_ITEM_FILL_COST);
         const gained = [];
-        const fillPool = getNormalItemPool();
+        const fillPool = getNormalItemPool().filter((x) => x.id !== 'goodiesBag');
         for (let i = 0; i < missing; i++) {
           const it = fillPool[Math.floor(Math.random() * fillPool.length)];
           p.items.push(it.id);
@@ -36641,19 +36641,7 @@
           updatePartyToolBtns();
           return true;
         } else if (it.id === 'goodiesBag') {
-          const pool = getNormalItemPool().filter((x) => x.id !== 'goodiesBag');
-          const emptyCount = Math.max(0, PARTY_MAX_ITEMS - p.items.length);
-          const gotIcons = [];
-          for (let i = 0; i < emptyCount && pool.length > 0; i++) {
-            const pick = pool[Math.floor(Math.random() * pool.length)];
-            p.items.push(pick.id);
-            gotIcons.push(pick.icon);
-          }
-          spawnPartyPuff(pos.x, pos.y - 14, '#f472b6');
-          spawnPartyFloat(pos.x, pos.y - 46, gotIcons.length ? `🎁 +${gotIcons.join(' ')}` : '🎁 BAG FULL!', '#fde047');
-          playTone(523, 0.07, 'triangle', 0.07, 784);
-          setTimeout(() => playTone(784, 0.1, 'triangle', 0.07, 1047), 70);
-          setTimeout(() => playTone(1047, 0.16, 'triangle', 0.07, 1319), 145);
+          openGoodiesBagForPlayer(p);
         } else if (it.id === 'rocket') {
           partyState.activeRocket = true;
           partyState.stepsLeft = PARTY_ROCKET_STEPS;
@@ -36743,6 +36731,26 @@
         return true;
       }
 
+      function openGoodiesBagForPlayer(p) {
+        if (!partyState || !p) return [];
+        const pool = getNormalItemPool().filter((x) => x.id !== 'goodiesBag');
+        const emptyCount = Math.max(0, PARTY_MAX_ITEMS - p.items.length);
+        const gained = [];
+        for (let i = 0; i < emptyCount && pool.length > 0; i++) {
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          p.items.push(pick.id);
+          gained.push(pick);
+        }
+        const pos = getPartyPlayerPos(p);
+        const iconsTxt = gained.map((g) => g.icon).join(' ');
+        spawnPartyPuff(pos.x, pos.y - 14, '#f472b6');
+        spawnPartyFloat(pos.x, pos.y - 46, gained.length ? `🎁 +${iconsTxt}` : '🎁 BAG FULL!', '#fde047');
+        playTone(523, 0.07, 'triangle', 0.07, 784);
+        setTimeout(() => playTone(784, 0.1, 'triangle', 0.07, 1047), 70);
+        setTimeout(() => playTone(1047, 0.16, 'triangle', 0.07, 1319), 145);
+        return gained;
+      }
+
       function resolvePartyDiscard(choiceIdx) {
         if (!partyState || !partyState.pendingDiscard) return;
         const { playerId, newItemId, onDone } = partyState.pendingDiscard;
@@ -36753,7 +36761,11 @@
         if (ov) ov.classList.add('hidden');
         if (p && choiceIdx >= 0 && choiceIdx < p.items.length) {
           p.items.splice(choiceIdx, 1);
-          p.items.push(newItemId);
+          if (newItemId === 'goodiesBag') {
+            openGoodiesBagForPlayer(p);
+          } else {
+            p.items.push(newItemId);
+          }
         }
         playSelectSound();
         renderPartyHud();
@@ -36766,6 +36778,13 @@
         const p = partyState.players[playerId];
         const it = getPartyItemById(itemId);
         if (!p || !it) return false;
+        if (itemId === 'goodiesBag' && p.items.length < PARTY_MAX_ITEMS) {
+          openGoodiesBagForPlayer(p);
+          renderPartyHud();
+          updatePartyToolBtns();
+          if (typeof onDone === 'function') onDone();
+          return true;
+        }
         if (p.items.length < PARTY_MAX_ITEMS) {
           p.items.push(itemId);
           const pos = getPartyPlayerPos(p);
@@ -36777,7 +36796,8 @@
         // Bag full (max 3): CPUs auto-discard oldest item; humans choose!
         if (!p.isHuman) {
           p.items.shift();
-          p.items.push(itemId);
+          if (itemId === 'goodiesBag') openGoodiesBagForPlayer(p);
+          else p.items.push(itemId);
           renderPartyHud();
           if (typeof onDone === 'function') onDone();
           return true;
