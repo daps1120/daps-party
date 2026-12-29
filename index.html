@@ -981,8 +981,8 @@
     }
     .legend-chip { padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.25); }
 
-    #screen-laser .btn-row, #screen-react .btn-row, #screen-swipe .btn-row, #screen-bomb .btn-row, #screen-memflip .btn-row, #screen-like .btn-row, #screen-tower .btn-row, #screen-bike .btn-row, #screen-catch .btn-row, #screen-race .btn-row, #screen-balloon .btn-row, #screen-trace .btn-row, #screen-fire .btn-row, #screen-plat .btn-row, #screen-spin .btn-row, #screen-chop .btn-row, #screen-shock .btn-row, #screen-toss .btn-row, #screen-clock .btn-row, #screen-ghost .btn-row, #screen-bug .btn-row, #screen-flap .btn-row, #screen-area .btn-row, #screen-dog .btn-row, #screen-drop .btn-row, #screen-dizzy .btn-row, #screen-cups .btn-row, #screen-bow .btn-row, #screen-path .btn-row, #screen-brawl .btn-row, #screen-hurdle .btn-row { margin-top: 8px; }
-    #screen-laser .btn-secondary, #screen-react .btn-secondary, #screen-swipe .btn-secondary, #screen-bomb .btn-secondary, #screen-memflip .btn-secondary, #screen-like .btn-secondary, #screen-tower .btn-secondary, #screen-bike .btn-secondary, #screen-catch .btn-secondary, #screen-race .btn-secondary, #screen-balloon .btn-secondary, #screen-trace .btn-secondary, #screen-fire .btn-secondary, #screen-plat .btn-secondary, #screen-spin .btn-secondary, #screen-chop .btn-secondary, #screen-shock .btn-secondary, #screen-toss .btn-secondary, #screen-clock .btn-secondary, #screen-ghost .btn-secondary, #screen-bug .btn-secondary, #screen-flap .btn-secondary, #screen-area .btn-secondary, #screen-dog .btn-secondary, #screen-drop .btn-secondary, #screen-dizzy .btn-secondary, #screen-cups .btn-secondary, #screen-bow .btn-secondary, #screen-path .btn-secondary, #screen-brawl .btn-secondary, #screen-hurdle .btn-secondary { padding: 7px 15px; font-size: 12px; }
+    #screen-laser .btn-row, #screen-react .btn-row, #screen-swipe .btn-row, #screen-bomb .btn-row, #screen-memflip .btn-row, #screen-like .btn-row, #screen-tower .btn-row, #screen-bike .btn-row, #screen-catch .btn-row, #screen-race .btn-row, #screen-balloon .btn-row, #screen-trace .btn-row, #screen-fire .btn-row, #screen-plat .btn-row, #screen-spin .btn-row, #screen-chop .btn-row, #screen-shock .btn-row, #screen-toss .btn-row, #screen-clock .btn-row, #screen-ghost .btn-row, #screen-bug .btn-row, #screen-flap .btn-row, #screen-area .btn-row, #screen-dog .btn-row, #screen-drop .btn-row, #screen-dizzy .btn-row, #screen-cups .btn-row, #screen-bow .btn-row, #screen-path .btn-row, #screen-brawl .btn-row, #screen-hurdle .btn-row, #screen-flip .btn-row { margin-top: 8px; }
+    #screen-laser .btn-secondary, #screen-react .btn-secondary, #screen-swipe .btn-secondary, #screen-bomb .btn-secondary, #screen-memflip .btn-secondary, #screen-like .btn-secondary, #screen-tower .btn-secondary, #screen-bike .btn-secondary, #screen-catch .btn-secondary, #screen-race .btn-secondary, #screen-balloon .btn-secondary, #screen-trace .btn-secondary, #screen-fire .btn-secondary, #screen-plat .btn-secondary, #screen-spin .btn-secondary, #screen-chop .btn-secondary, #screen-shock .btn-secondary, #screen-toss .btn-secondary, #screen-clock .btn-secondary, #screen-ghost .btn-secondary, #screen-bug .btn-secondary, #screen-flap .btn-secondary, #screen-area .btn-secondary, #screen-dog .btn-secondary, #screen-drop .btn-secondary, #screen-dizzy .btn-secondary, #screen-cups .btn-secondary, #screen-bow .btn-secondary, #screen-path .btn-secondary, #screen-brawl .btn-secondary, #screen-hurdle .btn-secondary, #screen-flip .btn-secondary { padding: 7px 15px; font-size: 12px; }
 
     /* Bomb Drop (2D Side-Scroller Plinko Dodge) */
     .bomb-arena-wrap {
@@ -3957,6 +3957,29 @@
       touch-action: none;
     }
 
+    /* Ocean Flipbook (First to 3 Round Wins!) */
+    .flip-arena-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      margin: 2px auto 0;
+      padding: 6px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(12, 74, 110, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 2.5px solid rgba(56, 189, 248, 0.72);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+    }
+    .flip-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 900 / 500;
+      border-radius: 10px;
+      background: #082f49;
+      touch-action: none;
+      cursor: pointer;
+    }
+
     /* Minigame Mode Hub & Tournament Mode */
     .mg-mode-grid {
       display: grid;
@@ -5971,6 +5994,9 @@
       body.is-minigame-active:not(.gb-mode) .hurdle-arena-wrap {
         max-width: min(1520px, 95vw, calc((100dvh - 260px) * 760 / 360));
       }
+      body.is-minigame-active:not(.gb-mode) .flip-arena-wrap {
+        max-width: min(1480px, 95vw, calc((100dvh - 245px) * 900 / 500));
+      }
       /* 4-column, lane, grid, & DOM stage minigames */
       body.is-minigame-active:not(.gb-mode) .swipe-arena,
       body.is-minigame-active:not(.gb-mode) #swipeArenaWrap {
@@ -6469,7 +6495,8 @@
     body.gb-mode .btn-row > #bowQuitBtn,
     body.gb-mode .btn-row > #pathQuitBtn,
     body.gb-mode .btn-row > #brawlQuitBtn,
-    body.gb-mode .btn-row > #hurdleQuitBtn {
+    body.gb-mode .btn-row > #hurdleQuitBtn,
+    body.gb-mode .btn-row > #flipQuitBtn {
       display: none !important;
     }
     body.gb-mode .dog-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
@@ -6493,6 +6520,8 @@
     body.gb-mode .brawl-canvas { border-radius: 6px; }
     body.gb-mode .hurdle-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
     body.gb-mode .hurdle-canvas { border-radius: 6px; }
+    body.gb-mode .flip-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
+    body.gb-mode .flip-canvas { border-radius: 6px; }
     body.gb-mode .area-arena-wrap { padding: 4px; border-radius: 11px; max-width: 248px; }
     body.gb-mode .area-canvas { border-radius: 8px; }
     body.gb-mode .area-pick-badges { gap: 4px; margin-top: 5px; }
@@ -8206,6 +8235,14 @@
               <span class="mg-tag">35s • Survive</span>
             </span>
           </button>
+          <button class="mg-card" type="button" data-mg="flip">
+            <span class="mg-icon">📖</span>
+            <span class="mg-title font-arcade">Ocean Flipbook</span>
+            <span class="mg-popover" role="tooltip">
+              <span class="mg-desc">Flip left and right through a 24-frame ocean video of a jumping fish &amp; dolphin! First to find the target frame and confirm wins the round!</span>
+              <span class="mg-tag">First to 3 Wins</span>
+            </span>
+          </button>
         </div>
         <div class="btn-row">
           <button id="mgChangePlayersBtn" class="btn-secondary font-arcade" type="button">← Mode</button>
@@ -9073,6 +9110,29 @@
       <div id="hurdleResults" class="results-card hidden"></div>
       <div class="btn-row"><button id="hurdleQuitBtn" class="btn-secondary font-arcade" type="button">← Exit Game</button></div>
     </section>
+
+    <section id="screen-flip" class="screen hidden">
+      <div class="game-hud" id="flipHud"></div>
+      <div id="flipTrialBar" class="trial-bar">
+        <div class="trial-info">
+          <span class="trial-badge font-arcade">TRIAL</span>
+          <span class="trial-text">Flip left &amp; right to match the target ocean frame, then confirm! Practice as much as you like!</span>
+        </div>
+        <button id="flipTrialNextBtn" class="btn-primary trial-next-btn font-arcade" type="button">Next →</button>
+      </div>
+      <div class="arena-status-bar">
+        <span id="flipPhaseText" class="status-phase font-arcade">Find the Target Frame!</span>
+        <span id="flipTimerText" class="status-timer">First to 3</span>
+      </div>
+      <div class="timer-bar-wrap"><div id="flipTimerBar" class="timer-bar-fill"></div></div>
+      <div id="flipArenaWrap" class="flip-arena-wrap">
+        <div id="flipTrialWatermark" class="trial-watermark"><span>TRIAL</span></div>
+        <canvas id="flipCanvas" class="flip-canvas" width="900" height="500"></canvas>
+      </div>
+      <div class="controls-legend" id="flipControlsLegend"></div>
+      <div id="flipResults" class="results-card hidden"></div>
+      <div class="btn-row"><button id="flipQuitBtn" class="btn-secondary font-arcade" type="button">← Exit Game</button></div>
+    </section>
   </div>
 
   <div id="startCountdownOverlay" class="start-countdown hidden" aria-live="polite">
@@ -9389,7 +9449,8 @@
           bowErrPx: 42, bowBombChance: 0.36, bowShotCd: 1.35, bowHoldTarget: 0.38,
           pathStepMin: 0.46, pathStepSpan: 0.30, pathMemLen: 3, pathErrChance: 0.16, pathLateErr: 0.24,
           brawlSpeedMult: 0.76, brawlAimErr: 0.52, brawlShotCd: 1.65, brawlDodgeR: 18, brawlPowErr: 0.36, brawlBirdAvoidY: 76,
-          hurdleReactNoise: 0.06, hurdleMissChance: 0.12, hurdleTargetX: 350, hurdlePadX: 2, hurdlePadY: 2, hurdleSmartHop: false, hurdleLookAhead: false, hurdleMidAirSave: false
+          hurdleReactNoise: 0.06, hurdleMissChance: 0.12, hurdleTargetX: 350, hurdlePadX: 2, hurdlePadY: 2, hurdleSmartHop: false, hurdleLookAhead: false, hurdleMidAirSave: false,
+          flipStepMin: 0.28, flipStepSpan: 0.22, flipThinkSec: 1.25, flipErrFrames: 2, flipWrongChance: 0.24, flipOvershoot: 0.35
         },
         medium: {
           laserTickMult: 1.0, laserFreezeChance: 0.14,
@@ -9423,7 +9484,8 @@
           bowErrPx: 20, bowBombChance: 0.14, bowShotCd: 0.85, bowHoldTarget: 0.65,
           pathStepMin: 0.26, pathStepSpan: 0.18, pathMemLen: 6, pathErrChance: 0.065, pathLateErr: 0.13,
           brawlSpeedMult: 0.92, brawlAimErr: 0.14, brawlShotCd: 0.56, brawlDodgeR: 62, brawlPowErr: 0.12, brawlBirdAvoidY: 130,
-          hurdleReactNoise: 0.025, hurdleMissChance: 0.035, hurdleTargetX: 430, hurdlePadX: 4, hurdlePadY: 4, hurdleSmartHop: true, hurdleLookAhead: true, hurdleMidAirSave: true
+          hurdleReactNoise: 0.025, hurdleMissChance: 0.035, hurdleTargetX: 430, hurdlePadX: 4, hurdlePadY: 4, hurdleSmartHop: true, hurdleLookAhead: true, hurdleMidAirSave: true,
+          flipStepMin: 0.16, flipStepSpan: 0.13, flipThinkSec: 0.65, flipErrFrames: 1, flipWrongChance: 0.10, flipOvershoot: 0.16
         },
         hard: {
           laserTickMult: 0.56, laserFreezeChance: 0.02,
@@ -9457,7 +9519,8 @@
           bowErrPx: 8, bowBombChance: 0.03, bowShotCd: 0.45, bowHoldTarget: 0.88,
           pathStepMin: 0.15, pathStepSpan: 0.09, pathMemLen: 12, pathErrChance: 0.018, pathLateErr: 0.04,
           brawlSpeedMult: 1.02, brawlAimErr: 0.045, brawlShotCd: 0.26, brawlDodgeR: 88, brawlPowErr: 0.04, brawlBirdAvoidY: 148,
-          hurdleReactNoise: 0.0, hurdleMissChance: 0.0, hurdleTargetX: 485, hurdlePadX: 5, hurdlePadY: 4, hurdleSmartHop: true, hurdleLookAhead: true, hurdleMidAirSave: true
+          hurdleReactNoise: 0.0, hurdleMissChance: 0.0, hurdleTargetX: 485, hurdlePadX: 5, hurdlePadY: 4, hurdleSmartHop: true, hurdleLookAhead: true, hurdleMidAirSave: true,
+          flipStepMin: 0.088, flipStepSpan: 0.055, flipThinkSec: 0.28, flipErrFrames: 1, flipWrongChance: 0.025, flipOvershoot: 0.04
         }
       };
       const getCpuProfile = () => CPU_PROFILES[cpuDifficulty] || CPU_PROFILES.medium;
@@ -9529,6 +9592,7 @@
       let brawlState = null;
       let hurdleState = null;
       let hurdleHoldJump = false;
+      let flipState = null;
       let tourneyState = null;
       let tourneyModeIdx = 0; // 0 = Free Play, 1 = Tournament
       let tourneyGameCount = 6;
@@ -29204,6 +29268,1095 @@
         else runStartCountdown(beginLoop);
       }
 
+      // ============================================================
+      // OCEAN FLIPBOOK (24-Frame Ocean Video — First to 3 Round Wins!)
+      // ============================================================
+      const FLIP_TOTAL_FRAMES = 24;
+      const FLIP_TARGET_WINS = 3;
+      const FLIP_WRONG_LOCK_SEC = 1.0;
+      const FLIP_SHOW_SEC = 1.15;
+      const FLIP_WIN_PAUSE_SEC = 1.95;
+      const FLIP_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#facc15'];
+      const FLIP_CONFIRM_KEYS = [[' ', 'enter'], ['e', 'q'], ['o', 'u'], ['9', '7']];
+      const FLIP_KEY_MAPS = [
+        { l: 'arrowleft', r: 'arrowright' },
+        { l: 'a', r: 'd' },
+        { l: 'j', r: 'l' },
+        { l: '4', r: '6' }
+      ];
+
+      // Draw a charming splash plume on the water surface
+      function drawOceanSplash(ctx, x, y, s, alpha = 1) {
+        if (alpha <= 0.02) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#f0f9ff';
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.9)';
+        ctx.lineWidth = Math.max(1, s * 0.08);
+        // Main crown droplets
+        [-1.0, -0.5, 0, 0.5, 1.0].forEach((k, i) => {
+          const ang = -Math.PI * 0.5 + k * 0.72;
+          const dist = s * (i % 2 === 0 ? 1.05 : 1.45);
+          const dx = x + Math.cos(ang) * dist;
+          const dy = y + Math.sin(ang) * dist * 0.95;
+          ctx.beginPath();
+          ctx.arc(dx, dy, s * (i === 2 ? 0.28 : 0.20), 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Base foam arc
+        ctx.beginPath();
+        ctx.ellipse(x, y + s * 0.06, s * 1.15, s * 0.26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw the bright coral/orange fish
+      function drawOceanFish(ctx, x, y, scale, angle, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+        // Tail fin
+        ctx.fillStyle = '#fb923c';
+        ctx.strokeStyle = '#9a3412';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-12, 0);
+        ctx.lineTo(-22, -9);
+        ctx.lineTo(-19, 0);
+        ctx.lineTo(-22, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Top dorsal fin
+        ctx.fillStyle = '#fdba74';
+        ctx.beginPath();
+        ctx.moveTo(-5, -8);
+        ctx.quadraticCurveTo(1, -16, 7, -7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Body gradient
+        const bg = ctx.createLinearGradient(0, -10, 0, 10);
+        bg.addColorStop(0, '#fb923c');
+        bg.addColorStop(0.55, '#f97316');
+        bg.addColorStop(1, '#fed7aa');
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 14, 9.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Bright stripe
+        ctx.fillStyle = 'rgba(255, 247, 237, 0.85)';
+        ctx.beginPath();
+        ctx.ellipse(-2, 0, 3.2, 8.2, 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        // Eye
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(8, -2.5, 3.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(8.8, -2.5, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        // Smile
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(10.5, 1.5, 2.5, 0.15, Math.PI * 0.72);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw the sleek blue-silver dolphin (faces RIGHT natively; pass flipX=true to swim LEFT)
+      function drawOceanDolphin(ctx, x, y, scale, angle, alpha = 1, flipX = true) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        if (flipX) ctx.scale(-scale, scale);
+        else ctx.scale(scale, scale);
+        ctx.rotate(angle);
+        // Tail flukes
+        ctx.fillStyle = '#0284c7';
+        ctx.strokeStyle = '#082f49';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-26, 2);
+        ctx.quadraticCurveTo(-36, -9, -39, -6);
+        ctx.quadraticCurveTo(-33, 2, -31, 4);
+        ctx.quadraticCurveTo(-34, 12, -39, 14);
+        ctx.quadraticCurveTo(-31, 13, -24, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Dorsal fin
+        ctx.fillStyle = '#0369a1';
+        ctx.beginPath();
+        ctx.moveTo(-6, -9);
+        ctx.quadraticCurveTo(-3, -23, 6, -11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Sleek arched body
+        const dg = ctx.createLinearGradient(0, -14, 0, 12);
+        dg.addColorStop(0, '#0284c7');
+        dg.addColorStop(0.55, '#38bdf8');
+        dg.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = dg;
+        ctx.beginPath();
+        ctx.moveTo(-28, 3);
+        ctx.bezierCurveTo(-18, -13, 12, -16, 24, -1);
+        // Cute rostrum (nose)
+        ctx.quadraticCurveTo(33, 0, 34, 3);
+        ctx.quadraticCurveTo(32, 6, 23, 6);
+        ctx.bezierCurveTo(10, 11, -12, 12, -28, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Belly shine
+        ctx.fillStyle = 'rgba(240, 249, 255, 0.85)';
+        ctx.beginPath();
+        ctx.ellipse(3, 5.5, 16, 3.8, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        // Pectoral flipper
+        ctx.fillStyle = '#0369a1';
+        ctx.beginPath();
+        ctx.moveTo(7, 4);
+        ctx.quadraticCurveTo(2, 15, -4, 15);
+        ctx.quadraticCurveTo(0, 9, 2, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Eye
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(17.5, -1.5, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(18.1, -2.1, 0.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Deterministic 24-frame Ocean Story (0..23): distinct fish & dolphin arcs, splashes, clouds, birds & sun!
+      function drawOceanFlipFrame(ctx, w, h, frameIdx) {
+        const f = Math.max(0, Math.min(FLIP_TOTAL_FRAMES - 1, Math.round(frameIdx)));
+        const p = f / (FLIP_TOTAL_FRAMES - 1); // 0..1 across story
+        const horizonY = h * 0.63;
+
+        ctx.save();
+        // 1. Sky gradient gently warming from bright morning aqua to golden coastal daylight
+        const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+        const warmMix = Math.sin(p * Math.PI * 0.85);
+        sky.addColorStop(0, warmMix > 0.55 ? '#0284c7' : '#0369a1');
+        sky.addColorStop(0.55, warmMix > 0.5 ? '#38bdf8' : '#22d3ee');
+        sky.addColorStop(1, `rgb(${Math.round(186 + warmMix * 62)}, ${Math.round(230 + warmMix * 16)}, ${Math.round(253 - warmMix * 42)})`);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, horizonY + 8);
+
+        // 2. Moving golden sun arc
+        const sunX = w * (0.16 + p * 0.68);
+        const sunY = h * (0.31 - Math.sin(p * Math.PI) * 0.16);
+        const sunR = Math.min(w, h) * 0.095;
+        const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.3, sunX, sunY, sunR * 2.4);
+        glow.addColorStop(0, 'rgba(254, 240, 138, 0.72)');
+        glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.arc(sunX - sunR * 0.18, sunY - sunR * 0.18, sunR * 0.52, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Drifting clouds
+        const drawCloud = (cx, cy, s) => {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, s, 0, Math.PI * 2);
+          ctx.arc(cx + s * 0.9, cy - s * 0.28, s * 1.15, 0, Math.PI * 2);
+          ctx.arc(cx + s * 1.9, cy + s * 0.05, s * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        drawCloud(w * (0.08 + p * 0.36), h * 0.17, Math.min(w, h) * 0.055);
+        drawCloud(w * (0.76 - p * 0.26), h * 0.25, Math.min(w, h) * 0.044);
+
+        // 4. Two seagulls gliding smoothly
+        const drawGull = (gx, gy, s, flap) => {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = Math.max(1.2, s * 0.16);
+          ctx.lineCap = 'round';
+          const wy = Math.sin(flap) * s * 0.55;
+          ctx.beginPath();
+          ctx.moveTo(gx - s, gy + wy);
+          ctx.quadraticCurveTo(gx - s * 0.45, gy - s * 0.55, gx, gy);
+          ctx.quadraticCurveTo(gx + s * 0.45, gy - s * 0.55, gx + s, gy + wy);
+          ctx.stroke();
+        };
+        drawGull(w * (0.12 + p * 0.78), h * (0.16 + Math.sin(p * Math.PI * 3) * 0.03), Math.min(w, h) * 0.048, f * 0.9);
+        drawGull(w * (0.88 - p * 0.65), h * (0.29 + Math.cos(p * Math.PI * 2) * 0.025), Math.min(w, h) * 0.038, f * 1.1 + 1.4);
+
+        // 5. Back ocean layer
+        const seaBack = ctx.createLinearGradient(0, horizonY - 4, 0, h);
+        seaBack.addColorStop(0, '#0284c7');
+        seaBack.addColorStop(1, '#0c4a6e');
+        ctx.fillStyle = seaBack;
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let i = 0; i <= 24; i++) {
+          const sx = (w * i) / 24;
+          const sy = horizonY + Math.sin(i * 0.58 + f * 0.46) * (h * 0.026);
+          ctx.lineTo(sx, sy);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sparkling sun reflection path on water
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.34)';
+        for (let r = 0; r < 4; r++) {
+          const ry = horizonY + h * (0.06 + r * 0.075);
+          const rw = w * (0.14 - r * 0.018) * (0.8 + 0.25 * Math.sin(f * 0.9 + r));
+          ctx.beginPath();
+          ctx.ellipse(sunX + Math.sin(f + r * 1.7) * 6, ry, rw, h * 0.014, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Compute FISH (left -> right, 2 lively leaps!)
+        const fishScale = Math.min(w, h) / 145;
+        let fishX, fishY, fishAng, fishAbove = true;
+        if (f <= 1) {
+          fishX = w * (0.10 + f * 0.045);
+          fishY = horizonY + h * (0.11 - f * 0.05);
+          fishAng = -0.35;
+          fishAbove = false;
+        } else if (f <= 9) {
+          const u = (f - 2) / 7; // 0..1 leap #1
+          fishX = w * (0.15 + u * 0.34);
+          fishY = horizonY + 4 - Math.sin(u * Math.PI) * (h * 0.34);
+          fishAng = -Math.cos(u * Math.PI) * 0.82;
+          fishAbove = true;
+        } else if (f <= 13) {
+          const u = (f - 10) / 3; // underwater swim
+          fishX = w * (0.50 + u * 0.14);
+          fishY = horizonY + h * (0.06 + Math.sin(u * Math.PI) * 0.10);
+          fishAng = Math.cos(u * Math.PI) * 0.28;
+          fishAbove = false;
+        } else if (f <= 21) {
+          const u = (f - 14) / 7; // 0..1 leap #2 (smaller, on right!)
+          fishX = w * (0.65 + u * 0.25);
+          fishY = horizonY + 4 - Math.sin(u * Math.PI) * (h * 0.25);
+          fishAng = -Math.cos(u * Math.PI) * 0.68;
+          fishAbove = true;
+        } else {
+          const u = (f - 22) / 2;
+          fishX = w * (0.90 + u * 0.05);
+          fishY = horizonY + h * (0.09 + u * 0.05);
+          fishAng = 0.25;
+          fishAbove = false;
+        }
+
+        // Compute DOLPHIN (right -> left, HUGE soaring breach across center!)
+        const dolScale = Math.min(w, h) / 145;
+        let dolX, dolY, dolAng, dolAbove = false;
+        if (f <= 4) {
+          const u = f / 4;
+          dolX = w * (0.89 - u * 0.08);
+          dolY = horizonY + h * (0.14 - u * 0.07);
+          dolAng = -0.35;
+          dolAbove = false;
+        } else if (f <= 18) {
+          const u = (f - 5) / 13; // 0..1 huge breach arc
+          dolX = w * (0.80 - u * 0.56);
+          dolY = horizonY + 6 - Math.sin(u * Math.PI) * (h * 0.45);
+          dolAng = Math.cos(u * Math.PI) * 0.72; // flipped X, so rising nose points UP-LEFT!
+          dolAbove = true;
+        } else {
+          const u = (f - 19) / 4;
+          dolX = w * (0.22 - u * 0.12);
+          dolY = horizonY + h * (0.07 + u * 0.11);
+          dolAng = -0.32;
+          dolAbove = false;
+        }
+
+        // Draw behind-wave actors first
+        if (fishAbove) drawOceanFish(ctx, fishX, fishY, fishScale, fishAng, 1);
+        if (dolAbove) {
+          // Sparkling droplet arc trailing dolphin
+          const trailCount = Math.min(4, Math.max(0, f - 5));
+          for (let k = 1; k <= trailCount; k++) {
+            const uf = Math.max(0, (f - 5 - k * 0.55) / 13);
+            const dx = w * (0.80 - uf * 0.56);
+            const dy = horizonY + 6 - Math.sin(uf * Math.PI) * (h * 0.45);
+            ctx.fillStyle = 'rgba(240, 249, 255, 0.85)';
+            ctx.beginPath();
+            ctx.arc(dx, dy + (k % 2 ? 3 : -2), Math.max(1.6, dolScale * 2.2 - k * 0.35), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          drawOceanDolphin(ctx, dolX, dolY, dolScale, dolAng, 1, true);
+        }
+
+        // 6. Front rolling ocean layer (covers underwater swimmers cleanly)
+        const seaFront = ctx.createLinearGradient(0, horizonY + h * 0.03, 0, h);
+        seaFront.addColorStop(0, '#0369a1');
+        seaFront.addColorStop(1, '#082f49');
+        ctx.fillStyle = seaFront;
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let i = 0; i <= 24; i++) {
+          const sx = (w * i) / 24;
+          const sy = horizonY + h * 0.045 + Math.sin(i * 0.68 - f * 0.52 + 1.2) * (h * 0.032);
+          ctx.lineTo(sx, sy);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp white foam wave crest line
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+        ctx.lineWidth = Math.max(1.6, h * 0.015);
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const sx = (w * i) / 24;
+          const sy = horizonY + h * 0.045 + Math.sin(i * 0.68 - f * 0.52 + 1.2) * (h * 0.032);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        // Translucent underwater silhouettes so players can still track them!
+        if (!fishAbove) drawOceanFish(ctx, fishX, fishY, fishScale * 0.92, fishAng, 0.58);
+        if (!dolAbove) drawOceanDolphin(ctx, dolX, dolY, dolScale * 0.92, dolAng, 0.58, true);
+
+        // Key splash moments (super distinctive landmarks!)
+        if (f === 1 || f === 2) drawOceanSplash(ctx, w * 0.14, horizonY + 4, Math.min(w, h) * 0.085, f === 2 ? 0.95 : 0.65);
+        if (f === 9 || f === 10 || f === 11) drawOceanSplash(ctx, w * 0.495, horizonY + 6, Math.min(w, h) * (f === 10 ? 0.13 : 0.085), f === 10 ? 1 : 0.68);
+        if (f === 14 || f === 15) drawOceanSplash(ctx, w * 0.65, horizonY + 5, Math.min(w, h) * 0.075, 0.85);
+        if (f === 22) drawOceanSplash(ctx, w * 0.90, horizonY + 5, Math.min(w, h) * 0.095, 0.95);
+        if (f === 4 || f === 5 || f === 6) drawOceanSplash(ctx, w * 0.80, horizonY + 6, Math.min(w, h) * (f === 5 ? 0.15 : 0.095), f === 5 ? 1 : 0.72);
+        if (f === 18 || f === 19 || f === 20) drawOceanSplash(ctx, w * 0.23, horizonY + 6, Math.min(w, h) * (f === 19 ? 0.18 : 0.11), f === 19 ? 1 : 0.72);
+
+        // Cute white underwater bubbles near submerged actors
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.65)';
+        if (!fishAbove) {
+          for (let b = 0; b < 3; b++) {
+            ctx.beginPath();
+            ctx.arc(fishX - 10 - b * 6, fishY - b * 4, Math.max(1.2, fishScale * 1.6), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        if (!dolAbove) {
+          for (let b = 0; b < 3; b++) {
+            ctx.beginPath();
+            ctx.arc(dolX + 12 + b * 7, dolY - b * 5, Math.max(1.4, dolScale * 1.8), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // Flipbook page wrapper (cream paper edge stack, spiral spine, page-curl sweep)
+      function drawFlipbookPage(ctx, x, y, w, h, frameIdx, opts = {}) {
+        const {
+          borderCol = '#fde047',
+          borderW = 3,
+          flipAnim = 0,
+          flipDir = 0,
+          isTarget = false
+        } = opts;
+
+        ctx.save();
+        // Drop shadow
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = isTarget ? 16 : 9;
+        ctx.shadowOffsetY = isTarget ? 5 : 3;
+
+        // Stacked paper thickness underneath/sides
+        ctx.fillStyle = '#e7e5e4';
+        ctx.beginPath();
+        ctx.roundRect(x - 4, y + 4, w + 8, h + 4, 10);
+        ctx.fill();
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.roundRect(x - 2, y + 2, w + 4, h + 2, 9);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        // Inner white page border + clipped ocean canvas
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.fill();
+        const pad = isTarget ? 8 : 5;
+        const ix = x + pad, iy = y + pad + (isTarget ? 4 : 3);
+        const iw = w - pad * 2, ih = h - pad * 2 - (isTarget ? 4 : 3);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(ix, iy, iw, ih, 5);
+        ctx.clip();
+        ctx.translate(ix, iy);
+        drawOceanFlipFrame(ctx, iw, ih, frameIdx);
+
+        // Subtle page-curl light sheen on flip
+        if (flipAnim > 0.01 && flipDir !== 0) {
+          const prog = 1 - flipAnim; // 0 -> 1
+          const cx = flipDir > 0 ? iw * (1 - prog * 1.2) : iw * (prog * 1.2 - 0.2);
+          const sw = iw * 0.34;
+          const sg = ctx.createLinearGradient(cx, 0, cx + sw, 0);
+          sg.addColorStop(0, 'rgba(255,255,255,0)');
+          sg.addColorStop(0.5, `rgba(255,255,255,${0.55 * flipAnim})`);
+          sg.addColorStop(1, 'rgba(15,23,42,0.18)');
+          ctx.fillStyle = sg;
+          ctx.fillRect(cx, 0, sw, ih);
+        }
+        ctx.restore();
+
+        // Top flipbook spiral binding rings
+        const ringCount = isTarget ? 9 : 6;
+        for (let r = 0; r < ringCount; r++) {
+          const rx = x + ((r + 0.8) / (ringCount + 0.6)) * w;
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.arc(rx, y + 6, isTarget ? 3.2 : 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = isTarget ? 2.2 : 1.6;
+          ctx.beginPath();
+          ctx.arc(rx, y + 1.5, isTarget ? 4.4 : 3.2, Math.PI * 0.9, Math.PI * 2.1);
+          ctx.stroke();
+        }
+
+        // Outer colored border highlight
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = borderW;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function updateFlipHud() {
+        const hud = $('flipHud');
+        if (!hud || !flipState) return;
+        const st = flipState;
+        hud.innerHTML = st.players.map((p, i) => {
+          const c = getCharacterById(selectedCharacters[i]);
+          const pips = st.isTrial
+            ? `Practice • ${p.score} found`
+            : `${'★'.repeat(p.score)}${'☆'.repeat(Math.max(0, FLIP_TARGET_WINS - p.score))}`;
+          return `<div class="hud-player">
+            <div class="hud-avatar token-p${i + 1}">${c.svg}</div>
+            <div class="hud-info">
+              <div class="hud-name">P${i + 1} ${p.isHuman ? '' : '(CPU)'}</div>
+              <div class="hud-stats"><span>${pips}</span></div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function refreshFlipLegend() {
+        renderControlsLegend('flipControlsLegend', [
+          isP1PadUiActive() ? 'P1: Stick/D-Pad ◀ ▶ Flip • A Confirm' : (selectedHumanCount === 1 ? 'P1: ← / → Flip • Space Confirm (or click book)' : 'P1: ←/→ + Space'),
+          'P2: A/D + E',
+          'P3: J/L + O',
+          'P4: 4/6 + 9'
+        ]);
+      }
+
+      function setupFlipRound(st, isInitial = false) {
+        let nextTarget = Math.floor(Math.random() * FLIP_TOTAL_FRAMES);
+        if (st.targetFrame !== null && nextTarget === st.targetFrame) {
+          nextTarget = (nextTarget + 7) % FLIP_TOTAL_FRAMES;
+        }
+        st.targetFrame = nextTarget;
+        // Fair starting page at least 6 frames away from target for all players
+        const offset = 6 + Math.floor(Math.random() * 12);
+        const startFrame = (nextTarget + offset) % FLIP_TOTAL_FRAMES;
+        const prof = getCpuProfile();
+        st.roundWinner = -1;
+        st.phase = isInitial ? 'show' : 'show';
+        st.phaseTimer = FLIP_SHOW_SEC;
+        st.confetti = [];
+        st.players.forEach((p) => {
+          p.frame = startFrame;
+          p.flipAnim = 0;
+          p.flipDir = 0;
+          p.lockTimer = 0;
+          p.shakeTimer = 0;
+          p.flashTimer = 0;
+          p.flashColor = '';
+          p.cpuThink = prof.flipThinkSec + Math.random() * 0.4;
+          p.cpuStepTimer = prof.flipStepMin + Math.random() * prof.flipStepSpan;
+          p.cpuGoalFrame = nextTarget;
+          p.cpuWillErr = Math.random() < prof.flipWrongChance;
+          p.cpuOvershootDone = false;
+          p.cpuOvershootDir = Math.random() < prof.flipOvershoot ? (startFrame < nextTarget ? 1 : -1) : 0;
+          p.cpuOvershootAmt = p.cpuOvershootDir !== 0 ? (1 + Math.floor(Math.random() * Math.max(1, prof.flipErrFrames))) : 0;
+        });
+        if (!st.isTrial) {
+          $('flipPhaseText').textContent = `Round ${st.round} — Find This Frame!`;
+          $('flipTimerText').textContent = `First to ${FLIP_TARGET_WINS}`;
+        } else {
+          $('flipPhaseText').textContent = 'Practice — Find This Ocean Frame!';
+          $('flipTimerText').textContent = 'TRIAL';
+        }
+        updateFlipHud();
+      }
+
+      function spawnFlipConfetti(x, y, col) {
+        if (!flipState) return;
+        const cols = [col, '#fde047', '#38bdf8', '#ffffff', '#fb7185', '#4ade80'];
+        for (let i = 0; i < 28; i++) {
+          const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.4;
+          const spd = 90 + Math.random() * 210;
+          flipState.confetti.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            size: 4 + Math.random() * 4,
+            color: cols[Math.floor(Math.random() * cols.length)],
+            life: 0.9 + Math.random() * 0.7,
+            maxLife: 1.4
+          });
+        }
+      }
+
+      function handleFlipStep(idx, delta, isCpu = false) {
+        if (!flipState || flipState.phase !== 'play') return false;
+        const p = flipState.players[idx];
+        if (!p || (p.lockTimer > 0)) return false;
+        if (!isCpu && !p.isHuman) return false;
+        const next = Math.max(0, Math.min(FLIP_TOTAL_FRAMES - 1, p.frame + delta));
+        if (next === p.frame) {
+          // Gentle edge bump feedback at page 0 / 23
+          p.shakeTimer = Math.max(p.shakeTimer, 0.08);
+          return false;
+        }
+        p.frame = next;
+        p.flipDir = delta > 0 ? 1 : -1;
+        p.flipAnim = 1;
+        if (!isCpu) playTone(delta > 0 ? 520 : 440, 0.032, 'triangle', 0.04, delta > 0 ? 640 : 360);
+        return true;
+      }
+
+      function handleFlipConfirm(idx, isCpu = false) {
+        if (!flipState || flipState.phase !== 'play') return false;
+        const st = flipState;
+        const p = st.players[idx];
+        if (!p || p.lockTimer > 0) return false;
+        if (!isCpu && !p.isHuman) return false;
+
+        if (p.frame === st.targetFrame) {
+          p.score += 1;
+          p.flashTimer = 0.85;
+          p.flashColor = '#4ade80';
+          st.roundWinner = idx;
+          playTone(587, 0.09, 'triangle', 0.08, 880);
+          setTimeout(() => playTone(880, 0.14, 'triangle', 0.08, 1319), 80);
+          const layout = getFlipLayout(900, 500);
+          const box = layout.books[idx];
+          if (box) spawnFlipConfetti(box.x + box.w * 0.5, box.y + box.h * 0.4, FLIP_COLORS[idx]);
+          spawnFlipConfetti(layout.target.x + layout.target.w * 0.5, layout.target.y + layout.target.h * 0.5, '#fde047');
+          updateFlipHud();
+
+          if (st.isTrial) {
+            st.phase = 'trialMatch';
+            st.phaseTimer = 1.05;
+            $('flipPhaseText').textContent = `MATCH! Great eye, P${idx + 1}! New frame...`;
+            return true;
+          }
+
+          if (p.score >= FLIP_TARGET_WINS) {
+            finishFlipGame();
+          } else {
+            st.phase = 'roundWin';
+            st.phaseTimer = FLIP_WIN_PAUSE_SEC;
+            const c = getCharacterById(selectedCharacters[idx]);
+            $('flipPhaseText').textContent = `P${idx + 1} ${c.name} Wins Round ${st.round}! (${p.score}/${FLIP_TARGET_WINS})`;
+          }
+          return true;
+        } else {
+          // Wrong frame -> short cooldown so spamming confirm cannot win!
+          p.lockTimer = FLIP_WRONG_LOCK_SEC;
+          p.shakeTimer = 0.28;
+          p.flashTimer = 0.45;
+          p.flashColor = '#ef4444';
+          if (!isCpu || idx === 0) playTone(190, 0.14, 'sawtooth', 0.06, 130);
+          return false;
+        }
+      }
+
+      function finishFlipGame() {
+        if (!flipState) return;
+        const st = flipState;
+        st.phase = 'over';
+        clearGameLoop();
+        const ranked = [...st.players].sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return Math.abs(a.frame - st.targetFrame) - Math.abs(b.frame - st.targetFrame);
+        });
+        const winC = getCharacterById(selectedCharacters[ranked[0].id]);
+        $('flipPhaseText').textContent = `📖 P${ranked[0].id + 1} ${winC.name} Wins Ocean Flipbook!`;
+        updateFlipHud();
+        renderFlipArena();
+        finishMinigameResults(
+          ranked,
+          $('flipResults'),
+          () => startFlipGame(false),
+          (p) => `${p.score} / ${FLIP_TARGET_WINS} round${p.score === 1 ? '' : 's'}`,
+          (p, i, best, medals, rIdx) => (p.score === best ? '1st' : medals[Math.min(rIdx, 3)])
+        );
+      }
+
+      function getFlipLayout(W, H) {
+        const tw = 316, th = 190;
+        const tx = (W - tw) * 0.5, ty = 34;
+        const gap = 18, padX = 24;
+        const bw = (W - padX * 2 - gap * 3) / 4;
+        const bh = 166;
+        const by = 282;
+        const books = [];
+        for (let i = 0; i < 4; i++) {
+          books.push({ x: padX + i * (bw + gap), y: by, w: bw, h: bh });
+        }
+        return { target: { x: tx, y: ty, w: tw, h: th }, books };
+      }
+
+      function tickFlipGame(dt) {
+        const st = flipState;
+        if (!st || st.phase === 'over') return;
+        st.elapsed += dt;
+
+        // Confetti
+        st.confetti = st.confetti.filter((pt) => {
+          pt.life -= dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          return pt.life > 0;
+        });
+
+        // Player timers & animations
+        st.players.forEach((p) => {
+          if (p.flipAnim > 0) p.flipAnim = Math.max(0, p.flipAnim - dt * 6.5);
+          if (p.lockTimer > 0) p.lockTimer = Math.max(0, p.lockTimer - dt);
+          if (p.shakeTimer > 0) p.shakeTimer = Math.max(0, p.shakeTimer - dt);
+          if (p.flashTimer > 0) p.flashTimer = Math.max(0, p.flashTimer - dt);
+        });
+
+        if (st.phase === 'show') {
+          st.phaseTimer -= dt;
+          if (st.phaseTimer <= 0) {
+            st.phase = 'play';
+            $('flipPhaseText').textContent = st.isTrial
+              ? 'Practice — Flip & Match!'
+              : `Round ${st.round} — Flip & Confirm First!`;
+          }
+          return;
+        }
+        if (st.phase === 'trialMatch') {
+          st.phaseTimer -= dt;
+          if (st.phaseTimer <= 0) {
+            st.round += 1;
+            setupFlipRound(st);
+          }
+          return;
+        }
+        if (st.phase === 'roundWin') {
+          st.phaseTimer -= dt;
+          if (st.phaseTimer <= 0) {
+            st.round += 1;
+            setupFlipRound(st);
+          }
+          return;
+        }
+
+        // Held key smooth page-riffle for all human players
+        const now = performance.now();
+        if (!st.holdFlipAt) st.holdFlipAt = [0, 0, 0, 0];
+        for (let i = 0; i < selectedHumanCount; i++) {
+          const p = st.players[i];
+          if (!p || !p.isHuman || p.lockTimer > 0) continue;
+          const km = FLIP_KEY_MAPS[i];
+          const left = heldKeys.has(km.l);
+          const right = heldKeys.has(km.r);
+          if ((left ^ right) && now >= st.holdFlipAt[i]) {
+            const delta = right ? 1 : -1;
+            handleFlipStep(i, delta, false);
+            st.holdFlipAt[i] = now + 98;
+          }
+        }
+
+        // CPU AI (scales cleanly with EASY / MEDIUM / HARD; in Trial mode CPUs browse leisurely without winning)
+        const prof = getCpuProfile();
+        st.players.forEach((p, idx) => {
+          if (p.isHuman || p.lockTimer > 0) return;
+          if (p.cpuThink > 0) {
+            p.cpuThink -= dt;
+            return;
+          }
+          p.cpuStepTimer -= dt;
+          if (p.cpuStepTimer > 0) return;
+          p.cpuStepTimer = prof.flipStepMin + Math.random() * prof.flipStepSpan;
+
+          if (st.isTrial) {
+            // Ambiance browse in Trial mode so human owns the practice round
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            if (p.frame === 0) handleFlipStep(idx, 1, true);
+            else if (p.frame === FLIP_TOTAL_FRAMES - 1) handleFlipStep(idx, -1, true);
+            else handleFlipStep(idx, dir, true);
+            return;
+          }
+
+          let goal = st.targetFrame;
+          if (p.cpuOvershootAmt > 0 && !p.cpuOvershootDone) {
+            goal = Math.max(0, Math.min(FLIP_TOTAL_FRAMES - 1, st.targetFrame + p.cpuOvershootDir * p.cpuOvershootAmt));
+            if (p.frame === goal) p.cpuOvershootDone = true;
+          }
+          if (p.cpuWillErr && Math.abs(p.frame - st.targetFrame) <= Math.max(1, prof.flipErrFrames) && p.frame !== st.targetFrame) {
+            p.cpuWillErr = false;
+            handleFlipConfirm(idx, true);
+            return;
+          }
+          if (p.frame === st.targetFrame && (!p.cpuOvershootAmt || p.cpuOvershootDone)) {
+            handleFlipConfirm(idx, true);
+          } else if (p.frame < goal) {
+            handleFlipStep(idx, 1, true);
+          } else if (p.frame > goal) {
+            handleFlipStep(idx, -1, true);
+          } else {
+            // Reached overshoot target -> turn back toward exact match!
+            p.cpuOvershootDone = true;
+          }
+        });
+      }
+
+      function renderFlipArena() {
+        const canvas = $('flipCanvas');
+        if (!canvas || !flipState) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const st = flipState;
+        const t = st.elapsed;
+        const layout = getFlipLayout(W, H);
+
+        // Backdrop (warm nautical twilight / studio desk!)
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0c4a6e');
+        bg.addColorStop(0.55, '#082f49');
+        bg.addColorStop(1, '#0f172a');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle radial spotlight behind target flipbook
+        const sp = ctx.createRadialGradient(W * 0.5, 130, 20, W * 0.5, 130, 290);
+        sp.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
+        sp.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = sp;
+        ctx.fillRect(0, 0, W, H);
+
+        // Target Flipbook header badge
+        ctx.save();
+        ctx.font = '900 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const pillText = st.phase === 'roundWin' && st.roundWinner >= 0
+          ? `★ P${st.roundWinner + 1} MATCHED! ★`
+          : (st.phase === 'show' ? '👀 MEMORIZE & MATCH THIS FRAME!' : '🎯 TARGET FRAME');
+        const pw = Math.max(176, ctx.measureText(pillText).width + 28);
+        ctx.fillStyle = st.phase === 'roundWin' ? '#ca8a04' : '#0f172a';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(W * 0.5 - pw * 0.5, 6, pw, 22, 999);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(pillText, W * 0.5, 17.5);
+        ctx.restore();
+
+        // Draw TARGET FRAME flipbook
+        const pulseScale = st.phase === 'show' ? (1 + Math.sin(t * 10) * 0.025) : 1;
+        ctx.save();
+        ctx.translate(layout.target.x + layout.target.w * 0.5, layout.target.y + layout.target.h * 0.5);
+        ctx.scale(pulseScale, pulseScale);
+        drawFlipbookPage(
+          ctx,
+          -layout.target.w * 0.5,
+          -layout.target.h * 0.5,
+          layout.target.w,
+          layout.target.h,
+          st.targetFrame,
+          { borderCol: st.phase === 'roundWin' ? '#4ade80' : '#fde047', borderW: 4, isTarget: true }
+        );
+        ctx.restore();
+
+        // Progress dots showing round goal (side decorations)
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.font = '800 11px ui-monospace, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(st.isTrial ? 'PRACTICE' : `ROUND ${st.round}`, layout.target.x - 86, layout.target.y + 84);
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 15px system-ui, sans-serif';
+        ctx.fillText(st.isTrial ? '∞' : `FIRST TO ${FLIP_TARGET_WINS}`, layout.target.x - 86, layout.target.y + 106);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.font = '800 11px ui-monospace, system-ui, sans-serif';
+        ctx.fillText('STORY', layout.target.x + layout.target.w + 86, layout.target.y + 84);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '900 13px system-ui, sans-serif';
+        ctx.fillText('🐟  &  🐬', layout.target.x + layout.target.w + 86, layout.target.y + 106);
+        ctx.restore();
+
+        // Horizontal divider label
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(28, 240);
+        ctx.lineTo(W - 28, 240);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw 4 Player Flipbooks!
+        st.players.forEach((p, idx) => {
+          const box = layout.books[idx];
+          const c = getCharacterById(selectedCharacters[idx]);
+          const isWin = st.roundWinner === idx && (st.phase === 'roundWin' || st.phase === 'trialMatch' || st.phase === 'over');
+          const shakeX = p.shakeTimer > 0 ? Math.sin(t * 68) * 5 * (p.shakeTimer / 0.28) : 0;
+
+          ctx.save();
+          ctx.translate(shakeX, 0);
+
+          // Player header bar (custom character sprite + P# + score stars!)
+          const hy = box.y - 22;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.strokeStyle = isWin ? '#4ade80' : FLIP_COLORS[idx];
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(box.x, hy - 12, box.w, 26, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          if (typeof drawCharSprite === 'function') {
+            drawCharSprite(ctx, c.id, box.x + 17, hy + 1, 22, c.emoji);
+          } else {
+            ctx.font = '16px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(c.emoji, box.x + 17, hy + 1);
+          }
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`P${idx + 1} ${p.isHuman ? c.name : 'CPU'}`, box.x + 33, hy + 1);
+
+          // Star pips on right side of player bar
+          ctx.textAlign = 'right';
+          ctx.font = '900 12px system-ui, sans-serif';
+          if (st.isTrial) {
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(`${p.score} ✓`, box.x + box.w - 8, hy + 1);
+          } else {
+            const stars = `${'★'.repeat(p.score)}${'☆'.repeat(Math.max(0, FLIP_TARGET_WINS - p.score))}`;
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(stars, box.x + box.w - 8, hy + 1);
+          }
+
+          // Flipbook frame
+          const bCol = p.flashTimer > 0
+            ? p.flashColor
+            : (isWin ? '#4ade80' : FLIP_COLORS[idx]);
+          drawFlipbookPage(ctx, box.x, box.y, box.w, box.h, p.frame, {
+            borderCol: bCol,
+            borderW: isWin ? 4.2 : 3,
+            flipAnim: p.flipAnim,
+            flipDir: p.flipDir,
+            isTarget: false
+          });
+
+          // Tiny progress indicator bar below book (shows relative edge left↔right WITHOUT revealing frame number!)
+          const barY = box.y + box.h + 10;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.beginPath();
+          ctx.roundRect(box.x + 8, barY, box.w - 16, 6, 999);
+          ctx.fill();
+          const knobX = box.x + 12 + (p.frame / (FLIP_TOTAL_FRAMES - 1)) * (box.w - 24);
+          ctx.fillStyle = FLIP_COLORS[idx];
+          ctx.beginPath();
+          ctx.arc(knobX, barY + 3, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Human quick-control buttons directly under P1's mini-book for mouse/touch play!
+          if (p.isHuman && idx === 0) {
+            const cy = box.y + box.h + 37;
+            const drawMiniBtn = (bx, bw, label, col) => {
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = col;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.roundRect(bx, cy - 11, bw, 22, 6);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = '#f8fafc';
+              ctx.font = '900 10.5px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(label, bx + bw * 0.5, cy + 0.5);
+            };
+            drawMiniBtn(box.x + 6, 42, '◀', '#38bdf8');
+            drawMiniBtn(box.x + 54, box.w - 108, 'OK', '#fde047');
+            drawMiniBtn(box.x + box.w - 48, 42, '▶', '#38bdf8');
+          }
+
+          // Lockout / Wrong / Match overlay
+          if (p.lockTimer > 0) {
+            ctx.fillStyle = 'rgba(127, 29, 29, 0.58)';
+            ctx.beginPath();
+            ctx.roundRect(box.x + 4, box.y + 4, box.w - 8, box.h - 8, 6);
+            ctx.fill();
+            ctx.fillStyle = '#fecaca';
+            ctx.font = '900 16px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = '#450a0a';
+            ctx.lineWidth = 3.5;
+            ctx.strokeText('WRONG!', box.x + box.w * 0.5, box.y + box.h * 0.45);
+            ctx.fillText('WRONG!', box.x + box.w * 0.5, box.y + box.h * 0.45);
+            ctx.font = '800 11px ui-monospace, monospace';
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(`${p.lockTimer.toFixed(1)}s`, box.x + box.w * 0.5, box.y + box.h * 0.62);
+          } else if (isWin) {
+            ctx.fillStyle = 'rgba(20, 83, 45, 0.34)';
+            ctx.beginPath();
+            ctx.roundRect(box.x + 4, box.y + 4, box.w - 8, box.h - 8, 6);
+            ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '900 17px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = '#052e16';
+            ctx.lineWidth = 3.5;
+            ctx.strokeText('★ MATCH! ★', box.x + box.w * 0.5, box.y + box.h * 0.5);
+            ctx.fillText('★ MATCH! ★', box.x + box.w * 0.5, box.y + box.h * 0.5);
+          }
+          ctx.restore();
+        });
+
+        // Celebratory confetti
+        st.confetti.forEach((pt) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
+          ctx.restore();
+        });
+      }
+
+      // Mouse/touch click binding on flipCanvas for P1 (flip left/right or confirm)
+      function bindFlipCanvasInput() {
+        const cv = $('flipCanvas');
+        if (!cv || cv.dataset.flipBound) return;
+        cv.dataset.flipBound = '1';
+        cv.addEventListener('pointerdown', (ev) => {
+          if (!flipState || flipState.phase !== 'play') return;
+          const rect = cv.getBoundingClientRect();
+          const mx = (ev.clientX - rect.left) * (cv.width / (rect.width || cv.width));
+          const my = (ev.clientY - rect.top) * (cv.height / (rect.height || cv.height));
+          const box = getFlipLayout(cv.width, cv.height).books[0];
+          if (!box) return;
+          // Mini buttons below P1's book
+          if (my >= box.y + box.h + 20 && my <= box.y + box.h + 52 && mx >= box.x && mx <= box.x + box.w) {
+            ev.preventDefault();
+            if (mx < box.x + 52) handleFlipStep(0, -1, false);
+            else if (mx > box.x + box.w - 52) handleFlipStep(0, 1, false);
+            else handleFlipConfirm(0, false);
+            return;
+          }
+          // Clicking left/right side of P1's book page flips left/right
+          if (mx >= box.x && mx <= box.x + box.w && my >= box.y && my <= box.y + box.h) {
+            ev.preventDefault();
+            handleFlipStep(0, mx < box.x + box.w * 0.5 ? -1 : 1, false);
+          }
+        });
+      }
+
+      function startFlipGame(isTrial = true) {
+        clearGameLoop();
+        showScreen('screen-flip');
+        bindFlipCanvasInput();
+        $('flipResults').classList.add('hidden');
+        $('flipResults').classList.remove('minimized');
+        $('flipTrialBar').classList.toggle('hidden', !isTrial);
+        $('flipTrialWatermark').classList.toggle('hidden', !isTrial);
+        $('flipTimerBar').style.width = '100%';
+        flipState = {
+          isTrial,
+          round: 1,
+          targetFrame: null,
+          roundWinner: -1,
+          phase: 'show',
+          phaseTimer: FLIP_SHOW_SEC,
+          elapsed: 0,
+          confetti: [],
+          holdFlipAt: [0, 0, 0, 0],
+          players: Array.from({ length: 4 }, (_, i) => ({
+            id: i,
+            isHuman: i < selectedHumanCount,
+            score: 0,
+            frame: 0,
+            flipAnim: 0,
+            flipDir: 0,
+            lockTimer: 0,
+            shakeTimer: 0,
+            flashTimer: 0,
+            flashColor: '',
+            cpuThink: 0,
+            cpuStepTimer: 0,
+            cpuGoalFrame: 0,
+            cpuWillErr: false,
+            cpuOvershootDone: false,
+            cpuOvershootDir: 0,
+            cpuOvershootAmt: 0
+          }))
+        };
+        setupFlipRound(flipState, true);
+        refreshFlipLegend();
+        renderFlipArena();
+
+        const beginLoop = () => {
+          let last = performance.now();
+          const frame = (now) => {
+            if (!flipState) return;
+            const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+            last = now;
+            if (!mgPaused) {
+              tickFlipGame(dt);
+              renderFlipArena();
+            }
+            if (flipState && flipState.phase !== 'over') activeRaf = requestAnimationFrame(frame);
+          };
+          activeRaf = requestAnimationFrame(frame);
+        };
+        if (isTrial) beginLoop();
+        else runStartCountdown(beginLoop);
+      }
+
       // Every minigame always opens in Trial (practice) mode first!
       const launchMinigame = (id) => {
         playSelectSound();
@@ -29238,6 +30391,7 @@
         else if (id === 'path') startPathGame(true);
         else if (id === 'brawl') startBrawlGame(true);
         else if (id === 'hurdle') startHurdleGame(true);
+        else if (id === 'flip') startFlipGame(true);
       };
       // ============================================================
       // TOURNAMENT MODE (Free Play vs 3–12 Random Minigames!)
@@ -42351,6 +43505,8 @@
       $('brawlQuitBtn').addEventListener('click', exitMinigame);
       $('hurdleTrialNextBtn').addEventListener('click', () => { playSelectSound(); startHurdleGame(false); });
       $('hurdleQuitBtn').addEventListener('click', exitMinigame);
+      $('flipTrialNextBtn').addEventListener('click', () => { playSelectSound(); startFlipGame(false); });
+      $('flipQuitBtn').addEventListener('click', exitMinigame);
       $('bowCanvas').addEventListener('pointerdown', (e) => {
         if (!bowState || bowState.phase !== 'play' || isCountingDown) return;
         e.preventDefault();
@@ -42508,7 +43664,7 @@
         }
         heldKeys.add(kl);
 
-        if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow' || currentScreenId === 'screen-path' || currentScreenId === 'screen-brawl' || currentScreenId === 'screen-hurdle') {
+        if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow' || currentScreenId === 'screen-path' || currentScreenId === 'screen-brawl' || currentScreenId === 'screen-hurdle' || currentScreenId === 'screen-flip') {
           if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
           if (k === 'Escape') { e.preventDefault(); exitMinigame(); return; }
           if (getVisibleResultsCard()) {
@@ -42589,7 +43745,9 @@
                                                                     ? pathState
                                                                     : currentScreenId === 'screen-brawl'
                                                                       ? brawlState
-                                                                      : hurdleState;
+                                                                      : currentScreenId === 'screen-hurdle'
+                                                                        ? hurdleState
+                                                                        : flipState;
           if (k === 'Enter' && st && st.isTrial) {
             e.preventDefault();
             playSelectSound();
@@ -42623,7 +43781,20 @@
             else if (currentScreenId === 'screen-bow') startBowGame(false);
             else if (currentScreenId === 'screen-path') startPathGame(false);
             else if (currentScreenId === 'screen-brawl') startBrawlGame(false);
-            else startHurdleGame(false);
+            else if (currentScreenId === 'screen-hurdle') startHurdleGame(false);
+            else startFlipGame(false);
+            return;
+          }
+          // Ocean Flipbook: Left/Right flip frames, Confirm matches (Space/E/O/9)
+          if (currentScreenId === 'screen-flip') {
+            if (!e.repeat && flipState && flipState.phase === 'play') {
+              for (let i = 0; i < selectedHumanCount; i++) {
+                const km = FLIP_KEY_MAPS[i];
+                if (kl === km.l) { e.preventDefault(); flipState.holdFlipAt[i] = performance.now() + 185; handleFlipStep(i, -1, false); return; }
+                if (kl === km.r) { e.preventDefault(); flipState.holdFlipAt[i] = performance.now() + 185; handleFlipStep(i, 1, false); return; }
+                if (FLIP_CONFIRM_KEYS[i].includes(kl)) { e.preventDefault(); handleFlipConfirm(i, false); return; }
+              }
+            }
             return;
           }
           // Volt Hurdles: tight L/R + Jump (Arrows/WASD/IJKL/8456, or P1 Space!)
@@ -43510,7 +44681,8 @@
         'screen-bow': ['BOW • HOLD A', true, true, true],
         'screen-path': ['PATH • D-PAD', false, false, false],
         'screen-brawl': ['BRAWL • 360° + A', true, true, false],
-        'screen-hurdle': ['HURDLES • ◀ ▶ + A', true, true, false]
+        'screen-hurdle': ['HURDLES • ◀ ▶ + A', true, true, false],
+        'screen-flip': ['FLIP • ◀ ▶ + A', true, true, true]
       };
 
       const GB_LR_SCREENS = new Set([
@@ -43669,6 +44841,8 @@
           if (dc !== 0) shiftBugPickCursor(dc < 0 ? -1 : 1);
         } else if (currentScreenId === 'screen-cups') {
           if (dc !== 0) handleCupsMove(0, dc < 0 ? -1 : 1);
+        } else if (currentScreenId === 'screen-flip') {
+          if (dc !== 0) handleFlipStep(0, dc < 0 ? -1 : 1, false);
         } else if (currentScreenId === 'screen-path' && !isRepeat) {
           if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) handlePathMove(0, dr < 0 ? -1 : 1, 0, false);
           else if (dc !== 0) handlePathMove(0, 0, dc < 0 ? -1 : 1, false);
@@ -43758,7 +44932,7 @@
           stopGbRepeat();
           if (dr !== 0 || dc !== 0) {
             fireGbStep(dr, dc, false);
-            if (GB_MENU_SCREENS.has(currentScreenId) || currentScreenId === 'screen-laser' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-cups' || (currentScreenId === 'screen-party-board' && partyState && partyState.zoomed)) {
+            if (GB_MENU_SCREENS.has(currentScreenId) || currentScreenId === 'screen-laser' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-flip' || (currentScreenId === 'screen-party-board' && partyState && partyState.zoomed)) {
               gbJoyRepeatTimer = setInterval(() => fireGbStep(dr, dc, true), 230);
             }
           }
@@ -43978,6 +45152,7 @@
         else if (currentScreenId === 'screen-clock') handleClockStop(0, false);
         else if (currentScreenId === 'screen-ghost') { ghostHoldJump = true; triggerGhostJump(0); }
         else if (currentScreenId === 'screen-cups') handleCupsConfirm(0);
+        else if (currentScreenId === 'screen-flip') handleFlipConfirm(0, false);
         else if (currentScreenId === 'screen-bow') handleBowDown(0, false);
         else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
         else if (currentScreenId === 'screen-party-board' && partyState) {
@@ -44210,7 +45385,7 @@
         'screen-balloon', 'screen-trace', 'screen-fire', 'screen-plat', 'screen-spin',
         'screen-chop', 'screen-shock', 'screen-toss', 'screen-clock', 'screen-ghost',
         'screen-bug', 'screen-flap', 'screen-area', 'screen-dog', 'screen-drop',
-        'screen-dizzy', 'screen-cups', 'screen-bow', 'screen-path', 'screen-brawl', 'screen-hurdle'
+        'screen-dizzy', 'screen-cups', 'screen-bow', 'screen-path', 'screen-brawl', 'screen-hurdle', 'screen-flip'
       ]);
 
       function cloneGpMap(src) {
@@ -44372,6 +45547,9 @@
         } else if (currentScreenId === 'screen-hurdle') {
           if (typeof updateHurdleHud === 'function') updateHurdleHud();
           if (typeof refreshHurdleLegend === 'function') refreshHurdleLegend();
+        } else if (currentScreenId === 'screen-flip') {
+          if (typeof updateFlipHud === 'function') updateFlipHud();
+          if (typeof refreshFlipLegend === 'function') refreshFlipLegend();
         }
       }
       function syncGpStatusUi(pad) {
@@ -44567,7 +45745,7 @@
         if (getVisibleResultsCard && getVisibleResultsCard()) return true;
         if (GB_MENU_SCREENS.has(currentScreenId)) return true;
         if (currentScreenId === 'screen-title') return true;
-        if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-cups') return true;
+        if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-flip') return true;
         if (currentScreenId === 'screen-party-board' && partyState) {
           return !!(partyState.paused || partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.gardenModal || partyState.starModal);
         }
@@ -44638,6 +45816,7 @@
           if (currentScreenId === 'screen-area') { handleAreaPick(0, 0, false); return; }
           if (currentScreenId === 'screen-plat') { platHoldJump = true; triggerPlatJump(0); return; }
           if (currentScreenId === 'screen-hurdle') { hurdleHoldJump = true; triggerHurdleJump(0); return; }
+          if (currentScreenId === 'screen-flip') { handleFlipConfirm(0, false); return; }
           if (currentScreenId === 'screen-ghost') { ghostHoldJump = true; triggerGhostJump(0); return; }
           if (currentScreenId === 'screen-swipe') { handleSwipeInput(0, 'right'); return; }
         }
