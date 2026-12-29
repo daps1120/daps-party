@@ -28004,100 +28004,104 @@
       };
 
       // === SUNFLOWER GARDEN (Board 3) ===
-      // Clockwise inner oval (Left ↑, Top →, Right ↓, Bottom ←) with 5 petal loops,
-      // 2 Key Gates (require Key item), 3 Item Shops, Sunflower Shop, 2 Banks,
-      // 2 Blue Flower teleporters, Mirror event, Vampire (Boo) steal, Bee Heist ! spaces, and Flutterbelle!
+      // Clockwise inner oval AND all 6 petal loops run clockwise!
+      // 2 Key Gates (require Key item), 3 Item Shops (white dots: 21-22, 29-30, 50-51),
+      // Sun Shop (land-on event spaces 48 & 49), 2 shared Banks (4 & 12),
+      // Blue Flower Warp land-on events (35/36 <-> 60/61, +4..8 coins),
+      // Mirror Gardener pass-through (37-38), Vampire Bat pass-through (56-57),
+      // Bee Trap pass-through (43-44: places 4 random traps!), Flutterbelle,
+      // and 5-spot shuffled rotating Star ([33, 40, 53, 3, 23] — non-space while Star sits there)!
       const SG_RED_SPACES = new Set([1, 7, 11, 13, 22, 30, 34, 39, 45, 47, 56]);
-      const SG_BANK_SPACES = new Set([4, 46]);
-      const SG_BEE_EVENT_SPACES = new Set([42, 43, 44]);
-      const SG_GARDEN_BONUS_EVENTS = new Set([19, 20, 32, 35, 36, 48, 60, 61]);
-      const SG_EVENT_SPACES = new Set([...SG_BEE_EVENT_SPACES, ...SG_GARDEN_BONUS_EVENTS]);
-      const SG_STAR_SPOTS = new Set([63, 64]);
+      const SG_BANK_SPACES = new Set([4, 12]);
+      const SG_SUN_SHOP_SPACES = new Set([48, 49]);
+      const SG_WARP_A_SPACES = new Set([35, 36]);
+      const SG_WARP_B_SPACES = new Set([60, 61]);
+      const SG_EVENT_SPACES = new Set([...SG_SUN_SHOP_SPACES, ...SG_WARP_A_SPACES, ...SG_WARP_B_SPACES]);
+      const SG_STAR_CANDIDATES = [33, 40, 53, 3, 23];
       const SG_RAW_NODES = [
-        [42.8, 79.5], // 0 START
+        [42.8, 79.5], // 0 START -> 18
         // Inner Oval (1..16, clockwise)
         [64.0, 61.8], // 1 Inner Bot-R (red, Vampire petal merges here)
-        [58.0, 64.8], // 2 Inner Bot-MidR (Start petal merges here)
-        [51.5, 65.8], // 3 Inner Bot-Center
-        [45.0, 65.8], // 4 BANK #1 (inner oval)
-        [38.5, 64.6], // 5 Fork: Inner ← (6) or Start Petal ↓ (17)
+        [58.0, 64.8], // 2 Fork: Inner ← (3) or Start Petal ↓ (25)
+        [51.5, 65.8], // 3 Inner Bot-Center (Star candidate)
+        [45.0, 65.8], // 4 BANK #1 (shared pool)
+        [38.5, 64.6], // 5 Inner Bot-L (Start petal merges here: 17 -> 5)
         [32.2, 60.8], // 6 Fork: Inner ↑ (7) or Bottom-Left Petal ↙ (26)
         [28.0, 54.0], // 7 Inner Left-Low (red)
         [27.5, 46.8], // 8 Inner Left-High (Bottom-Left petal merges here)
         [30.6, 40.2], // 9 Fork: Inner → (10) or Top-Left Mirror Petal ↖ (34)
         [36.8, 36.8], // 10 Fork: Inner → (11) or KEY GATE #1 ↑ (41)
         [43.2, 35.6], // 11 Inner Top-MidL (red)
-        [49.6, 35.4], // 12 Inner Top-Center
+        [49.6, 35.4], // 12 BANK #2 (shared pool)
         [56.0, 35.8], // 13 Inner Top-MidR (red, Bee petal merges here)
-        [62.0, 38.0], // 14 Fork: Inner ↓ (15) or Top-Right Sunflower Shop Petal ↗ (47)
+        [62.0, 38.0], // 14 Fork: Inner ↓ (15) or Top-Right Sun Shop Petal ↗ (47)
         [67.0, 44.2], // 15 Inner Right-High (Top-Right petal merges here)
         [68.2, 52.8], // 16 Fork: Inner ↓ (1) or KEY GATE #2 → (55)
-        // Start / Bottom Petal (17..25, CCW)
-        [36.8, 73.2], // 17
-        [35.0, 80.8], // 18 (START 0 joins here)
-        [38.0, 87.2], // 19 !
-        [43.8, 89.4], // 20 !
-        [49.8, 89.2], // 21 (pink arrow →)
-        [55.8, 87.2], // 22 red
-        [60.4, 82.8], // 23 (Shop #1 white dot -> 24)
-        [62.2, 75.8], // 24
-        [60.6, 69.8], // 25 -> 2
+        // Start / Bottom Petal (17..25, CLOCKWISE: 2 -> 25 -> ... -> 18 -> 17 -> 5)
+        [36.8, 73.2], // 17 -> 5
+        [35.0, 80.8], // 18 -> 17 (START 0 joins here)
+        [38.0, 87.2], // 19 -> 18 (blue)
+        [43.8, 89.4], // 20 -> 19 (blue)
+        [49.8, 89.2], // 21 -> 20 (pink arrow ←)
+        [55.8, 87.2], // 22 -> 21 (red, Shop #1 white dot between 22 & 21)
+        [60.4, 82.8], // 23 -> 22 (blue, Star candidate)
+        [62.2, 75.8], // 24 -> 23 (blue)
+        [60.6, 69.8], // 25 -> 24 (branched from 2)
         // Bottom-Left Petal (26..33, CW)
         [26.8, 67.6], // 26
-        [22.8, 73.8], // 27 (Shop #2 white dot -> 28)
+        [22.8, 73.8], // 27
         [16.8, 75.4], // 28
-        [11.4, 70.6], // 29 (Star Spot 63 -> 30)
+        [11.4, 70.6], // 29 (Shop #2 white dot between 29 & 30)
         [10.4, 61.6], // 30 red
         [13.0, 54.4], // 31 (near Fire Flower decor — ignored for now)
-        [17.6, 49.0], // 32 !
-        [22.4, 46.6], // 33 -> 8
+        [17.6, 49.0], // 32 blue
+        [22.4, 46.6], // 33 blue (Star candidate) -> 8
         // Top-Left Mirror Petal (34..40, CW)
         [22.2, 39.8], // 34 red
-        [16.2, 36.2], // 35 ! (Blue Flower Teleporter #1 -> 36)
-        [14.4, 28.0], // 36 !
-        [18.2, 21.2], // 37 (Mirror Event white dot -> 38)
+        [16.2, 36.2], // 35 ! Blue Flower Warp A -> 61 (+4..8 coins)
+        [14.4, 28.0], // 36 ! Blue Flower Warp A -> 61 (+4..8 coins)
+        [18.2, 21.2], // 37 (Gardener Mirror white dot -> 38)
         [25.2, 18.6], // 38 (pink arrow →)
         [31.2, 21.2], // 39 red
-        [33.6, 28.8], // 40 -> 10
-        // Top-Center Bee & Bank Petal (41..46, behind KEY GATE #1)
-        [40.4, 21.6], // 41 (first space after Key Gate #1)
-        [45.0, 15.2], // 42 ! Bee Heist
-        [50.6, 14.2], // 43 ! Bee Heist
-        [56.2, 15.6], // 44 ! Bee Heist
-        [60.4, 20.8], // 45 red
-        [60.8, 28.4], // 46 BANK #2 -> 13
-        // Top-Right Sunflower Shop Petal (47..54, CW)
+        [33.6, 28.8], // 40 blue (Star candidate) -> 10
+        // Top-Center Bee Petal (41..46, behind KEY GATE #1) — all blue except 45 red
+        [39.8, 22.0], // 41 blue (first space after Key Gate #1)
+        [43.0, 15.2], // 42 blue (scooted left)
+        [47.8, 13.8], // 43 blue (scooted left; Bee Event white dot between 43 & 44)
+        [56.6, 15.4], // 44 blue
+        [60.8, 21.0], // 45 red
+        [60.8, 28.4], // 46 blue -> 13
+        // Top-Right Sun Shop Petal (47..54, CW)
         [66.2, 30.2], // 47 red
-        [71.0, 25.0], // 48 ! (Sunflower Shop white dot -> 49)
-        [78.0, 24.2], // 49 (pink arrow →)
-        [84.4, 26.8], // 50 (Shop #3 white dot -> 51)
-        [87.8, 31.4], // 51 (Star Spot 64 -> 52)
-        [85.6, 42.8], // 52
-        [80.2, 44.8], // 53
+        [71.0, 25.0], // 48 ! Sun Shop event space
+        [78.0, 24.2], // 49 ! Sun Shop event space (pink arrow →)
+        [84.4, 26.8], // 50 (Shop #3 white dot between 50 & 51)
+        [87.8, 32.6], // 51
+        [85.8, 41.6], // 52
+        [80.2, 44.8], // 53 blue (Star candidate)
         [73.6, 45.2], // 54 -> 15
         // Bottom-Right Vampire Petal (55..62, behind KEY GATE #2)
         [76.4, 52.8], // 55 (first space after Key Gate #2)
-        [82.0, 54.8], // 56 red (Vampire white dot -> 57)
+        [82.0, 54.8], // 56 red (Vampire white dot between 56 & 57)
         [86.2, 60.4], // 57 (pink arrow ↓)
         [87.0, 67.6], // 58
-        [83.4, 73.6], // 59 (Blue Flower Teleporter #2 -> 60)
-        [77.6, 76.8], // 60 !
-        [71.6, 74.6], // 61 !
-        [67.4, 68.4], // 62 -> 1
-        // Non-space rotating Star pedestals (pass-throughs!)
-        [10.8, 66.2], // 63 Star Spot A (between 29 & 30)
-        [87.0, 37.1]  // 64 Star Spot B (between 51 & 52)
+        [83.4, 73.6], // 59
+        [77.6, 76.8], // 60 ! Blue Flower Warp B -> 36 (+4..8 coins)
+        [71.6, 74.6], // 61 ! Blue Flower Warp B -> 36 (+4..8 coins)
+        [67.4, 68.4]  // 62 -> 1
       ];
       const SG_NODES = SG_RAW_NODES.map(([px, py], i) => {
         let next = [];
         if (i === 0) next = [18];
-        else if (i === 5) next = [6, 17];
+        else if (i === 2) next = [3, 25];
         else if (i === 6) next = [7, 26];
         else if (i === 9) next = [10, 34];
         else if (i === 10) next = [11, 41];
         else if (i === 14) next = [15, 47];
         else if (i === 16) next = [1, 55];
-        else if (i === 25) next = [2];
+        // Start Petal runs CLOCKWISE: 25 -> 24 -> 23 -> 22 -> 21 -> 20 -> 19 -> 18 -> 17 -> 5
+        else if (i === 17) next = [5];
+        else if (i >= 18 && i <= 25) next = [i - 1];
         else if (i === 33) next = [8];
         else if (i === 40) next = [10];
         else if (i === 46) next = [13];
@@ -28105,97 +28109,82 @@
         else if (i === 62) next = [1];
         else if (i >= 1 && i <= 61) next = [i + 1];
         const pos = pt(px, py);
-        const isStarSpot = SG_STAR_SPOTS.has(i);
         const type = i === 0
           ? 'start'
-          : (isStarSpot ? 'star' : (SG_BANK_SPACES.has(i) ? 'bank' : (SG_EVENT_SPACES.has(i) ? 'event' : (SG_RED_SPACES.has(i) ? 'red' : 'blue'))));
-        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll: false, isStarSpot, isShopSpot: false, type, next };
+          : (SG_BANK_SPACES.has(i) ? 'bank' : (SG_EVENT_SPACES.has(i) ? 'event' : (SG_RED_SPACES.has(i) ? 'red' : 'blue')));
+        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll: false, isStarSpot: false, isShopSpot: false, type, next };
       });
       const SG_PREV_NODE = {
         1: 16, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9,
         11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15,
-        17: 5, 18: 17, 19: 18, 20: 19, 21: 20, 22: 21, 23: 22, 24: 23, 25: 24,
+        17: 18, 18: 19, 19: 20, 20: 21, 21: 22, 22: 23, 23: 24, 24: 25, 25: 2,
         26: 6, 27: 26, 28: 27, 29: 28, 30: 29, 31: 30, 32: 31, 33: 32,
         34: 9, 35: 34, 36: 35, 37: 36, 38: 37, 39: 38, 40: 39,
         41: 10, 42: 41, 43: 42, 44: 43, 45: 44, 46: 45,
         47: 14, 48: 47, 49: 48, 50: 49, 51: 50, 52: 51, 53: 52, 54: 53,
         55: 16, 56: 55, 57: 56, 58: 57, 59: 58, 60: 59, 61: 60, 62: 61
       };
-      const SG_STAR_ENTRY = {
-        29: { spot: 63, next: 30 },
-        51: { spot: 64, next: 52 }
-      };
-      const SG_STAR_PREV_ENTRY = {
-        30: { spot: 63, next: 29 },
-        52: { spot: 64, next: 51 }
-      };
       // 2 Key Gates requiring a Key item in inventory
       const SG_KEY_GATES = {
-        beeGate: { from: 10, to: 41, pos: pt(38.6, 29.2), label: '🔑 BEE PETAL' },
+        beeGate: { from: 10, to: 41, pos: pt(38.3, 29.4), label: '🔑 BEE PETAL' },
         vampGate: { from: 16, to: 55, pos: pt(72.3, 52.8), label: '🔑 VAMPIRE PETAL' }
       };
       const SG_BRANCHES = {
-        5: {
-          anchor: SG_NODES[5],
+        2: {
+          anchor: SG_NODES[2],
           options: [
-            { to: 6,  label: '← Inner Oval',   short: '←', arrowPos: { x: SG_NODES[5].x - 28, y: SG_NODES[5].y - 12 }, angle: -2.6, dirKeys: ['left', 'up'] },
-            { to: 17, label: '↓ Start Petal',  short: '↓', arrowPos: { x: SG_NODES[5].x - 8,  y: SG_NODES[5].y + 28 }, angle: 1.78, dirKeys: ['down'] }
+            { to: 3,  label: '← Inner Oval',    short: '←', arrowPos: { x: SG_NODES[2].x - 28, y: SG_NODES[2].y + 2 },  angle: Math.PI, dirKeys: ['left', 'up'] },
+            { to: 25, label: '↓ Start Petal',   short: '↓', arrowPos: { x: SG_NODES[2].x + 12, y: SG_NODES[2].y + 28 }, angle: 1.25, dirKeys: ['down', 'right'] }
           ]
         },
         6: {
           anchor: SG_NODES[6],
           options: [
-            { to: 7,  label: '↑ Inner Oval',   short: '↑', arrowPos: { x: SG_NODES[6].x - 16, y: SG_NODES[6].y - 26 }, angle: -2.1, dirKeys: ['up', 'right'] },
-            { to: 26, label: '↙ SW Petal',     short: '↙', arrowPos: { x: SG_NODES[6].x - 26, y: SG_NODES[6].y + 22 }, angle: 2.38, dirKeys: ['left', 'down'] }
+            { to: 7,  label: '↑ Inner Oval',    short: '↑', arrowPos: { x: SG_NODES[6].x - 16, y: SG_NODES[6].y - 26 }, angle: -2.1, dirKeys: ['up', 'right'] },
+            { to: 26, label: '↙ SW Petal',      short: '↙', arrowPos: { x: SG_NODES[6].x - 26, y: SG_NODES[6].y + 22 }, angle: 2.38, dirKeys: ['left', 'down'] }
           ]
         },
         9: {
           anchor: SG_NODES[9],
           options: [
-            { to: 10, label: '→ Inner Oval',   short: '→', arrowPos: { x: SG_NODES[9].x + 28, y: SG_NODES[9].y - 14 }, angle: -0.45, dirKeys: ['right', 'up'] },
-            { to: 34, label: '↖ Mirror Petal', short: '↖', arrowPos: { x: SG_NODES[9].x - 30, y: SG_NODES[9].y - 2 },  angle: Math.PI, dirKeys: ['left'] }
+            { to: 10, label: '→ Inner Oval',    short: '→', arrowPos: { x: SG_NODES[9].x + 28, y: SG_NODES[9].y - 14 }, angle: -0.45, dirKeys: ['right', 'up'] },
+            { to: 34, label: '↖ Mirror Petal',  short: '↖', arrowPos: { x: SG_NODES[9].x - 30, y: SG_NODES[9].y - 2 },  angle: Math.PI, dirKeys: ['left'] }
           ]
         },
         10: {
           anchor: SG_NODES[10],
           options: [
-            { to: 11, label: '→ Inner Oval',   short: '→', arrowPos: { x: SG_NODES[10].x + 30, y: SG_NODES[10].y - 6 },  angle: -0.18, dirKeys: ['right'] },
-            { to: 41, label: '🔑 Bee Petal',   short: '↑', arrowPos: { x: SG_NODES[10].x + 12, y: SG_NODES[10].y - 30 }, angle: -1.35, dirKeys: ['up'], keyGate: 'beeGate' }
+            { to: 11, label: '→ Inner Oval',    short: '→', arrowPos: { x: SG_NODES[10].x + 30, y: SG_NODES[10].y - 6 },  angle: -0.18, dirKeys: ['right'] },
+            { to: 41, label: '🔑 Bee Petal',    short: '↑', arrowPos: { x: SG_NODES[10].x + 12, y: SG_NODES[10].y - 30 }, angle: -1.35, dirKeys: ['up'], keyGate: 'beeGate' }
           ]
         },
         14: {
           anchor: SG_NODES[14],
           options: [
-            { to: 15, label: '↘ Inner Oval',   short: '↘', arrowPos: { x: SG_NODES[14].x + 24, y: SG_NODES[14].y + 24 }, angle: 0.78, dirKeys: ['down'] },
-            { to: 47, label: '↗ Sunflower Shop', short: '↗', arrowPos: { x: SG_NODES[14].x + 22, y: SG_NODES[14].y - 26 }, angle: -0.92, dirKeys: ['up', 'right'] }
+            { to: 15, label: '↘ Inner Oval',    short: '↘', arrowPos: { x: SG_NODES[14].x + 24, y: SG_NODES[14].y + 24 }, angle: 0.78, dirKeys: ['down'] },
+            { to: 47, label: '↗ Sun Shop Petal', short: '↗', arrowPos: { x: SG_NODES[14].x + 22, y: SG_NODES[14].y - 26 }, angle: -0.92, dirKeys: ['up', 'right'] }
           ]
         },
         16: {
           anchor: SG_NODES[16],
           options: [
-            { to: 1,  label: '↓ Inner Oval',   short: '↓', arrowPos: { x: SG_NODES[16].x - 16, y: SG_NODES[16].y + 28 }, angle: 2.02, dirKeys: ['down', 'left'] },
+            { to: 1,  label: '↓ Inner Oval',    short: '↓', arrowPos: { x: SG_NODES[16].x - 16, y: SG_NODES[16].y + 28 }, angle: 2.02, dirKeys: ['down', 'left'] },
             { to: 55, label: '🔑 Vampire Petal', short: '→', arrowPos: { x: SG_NODES[16].x + 30, y: SG_NODES[16].y },   angle: 0, dirKeys: ['right'], keyGate: 'vampGate' }
           ]
         }
       };
-      // Non-space Item Shops (3 regular Item Shops + 1 Sunflower Shop)
+      // 3 Regular Item Shops (non-space white dots!) — Sun Shop is now land-on event spaces 48 & 49!
       const SG_SHOPS = {
-        shop1: { id: 'shop1', from: 23, to: 24, spot: pt(61.3, 79.3), iconPos: pt(50.8, 77.2), r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
-        shop2: { id: 'shop2', from: 27, to: 28, spot: pt(19.8, 74.6), iconPos: pt(5.6, 73.2),  r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
-        shop3: { id: 'shop3', from: 50, to: 51, spot: pt(86.1, 29.1), iconPos: pt(92.6, 20.6), r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
-        sunflowerShop: {
-          id: 'sunflowerShop', from: 48, to: 49,
-          spot: pt(74.5, 24.6), iconPos: pt(74.0, 13.8), r: 7.6,
-          title: '🌻 Sunflower Shop', mode: 'sunflower',
-          stockIds: ['magicWand', 'mirror', 'goodiesBag']
-        }
+        shop1: { id: 'shop1', from: 22, to: 21, spot: pt(52.8, 88.2), iconPos: pt(50.8, 76.8), r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
+        shop2: { id: 'shop2', from: 29, to: 30, spot: pt(10.9, 66.1), iconPos: pt(4.6, 67.2),  r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
+        shop3: { id: 'shop3', from: 50, to: 51, spot: pt(86.1, 29.7), iconPos: pt(92.8, 20.6), r: 7.4, title: '🎒 Item Shop', mode: 'normal' }
       };
-      // Non-space pass-through Garden events (2 Blue Flower teleporters, Mirror, Vampire/Bat)
+      const SG_SUN_SHOP_STOCK_IDS = ['magicWand', 'mirror', 'goodiesBag'];
+      // Non-space pass-through Garden events (Gardener Mirror, Bee Traps, Vampire Bat)
       const SG_PASS_EVENTS = {
-        flowerA: { id: 'flowerA', type: 'flower', pairId: 'flowerB', from: 35, to: 36, spot: pt(15.3, 32.1), iconPos: pt(7.6, 30.6), r: 7.4 },
-        flowerB: { id: 'flowerB', type: 'flower', pairId: 'flowerA', from: 59, to: 60, spot: pt(80.5, 75.2), iconPos: pt(82.4, 84.4), r: 7.4 },
-        mirrorEv: { id: 'mirrorEv', type: 'mirror', from: 37, to: 38, spot: pt(21.7, 19.9), iconPos: pt(23.6, 10.6), r: 7.4 },
-        vampire: { id: 'vampire', type: 'bat', from: 56, to: 57, spot: pt(84.1, 57.6), iconPos: pt(93.6, 56.8), r: 7.6 }
+        mirrorEv: { id: 'mirrorEv', type: 'mirror', from: 37, to: 38, spot: pt(21.7, 19.9), iconPos: pt(20.6, 9.6), r: 7.4 },
+        beesEv:   { id: 'beesEv',   type: 'bees',   from: 43, to: 44, spot: pt(52.2, 14.6), iconPos: pt(52.2, 5.8), r: 7.5 },
+        vampire:  { id: 'vampire',  type: 'bat',    from: 56, to: 57, spot: pt(84.1, 57.6), iconPos: pt(93.4, 56.6), r: 7.6 }
       };
       function getSgShopBetween(fromId, toId) {
         for (const s of Object.values(SG_SHOPS)) {
@@ -28211,6 +28200,64 @@
       }
       function playerHasPartyKey(p) {
         return !!(p && Array.isArray(p.items) && p.items.includes('key'));
+      }
+      function shuffleSgStarCycle() {
+        const arr = [...SG_STAR_CANDIDATES];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+      function advanceSgStar(advanceFirst = true) {
+        if (!partyState || partyState.board !== 'sunflower-garden') return null;
+        if (!Array.isArray(partyState.sgStarCycle) || !partyState.sgStarCycle.length) {
+          partyState.sgStarCycle = shuffleSgStarCycle();
+          partyState.sgStarIdx = 0;
+        }
+        const len = partyState.sgStarCycle.length;
+        let idx = partyState.sgStarIdx || 0;
+        if (advanceFirst) idx = (idx + 1) % len;
+        for (let tries = 0; tries < len; tries++) {
+          const nextIdx = (idx + tries) % len;
+          const cand = partyState.sgStarCycle[nextIdx];
+          if (!isNodeOccupiedByPlayer(cand)) {
+            partyState.sgStarIdx = nextIdx;
+            partyState.starSpot = cand;
+            return cand;
+          }
+        }
+        partyState.sgStarIdx = idx;
+        partyState.starSpot = partyState.sgStarCycle[idx];
+        return partyState.starSpot;
+      }
+      function placeBeeTraps(count = 4) {
+        if (!partyState || partyState.board !== 'sunflower-garden') return [];
+        partyState.traps ||= {};
+        const pool = [];
+        for (let i = 1; i < SG_NODES.length; i++) {
+          const nd = SG_NODES[i];
+          if (!nd || (nd.type !== 'blue' && nd.type !== 'red')) continue;
+          if (i === partyState.starSpot) continue;
+          if (partyState.traps[i]) continue;
+          pool.push(i);
+        }
+        const trapTypes = ['coinTrap', 'bombTrap', 'tornadoTrap'];
+        const placed = [];
+        for (let k = 0; k < count && pool.length > 0; k++) {
+          const rIdx = Math.floor(Math.random() * pool.length);
+          const nid = pool.splice(rIdx, 1)[0];
+          const tType = trapTypes[Math.floor(Math.random() * trapTypes.length)];
+          partyState.traps[nid] = { ownerId: -1, type: tType };
+          placed.push({ nodeId: nid, type: tType });
+          const nd = SG_NODES[nid];
+          if (nd) {
+            spawnPartyPuff(nd.x, nd.y - 6, '#facc15');
+            const ic = tType === 'bombTrap' ? '💣' : (tType === 'tornadoTrap' ? '🌪️' : '🪤');
+            spawnPartyFloat(nd.x, nd.y - 34, `🐝 ${ic}`, '#fde047');
+          }
+        }
+        return placed;
       }
 
       let selectedPartyBoard = 'tropical-island';
@@ -28263,15 +28310,15 @@
           branches: SG_BRANCHES,
           prevNode: SG_PREV_NODE,
           tollGates: new Set(),
-          starSpots: SG_STAR_SPOTS,
-          starEntry: SG_STAR_ENTRY,
-          starPrevEntry: SG_STAR_PREV_ENTRY,
+          starSpots: new Set(SG_STAR_CANDIDATES),
+          starEntry: {},
+          starPrevEntry: {},
           shopSpots: new Set(),
           shopEntry: {},
           shopPrevEntry: {},
           shopStallOffsets: {},
-          shopEntries: [23, 27, 50],
-          startStarSpot: 64,
+          shopEntries: [22, 29, 50],
+          startStarSpot: null,
           buildBg: () => buildSunflowerGardenBg()
         }
       };
@@ -29774,23 +29821,7 @@
           const p = pt(tx, ty); drawGardenTree(p.x, p.y, ts);
         });
 
-        // Garden caretakers (top-left gardener & top-right couple!)
-        const gl = pt(15.2, 11.2);
-        ctx.fillStyle = '#fef9c3';
-        ctx.strokeStyle = '#92400e';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(gl.x - 30, gl.y - 34, 60, 64, 12); ctx.fill(); ctx.stroke();
-        drawGardener(gl.x - 4, gl.y + 4, '#fde047', '#ec4899', true, 0.88);
-
-        const gr = pt(64.5, 9.2);
-        ctx.fillStyle = '#fef9c3';
-        ctx.strokeStyle = '#92400e';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(gr.x - 46, gr.y - 32, 92, 62, 12); ctx.fill(); ctx.stroke();
-        drawGardener(gr.x - 19, gr.y + 5, '#4ade80', '#16a34a', false, 0.82);
-        drawGardener(gr.x + 19, gr.y + 5, '#facc15', '#f59e0b', true, 0.82);
-
-        // 5. Center Oval Garden Banner ("SUNFLOWER GARDEN") + directional arrows + Bank signs
+        // 5. Center Oval Garden Banner ("SUNFLOWER GARDEN") + directional arrows + Shared Bank sign
         const center = pt(49.2, 47.6);
         const cg = ctx.createRadialGradient(center.x, center.y, 12, center.x, center.y, 165);
         cg.addColorStop(0, '#bbf7d0');
@@ -29835,27 +29866,24 @@
         drawWhiteOvalArrow(pt(34.6, 51.4).x, pt(34.6, 51.4).y, true);
         drawWhiteOvalArrow(pt(61.8, 51.4).x, pt(61.8, 51.4).y, false);
 
-        // 2 Garden Bank signs (one inside center oval above node 4, one inside top bee petal near node 46)
-        const drawBankSign = (bx, by) => {
+        // Subtle paired Blue Flower warp markers next to land-on event spaces 35/36 & 60/61
+        [[8.8, 31.8], [76.2, 83.4]].forEach(([bx, by]) => {
+          const bp = pt(bx, by);
+          drawSunflower(bp.x, bp.y, 13.5, true);
           ctx.save();
-          ctx.translate(bx, by);
-          ctx.fillStyle = 'rgba(20, 83, 45, 0.35)';
-          ctx.beginPath(); ctx.roundRect(-36, -15, 76, 36, 9); ctx.fill();
-          ctx.fillStyle = '#166534';
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.roundRect(-38, -18, 76, 34, 9); ctx.fill(); ctx.stroke();
-          ctx.font = '900 13px system-ui, sans-serif';
+          ctx.font = '900 7.4px system-ui, sans-serif';
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#60a5fa';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(bp.x - 24, bp.y + 13, 48, 12, 6); ctx.fill(); ctx.stroke();
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#fef08a';
-          ctx.fillText('🏦 BANK', 0, -1);
+          ctx.fillStyle = '#dbeafe';
+          ctx.fillText('WARP', bp.x, bp.y + 19.5);
           ctx.restore();
-        };
-        drawBankSign(pt(49.2, 57.6).x, pt(49.2, 57.6).y);
-        drawBankSign(pt(50.6, 25.4).x, pt(50.6, 25.4).y);
+        });
 
-        // 6. Subtle pink directional chevron arrows along outer petal loops (matching reference)
+        // 6. Subtle pink directional chevron arrows along outer petal loops (ALL CLOCKWISE!)
         const drawPinkArrow = (px, py, ang) => {
           const p = pt(px, py);
           ctx.save();
@@ -29869,15 +29897,14 @@
           ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
         };
-        drawPinkArrow(46.8, 89.6, 0);
+        drawPinkArrow(46.8, 89.6, Math.PI);       // Start petal runs CLOCKWISE (←)
         drawPinkArrow(11.6, 65.8, -Math.PI * 0.62);
         drawPinkArrow(22.0, 19.6, -0.2);
         drawPinkArrow(74.8, 24.4, -0.05);
         drawPinkArrow(86.8, 63.8, Math.PI * 0.45);
 
-        // 7. Numbered Board Spaces (0..62; skip non-space Star pedestals 63 & 64)
+        // 7. Numbered Board Spaces (0..62)
         SG_NODES.forEach((n) => {
-          if (n.isStarSpot) return;
           ctx.save();
           // Ground shadow
           ctx.fillStyle = 'rgba(20, 83, 45, 0.36)';
@@ -29893,12 +29920,52 @@
             ctx.textBaseline = 'middle';
             ctx.fillStyle = '#fef08a';
             ctx.fillText('START', n.x, n.y);
+          } else if (n.type === 'bank') {
+            // Exact Underground Cave green Bank Space building icon (spaces 4 & 12 share 1 pot!)
+            const r = 14.5;
+            const bg = ctx.createRadialGradient(n.x - 4, n.y - 5, 2, n.x, n.y, r);
+            bg.addColorStop(0, '#86efac');
+            bg.addColorStop(0.45, '#15803d');
+            bg.addColorStop(1, '#14532d');
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+            ctx.beginPath(); ctx.ellipse(n.x - 3.5, n.y - 5.5, 4.4, 2.1, -0.45, 0, Math.PI * 2); ctx.fill();
+            ctx.save();
+            ctx.translate(n.x, n.y - 1);
+            ctx.fillStyle = '#fef08a';
+            ctx.strokeStyle = '#052e16';
+            ctx.lineWidth = 1.4;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, -8.2);
+            ctx.lineTo(8.5, -2.6);
+            ctx.lineTo(-8.5, -2.6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            [-5.2, -1.2, 2.8].forEach((cx) => ctx.fillRect(cx, -2.6, 2.4, 6.2));
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-8, 3.6, 16, 2.6);
+            ctx.strokeRect(-8, 3.6, 16, 2.6);
+            ctx.restore();
+            ctx.font = '900 7.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = 'rgba(5, 46, 22, 0.95)';
+            ctx.lineWidth = 2.6;
+            ctx.strokeText(String(n.id), n.x, n.y + 11.5);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText(String(n.id), n.x, n.y + 11.5);
           } else {
             let fill = '#2563eb', ring = '#dbeafe', rim = '#1e3a8a';
             if (n.type === 'red') { fill = '#dc2626'; ring = '#fecaca'; rim = '#7f1d1d'; }
             else if (n.type === 'event') { fill = '#16a34a'; ring = '#bbf7d0'; rim = '#14532d'; }
-            else if (n.type === 'bank') { fill = '#eab308'; ring = '#fef9c3'; rim = '#713f12'; }
-            const r = n.type === 'bank' ? 15.5 : 14;
+            const r = 14;
             ctx.fillStyle = fill;
             ctx.strokeStyle = rim;
             ctx.lineWidth = 3.2;
@@ -29906,7 +29973,6 @@
             ctx.strokeStyle = ring;
             ctx.lineWidth = 1.6;
             ctx.beginPath(); ctx.arc(n.x, n.y, r - 2.6, 0, Math.PI * 2); ctx.stroke();
-            // Subtle glossy top crescent
             ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
             ctx.beginPath(); ctx.ellipse(n.x, n.y - r * 0.36, r * 0.52, r * 0.25, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -29922,17 +29988,6 @@
               ctx.strokeText(String(n.id), n.x, n.y + 4.8);
               ctx.fillStyle = '#ffffff';
               ctx.fillText(String(n.id), n.x, n.y + 4.8);
-            } else if (n.type === 'bank') {
-              ctx.font = '9.5px system-ui, sans-serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText('🏦', n.x, n.y - 5.5);
-              ctx.font = '900 8.5px system-ui, sans-serif';
-              ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
-              ctx.lineWidth = 2.6;
-              ctx.strokeText(String(n.id), n.x, n.y + 6);
-              ctx.fillStyle = '#fef9c3';
-              ctx.fillText(String(n.id), n.x, n.y + 6);
             } else {
               ctx.font = n.id >= 10 ? '900 10px system-ui, sans-serif' : '900 11px system-ui, sans-serif';
               ctx.textAlign = 'center';
@@ -30269,6 +30324,26 @@
           }
           return 0;
         }
+        if (def.id === 'sunflower-garden' && partyState.starSpot !== null && partyState.starSpot !== undefined) {
+          const target = partyState.starSpot;
+          if (startNodeId === target) return 0;
+          const nodes = def.nodes;
+          const dist = { [startNodeId]: 0 };
+          const q = [startNodeId];
+          while (q.length) {
+            const cur = q.shift();
+            const d = dist[cur];
+            const nexts = (nodes[cur] && nodes[cur].next) || [];
+            for (const nxt of nexts) {
+              if (nxt === target) return d + 1;
+              if (dist[nxt] === undefined) {
+                dist[nxt] = d + 1;
+                q.push(nxt);
+              }
+            }
+          }
+          return 0;
+        }
         if (!def.starSpots.size) return 0;
         const starSpot = partyState.starSpot;
         if (atStarSpot) return 0;
@@ -30570,7 +30645,7 @@
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:${partyState.caveEventColor || '#eab308'};color:#0f172a;">${partyState.caveEventPill || '✨ Event!'}</span>`;
           return;
         }
-        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toCaveStar' || partyState.phase === 'toShop' || partyState.phase === 'toTeleporter' || partyState.phase === 'toCaveEvent' || partyState.phase === 'toSgEvent') {
+        if (partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toStar' || partyState.phase === 'toCaveStar' || partyState.phase === 'toSgStar' || partyState.phase === 'toShop' || partyState.phase === 'toTeleporter' || partyState.phase === 'toCaveEvent' || partyState.phase === 'toSgEvent') {
           promptEl.innerHTML = `${nameTag} is moving… (<strong>${partyState.stepsLeft}</strong> ${partyState.stepsLeft === 1 ? 'space' : 'spaces'} left)`;
           btnsEl.innerHTML = `<span class="party-turn-pill font-arcade">${partyState.stepsLeft} Left</span>`;
           return;
@@ -31095,6 +31170,22 @@
             return;
           }
         }
+        if (!skipStarAndEvents && def.id === 'sunflower-garden' && nextId === partyState.starSpot) {
+          const curPos = getPartyPlayerPos(p);
+          const sNode = nodes[nextId];
+          partyState.phase = 'toSgStar';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY },
+            mid: null,
+            to: { x: sNode.x, y: sNode.y },
+            toNodeId: nextId,
+            t: 0,
+            dur: getPartySpeed().hopDur,
+            noHop: false
+          };
+          renderPartyDock();
+          return;
+        }
         if (!skipStarAndEvents && isCaveStarBoard() && nextId === partyState.caveStarNode) {
           const curPos = getPartyPlayerPos(p);
           const sNode = nodes[nextId];
@@ -31276,6 +31367,17 @@
         const ov = $('partyShopOverlay');
         if (ov) ov.classList.add('hidden');
         partyState.shopModal = null;
+        if (nextNode === 'END_TURN') {
+          partyState.phase = 'landed';
+          partyState.phaseTimer = getPartySpeed().landPause * 0.85;
+          partyState.landMsg = 'visited the <strong>🌻 Sun Shop!</strong>';
+          partyState.landPill = '🌻 Sun Shop';
+          partyState.landColor = '#ca8a04';
+          renderPartyHud();
+          renderPartyDock();
+          updatePartyToolBtns();
+          return;
+        }
         if (nextNode === null || nextNode === undefined) {
           partyState.phase = 'roll';
           renderPartyHud();
@@ -31372,7 +31474,7 @@
           processNextCaveStarOffer();
           return;
         }
-        if (mode === 'playerPass') {
+        if (mode === 'playerPass' || mode === 'sgStarPass') {
           partyState.phase = 'moving';
           stepActivePartyPlayer();
           return;
@@ -31410,6 +31512,17 @@
             spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
             spawnPartyFloat(oldPos.x, oldPos.y - 44, '+1 ⭐!', '#fef08a');
           }
+        } else if (mode === 'sgStarPass') {
+          const def = getBoardDef();
+          const oldPos = def.nodes[spot];
+          if (oldPos) {
+            spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
+            spawnPartyFloat(oldPos.x, oldPos.y - 44, '+1 ⭐!', '#fef08a');
+          }
+          const nextSpot = advanceSgStar(true);
+          const newPos = def.nodes[nextSpot];
+          if (newPos) spawnPartyPuff(newPos.x, newPos.y - 10, '#fef08a');
+          updatePartyStarDistPill();
         } else {
           // Rotating Star boards (Tropical Island 24↔42, Sunflower Garden 63↔64)
           const def = getBoardDef();
@@ -32138,6 +32251,23 @@
         }
         playSelectSound();
         partyState.branchSel = optionIdx;
+        if (partyState.board === 'sunflower-garden' && chosen.to === partyState.starSpot) {
+          const curPos = getPartyPlayerPos(p);
+          const sNode = getBoardNodes()[chosen.to];
+          p.atJunctionAnchor = false;
+          partyState.phase = 'toSgStar';
+          p.anim = {
+            from: { x: curPos.x, y: curPos.groundY },
+            mid: null,
+            to: { x: sNode.x, y: sNode.y },
+            toNodeId: chosen.to,
+            t: 0,
+            dur: getPartySpeed().hopDur,
+            noHop: false
+          };
+          renderPartyDock();
+          return;
+        }
         if (isCaveStarBoard() && chosen.to === partyState.caveStarNode) {
           const curPos = getPartyPlayerPos(p);
           const sNode = getBoardNodes()[chosen.to];
@@ -32472,53 +32602,58 @@
           spawnPartyFloat(pos.x, pos.y - 34, `! ${isNowCCW ? '↺ CCW!' : '↻ CW!'}`, '#4ade80');
           renderPartyHud(p.id, isNowCCW ? '↺ FLIPPED!' : '↻ FLIPPED!', false);
         } else if (partyState.board === 'sunflower-garden') {
-          if (SG_BEE_EVENT_SPACES.has(p.node)) {
-            const victims = partyState.players.filter((pl) => pl.id !== p.id && pl.items && pl.items.length > 0);
-            if (victims.length > 0) {
-              const target = victims[Math.floor(Math.random() * victims.length)];
-              const rIdx = Math.floor(Math.random() * target.items.length);
-              const stolenId = target.items.splice(rIdx, 1)[0];
-              const stolenIt = getPartyItemById(stolenId);
-              const tPos = getPartyPlayerPos(target);
-              spawnPartyPuff(tPos.x, tPos.y - 10, '#facc15');
-              spawnPartyFloat(tPos.x, tPos.y - 44, `🐝 -${stolenIt ? stolenIt.icon : '🎒'}!`, '#fde047');
-              spawnPartyPuff(pos.x, pos.y - 10, '#facc15');
-              playTone(523, 0.08, 'sawtooth', 0.05, 784);
-              setTimeout(() => playTone(784, 0.14, 'triangle', 0.06, 1175), 80);
-              const tc = getCharacterById(selectedCharacters[target.id]);
-              partyState.landMsg = `triggered the <strong>🐝 Bees!</strong> Swooped to <strong>P${target.id + 1} ${tc.name}</strong> and took <strong>${stolenIt ? `${stolenIt.icon} ${stolenIt.name}` : 'an item'}</strong>!`;
-              partyState.landPill = `🐝 ${stolenIt ? stolenIt.icon : 'ITEM'}`;
-              partyState.landColor = '#ca8a04';
-              partyState.phase = 'landed';
-              partyState.phaseTimer = getPartySpeed().landPause * 1.1;
-              givePartyItem(p.id, stolenId, () => {
-                renderPartyHud();
-                renderPartyDock();
-              });
-              return;
+          if (SG_SUN_SHOP_SPACES.has(p.node)) {
+            const stock = SG_SUN_SHOP_STOCK_IDS.map((id) => getPartyItemById(id)).filter(Boolean);
+            if (p.isHuman) {
+              openPartyShopModal(p, null, 'END_TURN', { title: '🌻 Sun Shop', mode: 'sunflower', stock });
             } else {
-              p.coins += 5;
-              clampPartyStats(p);
-              spawnPartyPuff(pos.x, pos.y, '#fde047');
-              spawnPartyFloat(pos.x, pos.y - 36, '🐝 +5 🪙!', '#fde047');
-              playTone(659, 0.08, 'triangle', 0.06, 988);
-              partyState.landMsg = 'triggered the <strong>🐝 Bees!</strong> No items to steal — got <strong>+5 honey coins</strong>!';
-              partyState.landPill = '🐝 +5 🪙';
-              partyState.landColor = '#ca8a04';
-              renderPartyHud(p.id, '+5 🪙', false);
+              const affordableIdxs = stock.map((it, idx) => (p.coins >= getPartyItemShopPrice(it.id) ? idx : -1)).filter((idx) => idx >= 0);
+              if (affordableIdxs.length > 0 && p.items.length < PARTY_MAX_ITEMS && Math.random() < 0.65) {
+                const pick = affordableIdxs[Math.floor(Math.random() * affordableIdxs.length)];
+                partyState.shopModal = { playerId: p.id, spot: null, nextNode: 'END_TURN', stock, price: PARTY_SHOP_PRICE, isFlip: false };
+                buyPartyShopItem(pick);
+              } else {
+                continueAfterShop(p, 'END_TURN');
+              }
             }
-          } else {
-            p.coins += 5;
-            clampPartyStats(p);
-            spawnPartyPuff(pos.x, pos.y, '#f472b6');
-            spawnPartyFloat(pos.x, pos.y - 36, '🦋 +5 🪙!', '#fde047');
-            playTone(659, 0.07, 'triangle', 0.06, 988);
-            setTimeout(() => playTone(988, 0.12, 'triangle', 0.06, 1319), 65);
-            partyState.landMsg = 'landed on a <strong>Garden Event!</strong> <strong>Flutterbelle</strong> gifted <strong>+5 🪙</strong>!';
-            partyState.landPill = '🦋 +5 🪙';
-            partyState.landColor = '#16a34a';
-            renderPartyHud(p.id, '+5 🪙', false);
+            return;
           }
+          if (SG_WARP_A_SPACES.has(p.node) || SG_WARP_B_SPACES.has(p.node)) {
+            const toB = SG_WARP_A_SPACES.has(p.node);
+            const destId = toB ? 61 : 36;
+            const bonus = 4 + Math.floor(Math.random() * 5); // 4..8 coins
+            const oldPos = getPartyPlayerPos(p);
+            p.coins += bonus;
+            clampPartyStats(p);
+            p.node = destId;
+            p.atJunctionAnchor = false;
+            p.atStarSpot = null;
+            p.atShopSpot = null;
+            p.atTeleSpot = null;
+            p.atCaveEventId = null;
+            p.atCaveShopId = null;
+            p.atSgShopId = null;
+            p.atSgEventId = null;
+            p.anim = null;
+            partyState.manualPan = false;
+            const newPos = getPartyPlayerPos(p);
+            spawnPartyPuff(oldPos.x, oldPos.y - 8, '#60a5fa');
+            spawnPartyPuff(newPos.x, newPos.y - 8, '#93c5fd');
+            spawnPartyFloat(newPos.x, newPos.y - 44, `WARP +${bonus} 🪙!`, '#93c5fd');
+            playTone(440, 0.08, 'sine', 0.07, 988);
+            setTimeout(() => playTone(784, 0.14, 'triangle', 0.065, 1319), 70);
+            partyState.landMsg = `landed on a <strong>Blue Flower Warp!</strong> Warped to <strong>Space ${destId}</strong> and found <strong>+${bonus} 🪙</strong>!`;
+            partyState.landPill = `WARP +${bonus} 🪙`;
+            partyState.landColor = '#2563eb';
+            updatePartyStarDistPill();
+            renderPartyHud(p.id, `+${bonus} 🪙`, false);
+            renderPartyDock();
+            return;
+          }
+          partyState.landMsg = 'landed on a <strong>Garden Event!</strong>';
+          partyState.landPill = '! Event';
+          partyState.landColor = '#16a34a';
+          renderPartyHud();
         } else {
           partyState.landMsg = 'landed on an <strong>Event Space!</strong>';
           partyState.landPill = '! Event';
@@ -32554,8 +32689,10 @@
         if (partyState.traps && partyState.traps[p.node]) {
           const trap = partyState.traps[p.node];
           if (trap && trap.ownerId !== p.id) {
-            const owner = partyState.players[trap.ownerId];
-            const oName = owner ? `P${owner.id + 1} ${getCharacterById(selectedCharacters[owner.id]).name}` : 'Trap Owner';
+            const owner = trap.ownerId >= 0 ? partyState.players[trap.ownerId] : null;
+            const oName = trap.ownerId === -1
+              ? 'the Bees 🐝'
+              : (owner ? `P${owner.id + 1} ${getCharacterById(selectedCharacters[owner.id]).name}` : 'Trap Owner');
             delete partyState.traps[p.node];
             if (trap.type === 'bombTrap') {
               const lost = Math.min(PARTY_BOMB_LOSS_AMT, Math.max(0, p.coins));
@@ -33572,6 +33709,27 @@
               }
             }
           }
+        } else if (partyState.phase === 'toSgStar' && p.anim) {
+          p.anim.t += dt / p.anim.dur;
+          if (p.anim.t >= 1) {
+            const spot = p.anim.toNodeId;
+            p.anim = null;
+            p.node = spot;
+            if (p.coins < PARTY_STAR_COST || partyState.starSpot !== spot) {
+              if (partyState.starSpot === spot) {
+                const spPos = getBoardNodes()[spot];
+                if (spPos) spawnPartyFloat(spPos.x, spPos.y - 36, `Need ${PARTY_STAR_COST} 🪙`, '#fca5a5');
+                playBackSound();
+              }
+              partyState.phase = 'moving';
+              stepActivePartyPlayer();
+            } else if (p.isHuman) {
+              openPartyStarModal(p, spot, null, 'sgStarPass');
+            } else {
+              partyState.starModal = { playerId: p.id, spot, nextNode: null, mode: 'sgStarPass' };
+              buyPartyStar();
+            }
+          }
         } else if (partyState.phase === 'toSgEvent' && p.anim) {
           p.anim.t += dt / p.anim.dur;
           if (p.anim.t >= 1) {
@@ -33582,21 +33740,24 @@
             const ev = SG_PASS_EVENTS[evId];
             if (!ev) {
               continueFromCaveEvent(p, nextAfterEvent);
-            } else if (ev.type === 'flower') {
-              p.coins += 5;
-              clampPartyStats(p);
-              spawnPartyPuff(ev.spot.x, ev.spot.y - 6, '#60a5fa');
-              spawnPartyFloat(ev.spot.x, ev.spot.y - 36, '💠 +5 🪙!', '#93c5fd');
-              renderPartyHud(p.id, '+5 🪙', false);
-              if (p.isHuman) {
-                openPartyTeleModal(p, ev.id, nextAfterEvent, true);
-              } else {
-                const other = SG_PASS_EVENTS[ev.pairId];
-                const shouldWarp = other ? (getStarDistanceFrom(other.to) < getStarDistanceFrom(nextAfterEvent)) : false;
-                partyState.teleModal = { playerId: p.id, teleId: ev.id, nextAfterTele: nextAfterEvent, cursor: shouldWarp ? 1 : 0, gardenFlower: true };
-                if (shouldWarp) usePartyTeleporter();
-                else skipPartyTeleporter();
-              }
+            } else if (ev.type === 'bees') {
+              const placed = placeBeeTraps(4);
+              spawnPartyPuff(ev.spot.x, ev.spot.y - 6, '#facc15');
+              spawnPartyPuff(ev.iconPos.x, ev.iconPos.y, '#fde047');
+              spawnPartyFloat(ev.spot.x, ev.spot.y - 40, placed.length ? `🐝 ${placed.length} TRAPS SET!` : '🐝 NO OPEN SPACES!', '#fde047');
+              playTone(440, 0.08, 'sawtooth', 0.055, 659);
+              setTimeout(() => playTone(659, 0.14, 'triangle', 0.06, 988), 75);
+              const c = getCharacterById(selectedCharacters[p.id]);
+              partyState.caveEventMsg = placed.length
+                ? `<strong>P${p.id + 1} ${c.name}</strong> stirred the <strong>🐝 Bees!</strong> Placed <strong>${placed.length} random traps</strong> across the garden!`
+                : `<strong>P${p.id + 1} ${c.name}</strong> stirred the <strong>🐝 Bees!</strong> No open spaces left for traps!`;
+              partyState.caveEventPill = `🐝 ${placed.length} Traps`;
+              partyState.caveEventColor = '#ca8a04';
+              partyState.caveEventNextNode = nextAfterEvent;
+              partyState.phase = 'caveEventPause';
+              partyState.phaseTimer = Math.max(0.24, getPartySpeed().rollPause * 1.15);
+              renderPartyHud();
+              renderPartyDock();
             } else if (ev.type === 'mirror') {
               if (p.isHuman) {
                 openPartyGardenChoiceModal(p, ev.from, nextAfterEvent);
@@ -34689,78 +34850,177 @@
           });
         }
 
-        // Sunflower Garden animated props: 3 Item Shops, Sunflower Shop, Blue Flowers, Mirror, Vampire, Key Gates, Bees & Flutterbelle!
+        // Sunflower Garden animated props: 3 Item Shops, combined Sun Shop + 2 Gardeners, Mirror Gardener, Bee Trap dot, bigger Cave Bat, live Bank pot & Flutterbelle!
         if (def.id === 'sunflower-garden') {
-          // 1. 3 Regular Item Shops + 1 Sunflower Shop (non-space white dots + side stalls)
+          // Helper: cute vector gardener character
+          const drawLiveGardener = (gx, gy, hatCol = '#fde047', dressCol = '#f97316', hasCan = true, scale = 1) => {
+            ctx.save();
+            ctx.translate(gx, gy);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = dressCol;
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.roundRect(-14, 0, 28, 28, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath(); ctx.roundRect(-8, 6, 16, 20, 4); ctx.fill();
+            ctx.fillStyle = '#fed7aa';
+            ctx.beginPath(); ctx.arc(0, -10, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.arc(-4, -10, 1.8, 0, Math.PI * 2); ctx.arc(4, -10, 1.8, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#7c2d12';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(0, -7, 3.8, 0.2, Math.PI - 0.2); ctx.stroke();
+            ctx.fillStyle = hatCol;
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(0, -18, 20, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, -20, 10.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Mini sunflower on hat
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.arc(8, -21, 5.0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath(); ctx.arc(8, -21, 2.2, 0, Math.PI * 2); ctx.fill();
+            if (hasCan) {
+              ctx.fillStyle = '#38bdf8';
+              ctx.strokeStyle = '#075985';
+              ctx.lineWidth = 1.8;
+              ctx.beginPath(); ctx.roundRect(14, 8, 12, 11, 3); ctx.fill(); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(26, 13); ctx.lineTo(32, 7); ctx.stroke();
+            }
+            ctx.restore();
+          };
+
+          // 0. Live Shared Bank Pot badge (shared between spaces 4 & 12!)
+          const pot = partyState.caveBankCoins || 0;
+          const bPos = pt(49.2, 57.6);
+          ctx.save();
+          ctx.translate(bPos.x, bPos.y);
+          ctx.fillStyle = 'rgba(20, 83, 45, 0.35)';
+          ctx.beginPath(); ctx.roundRect(-48, -14, 96, 30, 10); ctx.fill();
+          ctx.fillStyle = '#14532d';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.roundRect(-48, -16, 96, 28, 10); ctx.fill(); ctx.stroke();
+          ctx.font = '900 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText(`🏦 ${pot} 🪙`, 0, -2);
+          ctx.restore();
+
+          // 1. 3 Regular Item Shops (non-space white dots + side stalls at 21-22, 29-30, 50-51)
           Object.values(SG_SHOPS).forEach((ss) => {
             const sp = ss.spot;
             const ip = ss.iconPos;
-            const isSun = ss.mode === 'sunflower';
-            const pulse = 0.5 + 0.5 * Math.sin(t * 4.4 + (isSun ? 1.2 : 0));
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.4);
             ctx.save();
-            ctx.strokeStyle = isSun ? 'rgba(250, 204, 21, 0.85)' : 'rgba(56, 189, 248, 0.78)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
             ctx.lineWidth = 2.2;
             ctx.setLineDash([4, 4]);
             ctx.lineDashOffset = -t * 16;
             ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(ip.x, ip.y); ctx.stroke();
             ctx.setLineDash([]);
-            // White trigger circle
-            ctx.strokeStyle = isSun ? `rgba(250, 204, 21, ${0.42 + pulse * 0.45})` : `rgba(56, 189, 248, ${0.42 + pulse * 0.42})`;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.42 + pulse * 0.42})`;
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(sp.x, sp.y, ss.r + 3 + pulse * 1.8, 0, Math.PI * 2); ctx.stroke();
             ctx.fillStyle = '#ffffff';
             ctx.strokeStyle = '#334155';
             ctx.lineWidth = 1.9;
             ctx.beginPath(); ctx.arc(sp.x, sp.y, ss.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            // Side stall
             ctx.translate(ip.x, ip.y);
             ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
             ctx.beginPath(); ctx.roundRect(-16, -9, 32, 24, 5); ctx.fill();
-            ctx.fillStyle = isSun ? '#fef08a' : '#fef3c7';
-            ctx.strokeStyle = isSun ? '#b45309' : '#0369a1';
+            ctx.fillStyle = '#fef3c7';
+            ctx.strokeStyle = '#0369a1';
             ctx.lineWidth = 2.2;
             ctx.beginPath(); ctx.roundRect(-16, -11, 32, 24, 5); ctx.fill(); ctx.stroke();
             for (let ai = 0; ai < 4; ai++) {
-              ctx.fillStyle = isSun
-                ? (ai % 2 === 0 ? '#f59e0b' : '#fef9c3')
-                : (ai % 2 === 0 ? '#0284c7' : '#f8fafc');
+              ctx.fillStyle = ai % 2 === 0 ? '#0284c7' : '#f8fafc';
               ctx.fillRect(-17 + ai * 8.5, -17, 8.5, 9);
             }
-            ctx.strokeStyle = isSun ? '#78350f' : '#0c4a6e';
+            ctx.strokeStyle = '#0c4a6e';
             ctx.lineWidth = 1.8;
             ctx.strokeRect(-17, -17, 34, 9);
             ctx.font = '13px system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(isSun ? '🌻' : '🎒', 0, 2);
+            ctx.fillText('🎒', 0, 2);
             ctx.font = '900 7.2px system-ui, sans-serif';
             ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = isSun ? '#facc15' : '#38bdf8';
+            ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 1.5;
-            const lbl = isSun ? 'SUN SHOP' : 'SHOP';
-            const pw = isSun ? 48 : 36;
-            ctx.beginPath(); ctx.roundRect(-pw / 2, 12, pw, 12, 6); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = isSun ? '#fef08a' : '#e0f2fe';
-            ctx.fillText(lbl, 0, 18.5);
+            ctx.beginPath(); ctx.roundRect(-18, 12, 36, 12, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillText('SHOP', 0, 18.5);
             ctx.restore();
           });
 
-          // 2. Pass-through Garden Events (2 Blue Flower teleporters, Mirror, Vampire/Boo)
+          // 1b. Combined SUN SHOP + 2 Gardeners big emblem above land-on event spaces 48 & 49!
+          const sunHub = pt(73.8, 11.4);
+          const s48 = SG_NODES[48], s49 = SG_NODES[49];
+          const sunPulse = 0.5 + 0.5 * Math.sin(t * 3.8);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([4, 4]);
+          ctx.lineDashOffset = -t * 14;
+          ctx.beginPath();
+          ctx.moveTo(sunHub.x - 16, sunHub.y + 28); ctx.lineTo(s48.x, s48.y);
+          ctx.moveTo(sunHub.x + 16, sunHub.y + 28); ctx.lineTo(s49.x, s49.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.translate(sunHub.x, sunHub.y);
+          // Warm golden plaque holding both gardeners + Sun Shop stall together!
+          ctx.fillStyle = 'rgba(20, 83, 45, 0.35)';
+          ctx.beginPath(); ctx.roundRect(-62, -32, 124, 68, 14); ctx.fill();
+          ctx.fillStyle = '#fef9c3';
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.roundRect(-62, -34, 124, 66, 14); ctx.fill(); ctx.stroke();
+          // Two cheerful gardeners flanking the golden stall
+          drawLiveGardener(-40, 2, '#4ade80', '#16a34a', false, 0.68);
+          drawLiveGardener(40, 2, '#facc15', '#f59e0b', true, 0.68);
+          // Mini golden Sun Shop stall in center
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.roundRect(-19, -14, 38, 28, 6); ctx.fill(); ctx.stroke();
+          for (let ai = 0; ai < 4; ai++) {
+            ctx.fillStyle = ai % 2 === 0 ? '#f59e0b' : '#fef9c3';
+            ctx.fillRect(-20 + ai * 10, -21, 10, 9.5);
+          }
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(-20, -21, 40, 9.5);
+          ctx.font = '15px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🌻', 0, 1 + sunPulse * 0.6);
+          ctx.font = '900 8px system-ui, sans-serif';
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.roundRect(-30, 19, 60, 14, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText('SUN SHOP', 0, 26.5);
+          ctx.restore();
+
+          // 2. Pass-through Garden Events: Mirror Gardener (37-38), Bee Trap dot (43-44), Bigger Cave Bat (56-57)
           Object.values(SG_PASS_EVENTS).forEach((ev) => {
             const sp = ev.spot;
             const ip = ev.iconPos;
-            const pulse = 0.5 + 0.5 * Math.sin(t * 4.5 + (ev.type === 'flower' ? 0 : 1.7));
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.5 + (ev.type === 'bees' ? 0.9 : 1.7));
             ctx.save();
-            const lineCol = ev.type === 'flower'
-              ? 'rgba(96, 165, 250, 0.85)'
-              : (ev.type === 'mirror' ? 'rgba(103, 232, 249, 0.85)' : 'rgba(192, 132, 252, 0.88)');
+            const lineCol = ev.type === 'mirror'
+              ? 'rgba(103, 232, 249, 0.85)'
+              : (ev.type === 'bees' ? 'rgba(250, 204, 21, 0.9)' : 'rgba(249, 115, 22, 0.9)');
             ctx.strokeStyle = lineCol;
             ctx.lineWidth = 2.2;
             ctx.setLineDash([4, 4]);
             ctx.lineDashOffset = -t * 16;
             ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(ip.x, ip.y); ctx.stroke();
             ctx.setLineDash([]);
-            // White trigger circle
+            // White trigger circle on the road
             ctx.strokeStyle = lineCol;
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(sp.x, sp.y, ev.r + 2.8 + pulse * 1.8, 0, Math.PI * 2); ctx.stroke();
@@ -34768,43 +35028,78 @@
             ctx.strokeStyle = '#334155';
             ctx.lineWidth = 1.9;
             ctx.beginPath(); ctx.arc(sp.x, sp.y, ev.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            // Pedestal icon
-            ctx.translate(ip.x, ip.y);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-            ctx.strokeStyle = ev.type === 'flower' ? '#60a5fa' : (ev.type === 'mirror' ? '#67e8f9' : '#c084fc');
-            ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(0, 0, 16 + pulse * 1.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            if (ev.type === 'flower') {
-              for (let fi = 0; fi < 6; fi++) {
-                ctx.save();
-                ctx.rotate((fi / 6) * Math.PI * 2 + t * 0.7);
-                ctx.fillStyle = fi % 2 === 0 ? '#60a5fa' : '#93c5fd';
-                ctx.strokeStyle = '#1d4ed8';
-                ctx.lineWidth = 1.2;
-                ctx.beginPath(); ctx.ellipse(0, -7, 4.2, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.restore();
-              }
-              ctx.fillStyle = '#fde047';
-              ctx.strokeStyle = '#ca8a04';
-              ctx.lineWidth = 1.2;
-              ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            } else {
-              ctx.font = '15px system-ui, sans-serif';
+
+            if (ev.type === 'mirror') {
+              // Top-left Gardener IS the Mirror Event icon!
+              ctx.translate(ip.x, ip.y);
+              ctx.fillStyle = '#fef9c3';
+              ctx.strokeStyle = '#92400e';
+              ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.roundRect(-28, -32, 56, 60, 12); ctx.fill(); ctx.stroke();
+              drawLiveGardener(-3, 5, '#fde047', '#ec4899', true, 0.82);
+              ctx.font = '900 7.4px system-ui, sans-serif';
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = '#67e8f9';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.roundRect(-26, 20, 52, 13, 6.5); ctx.fill(); ctx.stroke();
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText(ev.type === 'mirror' ? '🪞' : '🧛', 0, 0.5);
+              ctx.fillStyle = '#cffafe';
+              ctx.fillText('MIRROR', 0, 26.8);
+            } else if (ev.type === 'bat') {
+              // Matching Underground Cave winged Bat icon, scaled 1.45× BIGGER!
+              ctx.translate(ip.x, ip.y);
+              const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
+              halo.addColorStop(0, `rgba(249, 115, 22, ${0.42 + pulse * 0.22})`);
+              halo.addColorStop(0.65, `rgba(168, 85, 247, ${0.26 + pulse * 0.14})`);
+              halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.fillStyle = halo;
+              ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#1e1b4b';
+              ctx.strokeStyle = '#fb923c';
+              ctx.lineWidth = 2.8;
+              ctx.beginPath(); ctx.arc(0, 0, 23 + pulse * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              const flap = Math.sin(t * 9.5) * 4.4;
+              ctx.save();
+              ctx.scale(1.38, 1.38);
+              ctx.translate(0, -1 + Math.sin(t * 4.5) * 1.2);
+              ctx.fillStyle = '#1e1b4b';
+              ctx.strokeStyle = '#fb923c';
+              ctx.lineWidth = 1.4;
+              ctx.lineJoin = 'round';
+              [-1, 1].forEach((dir) => {
+                ctx.beginPath();
+                ctx.moveTo(dir * 3, 0);
+                ctx.quadraticCurveTo(dir * 11, -8 + flap, dir * 14.5, -1 + flap * 0.7);
+                ctx.lineTo(dir * 10.5, 4 + flap * 0.2);
+                ctx.lineTo(dir * 7, 2);
+                ctx.lineTo(dir * 4, 5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+              });
+              ctx.fillStyle = '#0f172a';
+              ctx.beginPath(); ctx.ellipse(0, 1, 5.2, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(-4, -3.5); ctx.lineTo(-5.2, -9); ctx.lineTo(-1, -4.5);
+              ctx.moveTo(4, -3.5); ctx.lineTo(5.2, -9); ctx.lineTo(1, -4.5);
+              ctx.fill();
+              ctx.fillStyle = '#fb923c';
+              ctx.beginPath(); ctx.arc(-2, 0, 1.3, 0, Math.PI * 2); ctx.arc(2, 0, 1.3, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(-2, 3.2, 1.2, 1.8);
+              ctx.fillRect(0.8, 3.2, 1.2, 1.8);
+              ctx.restore();
+              ctx.font = '900 8px system-ui, sans-serif';
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = '#fb923c';
+              ctx.lineWidth = 1.7;
+              ctx.beginPath(); ctx.roundRect(-24, 18, 48, 13, 6.5); ctx.fill(); ctx.stroke();
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#ffedd5';
+              ctx.fillText('STEAL', 0, 24.8);
             }
-            const pillTxt = ev.type === 'flower' ? 'WARP +5' : (ev.type === 'mirror' ? 'MIRROR' : 'STEAL');
-            const pw = pillTxt.length * 5.2 + 12;
-            ctx.font = '900 7.2px system-ui, sans-serif';
-            ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = ev.type === 'flower' ? '#60a5fa' : (ev.type === 'mirror' ? '#67e8f9' : '#c084fc');
-            ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.roundRect(-pw / 2, 13, pw, 12, 6); ctx.fill(); ctx.stroke();
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillText(pillTxt, 0, 19.5);
             ctx.restore();
           });
 
@@ -34815,20 +35110,17 @@
             const pulse = 0.5 + 0.5 * Math.sin(t * 4.2);
             ctx.save();
             ctx.translate(gx, gy);
-            // Golden barred gate arch
             ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
             ctx.beginPath(); ctx.roundRect(-16, -15, 34, 34, 6); ctx.fill();
             ctx.fillStyle = '#334155';
             ctx.strokeStyle = '#facc15';
             ctx.lineWidth = 2.6;
             ctx.beginPath(); ctx.roundRect(-16, -17, 32, 32, 6); ctx.fill(); ctx.stroke();
-            // Bars
             ctx.strokeStyle = '#cbd5e1';
             ctx.lineWidth = 2.2;
             for (const bx of [-8, 0, 8]) {
               ctx.beginPath(); ctx.moveTo(bx, -13); ctx.lineTo(bx, 11); ctx.stroke();
             }
-            // Keyhole icon
             ctx.font = '14px system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -34843,48 +35135,42 @@
             ctx.restore();
           });
 
-          // 4. Buzzing animated Bees across top-center petal (replacing Petey Piranha & piranha plants!)
+          // 4. Buzzing animated Bees across top-center petal (Queen Bee attaches to white dot between 43 & 44!)
           const drawGardenBee = (bx, by, sc = 1, phase = 0) => {
             const wingFlap = Math.sin(t * 28 + phase) * 0.35;
             ctx.save();
             ctx.translate(bx, by + Math.sin(t * 4.2 + phase) * 4);
             ctx.scale(sc, sc);
-            // Wings
             ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
             ctx.strokeStyle = '#0284c7';
             ctx.lineWidth = 1;
             ctx.save(); ctx.rotate(-0.5 + wingFlap); ctx.beginPath(); ctx.ellipse(-5, -10, 6, 10, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
             ctx.save(); ctx.rotate(0.5 - wingFlap); ctx.beginPath(); ctx.ellipse(5, -10, 6, 10, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-            // Body
             ctx.fillStyle = '#facc15';
             ctx.strokeStyle = '#422006';
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.ellipse(0, 0, 12, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            // Stripes
             ctx.fillStyle = '#1c1917';
             ctx.fillRect(-5, -7.5, 3.5, 15);
             ctx.fillRect(2, -7, 3.5, 14);
-            // Cute eyes
             ctx.fillStyle = '#0f172a';
             ctx.beginPath(); ctx.arc(-8, -2, 1.8, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           };
-          drawGardenBee(pt(49.5, 5.8).x + Math.sin(t * 1.4) * 14, pt(49.5, 5.8).y, 1.38, 0); // Queen Bee!
-          drawGardenBee(pt(39.0, 9.8).x + Math.cos(t * 2.1) * 10, pt(39.0, 9.8).y, 0.85, 1.4);
-          drawGardenBee(pt(55.8, 9.5).x + Math.sin(t * 2.3) * 10, pt(55.8, 9.5).y, 0.85, 2.7);
-          drawGardenBee(pt(35.0, 15.2).x + Math.sin(t * 2.8) * 8, pt(35.0, 15.2).y, 0.72, 4.0);
+          drawGardenBee(pt(52.2, 5.8).x + Math.sin(t * 1.4) * 10, pt(52.2, 5.8).y, 1.38, 0);
+          drawGardenBee(pt(42.0, 9.2).x + Math.cos(t * 2.1) * 9, pt(42.0, 9.2).y, 0.85, 1.4);
+          drawGardenBee(pt(58.4, 9.4).x + Math.sin(t * 2.3) * 9, pt(58.4, 9.4).y, 0.85, 2.7);
+          drawGardenBee(pt(35.8, 15.0).x + Math.sin(t * 2.8) * 8, pt(35.8, 15.0).y, 0.72, 4.0);
 
-          // 5. Animated butterfly NPC: Flutterbelle (replaces Wiggler at bottom-left!)
+          // 5. Animated butterfly NPC: Flutterbelle (bottom-left!)
           const fb = pt(27.0, 88.2);
           const fbx = fb.x + Math.sin(t * 1.15) * 18;
           const fby = fb.y + Math.sin(t * 2.6) * 6;
           const flap = 0.55 + Math.abs(Math.sin(t * 7.5)) * 0.45;
           ctx.save();
           ctx.translate(fbx, fby);
-          // Shadow
           ctx.fillStyle = 'rgba(20, 83, 45, 0.35)';
           ctx.beginPath(); ctx.ellipse(0, 22, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
-          // Wings
           ctx.save();
           ctx.scale(flap, 1);
           const wingColors = [['#f472b6', '#fde047'], ['#a855f7', '#67e8f9']];
@@ -34899,7 +35185,6 @@
             ctx.beginPath(); ctx.arc(side * 14, -6, 3.2, 0, Math.PI * 2); ctx.fill();
           });
           ctx.restore();
-          // Body + antennae
           ctx.fillStyle = '#4c1d95';
           ctx.strokeStyle = '#fdf4ff';
           ctx.lineWidth = 1.4;
@@ -34907,7 +35192,6 @@
           ctx.strokeStyle = '#4c1d95';
           ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.moveTo(-2, -10); ctx.lineTo(-6, -18); ctx.moveTo(2, -10); ctx.lineTo(6, -18); ctx.stroke();
-          // Name pill
           ctx.font = '900 7.2px system-ui, sans-serif';
           ctx.fillStyle = '#0f172a';
           ctx.strokeStyle = '#f472b6';
@@ -34920,7 +35204,7 @@
           ctx.restore();
         }
 
-        // Dynamic Star Spots at 24 & 42 (not spaces! Active spot glows with bobbing 5-point star)
+        // Dynamic Star Spots (Tropical Island: 24 & 42; Sunflower Garden: ONLY the 1 active shuffled space!)
         const drawStarShape = (c, cx, cy, outerR, innerR, pts = 5) => {
           c.beginPath();
           for (let i = 0; i < pts * 2; i++) {
@@ -34935,6 +35219,7 @@
         Array.from(def.starSpots).forEach((sid) => {
           const sn = def.nodes[sid];
           const isHere = partyState.starSpot === sid;
+          if (!isHere && def.id === 'sunflower-garden') return;
           ctx.save();
           // Subtle pedestal ring on both star spots
           ctx.fillStyle = isHere ? 'rgba(250, 204, 21, 0.28)' : 'rgba(15, 23, 42, 0.16)';
@@ -35154,7 +35439,7 @@
           Object.entries(partyState.traps).forEach(([nid, trap]) => {
             const tn = tNodes[Number(nid)];
             if (!tn || !trap) return;
-            const col = PARTY_PLAYER_COLORS[trap.ownerId] || '#facc15';
+            const col = trap.ownerId === -1 ? '#facc15' : (PARTY_PLAYER_COLORS[trap.ownerId] || '#facc15');
             const pulse = 0.5 + 0.5 * Math.sin(t * 5.2 + Number(nid));
             ctx.save();
             ctx.translate(tn.x, tn.y);
@@ -35672,7 +35957,9 @@
           itemMenuOpen: false,
           discardOpen: false,
           pendingDiscard: null,
-          starSpot: def.startStarSpot,
+          sgStarCycle: def.id === 'sunflower-garden' ? shuffleSgStarCycle() : [],
+          sgStarIdx: 0,
+          starSpot: def.id === 'sunflower-garden' ? null : def.startStarSpot,
           starModal: null,
           shopModal: null,
           targetModal: null,
@@ -35774,6 +36061,7 @@
         stopPartyTollHold();
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
+        if (def.id === 'sunflower-garden') advanceSgStar(false);
         showScreen('screen-party-board');
         updatePartyCaveDirPill();
         renderPartyHud();
@@ -36187,6 +36475,20 @@
             spawnPartyFloat(pos.x, pos.y - 44, '🔔 STAR MOVED!', '#fde047');
             playTone(988, 0.12, 'triangle', 0.075, 1047);
             setTimeout(() => playTone(1319, 0.2, 'triangle', 0.07, 1319), 95);
+          } else if (partyState.board === 'sunflower-garden') {
+            const oldSpot = partyState.starSpot;
+            const newSpot = advanceSgStar(true);
+            const oldS = SG_NODES[oldSpot];
+            const newS = SG_NODES[newSpot];
+            if (oldS) spawnPartyPuff(oldS.x, oldS.y - 8, '#fde047');
+            if (newS) {
+              spawnPartyPuff(newS.x, newS.y - 8, '#fef08a');
+              spawnPartyFloat(newS.x, newS.y - 42, '⭐ HERE!', '#fef08a');
+            }
+            spawnPartyFloat(pos.x, pos.y - 44, '🔔 STAR MOVED!', '#fde047');
+            playTone(988, 0.12, 'triangle', 0.075, 1047);
+            setTimeout(() => playTone(1319, 0.2, 'triangle', 0.07, 1319), 95);
+            updatePartyStarDistPill();
           } else {
             const def = getBoardDef();
             const spots = Array.from(def.starSpots || []);
@@ -36544,6 +36846,7 @@
           const nd = nodes[nid];
           if (!nd || nd.isStart || nd.isToll || nd.isStarSpot || nd.isShopSpot) return;
           if (nd.type !== 'blue' && nd.type !== 'red') return;
+          if (partyState.board === 'sunflower-garden' && nid === partyState.starSpot) return;
           if (partyState.traps && partyState.traps[nid]) return;
           out.push({ nodeId: nid, offset, type: nd.type });
         });
