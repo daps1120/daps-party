@@ -9331,7 +9331,7 @@
         reactState.roundStatus = [0,1,2,3].map(() => ({ state: 'wait', place: -1, pts: 0 }));
         scheduleReactCpus();
         playTone(392, 0.055, 'triangle', 0.05);
-        setReactStageContent(`${HAND_SVGS[3]}<span class="react-count-badge font-arcade">3</span><span class="react-label font-arcade">Ready...</span>`, false);
+        setReactStageContent(`${HAND_SVGS[3]}`, false);
         $('reactPhaseText').textContent = reactState.isTrial ? '🧪 Hand Count: 3' : '✋ Count: 3';
         $('reactPhaseText').className = 'status-phase warn font-arcade';
         $('reactTimerText').textContent = `${formatReactRoundLabel()} • ${(reactState.maxTimer / 1000).toFixed(2)}s`;
@@ -9459,14 +9459,14 @@
           reactState.maxTimer = getReactBeatMs(reactState.round, reactState.isTrial);
           reactState.timer = reactState.maxTimer;
           playTone(466, 0.055, 'triangle', 0.055);
-          setReactStageContent(`${HAND_SVGS[2]}<span class="react-count-badge font-arcade">2</span><span class="react-label font-arcade">Set...</span>`, false);
+          setReactStageContent(`${HAND_SVGS[2]}`, false);
           $('reactPhaseText').textContent = reactState.isTrial ? '🧪 Hand Count: 2' : '✌️ Count: 2';
         } else if (reactState.phase === 'count2') {
           reactState.phase = 'count1';
           reactState.maxTimer = getReactBeatMs(reactState.round, reactState.isTrial);
           reactState.timer = reactState.maxTimer;
           playTone(554, 0.055, 'triangle', 0.06);
-          setReactStageContent(`${HAND_SVGS[1]}<span class="react-count-badge font-arcade">1</span><span class="react-label font-arcade">Wait for it...</span>`, false);
+          setReactStageContent(`${HAND_SVGS[1]}`, false);
           $('reactPhaseText').textContent = reactState.isTrial ? '🧪 Hand Count: 1' : '☝️ Count: 1';
         } else if (reactState.phase === 'count1') {
           reactState.phase = 'arrow';
