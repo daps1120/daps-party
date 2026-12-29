@@ -8837,7 +8837,34 @@
         }
       }
 
+      let lastResultsShownAt = 0;
+      function getVisibleResultsPrimaryBtn() {
+        const scr = currentScreenId ? $(currentScreenId) : null;
+        if (!scr || !scr.querySelector) return null;
+        const card = scr.querySelector('.results-card:not(.hidden):not(.minimized)');
+        if (!card) return null;
+        const btn = card.querySelector('.res-party-back-btn, .res-tourney-next-btn, .res-retry-btn, .btn-primary');
+        return (btn && !btn.disabled && !btn.classList.contains('hidden')) ? btn : null;
+      }
+      function confirmVisibleResultsCard(minDelayMs = 0) {
+        const btn = getVisibleResultsPrimaryBtn();
+        if (!btn) return false;
+        if (minDelayMs > 0 && performance.now() - lastResultsShownAt < minDelayMs) return true;
+        btn.click();
+        return true;
+      }
+      function clickVisibleOverlayPrimaryBtn(overlayId, fallbackSel = null) {
+        const ov = $(overlayId);
+        if (!ov || ov.classList.contains('hidden') || ov.classList.contains('is-party-min')) return false;
+        const btn = ov.querySelector('.btn-primary:not(.hidden):not([disabled])')
+          || (fallbackSel ? ov.querySelector(fallbackSel) : null);
+        if (!btn) return false;
+        btn.click();
+        return true;
+      }
+
       function finishMinigameResults(ranked, resultsEl, retryFn, scoreLabelFn, rankLabelFn = null) {
+        lastResultsShownAt = performance.now();
         playWinSound();
         const medals = ['1st', '2nd', '3rd', '4th'];
         const bestScore = ranked[0].score;
@@ -38151,6 +38178,11 @@
         if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow' || currentScreenId === 'screen-path' || currentScreenId === 'screen-brawl') {
           if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
           if (k === 'Escape') { e.preventDefault(); exitMinigame(); return; }
+          if ((k === ' ' || k === 'Enter') && getVisibleResultsPrimaryBtn()) {
+            e.preventDefault();
+            if (!e.repeat) confirmVisibleResultsCard(320);
+            return;
+          }
           if (isCountingDown) { e.preventDefault(); return; }
           const st = currentScreenId === 'screen-laser'
             ? laserState
@@ -38657,43 +38689,72 @@
             $('partyTurnsBackBtn').click();
           }
         } else if (currentScreenId === 'screen-party-board') {
-          if (!partyState || partyState.discardOpen) return;
+          if (!partyState) return;
+          const isConfirmKey = (k === 'Enter' || k === ' ');
+          if (partyState.discardOpen) {
+            if (isConfirmKey) {
+              e.preventDefault();
+              if (!e.repeat) clickVisibleOverlayPrimaryBtn('partyDiscardOverlay', '#partyDiscardGrid button:not([disabled])');
+            }
+            return;
+          }
+          if (partyState.gardenModal) {
+            const step2 = $('partyGardenChoiceStep2');
+            const inStep2 = !!(step2 && !step2.classList.contains('hidden'));
+            if (isConfirmKey) {
+              e.preventDefault();
+              if (!e.repeat) {
+                if (inStep2) clickVisibleOverlayPrimaryBtn('partyGardenChoiceOverlay', '#partyGardenTargetGrid button:not([disabled])');
+                else clickVisibleOverlayPrimaryBtn('partyGardenChoiceOverlay', '#partyGardenChoiceOpt1');
+              }
+            } else if ((k === 'Escape' || k === 'Backspace') && inStep2) {
+              e.preventDefault();
+              backPartyGardenStep();
+            }
+            return;
+          }
           if (partyState.shopModal) {
             if (k === 'ArrowLeft' || kl === 'a') { e.preventDefault(); movePartyShopCursor(0, -1); }
             else if (k === 'ArrowRight' || kl === 'd') { e.preventDefault(); movePartyShopCursor(0, 1); }
             else if (k === 'ArrowUp' || kl === 'w') { e.preventDefault(); movePartyShopCursor(-1, 0); }
             else if (k === 'ArrowDown' || kl === 's') { e.preventDefault(); movePartyShopCursor(1, 0); }
-            else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmPartyShopSelection(); }
+            else if (isConfirmKey) { e.preventDefault(); if (!e.repeat) confirmPartyShopSelection(); }
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); exitPartyShop(); }
             return;
           }
           if (partyState.targetModal) {
-            if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); cancelPartyTargetModal(); }
+            if (isConfirmKey) {
+              e.preventDefault();
+              if (!e.repeat) clickVisibleOverlayPrimaryBtn('partyTargetOverlay', '#partyTargetGrid button:not([disabled])');
+            } else if (k === 'Escape' || k === 'Backspace') {
+              e.preventDefault();
+              cancelPartyTargetModal();
+            }
             return;
           }
           if (partyState.starModal) {
-            if (k === 'Enter' || k === ' ') { e.preventDefault(); buyPartyStar(); }
+            if (isConfirmKey) { e.preventDefault(); if (!e.repeat) buyPartyStar(); }
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyStar(); }
             return;
           }
           if (partyState.teleModal) {
             if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl === 'a' || kl === 'w' ? kl : k)) { e.preventDefault(); movePartyTeleCursor(-1); }
             else if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl === 'd' || kl === 's' ? kl : k)) { e.preventDefault(); movePartyTeleCursor(1); }
-            else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmPartyTeleSelection(); }
+            else if (isConfirmKey) { e.preventDefault(); if (!e.repeat) confirmPartyTeleSelection(); }
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyTeleporter(); }
             return;
           }
           if (partyState.itemFillModal) {
             if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl === 'a' || kl === 'w' ? kl : k)) { e.preventDefault(); movePartyItemFillCursor(-1); }
             else if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl === 'd' || kl === 's' ? kl : k)) { e.preventDefault(); movePartyItemFillCursor(1); }
-            else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmPartyItemFillSelection(); }
+            else if (isConfirmKey) { e.preventDefault(); if (!e.repeat) confirmPartyItemFillSelection(); }
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); skipPartyItemFill(); }
             return;
           }
           if (partyState.batModal) {
             if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl === 'a' || kl === 'w' ? kl : k)) { e.preventDefault(); movePartyBatCursor(-1); }
             else if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl === 'd' || kl === 's' ? kl : k)) { e.preventDefault(); movePartyBatCursor(1); }
-            else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmPartyBatSelection(); }
+            else if (isConfirmKey) { e.preventDefault(); if (!e.repeat) confirmPartyBatSelection(); }
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); backPartyBatStep(); }
             return;
           }
@@ -38716,12 +38777,12 @@
             else if (k === 'ArrowRight' || kl === 'd') { e.preventDefault(); movePartyCustomDiceCursor(0, 1); }
             else if (k === 'ArrowUp' || kl === 'w') { e.preventDefault(); movePartyCustomDiceCursor(-1, 0); }
             else if (k === 'ArrowDown' || kl === 's') { e.preventDefault(); movePartyCustomDiceCursor(1, 0); }
-            else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmPartyCustomDice(); }
+            else if (isConfirmKey) { e.preventDefault(); if (!e.repeat) confirmPartyCustomDice(); }
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); cancelPartyCustomDiceModal(); }
             return;
           }
           if (partyState.phase === 'roundMgSplash') {
-            if (k === 'Enter' || k === ' ') { e.preventDefault(); launchPartyRoundMinigame(); }
+            if (isConfirmKey) { e.preventDefault(); if (!e.repeat) launchPartyRoundMinigame(); }
             return;
           }
           if (partyState.tollModal) {
@@ -38731,10 +38792,12 @@
             } else if (['ArrowRight','d','ArrowUp','w'].includes(kl)) {
               e.preventDefault();
               stepPartyToll(e.repeat ? 5 : 1);
-            } else if (k === 'Enter' || k === ' ') {
+            } else if (isConfirmKey) {
               e.preventDefault();
-              const tm = partyState.tollModal;
-              confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount);
+              if (!e.repeat) {
+                const tm = partyState.tollModal;
+                confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount);
+              }
             } else if (k === 'Escape' || k === 'Backspace') {
               e.preventDefault();
               cancelPartyTollModal();
@@ -38758,15 +38821,15 @@
             openPartyItemMenu();
             return;
           }
-          if (partyState.phase === 'lucky' && partyState.lucky && partyState.lucky.state === 'result' && (k === 'Enter' || k === ' ')) {
+          if (partyState.phase === 'lucky' && partyState.lucky && partyState.lucky.state === 'result' && isConfirmKey) {
             const ap = getPartyActivePlayer();
-            if (ap && ap.isHuman) { e.preventDefault(); finishLuckyWheel(); }
-          } else if (partyState.phase === 'turnOrder' && (k === 'Enter' || k === ' ')) {
+            if (ap && ap.isHuman) { e.preventDefault(); if (!e.repeat) finishLuckyWheel(); }
+          } else if (partyState.phase === 'turnOrder' && isConfirmKey) {
             e.preventDefault();
-            dismissPartyTurnOrder();
-          } else if (partyState.phase === 'roll' && (k === 'Enter' || k === ' ')) {
+            if (!e.repeat) dismissPartyTurnOrder();
+          } else if (partyState.phase === 'roll' && isConfirmKey) {
             const ap = getPartyActivePlayer();
-            if (ap && ap.isHuman) { e.preventDefault(); triggerPartyRoll(); }
+            if (ap && ap.isHuman) { e.preventDefault(); if (!e.repeat) triggerPartyRoll(); }
           } else if (partyState.phase === 'branch') {
             const ap = getPartyActivePlayer();
             if (ap && ap.isHuman) {
@@ -38774,8 +38837,11 @@
               else if (k === 'ArrowDown' || kl === 's') { e.preventDefault(); handlePartyBranchDir('down'); }
               else if (k === 'ArrowLeft' || kl === 'a') { e.preventDefault(); handlePartyBranchDir('left'); }
               else if (k === 'ArrowRight' || kl === 'd') { e.preventDefault(); handlePartyBranchDir('right'); }
-              else if (k === 'Enter' || k === ' ') { e.preventDefault(); choosePartyBranch(partyState.branchSel); }
+              else if (isConfirmKey) { e.preventDefault(); if (!e.repeat) choosePartyBranch(partyState.branchSel); }
             }
+          } else if (isConfirmKey && !e.repeat) {
+            const visOv = document.querySelector('#screen-party-board .party-turnorder-overlay:not(.hidden):not(.is-party-min) .btn-primary:not(.hidden):not([disabled])');
+            if (visOv) { e.preventDefault(); visOv.click(); }
           } else if (partyState.zoomed && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)) {
             e.preventDefault();
           } else if (k === 'Escape') {
@@ -39341,6 +39407,10 @@
         e.preventDefault();
         gbBtnA.classList.add('pressed');
         if (isCountingDown) return;
+        if (currentScreenId && currentScreenId.startsWith('screen-') && currentScreenId !== 'screen-party-board' && getVisibleResultsPrimaryBtn()) {
+          confirmVisibleResultsCard(260);
+          return;
+        }
         if (GB_MENU_SCREENS.has(currentScreenId)) dispatchKey('Enter');
         else if (currentScreenId === 'screen-laser') movePlayer(laserState, 0, 0, 1, renderLaserBoard);
         else if (currentScreenId === 'screen-react') handleReactInput(0, 'right');
@@ -39375,7 +39445,14 @@
         else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
         else if (currentScreenId === 'screen-party-board' && partyState) {
           const ap = getPartyActivePlayer();
-          if (partyState.discardOpen || partyState.targetModal) return;
+          if (partyState.discardOpen) { clickVisibleOverlayPrimaryBtn('partyDiscardOverlay', '#partyDiscardGrid button:not([disabled])'); return; }
+          if (partyState.targetModal) { clickVisibleOverlayPrimaryBtn('partyTargetOverlay', '#partyTargetGrid button:not([disabled])'); return; }
+          if (partyState.gardenModal) {
+            const step2 = $('partyGardenChoiceStep2');
+            if (step2 && !step2.classList.contains('hidden')) clickVisibleOverlayPrimaryBtn('partyGardenChoiceOverlay', '#partyGardenTargetGrid button:not([disabled])');
+            else clickVisibleOverlayPrimaryBtn('partyGardenChoiceOverlay', '#partyGardenChoiceOpt1');
+            return;
+          }
           if (partyState.shopModal) { confirmPartyShopSelection(); return; }
           if (partyState.teleModal) { confirmPartyTeleSelection(); return; }
           if (partyState.itemFillModal) { confirmPartyItemFillSelection(); return; }
