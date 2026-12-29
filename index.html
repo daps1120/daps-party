@@ -29679,7 +29679,7 @@
           name: 'Hammer',
           icon: '🔨',
           badge: '2× • STEAL 6',
-          price: 1,
+          price: 10,
           desc: 'Target yourself or an opponent: roll 2× D10 & steal 6 🪙 per player passed, but skip Star & white board events!'
         },
         {
@@ -29687,7 +29687,7 @@
           name: 'Rocket',
           icon: '🚀',
           badge: '+10 • ROLL',
-          price: 1,
+          price: 10,
           desc: 'Blast forward 10 spaces stealing 4 🪙 per player passed (skips Star & white events), then roll normally!'
         },
         {
@@ -29695,16 +29695,16 @@
           name: 'Bomb',
           icon: '💣',
           badge: 'TRAP ±3',
-          price: 1,
+          price: 5,
           trap: true,
-          desc: 'Place on a Blue/Red space within ±3. Opponents lose 20 🪙! Safe for you.'
+          desc: 'Place on a Blue/Red space within ±3. Opponents lose 15 🪙! Safe for you.'
         },
         {
           id: 'tornadoTrap',
           name: 'Tornado',
           icon: '🌪️',
           badge: 'TRAP ±3',
-          price: 1,
+          price: 4,
           trap: true,
           desc: 'Place on a Blue/Red space within ±3. Sends opponents back to Start! Safe for you.'
         },
@@ -29723,15 +29723,26 @@
           badge: 'SWAP PICK',
           price: 15,
           desc: 'Pick another player and swap positions with them on the board!'
+        },
+        {
+          id: 'itemDiscount',
+          name: 'Item Discount',
+          icon: '🏷️',
+          badge: '50% OFF',
+          price: 1,
+          passive: true,
+          shopExclude: true,
+          desc: 'Passive! Item Space only. Your next shop purchase is half price (rounded down)!'
         }
       ];
       const PARTY_MG_COIN_PRIZES = [10, 5, 2, 0];
       const PARTY_TRAP_STEAL_AMT = 10;
-      const PARTY_BOMB_LOSS_AMT = 20;
+      const PARTY_BOMB_LOSS_AMT = 15;
       const PARTY_HAMMER_STEAL_AMT = 6;
       const PARTY_ROCKET_STEAL_AMT = 4;
       const PARTY_ROCKET_STEPS = 10;
       const PARTY_TRAP_ITEM_IDS = new Set(['coinTrap', 'bombTrap', 'tornadoTrap']);
+      const SG_SUN_SHOP_ONLY_IDS = new Set(['magicWand', 'mirror', 'goodiesBag']);
       const PARTY_DOUBLES_BONUS = 10;
       let partyMinigameState = null;
       const TI_LUCKY_SPACES = new Set([4, 5, 15, 19, 20, 28, 35, 39, 49, 57]);
@@ -29773,7 +29784,11 @@
       }
       function getPartyItemSpacePool() {
         const boardId = partyState ? partyState.board : selectedPartyBoard;
-        return PARTY_ITEMS.filter((it) => !it.unaccessible && (!it.boardOnly || it.boardOnly === boardId));
+        return PARTY_ITEMS.filter((it) => (
+          !it.unaccessible
+          && (!it.boardOnly || it.boardOnly === boardId)
+          && !(boardId === 'sunflower-garden' && SG_SUN_SHOP_ONLY_IDS.has(it.id))
+        ));
       }
       const PARTY_BONUS_STAR_COUNT = 2;
       const PARTY_BONUS_STARS = [
@@ -33944,7 +33959,22 @@
 
       function getNormalItemPool() {
         const boardId = partyState ? partyState.board : selectedPartyBoard;
-        return PARTY_ITEMS.filter((it) => !it.specialShopOnly && !it.unaccessible && (!it.boardOnly || it.boardOnly === boardId));
+        return PARTY_ITEMS.filter((it) => (
+          !it.specialShopOnly
+          && !it.shopExclude
+          && !it.unaccessible
+          && (!it.boardOnly || it.boardOnly === boardId)
+          && !(boardId === 'sunflower-garden' && SG_SUN_SHOP_ONLY_IDS.has(it.id))
+        ));
+      }
+
+      function hasPartyItemDiscount(p) {
+        return !!(p && Array.isArray(p.items) && p.items.includes('itemDiscount'));
+      }
+
+      function getEffectiveShopPrice(p, it, isFlip = false, fixedPrice = PARTY_SHOP_PRICE) {
+        const base = isFlip ? fixedPrice : (it ? getPartyItemShopPrice(it.id) : fixedPrice);
+        return hasPartyItemDiscount(p) ? Math.floor(base / 2) : base;
       }
 
       function sampleShopItems(count = 4) {
@@ -33982,7 +34012,7 @@
         const p = partyState.players[sm.playerId];
         const count = sm.stock.length;
         const price = sm.price || PARTY_SHOP_PRICE;
-        const canBuy = p && sm.stock.some((it) => p.coins >= (sm.isFlip ? price : getPartyItemShopPrice(it.id)));
+        const canBuy = p && sm.stock.some((it) => p.coins >= getEffectiveShopPrice(p, it, sm.isFlip, price));
         if (!canBuy) {
           sm.cursor = count;
           renderPartyShopSelection();
@@ -34041,7 +34071,9 @@
         const titleTxt = (opts && opts.title) ? opts.title : '🏪 Item Shop';
         const isFlip = !!(opts && opts.mode === 'flip');
         const stock = (opts && Array.isArray(opts.stock) && opts.stock.length) ? opts.stock : sampleShopItems(4);
-        const priceFor = (it) => isFlip ? price : getPartyItemShopPrice(it.id);
+        const hasDisc = hasPartyItemDiscount(p);
+        const basePriceFor = (it) => isFlip ? price : getPartyItemShopPrice(it.id);
+        const priceFor = (it) => getEffectiveShopPrice(p, it, isFlip, price);
         const firstAffordable = stock.findIndex((it) => p.coins >= priceFor(it));
         const startCursor = firstAffordable === -1 ? stock.length : firstAffordable;
         partyState.phase = 'shop';
@@ -34051,19 +34083,24 @@
         const owner = $('partyShopOwner');
         if (owner) {
           const c = getCharacterById(selectedCharacters[p.id]);
-          owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name} • ${p.coins} 🪙 (${p.items.length}/${PARTY_MAX_ITEMS} items)`;
+          const discBadge = hasDisc ? ' • <span style="color:#4ade80;font-weight:900;">🏷️ 50% OFF!</span>' : '';
+          owner.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name} • ${p.coins} 🪙 (${p.items.length}/${PARTY_MAX_ITEMS} items)${discBadge}`;
         }
         const grid = $('partyShopGrid');
         if (grid) {
           grid.classList.toggle('is-single-item', stock.length === 1);
           grid.innerHTML = stock.map((it, idx) => {
+            const baseP = basePriceFor(it);
             const itPrice = priceFor(it);
             const cantAfford = p.coins < itPrice;
+            const priceHtml = hasDisc
+              ? `<span style="text-decoration:line-through;opacity:0.6;font-size:10px;margin-right:4px;">${baseP}</span><span style="color:#4ade80;">${itPrice} 🪙</span>`
+              : `${itPrice} 🪙`;
             return `<button class="party-shop-card ${isFlip ? 'is-flip-card' : ''}" type="button" data-shop-idx="${idx}" ${cantAfford ? 'disabled' : ''}>
               <span class="party-shop-icon">${it.icon}</span>
               <span class="party-shop-name font-arcade">${it.name}</span>
               <span class="party-shop-desc">${it.desc}</span>
-              <span class="party-shop-price">${itPrice} 🪙</span>
+              <span class="party-shop-price">${priceHtml}</span>
             </button>`;
           }).join('');
           grid.querySelectorAll('[data-shop-idx]').forEach((btn) => {
@@ -34082,12 +34119,14 @@
         if (status) {
           if (firstAffordable === -1) {
             status.textContent = isFlip
-              ? `Not enough coins (Flip Switch costs ${price} 🪙).`
+              ? `Not enough coins (Flip Switch costs ${hasDisc ? Math.floor(price / 2) : price} 🪙).`
               : `Not enough coins for any item in stock.`;
           } else {
-            status.textContent = isFlip
-              ? `Special Cavern Shop — ${price} 🪙 to buy Flip Switch!`
-              : `Pick 1 item to buy or exit!`;
+            status.textContent = hasDisc
+              ? `🏷️ Item Discount active! Next purchase is 50% off (rounded down).`
+              : (isFlip
+                ? `Special Cavern Shop — ${price} 🪙 to buy Flip Switch!`
+                : `Pick 1 item to buy or exit!`);
           }
         }
         renderPartyShopSelection();
@@ -34146,9 +34185,16 @@
         const { playerId, nextNode, stock, price = PARTY_SHOP_PRICE, isFlip = false } = partyState.shopModal;
         const p = partyState.players[playerId];
         const it = stock[stockIdx];
-        const itemPrice = it ? (isFlip ? price : getPartyItemShopPrice(it.id)) : price;
+        const usedDiscount = !!(p && it && hasPartyItemDiscount(p));
+        const itemPrice = it ? getEffectiveShopPrice(p, it, isFlip, price) : price;
         if (!p || !it || p.coins < itemPrice) { playBackSound(); return false; }
         p.coins = Math.max(0, p.coins - itemPrice);
+        if (usedDiscount) {
+          const discIdx = p.items.indexOf('itemDiscount');
+          if (discIdx !== -1) p.items.splice(discIdx, 1);
+          const pos = getPartyPlayerPos(p);
+          spawnPartyFloat(pos.x, pos.y - 42, '🏷️ 50% OFF USED!', '#4ade80');
+        }
         p.itemsBought = (p.itemsBought || 0) + 1;
         clampPartyStats(p);
         const ov = $('partyShopOverlay');
@@ -35493,7 +35539,7 @@
             if (p.isHuman) {
               openPartyShopModal(p, null, 'END_TURN', { title: '🌻 Sun Shop', mode: 'sunflower', stock });
             } else {
-              const affordableIdxs = stock.map((it, idx) => (p.coins >= getPartyItemShopPrice(it.id) ? idx : -1)).filter((idx) => idx >= 0);
+              const affordableIdxs = stock.map((it, idx) => (p.coins >= getEffectiveShopPrice(p, it, false, PARTY_SHOP_PRICE) ? idx : -1)).filter((idx) => idx >= 0);
               if (affordableIdxs.length > 0 && p.items.length < PARTY_MAX_ITEMS && Math.random() < 0.65) {
                 const pick = affordableIdxs[Math.floor(Math.random() * affordableIdxs.length)];
                 partyState.shopModal = { playerId: p.id, spot: null, nextNode: 'END_TURN', stock, price: PARTY_SHOP_PRICE, isFlip: false };
@@ -37094,7 +37140,7 @@
                 openPartyShopModal(p, null, nextNode, { title: ss.title, mode: ss.mode, stock });
               } else {
                 const buyChance = ss.mode === 'sunflower' ? 0.6 : (p.items.length === 0 ? 0.8 : 0.45);
-                const affordableIdxs = stock.map((it, idx) => (p.coins >= getPartyItemShopPrice(it.id) ? idx : -1)).filter((idx) => idx >= 0);
+                const affordableIdxs = stock.map((it, idx) => (p.coins >= getEffectiveShopPrice(p, it, false, PARTY_SHOP_PRICE) ? idx : -1)).filter((idx) => idx >= 0);
                 if (affordableIdxs.length > 0 && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
                   const pick = affordableIdxs[Math.floor(Math.random() * affordableIdxs.length)];
                   partyState.shopModal = { playerId: p.id, spot: null, nextNode, stock, price: PARTY_SHOP_PRICE, isFlip: false };
@@ -37113,7 +37159,7 @@
               } else {
                 const buyChance = isFlip ? 0.35 : (p.items.length === 0 ? 0.8 : 0.45);
                 const minCoins = isFlip ? price + 4 : PARTY_SHOP_PRICE;
-                const affordableIdxs = stock.map((it, idx) => (p.coins >= (isFlip ? price : getPartyItemShopPrice(it.id)) ? idx : -1)).filter((idx) => idx >= 0);
+                const affordableIdxs = stock.map((it, idx) => (p.coins >= getEffectiveShopPrice(p, it, isFlip, price) ? idx : -1)).filter((idx) => idx >= 0);
                 if (p.coins >= minCoins && affordableIdxs.length > 0 && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
                   const pick = affordableIdxs[Math.floor(Math.random() * affordableIdxs.length)];
                   partyState.shopModal = { playerId: p.id, spot: null, nextNode, stock, price, isFlip };
@@ -37130,7 +37176,7 @@
                 // CPU buys 1 random affordable item when it has room
                 const buyChance = p.items.length === 0 ? 0.8 : 0.45;
                 const stock = sampleShopItems(4);
-                const affordableIdxs = stock.map((it, idx) => (p.coins >= getPartyItemShopPrice(it.id) ? idx : -1)).filter((idx) => idx >= 0);
+                const affordableIdxs = stock.map((it, idx) => (p.coins >= getEffectiveShopPrice(p, it, false, PARTY_SHOP_PRICE) ? idx : -1)).filter((idx) => idx >= 0);
                 if (affordableIdxs.length > 0 && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
                   const pick = affordableIdxs[Math.floor(Math.random() * affordableIdxs.length)];
                   partyState.shopModal = { playerId: p.id, spot, nextNode, stock, price: PARTY_SHOP_PRICE, isFlip: false };
@@ -40123,7 +40169,7 @@
         let extra = '';
         if (trap) {
           const who = trap.ownerId >= 0 ? `P${trap.ownerId + 1}` : 'Bee';
-          if (trap.type === 'bombTrap') extra = `💣 Bomb (${who}): lose 20 coins!`;
+          if (trap.type === 'bombTrap') extra = `💣 Bomb (${who}): lose ${PARTY_BOMB_LOSS_AMT} coins!`;
           else if (trap.type === 'tornadoTrap') extra = `🌪️ Tornado (${who}): back to START!`;
           else extra = `🪤 Coin Trap (${who}): steals 10 coins!`;
         }
@@ -40146,7 +40192,7 @@
           return { icon: '🔵', title: 'Blue Space', color: '#60a5fa', desc: 'Gain 3 coins when you land here.', extra };
         }
         if (n.type === 'red') {
-          return { icon: '🔴', title: 'Red Space', color: '#f87171', desc: 'Lose 3 coins (never goes below 0). Counts for Misfortune Star.', extra };
+          return { icon: '🔴', title: 'Red Space', color: '#f87171', desc: 'Lose 3 coins.', extra };
         }
         if (n.type === 'lucky') {
           return { icon: '🍀', title: 'Lucky Space', color: '#4ade80', desc: 'Spin the 8-slice Lucky Wheel for coins, items, or a Coin Trap!', extra };
@@ -40160,9 +40206,7 @@
             icon: '😈',
             title: h2 ? 'Evil Space (2nd Half!)' : 'Evil Space',
             color: '#f87171',
-            desc: h2
-              ? 'Spin the upgraded Evil Wheel! Stronger risks (Lose a Star & Coin Revolution).'
-              : 'Spin the 8-slice Evil Wheel! Penalties upgrade in the 2nd half. Counts for Misfortune Star.',
+            desc: 'Spin the 8-slice Evil Wheel!',
             extra
           };
         }
