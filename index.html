@@ -5477,6 +5477,138 @@
       letter-spacing: 0.03em;
     }
     .items-guide-scroll-hint.hidden { display: none; }
+    .bonus-stats-card {
+      max-width: 720px;
+      max-height: 86dvh;
+    }
+    .bonus-stats-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0 12px;
+      padding-right: 4px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(253, 224, 71, 0.65) rgba(15, 23, 42, 0.5);
+      text-align: left;
+    }
+    @media (max-width: 640px) {
+      .bonus-stats-grid { grid-template-columns: 1fr; }
+    }
+    body.gb-mode .bonus-stats-grid { grid-template-columns: 1fr; }
+    .bonus-stat-box {
+      padding: 10px 11px 9px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bonus-stat-box.is-awarded {
+      border-color: #fde047;
+      background: linear-gradient(160deg, rgba(66, 32, 6, 0.42), rgba(15, 23, 42, 0.92));
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.22);
+    }
+    .bonus-stat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bonus-stat-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .bonus-stat-award-pill {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #422006;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .bonus-stat-rule {
+      font-size: 9.5px;
+      color: #94a3b8;
+      margin-top: -2px;
+    }
+    .bonus-stat-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bonus-stat-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 42px;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+    }
+    .bonus-stat-player {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #e2e8f0;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bonus-stat-bar-bg {
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .bonus-stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      min-width: 3px;
+    }
+    .bonus-stat-val {
+      text-align: right;
+      font-weight: 900;
+      color: #f8fafc;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .bonus-stat-row.is-leader .bonus-stat-val { color: #fde047; }
+    .party-finale-bonus-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto 8px;
+      max-width: 640px;
+    }
+    .party-finale-bonus-strip.hidden { display: none; }
+    .party-finale-bonus-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(66, 32, 6, 0.62);
+      border: 1.5px solid rgba(253, 224, 71, 0.72);
+      color: #fef3c7;
+    }
+    .party-finale-bonus-chip strong { color: #fde047; }
     .items-guide-entry {
       display: flex;
       flex-direction: column;
@@ -7265,6 +7397,7 @@
         </div>
         <div class="title-items-row">
           <button id="titleItemsBtn" class="title-items-btn font-arcade" type="button">🎒 Items</button>
+          <button id="titleBonusBtn" class="title-items-btn font-arcade" type="button">⭐ Bonus Stars</button>
           <button id="titlePadBtn" class="title-items-btn font-arcade" type="button"><span id="titlePadDot" class="gp-status-dot"></span>🕹️ Controller</button>
         </div>
         <div id="partyNotice" class="title-notice hidden" role="status">Party Mode isn't finished yet! Pick Minigames to play.</div>
@@ -7277,6 +7410,15 @@
           <div id="itemsGuideGrid" class="items-guide-grid"></div>
           <p id="itemsGuideScrollHint" class="items-guide-scroll-hint hidden">▲ ▼ D-Pad or swipe to scroll</p>
           <button id="itemsGuideCloseBtn" class="btn-secondary font-arcade" type="button">Close</button>
+        </div>
+      </div>
+      <div id="bonusStarsGuideOverlay" class="items-guide-backdrop hidden" role="dialog" aria-label="Party Bonus Stars Guide">
+        <div class="items-guide-card">
+          <h3 class="screen-title font-arcade" style="font-size:17px;">⭐ Bonus Stars</h3>
+          <p class="screen-sub" style="margin-bottom:4px;">2 random Bonus Stars are awarded after the final turn • Ties both win!</p>
+          <div id="bonusStarsGuideGrid" class="items-guide-grid"></div>
+          <p id="bonusStarsGuideScrollHint" class="items-guide-scroll-hint hidden">▲ ▼ D-Pad or swipe to scroll</p>
+          <button id="bonusStarsGuideCloseBtn" class="btn-secondary font-arcade" type="button">Close</button>
         </div>
       </div>
     </section>
@@ -7667,11 +7809,22 @@
           <canvas id="partyFinaleStageCanvas" width="640" height="248" aria-label="Victory Sky-Drop Animation"></canvas>
           <button id="partyFinaleSkipBtn" class="party-finale-skip-btn font-arcade" type="button">Skip ▸</button>
         </div>
+        <div id="partyFinaleBonusStrip" class="party-finale-bonus-strip hidden"></div>
         <div id="partyFinaleList" class="tourney-list"></div>
         <div class="tourney-actions">
+          <button id="partyFinaleStatsBtn" class="btn-secondary font-arcade" type="button">📊 Bonus Stats</button>
           <button id="partyFinaleAgainBtn" class="btn-primary font-arcade" type="button">🔄 Play Again</button>
           <button id="partyFinaleBoardsBtn" class="btn-secondary font-arcade" type="button">🏝️ Boards</button>
           <button id="partyFinaleTitleBtn" class="btn-secondary font-arcade" type="button">🏠 Title</button>
+        </div>
+      </div>
+      <div id="bonusStatsOverlay" class="items-guide-backdrop hidden" role="dialog" aria-label="Bonus Star Stats">
+        <div class="items-guide-card bonus-stats-card">
+          <h3 class="screen-title font-arcade" style="font-size:17px;">📊 Bonus Star Stats</h3>
+          <p class="screen-sub" style="margin-bottom:2px;">Gold-highlighted categories were awarded this game • Ties both earn ⭐!</p>
+          <div id="bonusStatsGrid" class="bonus-stats-grid"></div>
+          <p id="bonusStatsScrollHint" class="items-guide-scroll-hint hidden">▲ ▼ D-Pad or swipe to scroll</p>
+          <button id="bonusStatsCloseBtn" class="btn-secondary font-arcade" type="button">Close</button>
         </div>
       </div>
     </section>
@@ -9348,7 +9501,7 @@
 
       const $ = (id) => document.getElementById(id);
       const screens = Array.from(document.querySelectorAll('.screen'));
-      const titleButtons = [$('btnModeParty'), $('btnModeMinigame'), $('titleItemsBtn'), $('titlePadBtn')];
+      const titleButtons = [$('btnModeParty'), $('btnModeMinigame'), $('titleItemsBtn'), $('titleBonusBtn'), $('titlePadBtn')];
       const partyNotice = $('partyNotice');
       const setupCards = Array.from(document.querySelectorAll('.setup-card'));
       const diffCards = Array.from(document.querySelectorAll('.diff-card'));
@@ -9482,7 +9635,8 @@
           'screen-minigame-select'
         ].includes(screenId));
         if (screenId !== 'screen-title' && partyNotice) partyNotice.classList.add('hidden');
-        if (screenId !== 'screen-title') { const ig = $('itemsGuideOverlay'); if (ig) ig.classList.add('hidden'); }
+        if (screenId !== 'screen-title') { const ig = $('itemsGuideOverlay'); if (ig) ig.classList.add('hidden'); const bg = $('bonusStarsGuideOverlay'); if (bg) bg.classList.add('hidden'); }
+        if (screenId !== 'screen-party-finale') { const bs = $('bonusStatsOverlay'); if (bs) bs.classList.add('hidden'); }
         if (screenId !== 'screen-board-select') {
           const bn = $('boardNotice');
           if (bn) bn.classList.add('hidden');
@@ -28028,14 +28182,14 @@
 
       function getHurdleBeltSpeed(elapsed, isTrial) {
         if (isTrial) return 118;
-        // Starts right at 2.0x (152 px/s) and ramps aggressively!
+        // Starts right at 2.0x (152 px/s) and ramps aggressively up to 9.0x (684 px/s)!
         // 0s  -> 152 px/s (2.0x)
-        // 10s -> 223 px/s (2.9x)
-        // 20s -> 316 px/s (4.2x)
-        // 30s -> 429 px/s (5.6x)
-        // 35s -> 492 px/s (6.5x — overdrive! 1.08s stun drags ~531px!)
+        // 10s -> 259 px/s (3.4x)
+        // 20s -> 407 px/s (5.4x)
+        // 30s -> 585 px/s (7.7x)
+        // 35s -> 684 px/s (9.0x — extreme overdrive!)
         const t = Math.max(0, Math.min(1, elapsed / HURDLE_DURATION));
-        return 152 + 188 * t + 152 * Math.pow(t, 1.75);
+        return 152 + 252 * t + 280 * Math.pow(t, 1.65);
       }
 
       function getHurdleRunRightSpeed(elapsed, isTrial) {
@@ -28090,6 +28244,7 @@
         let vy = HURDLE_JUMP_VY;
         let elapsed = 0;
         let minSafeNext = 9999;
+        const lookDist = Math.max(320, beltSpeed * 0.85);
         for (let i = 0; i < 65; i++) {
           elapsed += step;
           if (elapsed > holdDur && vy < -180) vy *= 0.56;
@@ -28103,7 +28258,7 @@
           for (let hi = 0; hi < hurdles.length; hi++) {
             const h = hurdles[hi];
             const hx = h.x - beltSpeed * elapsed;
-            if (hx + h.w < px1 - 8 || hx > px2 + 280) continue;
+            if (hx + h.w < px1 - 8 || hx > px2 + lookDist) continue;
             if (px2 > hx + 3 && px1 < hx + h.w - 3 && py2 > HURDLE_BELT_Y - h.h + 4 && py1 < HURDLE_BELT_Y) {
               return { ok: false, hitH: h, t: elapsed, landX: x };
             }
@@ -29557,10 +29712,114 @@
         { id: 'steal_3',     kind: 'steal', amount: 3,            icon: '😈', label: 'Steal 3',  color: '#dc2626', text: 'Take 3 coins from everyone!' },
         { id: 'board_tbd',   kind: 'none',                        icon: '🏝️', label: 'Board',    color: '#475569', text: 'Nothing yet — Tropical Island event coming soon!' }
       ];
+      const PARTY_BONUS_STAR_COUNT = 2;
+      const PARTY_BONUS_STARS = [
+        {
+          id: 'minigame',
+          name: 'Minigame Star',
+          icon: '🎮',
+          statKey: 'minigameWins',
+          mode: 'max',
+          unit: 'win',
+          unitPlural: 'wins',
+          color: '#38bdf8',
+          shortRule: 'Most minigames won',
+          desc: 'Awarded to the player who won the most round minigames!'
+        },
+        {
+          id: 'coin',
+          name: 'Coin Star',
+          icon: '🪙',
+          statKey: 'peakCoins',
+          mode: 'max',
+          unit: 'coin peak',
+          unitPlural: 'coins peak',
+          color: '#facc15',
+          shortRule: 'Highest coin peak held at once',
+          desc: 'Highest number of coins held at any single moment — not cumulative earned!'
+        },
+        {
+          id: 'happening',
+          name: 'Happening Star',
+          icon: '❗',
+          statKey: 'eventSpaces',
+          mode: 'max',
+          unit: 'landing',
+          unitPlural: 'landings',
+          color: '#4ade80',
+          shortRule: 'Most green ! event landings',
+          desc: 'Awarded for landing on the most green Happening (!) event spaces!'
+        },
+        {
+          id: 'misfortune',
+          name: 'Misfortune Star',
+          icon: '💔',
+          statKey: 'redSpaces',
+          mode: 'max',
+          unit: 'landing',
+          unitPlural: 'landings',
+          color: '#f87171',
+          shortRule: 'Most Red / Evil landings',
+          desc: 'Most landings on Red or Evil spaces! (Evil spaces coming soon)'
+        },
+        {
+          id: 'running',
+          name: 'Running Star',
+          icon: '🏃',
+          statKey: 'spacesMoved',
+          mode: 'max',
+          unit: 'space',
+          unitPlural: 'spaces',
+          color: '#fb923c',
+          shortRule: 'Most total spaces moved',
+          desc: 'Awarded to the player who traveled the most spaces across the entire game!'
+        },
+        {
+          id: 'slowpoke',
+          name: 'Slowpoke Star',
+          icon: '🐌',
+          statKey: 'spacesMoved',
+          mode: 'min',
+          unit: 'space',
+          unitPlural: 'spaces',
+          color: '#a78bfa',
+          shortRule: 'Fewest total spaces moved',
+          desc: 'Awarded to the player who moved the least spaces across the entire game!'
+        },
+        {
+          id: 'shopping',
+          name: 'Shopping Star',
+          icon: '🛍️',
+          statKey: 'itemsBought',
+          mode: 'max',
+          unit: 'item',
+          unitPlural: 'items',
+          color: '#f472b6',
+          shortRule: 'Most items bought from shops',
+          desc: 'Bought the most items with coins at shops! (Free items do not count.)'
+        },
+        {
+          id: 'item',
+          name: 'Item Star',
+          icon: '🎒',
+          statKey: 'itemsUsed',
+          mode: 'max',
+          unit: 'item',
+          unitPlural: 'items',
+          color: '#2dd4bf',
+          shortRule: 'Most items used on the board',
+          desc: 'Awarded to the player who actively used the most items during the game!'
+        }
+      ];
+      let lastPartyBonusSnapshot = null;
+
       function clampPartyStats(p) {
         if (!p) return;
         p.coins = Math.max(0, p.coins | 0);
         p.stars = Math.max(0, p.stars | 0);
+        if (typeof p.peakCoins !== 'number' || p.coins > p.peakCoins) {
+          p.peakCoins = p.coins;
+        }
       }
       function getPartyItemById(id) {
         return PARTY_ITEMS.find((it) => it.id === id) || null;
@@ -29612,6 +29871,137 @@
         if (ov) ov.classList.add('hidden');
         playBackSound();
       }
+      function renderBonusStarsGuide() {
+        const grid = $('bonusStarsGuideGrid');
+        if (!grid) return;
+        grid.innerHTML = PARTY_BONUS_STARS.map((bs) => `
+          <div class="items-guide-entry" style="border-color:${bs.color}66;">
+            <div class="items-guide-head">
+              <span class="items-guide-icon" aria-hidden="true">${bs.icon}</span>
+              <div>
+                <div class="items-guide-name font-arcade">${bs.name}</div>
+                <span class="party-item-slot-badge" style="background:${bs.color}26;color:${bs.color};border-color:${bs.color}66;">${bs.mode === 'min' ? 'Lowest' : 'Highest'}</span>
+              </div>
+            </div>
+            <div class="items-guide-desc">${bs.desc}</div>
+          </div>
+        `).join('');
+      }
+      function syncBonusStarsGuideScrollHint() {
+        const grid = $('bonusStarsGuideGrid');
+        const hint = $('bonusStarsGuideScrollHint');
+        if (!grid || !hint) return;
+        hint.classList.toggle('hidden', !(grid.scrollHeight > grid.clientHeight + 2));
+      }
+      function scrollBonusStarsGuide(deltaY) {
+        const grid = $('bonusStarsGuideGrid');
+        if (!grid) return;
+        const maxTop = Math.max(0, grid.scrollHeight - grid.clientHeight);
+        grid.scrollTop = Math.max(0, Math.min(maxTop, grid.scrollTop + deltaY));
+      }
+      function openBonusStarsGuide() {
+        renderBonusStarsGuide();
+        const ov = $('bonusStarsGuideOverlay');
+        if (ov) ov.classList.remove('hidden');
+        const grid = $('bonusStarsGuideGrid');
+        if (grid) grid.scrollTop = 0;
+        syncBonusStarsGuideScrollHint();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(syncBonusStarsGuideScrollHint);
+        }
+        playSelectSound();
+      }
+      function closeBonusStarsGuide() {
+        const ov = $('bonusStarsGuideOverlay');
+        if (ov) ov.classList.add('hidden');
+        playBackSound();
+      }
+      function computePartyBonusWinners(def, players) {
+        const vals = players.map((p) => Number(p[def.statKey] || 0));
+        const bestVal = def.mode === 'min' ? Math.min(...vals) : Math.max(...vals);
+        const winnerIds = players.filter((p) => Number(p[def.statKey] || 0) === bestVal).map((p) => p.id);
+        return { def, bestVal, winnerIds };
+      }
+      function pickPartyBonusAwards(players, count = PARTY_BONUS_STAR_COUNT) {
+        const pool = [...PARTY_BONUS_STARS];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const picked = pool.slice(0, Math.min(count, pool.length));
+        return picked.map((def) => ({ ...computePartyBonusWinners(def, players), awarded: false }));
+      }
+      function renderBonusStatsModal() {
+        const grid = $('bonusStatsGrid');
+        if (!grid) return;
+        const snap = lastPartyBonusSnapshot;
+        if (!snap || !snap.players || !snap.players.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:18px;">Play a Party game to see Bonus Star stats!</div>`;
+          return;
+        }
+        const awardedSet = new Set(snap.awardedIds || []);
+        const pColors = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
+        // Show the 2 awarded categories first for instant readability!
+        const ordered = [
+          ...PARTY_BONUS_STARS.filter((b) => awardedSet.has(b.id)),
+          ...PARTY_BONUS_STARS.filter((b) => !awardedSet.has(b.id))
+        ];
+        grid.innerHTML = ordered.map((bs) => {
+          const res = computePartyBonusWinners(bs, snap.players);
+          const isAwarded = awardedSet.has(bs.id);
+          const maxVal = Math.max(1, ...snap.players.map((p) => Number(p[bs.statKey] || 0)));
+          const rowsHtml = snap.players.map((p) => {
+            const val = Number(p[bs.statKey] || 0);
+            const pct = val <= 0 ? 4 : Math.max(10, Math.round((val / maxVal) * 100));
+            const isWin = res.winnerIds.includes(p.id);
+            const c = getCharacterById(selectedCharacters[p.id]);
+            const col = pColors[p.id] || '#38bdf8';
+            return `<div class="bonus-stat-row${isWin ? ' is-leader' : ''}">
+              <div class="bonus-stat-player" title="P${p.id + 1} ${c.name}">${charIconHtml(c, 16)}<span>P${p.id + 1}</span></div>
+              <div class="bonus-stat-bar-bg"><div class="bonus-stat-bar-fill" style="width:${pct}%;background:${isWin ? 'linear-gradient(90deg,#fde047,#f59e0b)' : col};"></div></div>
+              <div class="bonus-stat-val">${val}${isWin ? ' ⭐' : ''}</div>
+            </div>`;
+          }).join('');
+          return `<div class="bonus-stat-box${isAwarded ? ' is-awarded' : ''}">
+            <div class="bonus-stat-head">
+              <div class="bonus-stat-title"><span>${bs.icon}</span><span class="font-arcade" style="font-size:10px;">${bs.name}</span></div>
+              ${isAwarded ? `<span class="bonus-stat-award-pill font-arcade">★ AWARDED</span>` : `<span style="font-size:9px;color:#94a3b8;font-weight:700;">${bs.mode === 'min' ? 'LOWEST' : 'HIGHEST'}</span>`}
+            </div>
+            <div class="bonus-stat-rule">${bs.shortRule}</div>
+            <div class="bonus-stat-rows">${rowsHtml}</div>
+          </div>`;
+        }).join('');
+      }
+      function syncBonusStatsScrollHint() {
+        const grid = $('bonusStatsGrid');
+        const hint = $('bonusStatsScrollHint');
+        if (!grid || !hint) return;
+        hint.classList.toggle('hidden', !(grid.scrollHeight > grid.clientHeight + 2));
+      }
+      function scrollBonusStatsModal(deltaY) {
+        const grid = $('bonusStatsGrid');
+        if (!grid) return;
+        const maxTop = Math.max(0, grid.scrollHeight - grid.clientHeight);
+        grid.scrollTop = Math.max(0, Math.min(maxTop, grid.scrollTop + deltaY));
+      }
+      function openBonusStatsModal() {
+        renderBonusStatsModal();
+        const ov = $('bonusStatsOverlay');
+        if (ov) ov.classList.remove('hidden');
+        const grid = $('bonusStatsGrid');
+        if (grid) grid.scrollTop = 0;
+        syncBonusStatsScrollHint();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(syncBonusStatsScrollHint);
+        }
+        playSelectSound();
+      }
+      function closeBonusStatsModal() {
+        const ov = $('bonusStatsOverlay');
+        if (ov) ov.classList.add('hidden');
+        playBackSound();
+      }
+
 
       const pt = (px, py) => ({ x: (px * PARTY_W) / 100, y: (py * PARTY_H) / 100 });
       const TI_BOTTOM_JUNCTION = pt(43.2, 72.3);
@@ -33508,6 +33898,7 @@
         const itemPrice = it ? (isFlip ? price : getPartyItemShopPrice(it.id)) : price;
         if (!p || !it || p.coins < itemPrice) { playBackSound(); return false; }
         p.coins = Math.max(0, p.coins - itemPrice);
+        p.itemsBought = (p.itemsBought || 0) + 1;
         clampPartyStats(p);
         const ov = $('partyShopOverlay');
         if (ov) ov.classList.add('hidden');
@@ -34892,6 +35283,7 @@
           return;
         }
         if (node.type === 'event') {
+          p.eventSpaces = (p.eventSpaces || 0) + 1;
           triggerBoardEvent(p);
           return;
         }
@@ -34900,6 +35292,7 @@
           return;
         }
         if (node.type === 'red') {
+          p.redSpaces = (p.redSpaces || 0) + 1;
           const lost = Math.min(3, p.coins);
           p.coins = Math.max(0, p.coins - 3);
           clampPartyStats(p);
@@ -35016,6 +35409,7 @@
           const pl = partyState.players[id];
           if (pl) {
             pl.coins += prize;
+            if (rankIdx === 0) pl.minigameWins = (pl.minigameWins || 0) + 1;
             clampPartyStats(pl);
           }
         });
@@ -35573,25 +35967,23 @@
         partyFinaleStageRaf = requestAnimationFrame(tick);
       }
 
-      function showPartyFinale() {
-        stopPartyBoardLoop();
-        const ranked = partyRankPlayers();
-        const bestStars = ranked[0]?.stars ?? 0;
-        const bestCoins = ranked[0]?.coins ?? 0;
-        const champs = ranked.filter((p) => p.stars === bestStars && p.coins === bestCoins);
-        const finalHeading = champs.length === 1
-          ? `🎉 ${getCharacterById(selectedCharacters[champs[0].id]).name} Wins! 🎉`
-          : `🎉 Tie for 1st Place! 🎉`;
-        const totT = partyState ? (partyState.totalTurns || PARTY_TOTAL_TURNS) : partyTurnCount;
-        const finalSub = `${totT} ${totT === 1 ? 'turn' : 'turns'} complete — most stars wins (coins break ties)!`;
+      function renderPartyFinaleBonusStrip(bonusAwards) {
+        const strip = $('partyFinaleBonusStrip');
+        if (!strip) return;
+        if (!bonusAwards || !bonusAwards.length) {
+          strip.classList.add('hidden');
+          strip.innerHTML = '';
+          return;
+        }
+        strip.classList.remove('hidden');
+        strip.innerHTML = bonusAwards.map((aw) => {
+          const winnersTxt = aw.winnerIds.map((id) => `P${id + 1}`).join(' & ');
+          return `<span class="party-finale-bonus-chip">${aw.def.icon} <strong>${aw.def.name}:</strong> ${winnersTxt} (+1⭐)</span>`;
+        }).join('');
+      }
 
-        $('partyFinaleHeading').textContent = '✨ Who Will Win?! ✨';
-        $('partyFinaleSub').textContent = 'Watch the sky-drop elimination!';
-        const skipBtn = $('partyFinaleSkipBtn');
-        if (skipBtn) skipBtn.classList.remove('hidden');
-
+      function populatePartyFinaleList(ranked) {
         const labels = ['1st', '2nd', '3rd', '4th'];
-        // Display 1st at top -> 4th at bottom; start hidden and reveal as each player drops off!
         $('partyFinaleList').innerHTML = ranked.map((p) => {
           const c = getCharacterById(selectedCharacters[p.id]);
           const role = p.isHuman ? '' : '(CPU) ';
@@ -35607,9 +35999,473 @@
             </div>
           </div>`;
         }).join('');
+      }
+
+      function launchPartyBonusCeremony(bonusAwards, preStarsById, onDone, onSkipToCrowned) {
+        stopPartyFinaleStage();
+        const cv = $('partyFinaleStageCanvas');
+        if (!cv || !bonusAwards || !bonusAwards.length) {
+          onDone();
+          return;
+        }
+        const ctx = cv.getContext('2d');
+        const W = cv.width || 640;
+        const H = cv.height || 248;
+        const groundY = 186;
+        const laneXs = [140, 260, 380, 500];
+        const pColors = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
+
+        selectedCharacters.forEach((cid) => getCharImage(cid));
+
+        const shownStars = preStarsById.slice();
+        const actors = [0, 1, 2, 3].map((id) => ({
+          id,
+          char: getCharacterById(selectedCharacters[id]),
+          x: laneXs[id],
+          y: groundY,
+          hopOffset: 0,
+          hopVy: 0,
+          seed: id * 1.4,
+          popText: '',
+          popTimer: 0
+        }));
+
+        const sparks = [];
+        const burstSparks = (cx, cy, count = 24) => {
+          const cols = ['#fde047', '#f59e0b', '#38bdf8', '#4ade80', '#f472b6', '#ffffff'];
+          for (let i = 0; i < count; i++) {
+            const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+            const spd = 60 + Math.random() * 145;
+            sparks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 45, life: 0, max: 0.72 + Math.random() * 0.45, col: cols[i % cols.length], r: 2.8 + Math.random() * 2.8 });
+          }
+        };
+
+        // Timeline (deliberate, easy to follow!)
+        // 0.0 -> 0.9: Lineup intro
+        // 0.9 -> 3.1: Slot/wheel shuffle picks 2 random bonus stars
+        // 3.1 -> 8.2: 1st bonus star (announce 1.7s, drumroll 1.7s, spotlight + award 1.7s)
+        // 8.2 -> 13.3: 2nd bonus star (announce 1.7s, drumroll 1.7s, spotlight + award 1.7s)
+        // 13.3 -> 14.3: Handoff to sky-drop elimination!
+        const SHUFFLE_START = 0.9;
+        const SHUFFLE_END = 3.1;
+        const SEG_LEN = 5.1;
+        const TOTAL_DUR = SHUFFLE_END + bonusAwards.length * SEG_LEN + 1.0;
+
+        let elapsed = 0;
+        let lastShuffleTick = -1;
+        let shuffleIdx = 0;
+        let lastDrumTick = 0;
+        let announcedSeg = -1;
+        let finished = false;
+        let lastNow = performance.now();
+
+        const roundRect = (x, y, w, h, r) => {
+          r = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+        };
+
+        const awardBonusIndex = (idx) => {
+          const aw = bonusAwards[idx];
+          if (!aw || aw.awarded) return;
+          aw.awarded = true;
+          aw.winnerIds.forEach((pid) => {
+            shownStars[pid] += 1;
+            const pl = partyState && partyState.players ? partyState.players[pid] : null;
+            if (pl) {
+              pl.stars += 1;
+              clampPartyStats(pl);
+            }
+            const a = actors[pid];
+            if (a) {
+              a.hopVy = -205;
+              a.popText = '+1 ⭐!';
+              a.popTimer = 1.55;
+              burstSparks(a.x, groundY - 42, aw.winnerIds.length > 1 ? 22 : 34);
+            }
+          });
+          [523, 659, 784, 1047].forEach((f, i) => {
+            setTimeout(() => playTone(f, i === 3 ? 0.28 : 0.11, 'triangle', 0.055, f * 1.03), i * 80);
+          });
+        };
+
+        partyFinaleStageCtrl = {
+          skip: () => {
+            if (finished) return;
+            finished = true;
+            bonusAwards.forEach((_, idx) => awardBonusIndex(idx));
+            stopPartyFinaleStage();
+            onSkipToCrowned();
+          }
+        };
+
+        const tick = (now) => {
+          if (currentScreenId !== 'screen-party-finale') { stopPartyFinaleStage(); return; }
+          if (finished) return;
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+          lastNow = now;
+          elapsed += dt;
+
+          // Starry ceremony backdrop
+          const bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, '#0b1026');
+          bg.addColorStop(0.65, '#172554');
+          bg.addColorStop(1, '#1e1b4b');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          // Twinkling stars
+          for (let i = 0; i < 28; i++) {
+            const sx = (i * 89 + 21) % W;
+            const sy = (i * 47 + 14) % 148;
+            ctx.globalAlpha = 0.25 + 0.65 * Math.abs(Math.sin(elapsed * 2.4 + i));
+            ctx.fillStyle = i % 4 === 0 ? '#fde047' : '#e0f2fe';
+            ctx.beginPath();
+            ctx.arc(sx, sy, 1 + (i % 3) * 0.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // Stage floor
+          const floorGrad = ctx.createLinearGradient(0, groundY, 0, H);
+          floorGrad.addColorStop(0, '#334155');
+          floorGrad.addColorStop(1, '#0f172a');
+          ctx.fillStyle = floorGrad;
+          ctx.fillRect(0, groundY, W, H - groundY);
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(0, groundY, W, 3);
+
+          // Determine current phase
+          let activeSeg = -1;
+          let segT = 0;
+          if (elapsed >= SHUFFLE_END && elapsed < SHUFFLE_END + bonusAwards.length * SEG_LEN) {
+            activeSeg = Math.floor((elapsed - SHUFFLE_END) / SEG_LEN);
+            segT = (elapsed - SHUFFLE_END) - activeSeg * SEG_LEN;
+          }
+
+          // Update top heading text cleanly on phase transitions
+          if (elapsed < SHUFFLE_START) {
+            $('partyFinaleHeading').textContent = '✨ Bonus Star Time! ✨';
+            $('partyFinaleSub').textContent = `Picking ${bonusAwards.length} random Bonus Stars before final results…`;
+          } else if (elapsed < SHUFFLE_END) {
+            $('partyFinaleHeading').textContent = '🎰 Selecting Bonus Stars…';
+            $('partyFinaleSub').textContent = 'Which 2 categories will decide the winner?';
+            const frac = (elapsed - SHUFFLE_START) / (SHUFFLE_END - SHUFFLE_START);
+            const interval = 0.065 + frac * frac * 0.20;
+            if (elapsed - lastShuffleTick >= interval) {
+              lastShuffleTick = elapsed;
+              shuffleIdx = (shuffleIdx + 1) % PARTY_BONUS_STARS.length;
+              playTone(320 + shuffleIdx * 36, 0.04, 'square', 0.025);
+            }
+          } else if (activeSeg >= 0) {
+            const aw = bonusAwards[activeSeg];
+            const ord = activeSeg === 0 ? '1st' : '2nd';
+            if (announcedSeg !== activeSeg) {
+              announcedSeg = activeSeg;
+              playTone(523, 0.12, 'triangle', 0.06, 784);
+            }
+            if (segT < 1.7) {
+              $('partyFinaleHeading').textContent = `⭐ ${ord} Bonus Star: ${aw.def.name}!`;
+              $('partyFinaleSub').textContent = aw.def.desc;
+            } else if (segT < 3.4) {
+              $('partyFinaleHeading').textContent = `🥁 And the ${aw.def.name} goes to…`;
+              $('partyFinaleSub').textContent = aw.winnerIds.length > 1 ? 'Multiple players might be tied!' : 'Hold your breath…';
+              if (elapsed - lastDrumTick >= 0.115) {
+                lastDrumTick = elapsed;
+                playTone(135 + Math.random() * 22, 0.055, 'triangle', 0.055, 82);
+              }
+            } else {
+              awardBonusIndex(activeSeg);
+              const wNames = aw.winnerIds.map((pid) => `P${pid + 1} ${getCharacterById(selectedCharacters[pid]).name}`).join(' & ');
+              const unitTxt = aw.bestVal === 1 ? aw.def.unit : aw.def.unitPlural;
+              $('partyFinaleHeading').textContent = aw.winnerIds.length > 1
+                ? `🎉 TIE! ${wNames}!`
+                : `🎉 ${wNames}!`;
+              $('partyFinaleSub').textContent = `${aw.def.icon} ${aw.def.name} (${aw.bestVal} ${unitTxt}) — +1 ⭐ awarded!`;
+            }
+          } else {
+            $('partyFinaleHeading').textContent = '✨ Final Results Time! ✨';
+            $('partyFinaleSub').textContent = 'Get ready for the sky-drop elimination!';
+          }
+
+          // Draw spotlight beams behind players during drumroll & reveal!
+          let spotlightIds = [];
+          let spotlightColor = 'rgba(253, 224, 71, 0.28)';
+          if (activeSeg >= 0) {
+            const aw = bonusAwards[activeSeg];
+            if (segT >= 1.7 && segT < 3.4) {
+              // Sweeping suspense spotlight across lanes
+              const sweepX = W / 2 + Math.sin((segT - 1.7) * 9.5) * 195;
+              const grad = ctx.createLinearGradient(sweepX, 0, sweepX, groundY + 12);
+              grad.addColorStop(0, 'rgba(255, 255, 255, 0.44)');
+              grad.addColorStop(1, 'rgba(255, 255, 255, 0.06)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.moveTo(sweepX - 18, 0);
+              ctx.lineTo(sweepX + 18, 0);
+              ctx.lineTo(sweepX + 64, groundY + 6);
+              ctx.lineTo(sweepX - 64, groundY + 6);
+              ctx.closePath();
+              ctx.fill();
+            } else if (segT >= 3.4) {
+              spotlightIds = aw.winnerIds;
+              spotlightColor = 'rgba(253, 224, 71, 0.34)';
+              spotlightIds.forEach((pid) => {
+                const lx = laneXs[pid];
+                const grad = ctx.createLinearGradient(lx, 0, lx, groundY + 12);
+                grad.addColorStop(0, 'rgba(253, 224, 71, 0.56)');
+                grad.addColorStop(1, 'rgba(253, 224, 71, 0.12)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(lx - 20, 0);
+                ctx.lineTo(lx + 20, 0);
+                ctx.lineTo(lx + 58, groundY + 6);
+                ctx.lineTo(lx - 58, groundY + 6);
+                ctx.closePath();
+                ctx.fill();
+                // Golden floor ring
+                ctx.fillStyle = spotlightColor;
+                ctx.beginPath();
+                ctx.ellipse(lx, groundY + 4, 42, 9, 0, 0, Math.PI * 2);
+                ctx.fill();
+              });
+            }
+          }
+
+          // Locked corner badges for the 2 chosen bonus stars (visible after shuffle locks!)
+          if (elapsed >= SHUFFLE_END) {
+            bonusAwards.forEach((aw, i) => {
+              const bw = 166;
+              const bx = 12 + i * (bw + 8);
+              const isCurr = activeSeg === i;
+              ctx.save();
+              roundRect(bx, 10, bw, 28, 14);
+              ctx.fillStyle = aw.awarded
+                ? 'rgba(20, 83, 45, 0.85)'
+                : (isCurr ? 'rgba(133, 77, 14, 0.92)' : 'rgba(15, 23, 42, 0.82)');
+              ctx.fill();
+              ctx.lineWidth = isCurr ? 2.5 : 1.5;
+              ctx.strokeStyle = aw.awarded ? '#4ade80' : (isCurr ? '#fde047' : 'rgba(148,163,184,0.45)');
+              ctx.stroke();
+              ctx.font = '800 10.5px system-ui, sans-serif';
+              ctx.fillStyle = '#fefce8';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`#${i + 1} ${aw.def.icon} ${aw.def.name}`, bx + bw / 2, 24);
+              ctx.restore();
+            });
+          }
+
+          // Center marquee card (intro / shuffle / bonus star announce)
+          if (elapsed < SHUFFLE_END) {
+            const shown = elapsed < SHUFFLE_START
+              ? { icon: '⭐', name: 'BONUS STARS', color: '#fde047', shortRule: '2 random categories coming up!' }
+              : PARTY_BONUS_STARS[shuffleIdx];
+            ctx.save();
+            roundRect(W / 2 - 155, 44, 310, 68, 16);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = shown.color || '#fde047';
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '900 22px system-ui, sans-serif';
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(`${shown.icon}  ${shown.name}`, W / 2, 70);
+            ctx.font = '700 11px system-ui, sans-serif';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillText(shown.shortRule, W / 2, 95);
+            ctx.restore();
+          } else if (activeSeg >= 0) {
+            const aw = bonusAwards[activeSeg];
+            const ord = activeSeg === 0 ? '1ST' : '2ND';
+            const pop = segT < 0.25 ? (0.86 + (segT / 0.25) * 0.14) : 1;
+            ctx.save();
+            ctx.translate(W / 2, 78);
+            ctx.scale(pop, pop);
+            roundRect(-165, -34, 330, 68, 16);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = segT >= 3.4 ? '#fde047' : aw.def.color;
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '900 11px system-ui, sans-serif';
+            ctx.fillStyle = segT >= 3.4 ? '#fde047' : '#93c5fd';
+            const topTag = segT < 1.7
+              ? `${ord} BONUS STAR`
+              : (segT < 3.4 ? '🥁 DRUMROLL…' : (aw.winnerIds.length > 1 ? '⭐ TIED — BOTH WIN! ⭐' : '⭐ WINNER! ⭐'));
+            ctx.fillText(topTag, 0, -20);
+            ctx.font = '900 20px system-ui, sans-serif';
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(`${aw.def.icon}  ${aw.def.name}`, 0, 4);
+            ctx.font = '700 11px system-ui, sans-serif';
+            ctx.fillStyle = '#cbd5e1';
+            const botTxt = segT >= 3.4
+              ? `${aw.winnerIds.map((pid) => `P${pid + 1}`).join(' & ')} (${aw.bestVal} ${aw.bestVal === 1 ? aw.def.unit : aw.def.unitPlural})`
+              : aw.def.shortRule;
+            ctx.fillText(botTxt, 0, 23);
+            ctx.restore();
+          }
+
+          // Update & draw actors + their live star counters
+          actors.forEach((a) => {
+            if (a.hopOffset < 0 || a.hopVy !== 0) {
+              a.hopVy += 780 * dt;
+              a.hopOffset += a.hopVy * dt;
+              if (a.hopOffset >= 0) {
+                a.hopOffset = 0;
+                a.hopVy = 0;
+              }
+            }
+            if (a.popTimer > 0) a.popTimer = Math.max(0, a.popTimer - dt);
+            const isWin = spotlightIds.includes(a.id);
+            const idleBob = Math.abs(Math.sin(elapsed * (isWin ? 8.5 : 3.2) + a.seed)) * (isWin ? -6 : -2.5);
+            const dim = activeSeg >= 0 && segT >= 3.4 && !isWin;
+
+            // Shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(a.x, groundY + 3, 22, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.globalAlpha = dim ? 0.42 : 1;
+            ctx.translate(a.x, groundY - 26 + a.hopOffset + idleBob);
+            const sc = isWin ? 1.14 : 1;
+            ctx.scale(sc, sc);
+            drawCharSprite(ctx, a.char.id, 0, 0, 48, a.char.emoji);
+            ctx.restore();
+
+            // Player label & live ⭐ count underneath on stage floor
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '800 11px system-ui, sans-serif';
+            ctx.fillStyle = dim ? '#94a3b8' : pColors[a.id];
+            ctx.fillText(`P${a.id + 1}`, a.x, groundY + 18);
+            roundRect(a.x - 32, groundY + 28, 64, 22, 999);
+            ctx.fillStyle = isWin ? 'rgba(133, 77, 14, 0.92)' : 'rgba(15, 23, 42, 0.88)';
+            ctx.fill();
+            ctx.lineWidth = isWin ? 2 : 1.2;
+            ctx.strokeStyle = isWin ? '#fde047' : 'rgba(148, 163, 184, 0.45)';
+            ctx.stroke();
+            ctx.font = '900 12px system-ui, sans-serif';
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(`⭐ ${shownStars[a.id]}`, a.x, groundY + 39);
+            ctx.restore();
+
+            // Floating "+1 ⭐!" pop!
+            if (a.popTimer > 0) {
+              const pFrac = 1 - a.popTimer / 1.55;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, 1 - pFrac * pFrac);
+              ctx.font = '900 16px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.strokeStyle = '#422006';
+              ctx.lineWidth = 4;
+              ctx.strokeText(a.popText, a.x + 30, groundY - 44 - pFrac * 18);
+              ctx.fillStyle = '#fde047';
+              ctx.fillText(a.popText, a.x + 30, groundY - 44 - pFrac * 18);
+              ctx.restore();
+            }
+          });
+
+          // Sparkles
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const sp = sparks[i];
+            sp.life += dt;
+            if (sp.life >= sp.max) { sparks.splice(i, 1); continue; }
+            sp.vy += 260 * dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            ctx.globalAlpha = 1 - sp.life / sp.max;
+            ctx.fillStyle = sp.col;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          if (elapsed >= TOTAL_DUR) {
+            finished = true;
+            stopPartyFinaleStage();
+            onDone();
+            return;
+          }
+          partyFinaleStageRaf = requestAnimationFrame(tick);
+        };
+        partyFinaleStageRaf = requestAnimationFrame(tick);
+      }
+
+      function showPartyFinale() {
+        stopPartyBoardLoop();
+        const players = partyState ? partyState.players : [];
+        const preStarsById = players.map((p) => p.stars | 0);
+        const bonusAwards = players.length ? pickPartyBonusAwards(players, PARTY_BONUS_STAR_COUNT) : [];
+        // Snapshot all bonus stats BEFORE starting (stars are updated during ceremony/skip)
+        lastPartyBonusSnapshot = {
+          awardedIds: bonusAwards.map((a) => a.def.id),
+          players: players.map((p) => ({
+            id: p.id,
+            minigameWins: p.minigameWins || 0,
+            peakCoins: typeof p.peakCoins === 'number' ? p.peakCoins : (p.coins || 0),
+            eventSpaces: p.eventSpaces || 0,
+            redSpaces: p.redSpaces || 0,
+            spacesMoved: p.spacesMoved || 0,
+            itemsBought: p.itemsBought || 0,
+            itemsUsed: p.itemsUsed || 0
+          }))
+        };
+
+        const totT = partyState ? (partyState.totalTurns || PARTY_TOTAL_TURNS) : partyTurnCount;
+        const startSkyDrop = (skipStraightToEnd = false) => {
+          const ranked = partyRankPlayers();
+          const bestStars = ranked[0]?.stars ?? 0;
+          const bestCoins = ranked[0]?.coins ?? 0;
+          const champs = ranked.filter((p) => p.stars === bestStars && p.coins === bestCoins);
+          const finalHeading = champs.length === 1
+            ? `🎉 ${getCharacterById(selectedCharacters[champs[0].id]).name} Wins! 🎉`
+            : `🎉 Tie for 1st Place! 🎉`;
+          const finalSub = `${totT} ${totT === 1 ? 'turn' : 'turns'} complete — includes 2 Bonus Stars (coins break ties)!`;
+
+          renderPartyFinaleBonusStrip(bonusAwards);
+          populatePartyFinaleList(ranked);
+          $('partyFinaleHeading').textContent = '✨ Who Will Win?! ✨';
+          $('partyFinaleSub').textContent = 'Watch the sky-drop elimination!';
+          const skipBtn = $('partyFinaleSkipBtn');
+          if (skipBtn) skipBtn.classList.remove('hidden');
+
+          launchPartyFinaleStage(ranked, champs, finalHeading, finalSub);
+          if (skipStraightToEnd) skipPartyFinaleStage();
+        };
+
+        // Hide final rows & bonus strip while the Bonus Star ceremony plays!
+        renderPartyFinaleBonusStrip([]);
+        $('partyFinaleList').innerHTML = '';
+        const skipBtn = $('partyFinaleSkipBtn');
+        if (skipBtn) skipBtn.classList.remove('hidden');
+        const statsOv = $('bonusStatsOverlay');
+        if (statsOv) statsOv.classList.add('hidden');
 
         showScreen('screen-party-finale');
-        launchPartyFinaleStage(ranked, champs, finalHeading, finalSub);
+        launchPartyBonusCeremony(
+          bonusAwards,
+          preStarsById,
+          () => startSkyDrop(false),
+          () => startSkyDrop(true)
+        );
       }
 
       function updatePartyBoard(dt) {
@@ -36196,6 +37052,7 @@
             p.anim = null;
             p.node = dest;
             partyState.stepsLeft -= 1;
+            p.spacesMoved = (p.spacesMoved || 0) + 1;
             const n = getBoardNodes()[dest];
             if (n) spawnPartyPuff(n.x, n.y + 4, '#ffffff');
             playTone(340 + (10 - partyState.stepsLeft) * 26, 0.045, 'sine', 0.045);
@@ -38240,6 +39097,13 @@
             isHuman: id < selectedHumanCount,
             stars: PARTY_START_STARS,
             coins: PARTY_START_COINS,
+            minigameWins: 0,
+            peakCoins: PARTY_START_COINS,
+            eventSpaces: 0,
+            redSpaces: 0,
+            spacesMoved: 0,
+            itemsBought: 0,
+            itemsUsed: 0,
             items: [],
             node: 0,
             atJunctionAnchor: false,
@@ -38582,6 +39446,7 @@
         }
 
         p.items.splice(slotIdx, 1);
+        p.itemsUsed = (p.itemsUsed || 0) + 1;
         partyState.usedItemThisTurn = true;
         partyState.itemMenuOpen = false;
         const ov = $('partyItemOverlay');
@@ -38941,6 +39806,7 @@
             return false;
           }
           caster.items.splice(slotIdx, 1);
+          caster.itemsUsed = (caster.itemsUsed || 0) + 1;
           partyState.usedItemThisTurn = true;
           partyState.targetModal = null;
           const ov = $('partyTargetOverlay');
@@ -38980,6 +39846,7 @@
             return false;
           }
           caster.items.splice(slotIdx, 1);
+          caster.itemsUsed = (caster.itemsUsed || 0) + 1;
           partyState.usedItemThisTurn = true;
           partyState.targetModal = null;
           const ov = $('partyTargetOverlay');
@@ -39009,6 +39876,7 @@
           }
           // Consume Loot Hook first so caster has room for the stolen item (max 3!)
           caster.items.splice(slotIdx, 1);
+          caster.itemsUsed = (caster.itemsUsed || 0) + 1;
           const rIdx = Math.floor(Math.random() * target.items.length);
           const stolenId = target.items.splice(rIdx, 1)[0];
           const stolenIt = getPartyItemById(stolenId);
@@ -39035,6 +39903,7 @@
           return false;
         }
         caster.items.splice(slotIdx, 1);
+        caster.itemsUsed = (caster.itemsUsed || 0) + 1;
         partyState.usedItemThisTurn = true;
         partyState.targetModal = null;
         const ov = $('partyTargetOverlay');
@@ -39244,6 +40113,7 @@
           return false;
         }
         p.items.splice(tm.slotIdx, 1);
+        p.itemsUsed = (p.itemsUsed || 0) + 1;
         partyState.usedItemThisTurn = true;
         partyState.traps ||= {};
         partyState.traps[chosen.nodeId] = { ownerId: p.id, type: trapId };
@@ -39373,6 +40243,7 @@
         }
         const chosenVal = cd.cursor + 1;
         p.items.splice(cd.slotIdx, 1);
+        p.itemsUsed = (p.itemsUsed || 0) + 1;
         partyState.usedItemThisTurn = true;
         partyState.customDiceModal = null;
         const ov = $('partyCustomDiceOverlay');
@@ -40053,6 +40924,16 @@
       $('itemsGuideCloseBtn').addEventListener('click', closeItemsGuide);
       $('itemsGuideOverlay').addEventListener('click', (e) => {
         if (e.target === $('itemsGuideOverlay')) closeItemsGuide();
+      });
+      $('titleBonusBtn').addEventListener('click', openBonusStarsGuide);
+      $('bonusStarsGuideCloseBtn').addEventListener('click', closeBonusStarsGuide);
+      $('bonusStarsGuideOverlay').addEventListener('click', (e) => {
+        if (e.target === $('bonusStarsGuideOverlay')) closeBonusStarsGuide();
+      });
+      $('partyFinaleStatsBtn').addEventListener('click', openBonusStatsModal);
+      $('bonusStatsCloseBtn').addEventListener('click', closeBonusStatsModal);
+      $('bonusStatsOverlay').addEventListener('click', (e) => {
+        if (e.target === $('bonusStatsOverlay')) closeBonusStatsModal();
       });
       $('homeLogoBtn').addEventListener('click', goToTitle);
       $('titleQuitBtn').addEventListener('click', goToTitle);
@@ -41012,6 +41893,26 @@
             }
             return;
           }
+          const bgOv = $('bonusStarsGuideOverlay');
+          if (bgOv && !bgOv.classList.contains('hidden')) {
+            if (k === 'ArrowDown' || kl === 's') {
+              e.preventDefault();
+              scrollBonusStarsGuide(72);
+            } else if (k === 'ArrowUp' || kl === 'w') {
+              e.preventDefault();
+              scrollBonusStarsGuide(-72);
+            } else if (k === 'PageDown') {
+              e.preventDefault();
+              scrollBonusStarsGuide(180);
+            } else if (k === 'PageUp') {
+              e.preventDefault();
+              scrollBonusStarsGuide(-180);
+            } else if (k === 'Escape' || k === 'Backspace' || k === 'Enter' || k === ' ') {
+              e.preventDefault();
+              closeBonusStarsGuide();
+            }
+            return;
+          }
           if (['ArrowUp', 'w'].includes(kl)) {
             e.preventDefault();
             if (activeTitleIndex === 0) activeTitleIndex = 2;
@@ -41026,10 +41927,17 @@
             else activeTitleIndex = 0;
             updateTitleActive();
             playMoveSound();
-          } else if (['ArrowLeft', 'a', 'ArrowRight', 'd'].includes(kl)) {
-            if (activeTitleIndex === 2 || activeTitleIndex === 3) {
+          } else if (['ArrowLeft', 'a'].includes(kl)) {
+            if (activeTitleIndex >= 2) {
               e.preventDefault();
-              activeTitleIndex = activeTitleIndex === 2 ? 3 : 2;
+              activeTitleIndex = 2 + ((activeTitleIndex - 2 + 2) % 3);
+              updateTitleActive();
+              playMoveSound();
+            }
+          } else if (['ArrowRight', 'd'].includes(kl)) {
+            if (activeTitleIndex >= 2) {
+              e.preventDefault();
+              activeTitleIndex = 2 + ((activeTitleIndex - 2 + 1) % 3);
               updateTitleActive();
               playMoveSound();
             }
@@ -41348,6 +42256,15 @@
             openPartyPauseMenu();
           }
         } else if (currentScreenId === 'screen-party-finale') {
+          const bsOv = $('bonusStatsOverlay');
+          if (bsOv && !bsOv.classList.contains('hidden')) {
+            if (k === 'ArrowDown' || kl === 's') { e.preventDefault(); scrollBonusStatsModal(72); }
+            else if (k === 'ArrowUp' || kl === 'w') { e.preventDefault(); scrollBonusStatsModal(-72); }
+            else if (k === 'PageDown') { e.preventDefault(); scrollBonusStatsModal(180); }
+            else if (k === 'PageUp') { e.preventDefault(); scrollBonusStatsModal(-180); }
+            else if (k === 'Escape' || k === 'Backspace' || k === 'Enter' || k === ' ') { e.preventDefault(); closeBonusStatsModal(); }
+            return;
+          }
           if (k === 'Enter' || k === ' ') { e.preventDefault(); startTropicalIslandBoard(); }
           else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); openBoardSelectScreen(); }
         } else if (currentScreenId === 'screen-mg-mode') {
@@ -41625,6 +42542,18 @@
           const igOv = $('itemsGuideOverlay');
           if (igOv && !igOv.classList.contains('hidden')) {
             if (dr !== 0) scrollItemsGuide(dr > 0 ? 72 : -72);
+            return;
+          }
+          const bgOv = $('bonusStarsGuideOverlay');
+          if (bgOv && !bgOv.classList.contains('hidden')) {
+            if (dr !== 0) scrollBonusStarsGuide(dr > 0 ? 72 : -72);
+            return;
+          }
+        }
+        if (currentScreenId === 'screen-party-finale') {
+          const bsOv = $('bonusStatsOverlay');
+          if (bsOv && !bsOv.classList.contains('hidden')) {
+            if (dr !== 0) scrollBonusStatsModal(dr > 0 ? 72 : -72);
             return;
           }
         }
@@ -42650,6 +43579,16 @@
           closeItemsGuide();
           return;
         }
+        const bgOv = $('bonusStarsGuideOverlay');
+        if (currentScreenId === 'screen-title' && bgOv && !bgOv.classList.contains('hidden')) {
+          closeBonusStarsGuide();
+          return;
+        }
+        const bsOv = $('bonusStatsOverlay');
+        if (currentScreenId === 'screen-party-finale' && bsOv && !bsOv.classList.contains('hidden')) {
+          closeBonusStatsModal();
+          return;
+        }
         if (GB_MENU_SCREENS.has(currentScreenId)) {
           dispatchKeyEx('Escape', false);
           return;
@@ -42796,11 +43735,21 @@
           const box = gpOverlayEl.querySelector('.gp-bind-scroll');
           if (isElActuallyScrollableY(box)) return box;
         }
-        // 2. Title screen Items Guide modal
+        // 2. Title screen Items Guide / Bonus Stars Guide / Finale Bonus Stats modals
         const igOv = $('itemsGuideOverlay');
         if (igOv && !igOv.classList.contains('hidden')) {
           const igGrid = $('itemsGuideGrid');
           if (isElActuallyScrollableY(igGrid)) return igGrid;
+        }
+        const bgOv = $('bonusStarsGuideOverlay');
+        if (bgOv && !bgOv.classList.contains('hidden')) {
+          const bgGrid = $('bonusStarsGuideGrid');
+          if (isElActuallyScrollableY(bgGrid)) return bgGrid;
+        }
+        const bsOv = $('bonusStatsOverlay');
+        if (bsOv && !bsOv.classList.contains('hidden')) {
+          const bsGrid = $('bonusStatsGrid');
+          if (isElActuallyScrollableY(bsGrid)) return bsGrid;
         }
         // 3. Party Board pop-up overlay (skip Pause unless scrollable)
         if (currentScreenId === 'screen-party-board') {
