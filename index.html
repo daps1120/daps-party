@@ -7064,7 +7064,7 @@
             <span class="mg-icon">🎈</span>
             <span class="mg-title font-arcade">Balloon Pump</span>
             <span class="mg-popover" role="tooltip">
-              <span class="mg-desc">Memorize the random max balloon size! Hold or tap to inflate as big as you can in 15s without popping!</span>
+              <span class="mg-desc">Memorize the max balloon size at all 4 spots! Count each air bubble pumped through your tube without popping!</span>
               <span class="mg-tag">15s • Nerve</span>
             </span>
           </button>
@@ -7505,7 +7505,7 @@
       <div id="balloonTrialBar" class="trial-bar">
         <div class="trial-info">
           <span class="trial-pill font-arcade">Trial</span>
-          <span class="trial-tip">Ring shows pop limit — hold or tap to pump!</span>
+          <span class="trial-tip">Ring shows pop limit — watch &amp; count each air bubble through the tube!</span>
         </div>
         <button id="balloonTrialNextBtn" class="btn-primary trial-next-btn font-arcade" type="button">Next →</button>
       </div>
@@ -7516,7 +7516,7 @@
       <div class="timer-bar-wrap"><div id="balloonTimerBar" class="timer-bar-fill"></div></div>
       <div id="balloonArenaWrap" class="balloon-arena-wrap">
         <div id="balloonTrialWatermark" class="trial-watermark"><span>TRIAL</span></div>
-        <canvas id="balloonCanvas" width="760" height="306"></canvas>
+        <canvas id="balloonCanvas" width="760" height="344"></canvas>
       </div>
       <div class="balloon-pump-row">
         <button id="balloonHoldBtn" class="balloon-pump-btn font-arcade" type="button">🎈 Hold / Tap to Pump (S)</button>
@@ -12682,13 +12682,74 @@
       //  MINIGAME 11: BALLOON PUMP (Memorize Max Size & Inflate!)
       // ================================================================
       const BALLOON_W = 760;
-      const BALLOON_H = 306;
+      const BALLOON_H = 344;
       const BALLOON_DURATION_SEC = 15;
       const BALLOON_START_R = 16;
-      const BALLOON_BASE_Y = 238;
+      const BALLOON_BASE_Y = 216;
+      const BALLOON_DECK_Y = 286;
+      const BALLOON_PUFF_REAL = 3.6;
+      const BALLOON_PUFF_TRIAL = 3.2;
+      const BALLOON_BUBBLE_TRAVEL = 0.38;
+      const BALLOON_HOLD_INTERVAL = 0.40;
+      const BALLOON_TAP_COOLDOWN = 0.16;
       const BALLOON_KEYS = ['s', 'g', 'k', '5'];
       const BALLOON_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#facc15'];
       const BALLOON_SHADES = ['#991b1b', '#1d4ed8', '#15803d', '#a16207'];
+
+      // Build constant-speed glass air tube points from player's pump to balloon nozzle
+      function getBalloonTubePts(cx) {
+        const startX = cx - 54;
+        const yRun = BALLOON_DECK_Y - 12; // 274
+        const bendR = 12;
+        const nozzleY = BALLOON_BASE_Y + 6; // 222
+        const pts = [{ x: startX, y: yRun }, { x: cx - bendR, y: yRun }];
+        for (let i = 1; i <= 5; i++) {
+          const ang = (Math.PI / 2) * (1 - i / 5); // pi/2 -> 0
+          pts.push({
+            x: (cx - bendR) + Math.cos(ang) * bendR,
+            y: (yRun - bendR) + Math.sin(ang) * bendR
+          });
+        }
+        pts.push({ x: cx, y: nozzleY });
+        return pts;
+      }
+
+      function sampleBalloonTube(pts, t) {
+        const clamped = Math.max(0, Math.min(1, t));
+        let total = 0;
+        const segs = [];
+        for (let i = 1; i < pts.length; i++) {
+          const len = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+          segs.push(len);
+          total += len;
+        }
+        let target = clamped * total;
+        for (let i = 0; i < segs.length; i++) {
+          if (target <= segs[i] || i === segs.length - 1) {
+            const f = segs[i] > 0 ? Math.min(1, target / segs[i]) : 1;
+            return {
+              x: pts[i].x + (pts[i + 1].x - pts[i].x) * f,
+              y: pts[i].y + (pts[i + 1].y - pts[i].y) * f
+            };
+          }
+          target -= segs[i];
+        }
+        return pts[pts.length - 1];
+      }
+
+      function sendBalloonBubble(p, isHold = false) {
+        if (!balloonState || !p || p.popped) return false;
+        p.bubbles.push({ t: 0 });
+        p.pumpCount = (p.pumpCount || 0) + 1;
+        p.pumpAnim = 1.0;
+        p.isPumping = true;
+        // Delay keeps held bubbles distinctly spaced so players can count each one!
+        p.holdTimer = BALLOON_HOLD_INTERVAL;
+        p.tapCd = isHold ? BALLOON_HOLD_INTERVAL : BALLOON_TAP_COOLDOWN;
+        // Neutral soft puff sound so pitch never leaks how close the balloon is to popping
+        playTone(340, 0.05, 'sine', 0.036, 440);
+        return true;
+      }
 
       function playBalloonPopSound() {
         if (soundMuted) return;
@@ -12780,9 +12841,127 @@
         ctx.restore();
       }
 
+      function drawBalloonTubeAndPump(ctx, cx, color, shade, pumpAnim, bubbles, inflatePulse) {
+        const pts = getBalloonTubePts(cx);
+        const pumpX = cx - 60;
+        const deckY = BALLOON_DECK_Y;
+        const nozzleY = BALLOON_BASE_Y + 6;
+
+        // Clear glass air tube (outer rim -> translucent channel -> white specular highlight)
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const traceTube = () => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        };
+        traceTube();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.lineWidth = 14;
+        ctx.stroke();
+
+        traceTube();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.lineWidth = 10.5;
+        ctx.stroke();
+
+        traceTube();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+        ctx.lineWidth = 7.2;
+        ctx.stroke();
+
+        // Crisp subtle glass sheen along inner pipe
+        ctx.save();
+        ctx.translate(-1.5, -1.5);
+        traceTube();
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.38)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+
+        // Glowing countable air bubbles traveling through the pipe
+        if (bubbles && bubbles.length) {
+          bubbles.forEach((b) => {
+            const pos = sampleBalloonTube(pts, b.t);
+            const br = 4.6;
+            const g = ctx.createRadialGradient(pos.x - 1.5, pos.y - 1.5, 0.5, pos.x, pos.y, br + 3.2);
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(0.55, '#bae6fd');
+            g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, br + 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#e0f2fe';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, br - 0.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(pos.x - 1.4, pos.y - 1.4, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+        ctx.restore();
+
+        // Mini air pump cylinder & animated T-handle on deck left
+        const push = Math.sin(Math.min(1, pumpAnim || 0) * Math.PI) * 10;
+        ctx.save();
+        // Handle rod
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pumpX, deckY - 22);
+        ctx.lineTo(pumpX, deckY - 36 + push);
+        ctx.stroke();
+        // Handle grip
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(pumpX - 11, deckY - 40 + push, 22, 6, 3);
+        ctx.fill();
+        ctx.stroke();
+        // Cylinder body
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(pumpX - 9, deckY - 24, 18, 22, 4);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(226,232,240,0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        // Colored stripe
+        ctx.fillStyle = color;
+        ctx.fillRect(pumpX - 7, deckY - 19, 14, 5);
+        // Pump base
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(pumpX - 13, deckY - 4, 26, 6);
+        ctx.restore();
+
+        // Air nozzle pedestal straight under balloon knot (pulses briefly when bubble arrives!)
+        const np = 1 + (inflatePulse || 0) * 0.28;
+        ctx.save();
+        ctx.translate(cx, nozzleY + 4);
+        ctx.scale(np, 1 + (inflatePulse || 0) * 0.14);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-13, 0, 26, 8);
+        ctx.fillStyle = color;
+        ctx.fillRect(-7, -7, 14, 8);
+        ctx.strokeStyle = inflatePulse > 0.15 ? '#e0f2fe' : shade;
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(-7, -7, 14, 8);
+        ctx.restore();
+      }
+
       function renderBalloonCanvas() {
         if (!balloonState) return;
-        const { ctx, players, maxRadius, isTrial, phase, previewTimer, previewTotal, particles } = balloonState;
+        const { ctx, players, maxRadius, isTrial, phase, previewTimer, previewTotal, introBlend, particles } = balloonState;
 
         // Festive night-fair sky backdrop
         const bg = ctx.createLinearGradient(0, 0, 0, BALLOON_H);
@@ -12796,67 +12975,31 @@
         ctx.strokeStyle = 'rgba(148,163,184,0.22)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(0, 18);
-        ctx.quadraticCurveTo(BALLOON_W * 0.25, 38, BALLOON_W * 0.5, 16);
-        ctx.quadraticCurveTo(BALLOON_W * 0.75, 38, BALLOON_W, 18);
+        ctx.moveTo(0, 14);
+        ctx.quadraticCurveTo(BALLOON_W * 0.25, 32, BALLOON_W * 0.5, 13);
+        ctx.quadraticCurveTo(BALLOON_W * 0.75, 32, BALLOON_W, 14);
         ctx.stroke();
         for (let i = 1; i < 12; i++) {
           const lx = (BALLOON_W / 12) * i;
           const t = (i % 6) / 6;
-          const ly = 18 + Math.sin(t * Math.PI) * 14;
+          const ly = 14 + Math.sin(t * Math.PI) * 12;
           ctx.fillStyle = i % 3 === 0 ? 'rgba(250,204,21,0.55)' : (i % 3 === 1 ? 'rgba(56,189,248,0.55)' : 'rgba(251,113,133,0.55)');
           ctx.beginPath();
-          ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+          ctx.arc(lx, ly, 3, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // Floor deck
         ctx.fillStyle = '#0b1224';
-        ctx.fillRect(0, 260, BALLOON_W, BALLOON_H - 260);
-        ctx.fillStyle = 'rgba(148,163,184,0.26)';
-        ctx.fillRect(0, 259, BALLOON_W, 2);
+        ctx.fillRect(0, BALLOON_DECK_Y, BALLOON_W, BALLOON_H - BALLOON_DECK_Y);
+        ctx.fillStyle = 'rgba(148,163,184,0.28)';
+        ctx.fillRect(0, BALLOON_DECK_Y - 1, BALLOON_W, 2);
 
-        if (phase === 'preview') {
-          // Draw the ONE reference balloon in the center showing exact max size!
-          const cx = BALLOON_W / 2;
-          const pulse = Math.sin(performance.now() * 0.008) * 1.5;
-          // Dashed halo around max balloon
-          ctx.save();
-          ctx.setLineDash([6, 6]);
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.78)';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(cx, BALLOON_BASE_Y - maxRadius * 1.08, maxRadius + 6, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+        const isPreview = phase === 'preview';
+        const isIntro = phase === 'intro';
+        const transT = isIntro ? Math.min(1, introBlend || 0) : 1; // 0 (max) -> 1 (start)
 
-          // String
-          ctx.strokeStyle = 'rgba(248,250,252,0.55)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(cx, BALLOON_BASE_Y + 4);
-          ctx.lineTo(cx, 260);
-          ctx.stroke();
-
-          drawBalloonShape(ctx, cx, BALLOON_BASE_Y, maxRadius, '#facc15', '#b45309', pulse * 0.4, 0.15);
-
-          // Banner label
-          ctx.fillStyle = '#fef08a';
-          ctx.font = '900 17px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('MEMORIZE THIS MAX SIZE!', cx, 279);
-
-          // Preview countdown bar
-          const pct = Math.max(0, Math.min(1, previewTimer / previewTotal));
-          ctx.fillStyle = 'rgba(255,255,255,0.16)';
-          ctx.fillRect(cx - 120, 293, 240, 5);
-          ctx.fillStyle = '#facc15';
-          ctx.fillRect(cx - 120, 293, 240 * pct, 5);
-          return;
-        }
-
-        // Draw all 4 player stations side-by-side at identical scale!
+        // Draw all 4 player stations side-by-side at IDENTICAL positions across preview -> intro -> play!
         players.forEach((p, idx) => {
           const cx = 95 + idx * 190;
           const color = BALLOON_COLORS[idx];
@@ -12867,80 +13010,132 @@
             ctx.strokeStyle = 'rgba(148,163,184,0.13)';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(idx * 190, 42);
-            ctx.lineTo(idx * 190, 260);
+            ctx.moveTo(idx * 190, 36);
+            ctx.lineTo(idx * 190, BALLOON_DECK_Y);
             ctx.stroke();
           }
 
-          // Trial or Game Over reveals dashed MAX LIMIT ring for comparison!
-          if (isTrial || phase === 'over') {
+          // Clear glass air tube + mini hand pump + nozzle
+          drawBalloonTubeAndPump(ctx, cx, color, shade, p.pumpAnim, isPreview ? [] : p.bubbles, p.inflatePulse);
+
+          if (isPreview) {
+            // Show 4 golden max-size reference balloons at the EXACT same spots as the player balloons!
+            const pulse = Math.sin(performance.now() * 0.008 + idx * 0.4) * 1.1;
             ctx.save();
-            ctx.setLineDash([5, 5]);
-            ctx.strokeStyle = isTrial ? 'rgba(255,255,255,0.45)' : 'rgba(250,204,21,0.72)';
-            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 5]);
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.arc(cx, BALLOON_BASE_Y - maxRadius * 1.08, maxRadius, 0, Math.PI * 2);
+            ctx.arc(cx, BALLOON_BASE_Y - maxRadius * 1.08, maxRadius + 5, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
-          }
 
-          // Air nozzle pedestal
-          ctx.fillStyle = '#334155';
-          ctx.fillRect(cx - 16, 252, 32, 9);
-          ctx.fillStyle = color;
-          ctx.fillRect(cx - 6, 244, 12, 9);
-
-          if (!p.popped) {
-            const sway = Math.sin(performance.now() * 0.003 + idx * 1.6) * 1.2;
-
-            // String tether
-            ctx.strokeStyle = 'rgba(226,232,240,0.65)';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(cx + sway * 0.5, BALLOON_BASE_Y - 1);
-            ctx.lineTo(cx, 246);
-            ctx.stroke();
-
-            // Zero stress/shake/stretch warning — pure visual size memory!
-            drawBalloonShape(ctx, cx, BALLOON_BASE_Y, p.radius, color, shade, sway, 0);
-
-            // Show size readout ONLY on Trial or Game Over (during real play you judge by eye!)
-            if (isTrial || phase === 'over') {
-              const pct = Math.round((p.radius / maxRadius) * 100);
-              ctx.fillStyle = '#ffffff';
-              ctx.font = '900 13px ui-monospace, monospace';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(`${pct}%`, cx + sway, BALLOON_BASE_Y - p.radius * 1.08);
+            drawBalloonShape(ctx, cx, BALLOON_BASE_Y, maxRadius, '#facc15', '#b45309', pulse * 0.35, 0.12);
+          } else if (isIntro && transT < 1) {
+            // Smooth visual transition right in place from golden max size -> player starting balloon!
+            const ease = 1 - Math.pow(1 - transT, 3);
+            const curR = maxRadius + (p.radius - maxRadius) * ease;
+            const haloAlpha = Math.max(0, 0.78 * (1 - ease));
+            if (haloAlpha > 0.02) {
+              ctx.save();
+              ctx.globalAlpha = haloAlpha;
+              ctx.setLineDash([6, 5]);
+              ctx.strokeStyle = '#facc15';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.arc(cx, BALLOON_BASE_Y - maxRadius * 1.08, maxRadius + 5, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+            drawBalloonShape(ctx, cx, BALLOON_BASE_Y, curR, color, shade, 0, 0);
+            if (ease < 0.7) {
+              ctx.save();
+              ctx.globalAlpha = 1 - ease / 0.7;
+              drawBalloonShape(ctx, cx, BALLOON_BASE_Y, curR, '#facc15', '#b45309', 0, 0);
+              ctx.restore();
             }
           } else {
-            ctx.fillStyle = '#fb7185';
-            ctx.font = '900 18px system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('💥 POP!', cx, 196);
+            // Trial or Game Over reveals dashed MAX LIMIT ring for comparison!
+            if (isTrial || phase === 'over') {
+              ctx.save();
+              ctx.setLineDash([5, 5]);
+              ctx.strokeStyle = isTrial ? 'rgba(255,255,255,0.45)' : 'rgba(250,204,21,0.75)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(cx, BALLOON_BASE_Y - maxRadius * 1.08, maxRadius, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            if (!p.popped) {
+              const sway = Math.sin(performance.now() * 0.003 + idx * 1.6) * 1.1;
+              const bounceR = p.radius + (p.inflatePulse || 0) * 1.8;
+
+              // Zero stress/shake/stretch warning — pure visual size memory + bubble counting!
+              drawBalloonShape(ctx, cx, BALLOON_BASE_Y, bounceR, color, shade, sway, 0);
+
+              // Show size readout ONLY on Trial or Game Over (during real play you judge by eye & counting!)
+              if (isTrial || phase === 'over') {
+                const pct = Math.round((p.radius / maxRadius) * 100);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 13px ui-monospace, monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${pct}%`, cx + sway, BALLOON_BASE_Y - p.radius * 1.08);
+              }
+            } else {
+              ctx.fillStyle = '#fb7185';
+              ctx.font = '900 18px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('💥 POP!', cx, 166);
+            }
           }
 
-          // Station player label + mini avatar badge
+          // Station player label + mini avatar badge cleanly on the deck below the tube
           const img = getCharImage(selectedCharacters[idx]);
           ctx.fillStyle = color;
           ctx.beginPath();
-          ctx.roundRect(cx - 56, 268, 112, 28, 8);
+          ctx.roundRect(cx - 58, BALLOON_DECK_Y + 12, 116, 28, 8);
           ctx.fill();
           ctx.strokeStyle = 'rgba(255,255,255,0.6)';
           ctx.lineWidth = 1.5;
           ctx.stroke();
           if (img && img.complete) {
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(img, cx - 49, 271, 22, 22);
+            ctx.drawImage(img, cx - 51, BALLOON_DECK_Y + 15, 22, 22);
           }
           ctx.fillStyle = idx === 3 ? '#0f172a' : '#ffffff';
           ctx.font = '900 12px system-ui, sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           const keyLabel = p.isHuman ? BALLOON_KEYS[idx].toUpperCase() : 'CPU';
-          ctx.fillText(`P${idx + 1} • ${keyLabel}`, cx - 22, 282);
+          ctx.fillText(`P${idx + 1} • ${keyLabel}`, cx - 24, BALLOON_DECK_Y + 26);
         });
+
+        // Preview banner at top sky (zero overlap with balloons, pumps, or tubes) + countdown bar on bottom deck
+        if (isPreview) {
+          const midX = BALLOON_W / 2;
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.beginPath();
+          ctx.roundRect(midX - 134, 6, 268, 22, 11);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '900 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('👀 MEMORIZE THIS MAX SIZE!', midX, 17);
+          const pct = Math.max(0, Math.min(1, previewTimer / previewTotal));
+          ctx.fillStyle = 'rgba(255,255,255,0.18)';
+          ctx.fillRect(midX - 120, BALLOON_H - 9, 240, 5);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(midX - 120, BALLOON_H - 9, 240 * pct, 5);
+          ctx.restore();
+        }
 
         // Pop burst particles
         particles.forEach((pt) => {
@@ -12956,6 +13151,7 @@
         p.popped = true;
         p.alive = false;
         p.isPumping = false;
+        p.bubbles = [];
         p.popTime = balloonState.elapsed;
         p.trialRespawn = balloonState.isTrial ? 1.05 : 0;
         const cx = 95 + p.id * 190;
@@ -12968,19 +13164,15 @@
         if (!balloonState || balloonState.phase !== 'play' || isCountingDown) return;
         const p = balloonState.players[idx];
         if (!p || !p.isHuman || p.popped) return;
-        p.radius += balloonState.isTrial ? 3.2 : 3.8;
-        p.isPumping = true;
-        // Neutral puff sound so pitch never leaks how close the balloon is to popping
-        playTone(360, 0.045, 'sine', 0.04, 430);
-        if (p.radius > balloonState.maxRadius) {
-          popBalloonPlayer(p);
-        }
+        if ((p.tapCd || 0) > 0) return;
+        sendBalloonBubble(p, false);
       }
 
       function tickBalloonGame(dt) {
         if (!balloonState) return;
         const clampedDt = Math.min(0.05, dt);
         const isTrial = balloonState.isTrial;
+        const puffR = isTrial ? BALLOON_PUFF_TRIAL : BALLOON_PUFF_REAL;
 
         // Update particles in any phase
         for (let i = balloonState.particles.length - 1; i >= 0; i--) {
@@ -12997,16 +13189,24 @@
           renderBalloonCanvas();
           if (balloonState.previewTimer <= 0) {
             balloonState.phase = 'intro';
+            balloonState.introBlend = 0;
             renderBalloonCanvas();
             $('balloonPhaseText').textContent = 'Get Ready!';
             runStartCountdown(() => {
               if (!balloonState) return;
               balloonState.phase = 'play';
-              $('balloonPhaseText').textContent = '🎈 Inflate Without Popping!';
+              balloonState.introBlend = 1;
+              $('balloonPhaseText').textContent = '🎈 Count & Pump Without Popping!';
               $('balloonPhaseText').className = 'status-phase warn font-arcade';
               renderHud('balloonHud', balloonState.players, 'balloonSize');
             });
           }
+          return;
+        }
+
+        if (balloonState.phase === 'intro') {
+          balloonState.introBlend = Math.min(1, (balloonState.introBlend || 0) + clampedDt / 0.55);
+          renderBalloonCanvas();
           return;
         }
 
@@ -13026,11 +13226,15 @@
           }
         }
 
-        const inflateRate = isTrial ? 22 : 25;
         let hudDirty = false;
-        const maxUnpopped = Math.max(...balloonState.players.filter((pl) => !pl.popped).map((pl) => pl.radius), BALLOON_START_R);
+        const maxUnpopped = Math.max(...balloonState.players.filter((pl) => !pl.popped).map((pl) => pl.radius + pl.bubbles.length * puffR), BALLOON_START_R);
 
         balloonState.players.forEach((p, idx) => {
+          if (p.pumpAnim > 0) p.pumpAnim = Math.max(0, p.pumpAnim - clampedDt * 4.5);
+          if (p.inflatePulse > 0) p.inflatePulse = Math.max(0, p.inflatePulse - clampedDt * 5.2);
+          if (p.tapCd > 0) p.tapCd = Math.max(0, p.tapCd - clampedDt);
+          if (p.holdTimer > 0) p.holdTimer = Math.max(0, p.holdTimer - clampedDt);
+
           if (p.popped) {
             if (isTrial) {
               p.trialRespawn -= clampedDt;
@@ -13038,47 +13242,64 @@
                 p.popped = false;
                 p.alive = true;
                 p.radius = BALLOON_START_R;
+                p.bubbles = [];
+                p.pumpCount = 0;
+                p.holdTimer = 0;
+                p.tapCd = 0;
                 hudDirty = true;
               }
             }
             return;
           }
 
-          let pumping = false;
+          // Advance traveling air bubbles along the clear glass pipe
+          for (let bi = p.bubbles.length - 1; bi >= 0; bi--) {
+            const b = p.bubbles[bi];
+            b.t += clampedDt / BALLOON_BUBBLE_TRAVEL;
+            if (b.t >= 1) {
+              p.bubbles.splice(bi, 1);
+              p.radius += puffR;
+              p.score = Math.round(p.radius);
+              p.inflatePulse = 1.0;
+              hudDirty = true;
+              if (p.radius > balloonState.maxRadius) {
+                popBalloonPlayer(p);
+                return;
+              }
+            }
+          }
+
+          // Countable hold-to-pump input (spaced by BALLOON_HOLD_INTERVAL so bubbles stay separated!)
+          const projectedR = p.radius + p.bubbles.length * puffR;
+          let wantHoldPump = false;
           if (p.isHuman) {
-            pumping = heldKeys.has(BALLOON_KEYS[idx]) || (idx === 0 && balloonHoldP1);
+            wantHoldPump = heldKeys.has(BALLOON_KEYS[idx]) || (idx === 0 && balloonHoldP1);
           } else if (!isTrial) {
-            // Strategic CPU pumping paced over the 15s window
             if (balloonState.elapsed >= p.cpuStartDelay) {
               if (p.cpuPauseTimer > 0) {
                 p.cpuPauseTimer -= clampedDt;
               } else {
-                // Hard CPU may cautiously nudge slightly closer if trailing another unpopped balloon
                 let targetR = p.cpuTargetR;
                 if (cpuDifficulty === 'hard' && !p.cpuWillPop && balloonState.timer < 4.5 && maxUnpopped > targetR + 2 && maxUnpopped < balloonState.maxRadius - 3) {
                   targetR = Math.min(balloonState.maxRadius - 1.2, maxUnpopped + 1.5);
                 }
-                if (p.radius < targetR) {
-                  pumping = true;
-                  if (Math.random() < p.cpuHesitate * clampedDt * 2.2) {
-                    p.cpuPauseTimer = 0.35 + Math.random() * 0.75;
-                  }
+                if (projectedR < targetR) {
+                  wantHoldPump = true;
                 }
               }
             }
           } else {
-            // Gentle Trial CPU demonstration
-            if (p.radius < balloonState.maxRadius * 0.72) pumping = Math.sin(performance.now() * 0.004 + idx) > 0;
+            // Gentle Trial CPU demonstration sending spaced bubbles
+            if (projectedR < balloonState.maxRadius * 0.72) {
+              wantHoldPump = true;
+            }
           }
 
-          p.isPumping = pumping;
-          if (pumping) {
-            p.radius += inflateRate * clampedDt;
-            p.score = Math.round(p.radius);
-            if (p.radius > balloonState.maxRadius) {
-              popBalloonPlayer(p);
-            } else if (Math.random() < 0.08) {
-              hudDirty = true;
+          p.isPumping = wantHoldPump;
+          if (wantHoldPump && p.holdTimer <= 0) {
+            sendBalloonBubble(p, true);
+            if (!p.isHuman && !isTrial && Math.random() < p.cpuHesitate * 0.65) {
+              p.cpuPauseTimer = 0.25 + Math.random() * 0.55;
             }
           }
         });
@@ -13093,6 +13314,7 @@
         const threePopped = poppedCount >= 3;
         if (!isTrial && (balloonState.timer <= 0 || threePopped)) {
           balloonState.phase = 'over';
+          balloonState.players.forEach((p) => { p.bubbles = []; });
           clearGameLoop();
           $('balloonPhaseText').textContent = allPopped
             ? '💥 Everyone Popped!'
@@ -13120,7 +13342,7 @@
             ranked,
             $('balloonResults'),
             () => startBalloonGame(false),
-            (pl) => (pl.popped ? `POPPED (${pl.popTime.toFixed(1)}s)` : `${Math.round((pl.radius / balloonState.maxRadius) * 100)}% of max`),
+            (pl) => (pl.popped ? `POPPED (${pl.popTime.toFixed(1)}s)` : `${Math.round((pl.radius / balloonState.maxRadius) * 100)}% • ${pl.pumpCount || 0} puffs`),
             (pl, i, bestScore, medals, rankIdx) => (pl.popped ? '4th' : medals[Math.min(rankIdx, 3)])
           );
         }
@@ -13152,6 +13374,7 @@
           phase: isTrial ? 'play' : 'preview',
           previewTimer: 3.1,
           previewTotal: 3.1,
+          introBlend: isTrial ? 1 : 0,
           elapsed: 0,
           timer: BALLOON_DURATION_SEC,
           particles: [],
@@ -13166,10 +13389,16 @@
               popped: false,
               popTime: 0,
               isPumping: false,
+              bubbles: [],
+              pumpCount: 0,
+              pumpAnim: 0,
+              inflatePulse: 0,
+              holdTimer: 0,
+              tapCd: 0,
               trialRespawn: 0,
               cpuWillPop: willPop,
               cpuTargetR: maxRadius * targetPct,
-              cpuStartDelay: isTrial ? 0.5 : (0.5 + idx * 0.35 + Math.random() * 1.4),
+              cpuStartDelay: isTrial ? 0.45 : (0.4 + idx * 0.3 + Math.random() * 1.1),
               cpuPauseTimer: 0,
               cpuHesitate: cpuProf.balloonHesitate
             };
