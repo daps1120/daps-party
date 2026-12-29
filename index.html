@@ -30739,20 +30739,27 @@
         const len = partyState.sgStarCycle.length;
         let idx = partyState.sgStarIdx || 0;
         if (advanceFirst) idx = (idx + 1) % len;
+        let chosen = partyState.sgStarCycle[idx];
+        let chosenIdx = idx;
         for (let tries = 0; tries < len; tries++) {
           const nextIdx = (idx + tries) % len;
           const cand = partyState.sgStarCycle[nextIdx];
           if (!isNodeOccupiedByPlayer(cand)) {
-            partyState.sgStarIdx = nextIdx;
-            partyState.starSpot = cand;
-            return cand;
+            chosenIdx = nextIdx;
+            chosen = cand;
+            break;
           }
         }
-        partyState.sgStarIdx = idx;
-        partyState.starSpot = partyState.sgStarCycle[idx];
-        return partyState.starSpot;
+        partyState.sgStarIdx = chosenIdx;
+        partyState.starSpot = chosen;
+        if (partyState.traps && partyState.traps[chosen]) {
+          delete partyState.traps[chosen];
+          const sNd = SG_NODES[chosen];
+          if (sNd) spawnPartyFloat(sNd.x, sNd.y - 38, '⭐ TRAP CLEARED!', '#fef08a');
+        }
+        return chosen;
       }
-      function placeBeeTraps(count = 4) {
+      function placeBeeTraps(count = 4, ownerId = -1) {
         if (!partyState || partyState.board !== 'sunflower-garden') return [];
         partyState.traps ||= {};
         const pool = [];
@@ -30769,8 +30776,8 @@
           const rIdx = Math.floor(Math.random() * pool.length);
           const nid = pool.splice(rIdx, 1)[0];
           const tType = trapTypes[Math.floor(Math.random() * trapTypes.length)];
-          partyState.traps[nid] = { ownerId: -1, type: tType };
-          placed.push({ nodeId: nid, type: tType });
+          partyState.traps[nid] = { ownerId, type: tType };
+          placed.push({ nodeId: nid, type: tType, ownerId });
           const nd = SG_NODES[nid];
           if (nd) {
             spawnPartyPuff(nd.x, nd.y - 6, '#facc15');
@@ -37219,7 +37226,7 @@
             if (!ev) {
               continueFromCaveEvent(p, nextAfterEvent);
             } else if (ev.type === 'bees') {
-              const placed = placeBeeTraps(4);
+              const placed = placeBeeTraps(4, p.id);
               spawnPartyPuff(ev.spot.x, ev.spot.y - 6, '#facc15');
               spawnPartyPuff(ev.iconPos.x, ev.iconPos.y, '#fde047');
               spawnPartyFloat(ev.spot.x, ev.spot.y - 40, placed.length ? `🐝 ${placed.length} TRAPS SET!` : '🐝 NO OPEN SPACES!', '#fde047');
@@ -37227,7 +37234,7 @@
               setTimeout(() => playTone(659, 0.14, 'triangle', 0.06, 988), 75);
               const c = getCharacterById(selectedCharacters[p.id]);
               partyState.caveEventMsg = placed.length
-                ? `<strong>P${p.id + 1} ${c.name}</strong> stirred the <strong>🐝 Bees!</strong> Placed <strong>${placed.length} random traps</strong> across the garden!`
+                ? `<strong>P${p.id + 1} ${c.name}</strong> stirred the <strong>🐝 Bees!</strong> Placed <strong>${placed.length} traps</strong> for <strong>P${p.id + 1}</strong> (safe for you)!`
                 : `<strong>P${p.id + 1} ${c.name}</strong> stirred the <strong>🐝 Bees!</strong> No open spaces left for traps!`;
               partyState.caveEventPill = `🐝 ${placed.length} Traps`;
               partyState.caveEventColor = '#ca8a04';
