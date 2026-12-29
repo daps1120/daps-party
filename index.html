@@ -7771,7 +7771,7 @@
         </div>
         <div class="mg-grid">
           <button class="mg-card active" type="button" data-mg="laser">
-            <span class="mg-icon">⚡</span>
+            <span class="mg-icon">🚨</span>
             <span class="mg-title font-arcade">Laser Grid</span>
             <span class="mg-popover" role="tooltip">
               <span class="mg-desc">15 rounds! Side arrows warn where lasers fire. Survive a round for +1 pt — speeds up to 0.8s max!</span>
@@ -8011,7 +8011,7 @@
             </span>
           </button>
           <button class="mg-card" type="button" data-mg="hurdle">
-            <span class="mg-icon">⚡</span>
+            <span class="mg-icon">🚧</span>
             <span class="mg-title font-arcade">Volt Hurdles</span>
             <span class="mg-popover" role="tooltip">
               <span class="mg-desc">Run right on a speeding conveyor belt and jump electrified hurdles! No player bumping — getting stunned lets the belt drag you into the pit!</span>
@@ -41997,7 +41997,9 @@
         start:      { type: 'button', index: 9 }, // + / Start
         select:     { type: 'button', index: 8 }, // - / Select
         l:          { type: 'button', index: 4 }, // L shoulder
-        r:          { type: 'button', index: 5 }  // R shoulder
+        r:          { type: 'button', index: 5 }, // R shoulder
+        scrollUp:   { type: 'axis',   index: 3, dir: -1 }, // Right Stick Up = Scroll Up
+        scrollDown: { type: 'axis',   index: 3, dir: 1 }   // Right Stick Down = Scroll Down
       };
       const GP_DIR_STICK_PAIR = {
         up: 'stickUp',
@@ -42017,7 +42019,9 @@
         { key: 'start',  label: '+ Start',    role: 'Pause / Next in Trial' },
         { key: 'select', label: '- Minus',    role: 'Minimize / Restore Pop-Up' },
         { key: 'l',      label: 'L Shoulder', role: 'Zoom Map / Scroll Up' },
-        { key: 'r',      label: 'R Shoulder', role: 'Items Menu / Scroll Down' }
+        { key: 'r',      label: 'R Shoulder', role: 'Items Menu / Scroll Down' },
+        { key: 'scrollUp',   label: 'R-Stick ▲', role: 'Scroll Up Menus & Lists' },
+        { key: 'scrollDown', label: 'R-Stick ▼', role: 'Scroll Down Menus & Lists' }
       ];
       const GP_MINIGAME_SCREENS = new Set([
         'screen-laser', 'screen-react', 'screen-swipe', 'screen-bomb', 'screen-memflip',
@@ -42277,8 +42281,10 @@
           y:      isGpBindingPressed(pad, gpMap.y),
           start:  isGpBindingPressed(pad, gpMap.start),
           select: isGpBindingPressed(pad, gpMap.select),
-          l:      isGpBindingPressed(pad, gpMap.l),
-          r:      isGpBindingPressed(pad, gpMap.r)
+          l:          isGpBindingPressed(pad, gpMap.l),
+          r:          isGpBindingPressed(pad, gpMap.r),
+          scrollUp:   isGpBindingPressed(pad, gpMap.scrollUp, 0.25),
+          scrollDown: isGpBindingPressed(pad, gpMap.scrollDown, 0.25)
         };
       }
       function openGamepadConfig() {
@@ -42598,7 +42604,107 @@
         { k: 'right', arrow: 'ArrowRight' }
       ];
 
+      let gpLastScrollPollTs = 0;
+      function isElActuallyScrollableY(el) {
+        if (!el || el === document.body || el === document.documentElement) return false;
+        if (el.scrollHeight <= el.clientHeight + 2) return false;
+        const st = window.getComputedStyle(el);
+        return st.overflowY === 'auto' || st.overflowY === 'scroll';
+      }
+      function findFirstScrollableDescendant(root) {
+        if (!root || !root.querySelectorAll) return null;
+        if (isElActuallyScrollableY(root)) return root;
+        const kids = root.querySelectorAll('div, section, ul, ol, aside');
+        for (let i = 0; i < kids.length; i++) {
+          const el = kids[i];
+          if (el.classList.contains('hidden')) continue;
+          if (el.offsetParent === null && window.getComputedStyle(el).position !== 'fixed') continue;
+          if (isElActuallyScrollableY(el)) return el;
+        }
+        return null;
+      }
+      function findActiveScrollContainer() {
+        // 1. USB Controller mapping modal
+        if (gpIsConfigOpen()) {
+          const box = gpOverlayEl.querySelector('.gp-bind-scroll');
+          if (isElActuallyScrollableY(box)) return box;
+        }
+        // 2. Title screen Items Guide modal
+        const igOv = $('itemsGuideOverlay');
+        if (igOv && !igOv.classList.contains('hidden')) {
+          const igGrid = $('itemsGuideGrid');
+          if (isElActuallyScrollableY(igGrid)) return igGrid;
+        }
+        // 3. Party Board pop-up overlay (skip Pause unless scrollable)
+        if (currentScreenId === 'screen-party-board') {
+          const ovs = Array.from(document.querySelectorAll('#screen-party-board .party-turnorder-overlay:not(.hidden):not(.is-party-min)'));
+          for (let i = ovs.length - 1; i >= 0; i--) {
+            const target = findFirstScrollableDescendant(ovs[i]);
+            if (target) return target;
+          }
+        }
+        // 4. Visible minigame results card
+        const resCard = typeof getVisibleResultsCard === 'function' ? getVisibleResultsCard() : null;
+        if (resCard && isElActuallyScrollableY(resCard)) return resCard;
+        // 5. Current active screen (mobile gb-mode scrolls inside the <section>!)
+        const scr = currentScreenId ? $(currentScreenId) : null;
+        if (scr) {
+          const scrTarget = findFirstScrollableDescendant(scr);
+          if (scrTarget) return scrTarget;
+        }
+        // 6. Fallback: body or document scrolling element (desktop minigame menu, setup screens, etc.)
+        const bodySt = window.getComputedStyle(document.body);
+        if (document.body.scrollHeight > document.body.clientHeight + 2 && (bodySt.overflowY === 'auto' || bodySt.overflowY === 'scroll')) {
+          return document.body;
+        }
+        if (document.body.scrollHeight > window.innerHeight + 2 && (bodySt.overflowY !== 'hidden')) {
+          return document.scrollingElement || window;
+        }
+        if (document.documentElement.scrollHeight > window.innerHeight + 2) return window;
+        return null;
+      }
+      function getGpScrollAxisValue(pad) {
+        if (!pad) return 0;
+        const deadzone = 0.22;
+        const readAxisMag = (bind) => {
+          if (!bind) return 0;
+          if (bind.type === 'axis') {
+            const val = pad.axes && pad.axes[bind.index];
+            if (typeof val !== 'number') return 0;
+            const signed = bind.dir < 0 ? -val : val; // positive when pushed in bind's direction
+            if (signed <= deadzone) return 0;
+            return Math.min(1, (signed - deadzone) / (1 - deadzone));
+          }
+          if (bind.type === 'button') {
+            const btn = pad.buttons && pad.buttons[bind.index];
+            return (btn && (btn.pressed || btn.value > 0.5)) ? 0.85 : 0;
+          }
+          return 0;
+        };
+        const upMag = readAxisMag(gpMap.scrollUp);
+        const dnMag = readAxisMag(gpMap.scrollDown);
+        if (dnMag > upMag) return Math.pow(dnMag, 1.35);
+        if (upMag > dnMag) return -Math.pow(upMag, 1.35);
+        return 0;
+      }
+      function applyGpRightStickScroll(pad, dt) {
+        if (!pad || gpListenAction) return false;
+        const rate = getGpScrollAxisValue(pad);
+        if (rate === 0) return false;
+        const target = findActiveScrollContainer();
+        if (!target) return false;
+        const deltaPx = rate * 780 * dt;
+        if (target === window) {
+          window.scrollBy(0, deltaPx);
+        } else {
+          target.scrollTop += deltaPx;
+        }
+        return true;
+      }
+
       function pollGamepadLoop(now) {
+        const dt = gpLastScrollPollTs > 0 ? Math.min(0.05, Math.max(0.001, (now - gpLastScrollPollTs) / 1000)) : 0.016;
+        gpLastScrollPollTs = now;
         const pad = getActiveGamepad();
         syncGpStatusUi(pad);
 
@@ -42633,6 +42739,8 @@
                 setTimeout(() => row.classList.remove('is-live'), 280);
               }
             } else if (!gpListenAction && now >= gpCaptureCooldownUntil) {
+              // Right Joystick smoothly scrolls the mapping list!
+              applyGpRightStickScroll(pad, dt);
               // Full mouse-free navigation inside Controller modal once user moves D-Pad/Stick
               if (st.start && !gpPrevState.start) {
                 closeGamepadConfig();
@@ -42667,6 +42775,9 @@
 
         if (pad && now >= gpCaptureCooldownUntil) {
           const st = readGpActionState(pad);
+
+          // Right Joystick smoothly scrolls any active menu, list, overlay, or page
+          applyGpRightStickScroll(pad, dt);
 
           // Directions: D-pad and Joystick are strictly unified
           const canRepeat = shouldGpRepeatDir();
