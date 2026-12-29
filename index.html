@@ -7591,7 +7591,7 @@
       </div>
       <div class="arena-status-bar">
         <span id="balloonPhaseText" class="status-phase font-arcade">Memorize Size!</span>
-        <span id="balloonTimerText" class="status-timer">15.0s</span>
+        <span id="balloonTimerText" class="status-timer">10.0s</span>
       </div>
       <div class="timer-bar-wrap"><div id="balloonTimerBar" class="timer-bar-fill"></div></div>
       <div id="balloonArenaWrap" class="balloon-arena-wrap">
@@ -7599,7 +7599,7 @@
         <canvas id="balloonCanvas" width="760" height="344"></canvas>
       </div>
       <div class="balloon-pump-row">
-        <button id="balloonHoldBtn" class="balloon-pump-btn font-arcade" type="button">🎈 Hold / Tap to Pump (S)</button>
+        <button id="balloonHoldBtn" class="balloon-pump-btn font-arcade" type="button">🎈 Hold / Tap to Pump (Space)</button>
       </div>
       <div class="controls-legend" id="balloonControlsLegend"></div>
       <div id="balloonResults" class="results-card hidden"></div>
@@ -8992,7 +8992,16 @@
           else if (mode === 'trialCatch') statText = `Trial: ${p.score} pt`;
           else if (mode === 'raceLap') statText = p.finished ? '🏁 FIN!' : `Lap ${Math.min(RACE_LAPS, Math.max(1, Math.floor(p.totalProgress) + 1))}/${RACE_LAPS}`;
           else if (mode === 'trialRace') statText = `Trial: L${Math.max(1, Math.floor(p.totalProgress) + 1)}`;
-          else if (mode === 'balloonSize') statText = p.popped ? '💥 POP!' : (balloonState && balloonState.phase === 'over' ? `🎈 ${Math.round((p.radius / balloonState.maxRadius) * 100)}%` : '🎈 Alive');
+          else if (mode === 'balloonSize') {
+            const st = balloonState;
+            const tot = p.totalScore || 0;
+            const rLbl = st ? `R${st.round}/${BALLOON_ROUNDS}` : '';
+            if (st && (st.phase === 'over' || st.phase === 'roundReveal')) {
+              statText = p.popped ? `💥 POP! • ${tot} pts` : `🎈 ${Math.round((p.radius / st.maxRadius) * 100)}% • ${tot} pts`;
+            } else {
+              statText = p.popped ? `💥 POP! • ${tot} pts` : `${rLbl} • ${tot} pts`;
+            }
+          }
           else if (mode === 'trialBalloon') statText = p.popped ? '💥 POP!' : `Trial: ${Math.round((p.radius / balloonState.maxRadius) * 100)}%`;
           else if (mode === 'tracePct') statText = (traceState && traceState.phase === 'over') ? `✏️ ${p.score} pt` : (p.finished ? '✅ Done!' : '✏️ Tracing...');
           else if (mode === 'trialTrace') statText = `Trial: ${Math.round(p.coveragePct)}%`;
@@ -12806,7 +12815,10 @@
       // ================================================================
       const BALLOON_W = 760;
       const BALLOON_H = 344;
-      const BALLOON_DURATION_SEC = 15;
+      const BALLOON_DURATION_SEC = 10;
+      const BALLOON_ROUNDS = 2;
+      const BALLOON_MIN_R_DIFF = 16;
+      const BALLOON_REVEAL_SEC = 2.2;
       const BALLOON_START_R = 16;
       const BALLOON_BASE_Y = 216;
       const BALLOON_DECK_Y = 286;
@@ -13178,8 +13190,8 @@
               ctx.restore();
             }
           } else {
-            // Trial or Game Over reveals dashed MAX LIMIT ring for comparison!
-            if (isTrial || phase === 'over') {
+            // Trial, Round Reveal, or Game Over reveals dashed MAX LIMIT ring for comparison!
+            if (isTrial || phase === 'over' || phase === 'roundReveal') {
               ctx.save();
               ctx.setLineDash([5, 5]);
               ctx.strokeStyle = isTrial ? 'rgba(255,255,255,0.45)' : 'rgba(250,204,21,0.75)';
@@ -13197,8 +13209,8 @@
               // Zero stress/shake/stretch warning — pure visual size memory + bubble counting!
               drawBalloonShape(ctx, cx, BALLOON_BASE_Y, bounceR, color, shade, sway, 0);
 
-              // Show size readout ONLY on Trial or Game Over (during real play you judge by eye & counting!)
-              if (isTrial || phase === 'over') {
+              // Show size readout ONLY on Trial, Round Reveal, or Game Over (during real play you judge by eye & counting!)
+              if (isTrial || phase === 'over' || phase === 'roundReveal') {
                 const pct = Math.round((p.radius / maxRadius) * 100);
                 ctx.fillStyle = '#ffffff';
                 ctx.font = '900 13px ui-monospace, monospace';
@@ -13251,7 +13263,7 @@
           ctx.font = '900 11.5px system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('👀 MEMORIZE THIS MAX SIZE!', midX, 17);
+          ctx.fillText(`👀 R${balloonState.round}/${BALLOON_ROUNDS}: MEMORIZE MAX SIZE!`, midX, 17);
           const pct = Math.max(0, Math.min(1, previewTimer / previewTotal));
           ctx.fillStyle = 'rgba(255,255,255,0.18)';
           ctx.fillRect(midX - 120, BALLOON_H - 9, 240, 5);
@@ -13291,6 +13303,65 @@
         sendBalloonBubble(p, false);
       }
 
+      function pickDistinctBalloonSizes() {
+        const r1 = 46 + Math.random() * 38;
+        let r2 = 46 + Math.random() * 38;
+        for (let tries = 0; tries < 25 && Math.abs(r2 - r1) < BALLOON_MIN_R_DIFF; tries++) {
+          r2 = 46 + Math.random() * 38;
+        }
+        if (Math.abs(r2 - r1) < BALLOON_MIN_R_DIFF) {
+          r2 = r1 >= 65
+            ? (46 + Math.random() * Math.max(1, r1 - BALLOON_MIN_R_DIFF - 46))
+            : (r1 + BALLOON_MIN_R_DIFF + Math.random() * Math.max(1, 84 - (r1 + BALLOON_MIN_R_DIFF)));
+        }
+        return [r1, r2];
+      }
+
+      function setupBalloonRound(roundNum) {
+        if (!balloonState) return;
+        const cpuProf = getCpuProfile();
+        const maxRadius = balloonState.roundMaxSizes[roundNum - 1];
+        balloonState.round = roundNum;
+        balloonState.maxRadius = maxRadius;
+        balloonState.phase = 'preview';
+        balloonState.previewTimer = 1.74;
+        balloonState.previewTotal = 1.74;
+        balloonState.introBlend = 0;
+        balloonState.elapsed = 0;
+        balloonState.timer = BALLOON_DURATION_SEC;
+        balloonState.revealTimer = 0;
+        balloonState.particles = [];
+        balloonState.players.forEach((p, idx) => {
+          const willPop = Math.random() < cpuProf.balloonPopChance;
+          const targetPct = willPop
+            ? (1.03 + Math.random() * 0.11)
+            : (cpuProf.balloonMinPct + Math.random() * (cpuProf.balloonMaxPct - cpuProf.balloonMinPct));
+          p.radius = BALLOON_START_R;
+          p.popped = false;
+          p.alive = true;
+          p.popTime = 0;
+          p.isPumping = false;
+          p.bubbles = [];
+          p.pumpCount = 0;
+          p.pumpAnim = 0;
+          p.inflatePulse = 0;
+          p.holdTimer = 0;
+          p.tapCd = 0;
+          p.trialRespawn = 0;
+          p.cpuWillPop = willPop;
+          p.cpuTargetR = maxRadius * targetPct;
+          p.cpuStartDelay = 0.4 + idx * 0.3 + Math.random() * 1.1;
+          p.cpuPauseTimer = 0;
+          p.cpuHesitate = cpuProf.balloonHesitate;
+        });
+        $('balloonPhaseText').textContent = `👀 R${roundNum}/${BALLOON_ROUNDS}: Memorize Max Size!`;
+        $('balloonPhaseText').className = 'status-phase safe font-arcade';
+        $('balloonTimerText').textContent = `R${roundNum}/${BALLOON_ROUNDS} • ${BALLOON_DURATION_SEC.toFixed(1)}s`;
+        $('balloonTimerBar').style.width = '100%';
+        renderBalloonCanvas();
+        renderHud('balloonHud', balloonState.players, 'balloonSize');
+      }
+
       function tickBalloonGame(dt) {
         if (!balloonState) return;
         const clampedDt = Math.min(0.05, dt);
@@ -13319,7 +13390,7 @@
               if (!balloonState) return;
               balloonState.phase = 'play';
               balloonState.introBlend = 1;
-              $('balloonPhaseText').textContent = '🎈 Count & Pump Without Popping!';
+              $('balloonPhaseText').textContent = `🎈 R${balloonState.round}/${BALLOON_ROUNDS}: Count & Pump!`;
               $('balloonPhaseText').className = 'status-phase warn font-arcade';
               renderHud('balloonHud', balloonState.players, 'balloonSize');
             });
@@ -13333,6 +13404,15 @@
           return;
         }
 
+        if (balloonState.phase === 'roundReveal') {
+          balloonState.revealTimer = Math.max(0, balloonState.revealTimer - clampedDt);
+          renderBalloonCanvas();
+          if (balloonState.revealTimer <= 0) {
+            setupBalloonRound(balloonState.round + 1);
+          }
+          return;
+        }
+
         if (balloonState.phase !== 'play') {
           renderBalloonCanvas();
           return;
@@ -13341,10 +13421,10 @@
         if (!isTrial) {
           balloonState.elapsed += clampedDt;
           balloonState.timer = Math.max(0, BALLOON_DURATION_SEC - balloonState.elapsed);
-          $('balloonTimerText').textContent = `${balloonState.timer.toFixed(1)}s`;
+          $('balloonTimerText').textContent = `R${balloonState.round}/${BALLOON_ROUNDS} • ${balloonState.timer.toFixed(1)}s`;
           $('balloonTimerBar').style.width = `${(balloonState.timer / BALLOON_DURATION_SEC) * 100}%`;
-          if (balloonState.timer < 5) {
-            $('balloonPhaseText').textContent = '⚠️ LAST SECONDS!';
+          if (balloonState.timer < 3.5) {
+            $('balloonPhaseText').textContent = `⚠️ R${balloonState.round}/${BALLOON_ROUNDS}: LAST SECONDS!`;
             $('balloonPhaseText').className = 'status-phase fire font-arcade';
           }
         }
@@ -13436,37 +13516,58 @@
         const allPopped = poppedCount >= balloonState.players.length;
         const threePopped = poppedCount >= 3;
         if (!isTrial && (balloonState.timer <= 0 || threePopped)) {
-          balloonState.phase = 'over';
-          balloonState.players.forEach((p) => { p.bubbles = []; });
-          clearGameLoop();
-          $('balloonPhaseText').textContent = allPopped
-            ? '💥 Everyone Popped!'
-            : (threePopped ? '🎈 Last Balloon Standing!' : 'Time Up — Limit Revealed!');
-          $('balloonPhaseText').className = 'status-phase safe font-arcade';
+          balloonState.players.forEach((p) => {
+            p.bubbles = [];
+            const rPts = p.popped ? 0 : Math.max(1, Math.round((p.radius / balloonState.maxRadius) * 100));
+            p.roundScores.push(rPts);
+            p.roundPopped.push(p.popped);
+            p.totalScore += rPts;
+            p.totalPopTime += p.popped ? p.popTime : BALLOON_DURATION_SEC;
+            p.score = p.totalScore;
+          });
           if (balloonState.timer <= 0) {
-            $('balloonTimerText').textContent = '0.0s';
+            $('balloonTimerText').textContent = `R${balloonState.round}/${BALLOON_ROUNDS} • 0.0s`;
             $('balloonTimerBar').style.width = '0%';
           } else {
-            $('balloonTimerText').textContent = `${balloonState.timer.toFixed(1)}s • Done`;
+            $('balloonTimerText').textContent = `R${balloonState.round}/${BALLOON_ROUNDS} • Done`;
           }
+
+          if (balloonState.round < BALLOON_ROUNDS) {
+            balloonState.phase = 'roundReveal';
+            balloonState.revealTimer = BALLOON_REVEAL_SEC;
+            $('balloonPhaseText').textContent = allPopped
+              ? `💥 All Popped! Round 2 Next...`
+              : `Round ${balloonState.round} Done! Round 2 Coming...`;
+            $('balloonPhaseText').className = 'status-phase safe font-arcade';
+            renderBalloonCanvas();
+            renderHud('balloonHud', balloonState.players, 'balloonSize');
+            return;
+          }
+
+          balloonState.phase = 'over';
+          clearGameLoop();
+          $('balloonPhaseText').textContent = 'All 2 Rounds Done — Final Results!';
+          $('balloonPhaseText').className = 'status-phase safe font-arcade';
           renderBalloonCanvas();
 
-          // Unpopped always rank above popped!
           const ranked = [...balloonState.players].sort((a, b) => {
-            if (a.popped !== b.popped) return a.popped ? 1 : -1;
-            if (!a.popped) return b.radius - a.radius;
-            return b.popTime - a.popTime;
-          });
-          ranked.forEach((p) => {
-            p.score = p.popped ? 0 : Math.max(1, Math.round((p.radius / balloonState.maxRadius) * 100));
+            if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+            const aPops = a.roundPopped.filter(Boolean).length;
+            const bPops = b.roundPopped.filter(Boolean).length;
+            if (aPops !== bPops) return aPops - bPops;
+            return b.totalPopTime - a.totalPopTime;
           });
           renderHud('balloonHud', balloonState.players, 'balloonSize');
           finishMinigameResults(
             ranked,
             $('balloonResults'),
             () => startBalloonGame(false),
-            (pl) => (pl.popped ? `POPPED (${pl.popTime.toFixed(1)}s)` : `${Math.round((pl.radius / balloonState.maxRadius) * 100)}% • ${pl.pumpCount || 0} puffs`),
-            (pl, i, bestScore, medals, rankIdx) => (pl.popped ? '4th' : medals[Math.min(rankIdx, 3)])
+            (pl) => {
+              const r1 = pl.roundPopped[0] ? '💥' : `${pl.roundScores[0] || 0}`;
+              const r2 = pl.roundPopped[1] ? '💥' : `${pl.roundScores[1] || 0}`;
+              return `${pl.totalScore} pts (R1: ${r1} • R2: ${r2})`;
+            },
+            (pl, i, bestScore, medals, rankIdx) => medals[Math.min(rankIdx, 3)]
           );
         }
       }
@@ -13486,12 +13587,16 @@
 
         selectedCharacters.forEach((cid) => getCharImage(cid));
         const cpuProf = getCpuProfile();
-        // Random max size every real game so memorizing matters!
-        const maxRadius = isTrial ? 64 : (46 + Math.random() * 38);
+        // Two distinct random max sizes per real game so Round 1 and Round 2 always feel different!
+        const roundMaxSizes = isTrial ? [64, 64] : pickDistinctBalloonSizes();
+        const maxRadius = roundMaxSizes[0];
 
         const canvas = $('balloonCanvas');
         balloonState = {
           ctx: canvas.getContext('2d'),
+          round: 1,
+          roundMaxSizes,
+          revealTimer: 0,
           maxRadius,
           isTrial,
           phase: isTrial ? 'play' : 'preview',
@@ -13511,6 +13616,10 @@
               radius: BALLOON_START_R,
               popped: false,
               popTime: 0,
+              roundScores: [],
+              roundPopped: [],
+              totalScore: 0,
+              totalPopTime: 0,
               isPumping: false,
               bubbles: [],
               pumpCount: 0,
@@ -13530,9 +13639,9 @@
 
         renderBalloonCanvas();
         renderHud('balloonHud', balloonState.players, isTrial ? 'trialBalloon' : 'balloonSize');
-        $('balloonPhaseText').textContent = isTrial ? '🧪 Practice Pumping!' : '👀 Memorize Max Size!';
+        $('balloonPhaseText').textContent = isTrial ? '🧪 Practice Pumping!' : `👀 R1/${BALLOON_ROUNDS}: Memorize Max Size!`;
         $('balloonPhaseText').className = 'status-phase safe font-arcade';
-        $('balloonTimerText').textContent = isTrial ? 'Practice • Ring Visible' : `${BALLOON_DURATION_SEC.toFixed(1)}s`;
+        $('balloonTimerText').textContent = isTrial ? 'Practice • Ring Visible' : `R1/${BALLOON_ROUNDS} • ${BALLOON_DURATION_SEC.toFixed(1)}s`;
         $('balloonTimerBar').style.width = '100%';
 
         let lastTime = performance.now();
