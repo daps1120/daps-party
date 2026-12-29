@@ -3779,6 +3779,12 @@
       min-width: 28px;
       text-align: right;
     }
+    .dog-hearts-tag {
+      font-size: 9.5px;
+      letter-spacing: -1px;
+      line-height: 1;
+      white-space: nowrap;
+    }
     .dog-canvas {
       display: block;
       width: 100%;
@@ -5833,6 +5839,7 @@
     body.gb-mode .dog-pane-head { font-size: 9px; padding: 1px 4px 3px; }
     body.gb-mode .dog-key-tag { font-size: 8px; padding: 0px 4px; }
     body.gb-mode .dog-pct-tag { font-size: 9.5px; }
+    body.gb-mode .dog-hearts-tag { font-size: 7.5px; letter-spacing: -1.5px; }
     body.gb-mode .dog-canvas { border-radius: 6px; }
     body.gb-mode .drop-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
     body.gb-mode .drop-canvas { border-radius: 6px; }
@@ -7026,7 +7033,7 @@
             <span class="mg-icon">🐶</span>
             <span class="mg-title font-arcade">Dog Dash</span>
             <span class="mg-popover" role="tooltip">
-              <span class="mg-desc">Stop the wide sweeping arrow to dash! Clean dashes build a turbo streak (farther &amp; faster) — bonks reset your streak &amp; arrow!</span>
+              <span class="mg-desc">Stop the wide sweeping arrow to dash! Clean dashes build up to a 2× boost — hit 4 obstacles and you reset to start!</span>
               <span class="mg-tag">Race • Aim</span>
             </span>
           </button>
@@ -7767,7 +7774,7 @@
       <div id="dogTrialBar" class="trial-bar">
         <div class="trial-info">
           <span class="trial-pill font-arcade">Trial</span>
-          <span class="trial-tip">Watch out — the arrow swings wide &amp; resets randomly after each dash! Chain clean dashes for a turbo streak (up to 3× farther &amp; faster)!</span>
+          <span class="trial-tip">The arrow swings wide &amp; resets each dash! Chain clean dashes for a 1× or 2× boost — hit 4 obstacles and you reset to start!</span>
         </div>
         <button id="dogTrialNextBtn" class="btn-primary trial-next-btn font-arcade" type="button">Next →</button>
       </div>
@@ -21206,11 +21213,13 @@
       const DOG_R = 11;
       const DOG_HIT_R = 8.5;
       const DOG_STEP_DIST = 48;
-      const DOG_STREAK_MAX = 3;
+      const DOG_STREAK_MAX = 2;
       const DOG_STREAK_DIST_STEP = 16;
       const DOG_DASH_SPEED = 230;
       const DOG_STREAK_SPEED_STEP = 65;
       const DOG_STUN_SEC = 1.5;
+      const DOG_MAX_BONKS = 4;
+      const DOG_RESET_SEC = 0.75;
       const DOG_MAX_SEC = 60;
       const DOG_MAX_ANGLE = 130 * Math.PI / 180;
       const DOG_SWEEP_SPEED = 3.8;
@@ -21415,6 +21424,7 @@
           resetTimer: 0,
           hopPhase: 0,
           bonks: 0,
+          totalBonks: 0,
           puffs: [],
           flashText: '',
           flashColor: '#fde047',
@@ -21425,6 +21435,11 @@
         };
         if (!p.isHuman) pickDogCpuTarget(p, map, prof, isTrial, 0);
         return p;
+      }
+
+      function dogHeartsText(p) {
+        const lost = Math.min(DOG_MAX_BONKS, Math.max(0, (p && p.bonks) || 0));
+        return '❤️'.repeat(DOG_MAX_BONKS - lost) + '🖤'.repeat(lost);
       }
 
       function dogFloatText(p, txt, color = '#fde047', dur = 0.65) {
@@ -21460,7 +21475,7 @@
         p.dashDy = Math.sin(p.arrowAngle);
         p.dashRem = getDogDashDist(p);
         p.dashSpeed = getDogDashSpeed(p);
-        spawnDogPuff(p, p.x - p.dashDx * 6, p.y - p.dashDy * 6, 4 + Math.min(3, p.streak || 0) * 2);
+        spawnDogPuff(p, p.x - p.dashDx * 6, p.y - p.dashDy * 6, 4 + Math.min(DOG_STREAK_MAX, p.streak || 0) * 2);
         if (!fromCpu) playTone(460 + (p.streak || 0) * 75, 0.06, 'triangle', 0.036, 680 + (p.streak || 0) * 110);
       }
 
@@ -21491,7 +21506,7 @@
           return `<div class="dog-pane" style="border-color:${DOG_COLORS[p.id]}66;">`
             + `<div class="dog-pane-head">`
             + `<span class="dog-pane-name" style="color:${DOG_COLORS[p.id]};">${ch.emoji} P${p.id + 1}</span>`
-            + `<span class="dog-pane-meta"><span class="dog-key-tag">${keyHint}</span><span id="dogPct${p.id}" class="dog-pct-tag">0%</span></span>`
+            + `<span class="dog-pane-meta"><span id="dogHearts${p.id}" class="dog-hearts-tag">${dogHeartsText(p)}</span><span class="dog-key-tag">${keyHint}</span><span id="dogPct${p.id}" class="dog-pct-tag">0%</span></span>`
             + `</div>`
             + `<canvas id="dogCanvas${p.id}" class="dog-canvas" width="${DOG_W}" height="${DOG_H}"></canvas>`
             + `</div>`;
@@ -21516,7 +21531,7 @@
           const pct = Math.round(p.progress * 100);
           const stat = dogState.isTrial
             ? `Trial: ${pct}%`
-            : (p.finished ? `🏁 ${p.finishTime.toFixed(1)}s` : `${pct}%`);
+            : (p.finished ? `🏁 ${p.finishTime.toFixed(1)}s` : `${pct}% • ${dogHeartsText(p)}`);
           return `<div class="hud-player"><div class="hud-avatar token-p${p.id + 1}">${c.svg}</div><div class="hud-info"><div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU)'}</div><div class="hud-stats"><span>${stat}</span></div></div></div>`;
         }).join('');
       }
@@ -21680,12 +21695,12 @@
           ctx.restore();
         });
 
-        // Sprint dust puffs (warmer & brighter with clean-dash streak)
+        // Sprint dust puffs (warmer & brighter with clean-dash streak up to 2x)
         p.puffs.forEach((pf) => {
           const a = Math.max(0, pf.life / pf.maxLife);
           ctx.save();
           ctx.globalAlpha = a * 0.88;
-          ctx.fillStyle = (p.streak || 0) >= 3 ? '#38bdf8' : ((p.streak || 0) >= 2 ? '#fb923c' : '#fef9c3');
+          ctx.fillStyle = (p.streak || 0) >= 2 ? '#fb923c' : ((p.streak || 0) >= 1 ? '#86efac' : '#fef9c3');
           ctx.beginPath();
           ctx.arc(pf.x, pf.y, pf.r * a + ((p.streak || 0) >= 2 ? 1.5 : 1), 0, Math.PI * 2);
           ctx.fill();
@@ -21701,8 +21716,8 @@
           const ay = p.y + Math.sin(p.arrowAngle) * 44;
           const tx = p.x + Math.cos(p.arrowAngle) * stepDist;
           const ty = p.y + Math.sin(p.arrowAngle) * stepDist;
-          const arrowCol = isBackward ? '#fb7185' : (streak >= 3 ? '#38bdf8' : (streak === 2 ? '#fb923c' : (streak === 1 ? '#86efac' : '#fde047')));
-          const previewCol = isBackward ? 'rgba(251, 113, 133, 0.72)' : (streak >= 3 ? 'rgba(56, 189, 248, 0.88)' : (streak === 2 ? 'rgba(251, 146, 60, 0.85)' : (streak === 1 ? 'rgba(134, 239, 172, 0.82)' : 'rgba(254, 240, 138, 0.72)')));
+          const arrowCol = isBackward ? '#fb7185' : (streak >= 2 ? '#fb923c' : (streak === 1 ? '#86efac' : '#fde047'));
+          const previewCol = isBackward ? 'rgba(251, 113, 133, 0.72)' : (streak >= 2 ? 'rgba(251, 146, 60, 0.86)' : (streak === 1 ? 'rgba(134, 239, 172, 0.82)' : 'rgba(254, 240, 138, 0.72)'));
 
           // Dashed line showing exact dash distance (grows with clean-dash streak!)
           ctx.save();
@@ -21763,24 +21778,24 @@
         ctx.ellipse(p.x, p.y + 10, 11, 4.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Glowing turbo halo when on a clean-dash streak
+        // Glowing turbo halo when on a clean-dash streak (1x green, 2x orange)
         const dogStreak = Math.min(DOG_STREAK_MAX, p.streak || 0);
-        if (dogStreak >= 1 && p.mode !== 'stun') {
+        if (dogStreak >= 1 && p.mode !== 'stun' && p.mode !== 'bonkReset') {
           ctx.save();
           const pulse = 1 + Math.sin(now * 10) * 0.12;
-          ctx.strokeStyle = dogStreak >= 3 ? '#38bdf8' : (dogStreak === 2 ? '#fb923c' : '#4ade80');
-          ctx.globalAlpha = 0.45 + dogStreak * 0.14;
-          ctx.lineWidth = 2 + dogStreak * 0.8;
+          ctx.strokeStyle = dogStreak >= 2 ? '#fb923c' : '#4ade80';
+          ctx.globalAlpha = 0.45 + dogStreak * 0.16;
+          ctx.lineWidth = 2 + dogStreak * 0.9;
           ctx.beginPath();
-          ctx.arc(dx, dy, (DOG_R + 6 + dogStreak * 1.3) * pulse, 0, Math.PI * 2);
+          ctx.arc(dx, dy, (DOG_R + 6 + dogStreak * 1.4) * pulse, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
 
         ctx.save();
         ctx.translate(dx, dy);
-        ctx.fillStyle = p.mode === 'stun' ? '#ef4444' : col;
-        ctx.strokeStyle = p.finished ? '#fef08a' : (dogStreak >= 3 ? '#38bdf8' : '#0f172a');
+        ctx.fillStyle = (p.mode === 'stun' || p.mode === 'bonkReset') ? '#ef4444' : col;
+        ctx.strokeStyle = p.finished ? '#fef08a' : (dogStreak >= 2 ? '#fb923c' : '#0f172a');
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.arc(0, 0, DOG_R + 2, 0, Math.PI * 2);
@@ -21793,14 +21808,14 @@
         ctx.fillText('🐶', 0, 1);
         ctx.restore();
 
-        // Dizzy stars while stunned
-        if (p.mode === 'stun') {
+        // Dizzy stars while stunned or resetting after 4 hits
+        if (p.mode === 'stun' || p.mode === 'bonkReset') {
           ctx.save();
           ctx.font = '13px sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           const spin = now * 7;
-          ctx.fillText('💫', dx + Math.cos(spin) * 14, dy - 14 + Math.sin(spin) * 3);
+          ctx.fillText(p.mode === 'bonkReset' ? '💥' : '💫', dx + Math.cos(spin) * 14, dy - 14 + Math.sin(spin) * 3);
           ctx.restore();
         }
 
@@ -21833,7 +21848,9 @@
         });
         const ranked = st.players.slice().sort((a, b) => {
           if (b.score !== a.score) return b.score - a.score;
-          if (a.bonks !== b.bonks) return a.bonks - b.bonks;
+          const ab = (a.totalBonks ?? a.bonks);
+          const bb = (b.totalBonks ?? b.bonks);
+          if (ab !== bb) return ab - bb;
           return a.id - b.id;
         });
         $('dogPhaseText').textContent = winnerId !== -1
@@ -21875,7 +21892,36 @@
           if (p.flashTimer > 0) p.flashTimer = Math.max(0, p.flashTimer - dt);
           p.puffs = p.puffs.filter((pf) => { pf.life -= dt; return pf.life > 0; });
 
-          if (p.mode === 'trialReset') {
+          const onObstacleHit = (obIdx, isBee) => {
+            const hadStreak = (p.streak || 0) > 0;
+            p.streak = 0;
+            p.dashRem = 0;
+            p.shakeTimer = 0.45;
+            p.bonks += 1;
+            p.totalBonks = (p.totalBonks || 0) + 1;
+            hudDirty = true;
+            if (p.bonks >= DOG_MAX_BONKS) {
+              p.mode = 'bonkReset';
+              p.resetTimer = DOG_RESET_SEC;
+              p.stunObIdx = -1;
+              dogFloatText(p, '💥 4 HITS! RESET!', '#fb7185', 0.9);
+              if (p.isHuman) {
+                playHitSound();
+                playTone(190, 0.24, 'sawtooth', 0.05, 85);
+              }
+            } else {
+              p.mode = 'stun';
+              p.stunTimer = DOG_STUN_SEC;
+              p.stunObIdx = obIdx;
+              const left = DOG_MAX_BONKS - p.bonks;
+              const base = isBee ? 'BZZT!' : 'BONK!';
+              const suffix = left === 1 ? ' (1 LEFT!)' : (hadStreak ? ' -STREAK' : '');
+              dogFloatText(p, `${base}${suffix}`, isBee ? '#fde047' : '#fb7185', 1.05);
+              if (p.isHuman) playHitSound();
+            }
+          };
+
+          if (p.mode === 'trialReset' || p.mode === 'bonkReset') {
             p.resetTimer -= dt;
             if (p.resetTimer <= 0) {
               p.x = DOG_START_X;
@@ -21890,9 +21936,13 @@
               p.finished = false;
               p.mode = 'aim';
               resetDogArrowRandom(p);
-              if (!p.isHuman) pickDogCpuTarget(p, st.map, prof, true, st.elapsed);
+              if (!p.isHuman) pickDogCpuTarget(p, st.map, prof, st.isTrial, st.elapsed);
               hudDirty = true;
             }
+            const heartsEl = $('dogHearts' + p.id);
+            if (heartsEl) heartsEl.textContent = dogHeartsText(p);
+            const pctEl = $('dogPct' + p.id);
+            if (pctEl) pctEl.textContent = p.mode === 'bonkReset' ? '💥' : `${Math.round(p.progress * 100)}%`;
             drawDogPane(p);
             return;
           }
@@ -21925,16 +21975,8 @@
               }
             }
             if (bumpedIdx !== -1) {
-              // Stop right here, reset streak, play stun animation, then remove that bee!
-              const hadStreak = (p.streak || 0) > 0;
-              p.streak = 0;
-              p.mode = 'stun';
-              p.stunTimer = DOG_STUN_SEC;
-              p.stunObIdx = bumpedIdx;
-              p.shakeTimer = 0.45;
-              p.bonks += 1;
-              dogFloatText(p, hadStreak ? 'BZZT! -STREAK' : 'BZZT!', '#fde047', 1.05);
-              if (p.isHuman) playHitSound();
+              // Stop right here, reset streak, and count hit toward 4-hit reset!
+              onObstacleHit(bumpedIdx, true);
             } else {
               const prevAng = p.arrowAngle;
               p.arrowAngle += p.arrowDir * sweepSpeed * dt;
@@ -21991,18 +22033,8 @@
 
             if (hitIdx !== -1) {
               const hitOb = st.map[hitIdx];
-              // Stop right where hit (zero teleport/knockback!), reset streak, stun, then remove obstacle!
-              const hadStreak = (p.streak || 0) > 0;
-              p.streak = 0;
-              p.dashRem = 0;
-              p.mode = 'stun';
-              p.stunTimer = DOG_STUN_SEC;
-              p.stunObIdx = hitIdx;
-              p.shakeTimer = 0.45;
-              p.bonks += 1;
-              const hitTxt = (hitOb.moveAmp ? 'BZZT!' : 'BONK!') + (hadStreak ? ' -STREAK' : '');
-              dogFloatText(p, hitTxt, hitOb.moveAmp ? '#fde047' : '#fb7185', 1.05);
-              if (p.isHuman) playHitSound();
+              // Stop right where hit (zero teleport/knockback!), reset streak, count hit toward 4-hit reset!
+              onObstacleHit(hitIdx, !!hitOb.moveAmp);
             } else if (p.x >= DOG_FINISH_X) {
               p.finished = true;
               p.finishTime = st.elapsed;
@@ -22021,8 +22053,8 @@
               const prevStreak = p.streak || 0;
               p.streak = Math.min(DOG_STREAK_MAX, prevStreak + 1);
               if (p.streak > prevStreak) {
-                const label = p.streak >= 3 ? '🚀 MAX ×3!' : (p.streak === 2 ? '🔥 ×2!' : '⚡ ×1!');
-                const color = p.streak >= 3 ? '#38bdf8' : (p.streak === 2 ? '#fb923c' : '#86efac');
+                const label = p.streak >= 2 ? '🔥 MAX ×2!' : '⚡ ×1!';
+                const color = p.streak >= 2 ? '#fb923c' : '#86efac';
                 dogFloatText(p, label, color, 0.7);
                 if (p.isHuman) playTone(520 + p.streak * 110, 0.08, 'triangle', 0.04, 720 + p.streak * 120);
               }
@@ -22041,10 +22073,12 @@
             hudDirty = true;
           }
           p.progress = newProg;
+          const heartsEl = $('dogHearts' + p.id);
+          if (heartsEl) heartsEl.textContent = dogHeartsText(p);
           const pctEl = $('dogPct' + p.id);
           if (pctEl) {
             const sTag = (!p.finished && (p.streak || 0) > 0)
-              ? ((p.streak >= 3 ? '🚀' : (p.streak === 2 ? '🔥' : '⚡')) + `×${p.streak} `)
+              ? ((p.streak >= 2 ? '🔥' : '⚡') + `×${p.streak} `)
               : '';
             pctEl.textContent = p.finished ? '🏁' : `${sTag}${Math.round(p.progress * 100)}%`;
           }
