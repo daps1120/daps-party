@@ -9201,7 +9201,7 @@
           bowErrPx: 42, bowBombChance: 0.36, bowShotCd: 1.35, bowHoldTarget: 0.38,
           pathStepMin: 0.46, pathStepSpan: 0.30, pathMemLen: 3, pathErrChance: 0.16, pathLateErr: 0.24,
           brawlSpeedMult: 0.76, brawlAimErr: 0.52, brawlShotCd: 1.65, brawlDodgeR: 18, brawlPowErr: 0.36, brawlBirdAvoidY: 76,
-          hurdleReactNoise: 0.24, hurdleMissChance: 0.14, hurdleTargetX: 300, hurdleHoldRight: 0.65
+          hurdleReactNoise: 0.06, hurdleMissChance: 0.12, hurdleTargetX: 350, hurdlePadX: 2, hurdlePadY: 2, hurdleSmartHop: false, hurdleLookAhead: false, hurdleMidAirSave: false
         },
         medium: {
           laserTickMult: 1.0, laserFreezeChance: 0.14,
@@ -9235,7 +9235,7 @@
           bowErrPx: 20, bowBombChance: 0.14, bowShotCd: 0.85, bowHoldTarget: 0.65,
           pathStepMin: 0.26, pathStepSpan: 0.18, pathMemLen: 6, pathErrChance: 0.065, pathLateErr: 0.13,
           brawlSpeedMult: 0.92, brawlAimErr: 0.14, brawlShotCd: 0.56, brawlDodgeR: 62, brawlPowErr: 0.12, brawlBirdAvoidY: 130,
-          hurdleReactNoise: 0.12, hurdleMissChance: 0.06, hurdleTargetX: 410, hurdleHoldRight: 0.85
+          hurdleReactNoise: 0.025, hurdleMissChance: 0.035, hurdleTargetX: 430, hurdlePadX: 4, hurdlePadY: 4, hurdleSmartHop: true, hurdleLookAhead: true, hurdleMidAirSave: true
         },
         hard: {
           laserTickMult: 0.56, laserFreezeChance: 0.02,
@@ -9269,7 +9269,7 @@
           bowErrPx: 8, bowBombChance: 0.03, bowShotCd: 0.45, bowHoldTarget: 0.88,
           pathStepMin: 0.15, pathStepSpan: 0.09, pathMemLen: 12, pathErrChance: 0.018, pathLateErr: 0.04,
           brawlSpeedMult: 1.02, brawlAimErr: 0.045, brawlShotCd: 0.26, brawlDodgeR: 88, brawlPowErr: 0.04, brawlBirdAvoidY: 148,
-          hurdleReactNoise: 0.045, hurdleMissChance: 0.02, hurdleTargetX: 495, hurdleHoldRight: 0.96
+          hurdleReactNoise: 0.0, hurdleMissChance: 0.0, hurdleTargetX: 485, hurdlePadX: 5, hurdlePadY: 4, hurdleSmartHop: true, hurdleLookAhead: true, hurdleMidAirSave: true
         }
       };
       const getCpuProfile = () => CPU_PROFILES[cpuDifficulty] || CPU_PROFILES.medium;
@@ -28016,8 +28016,9 @@
       const HURDLE_JUMP_VY = -492;
       const HURDLE_COYOTE = 0.14;
       const HURDLE_JUMP_BUF = 0.14;
-      const HURDLE_STUN_SEC = 0.72;
+      const HURDLE_STUN_SEC = 1.08;
       const HURDLE_INVULN_SEC = 0.55;
+      const HURDLE_AIR_SPEED = 178;
       const HURDLE_LEFT_KEYS = ['ArrowLeft', 'a', 'j', '4'];
       const HURDLE_RIGHT_KEYS = ['ArrowRight', 'd', 'l', '6'];
       const HURDLE_JUMP_KEYS = ['ArrowUp', 'w', 'i', '8'];
@@ -28030,7 +28031,7 @@
         // 10s -> 223 px/s (2.9x)
         // 20s -> 316 px/s (4.2x)
         // 30s -> 429 px/s (5.6x)
-        // 35s -> 492 px/s (6.5x — overdrive! 0.72s stun drags ~354px!)
+        // 35s -> 492 px/s (6.5x — overdrive! 1.08s stun drags ~531px!)
         const t = Math.max(0, Math.min(1, elapsed / HURDLE_DURATION));
         return 152 + 188 * t + 152 * Math.pow(t, 1.75);
       }
@@ -28080,13 +28081,51 @@
         ]);
       }
 
+      function simHurdleJumpArc(px, py, hurdles, beltSpeed, airMove, holdDur, padX = 0, padY = 0) {
+        const step = 1 / 60;
+        let x = px;
+        let y = py;
+        let vy = HURDLE_JUMP_VY;
+        let elapsed = 0;
+        let minSafeNext = 9999;
+        for (let i = 0; i < 65; i++) {
+          elapsed += step;
+          if (elapsed > holdDur && vy < -180) vy *= 0.56;
+          vy += HURDLE_GRAVITY * step;
+          y += vy * step;
+          x = Math.min(HURDLE_MAX_X, x + airMove * HURDLE_AIR_SPEED * step);
+          const px1 = x + 4 - padX;
+          const px2 = x + HURDLE_PW - 4 + padX;
+          const py1 = y + 4;
+          const py2 = y + HURDLE_PH - 2 + padY;
+          for (let hi = 0; hi < hurdles.length; hi++) {
+            const h = hurdles[hi];
+            const hx = h.x - beltSpeed * elapsed;
+            if (hx + h.w < px1 - 8 || hx > px2 + 280) continue;
+            if (px2 > hx + 3 && px1 < hx + h.w - 3 && py2 > HURDLE_BELT_Y - h.h + 4 && py1 < HURDLE_BELT_Y) {
+              return { ok: false, hitH: h, t: elapsed, landX: x };
+            }
+          }
+          if (y + HURDLE_PH >= HURDLE_BELT_Y && vy >= 0) {
+            for (let hi = 0; hi < hurdles.length; hi++) {
+              const h = hurdles[hi];
+              const hx = h.x - beltSpeed * elapsed;
+              const gap = (hx + 3) - (x + HURDLE_PW - 4);
+              if (gap > -4 && gap < minSafeNext) minSafeNext = gap;
+            }
+            return { ok: true, t: elapsed, landX: x, minSafeNext };
+          }
+        }
+        return { ok: true, t: elapsed, landX: x, minSafeNext };
+      }
+
       function spawnHurdleWave(st) {
         const elapsed = st.elapsed;
         const speed = st.beltSpeed;
         const t = st.isTrial ? 0 : Math.min(1, elapsed / HURDLE_DURATION);
 
-        // Tall hurdle chance grows quickly; always comfortably jumpable
-        const tallChance = st.isTrial ? 0.22 : (elapsed < 4 ? 0 : Math.min(0.50, 0.16 + t * 0.36));
+        // Tall hurdle chance grows steadily; always comfortably jumpable
+        const tallChance = st.isTrial ? 0.22 : (elapsed < 3.5 ? 0 : Math.min(0.54, 0.18 + t * 0.36));
         const h1Tall = Math.random() < tallChance;
         const h1W = h1Tall ? 20 : 18;
         const h1H = h1Tall ? 56 : 40;
@@ -28099,29 +28138,32 @@
           seed: Math.random() * 10
         });
 
-        // Double hurdle pairs start after 7s (strictly passable!)
+        // Escalating combos: singles early, frequent doubles mid-game, triples late-game!
         let extraOffset = 0;
-        const doubleChance = st.isTrial ? 0 : (elapsed < 7 ? 0 : Math.min(0.52, (t - 0.18) * 0.72));
-        if (Math.random() < doubleChance) {
-          const h2Tall = Math.random() < (h1Tall ? 0.2 : 0.45);
-          // Minimum safe gap scales with belt speed so full jump arc always lands cleanly before #2
-          const minGap = Math.max(155, speed * 0.68);
-          const gap = minGap + Math.random() * 44;
-          extraOffset = gap;
+        const doubleChance = st.isTrial ? 0 : (elapsed < 5.0 ? 0 : Math.min(0.75, 0.22 + (t - 0.14) * 0.68));
+        const tripleChance = st.isTrial ? 0 : (elapsed < 15.0 ? 0 : Math.min(0.36, (t - 0.42) * 0.68));
+        const count = (Math.random() < tripleChance) ? 3 : ((Math.random() < doubleChance) ? 2 : 1);
+
+        let prevTall = h1Tall;
+        for (let k = 1; k < count; k++) {
+          const hTall = Math.random() < (prevTall ? 0.26 : 0.46);
+          // Minimum safe gap scales with belt speed so crisp short-hops (~0.50s) & full jumps always clear!
+          const gapTime = Math.max(0.68, 0.92 - t * 0.24) + Math.random() * 0.13;
+          extraOffset += Math.max(160, speed * gapTime);
           st.hurdles.push({
-            x: baseX + gap,
-            w: h2Tall ? 20 : 18,
-            h: h2Tall ? 56 : 40,
-            tall: h2Tall,
+            x: baseX + extraOffset,
+            w: hTall ? 20 : 18,
+            h: hTall ? 56 : 40,
+            tall: hTall,
             seed: Math.random() * 10
           });
+          prevTall = hTall;
         }
 
-        // Next wave delay tightens fast over the 35 seconds
-        const minSec = st.isTrial ? 1.8 : Math.max(0.62, 1.42 - t * 0.80);
-        const spanSec = st.isTrial ? 0.55 : Math.max(0.18, 0.46 - t * 0.28);
-        const doubleExtraSec = extraOffset > 0 ? Math.max(0.30, (extraOffset / Math.max(120, speed)) * 0.56) : 0;
-        st.nextSpawnIn = minSec + Math.random() * spanSec + doubleExtraSec;
+        // Rest measured from the LAST hurdle in the wave — steadily tightens all 35s with zero impossible overlaps
+        const minRest = st.isTrial ? 1.55 : Math.max(0.56, 1.18 - t * 0.62);
+        const spanRest = st.isTrial ? 0.45 : Math.max(0.14, 0.36 - t * 0.22);
+        st.nextSpawnIn = (extraOffset / Math.max(120, speed)) + minRest + Math.random() * spanRest;
       }
 
       function addHurdleSparks(st, x, y, color, count = 10, dirY = -1) {
@@ -28297,39 +28339,122 @@
               }
               jumpHeld = heldKeys.has(HURDLE_JUMP_KEYS[idx]) || (idx === 0 && hurdleHoldJump);
             } else {
-              // CPU decision: run right toward comfortable spot & time jumps over oncoming hurdles
+              if (p.cpuJumpCd > 0) p.cpuJumpCd = Math.max(0, p.cpuJumpCd - dt);
+              // Smart physics-aware CPU: simulates relative velocity & jump arc so it clears hurdles cleanly!
               const targetX = prof.hurdleTargetX + p.cpuBiasX;
-              if (p.x < targetX - 18) moveInput = 1;
-              else if (p.x < targetX + 18 && Math.random() < prof.hurdleHoldRight) moveInput = 1;
-              else if (p.x > targetX + 85) moveInput = -1;
-              jumpHeld = p.cpuJumpHold > 0;
-              if (p.cpuJumpHold > 0) p.cpuJumpHold = Math.max(0, p.cpuJumpHold - dt);
-
               if (p.onGround || p.coyote > 0) {
-                // Look for closest hurdle in front
+                if (p.x < targetX) moveInput = 1;
+                else if (p.x > targetX + 75) moveInput = -1;
+                else moveInput = 0;
+
+                // Find closest upcoming hurdle whose hitbox hasn't passed behind player
                 let nearest = null;
-                let nearestDist = Infinity;
+                let nearestBack = Infinity;
                 for (let hi = 0; hi < st.hurdles.length; hi++) {
                   const h = st.hurdles[hi];
-                  const dist = h.x - (p.x + HURDLE_PW * 0.5);
-                  if (dist > -4 && dist < nearestDist) {
-                    nearestDist = dist;
+                  const distBack = (h.x + h.w - 3) - (p.x + 4);
+                  if (distBack > 0 && distBack < nearestBack) {
+                    nearestBack = distBack;
                     nearest = h;
                   }
                 }
-                if (nearest) {
-                  // Ideal jump lead distance scales with belt speed
-                  const lead = st.beltSpeed * (0.28 + (nearest.tall ? 0.05 : 0));
-                  const trigger = lead * (1 + p.cpuJumpJitter);
-                  if (nearestDist <= trigger && nearestDist > 4 && nearest !== p.cpuSkippedHurdle && nearest !== p.cpuLastJumpHurdle) {
-                    const lateScale = st.isTrial ? 0.45 : (1 + (st.elapsed / HURDLE_DURATION) * 0.55);
-                    if (Math.random() < prof.hurdleMissChance * lateScale) {
-                      p.cpuSkippedHurdle = nearest; // occasional human-like clip!
-                    } else {
-                      p.jumpBuf = HURDLE_JUMP_BUF;
-                      p.cpuJumpHold = nearest.tall ? 0.34 : 0.22;
-                      p.cpuLastJumpHurdle = nearest;
-                      p.cpuJumpJitter = (Math.random() * 2 - 1) * prof.hurdleReactNoise;
+                if (nearest && nearest !== p.cpuSkippedHurdle && p.cpuJumpCd <= 0) {
+                  const distFront = (nearest.x + 3) - (p.x + HURDLE_PW - 4);
+                  const relMax = st.beltSpeed + HURDLE_AIR_SPEED;
+                  if (distFront < Math.max(160, relMax * 0.44)) {
+                    const candMoves = p.x < targetX - 40 ? [1, 0, -1] : (p.x > targetX + 40 ? [-1, 0, 1] : [1, 0, -1]);
+                    const holdCands = prof.hurdleSmartHop ? [0.45, 0.28, 0.18] : [0.45, 0.30];
+                    const padX = prof.hurdlePadX ?? 4;
+                    const padY = prof.hurdlePadY ?? 4;
+                    let best = null;
+                    for (let mi = 0; mi < candMoves.length; mi++) {
+                      const cm = candMoves[mi];
+                      for (let hi = 0; hi < holdCands.length; hi++) {
+                        const hd = holdCands[hi];
+                        const res = simHurdleJumpArc(p.x, p.y, st.hurdles, st.beltSpeed, cm, hd, padX, padY);
+                        if (res.ok) {
+                          const pitPenalty = res.landX < 240 ? -500 : 0;
+                          const gapScore = Math.min(180, res.minSafeNext);
+                          const posScore = -Math.abs(res.landX - targetX) * 0.24;
+                          const airBonus = cm === 1 ? 22 : (cm === 0 ? 8 : 0);
+                          const hopBonus = (prof.hurdleSmartHop && hd < 0.3) ? 16 : 0;
+                          const score = gapScore + posScore + pitPenalty + airBonus + hopBonus;
+                          if (!best || score > best.score) best = { cm, hd, score, res };
+                        }
+                      }
+                    }
+                    if (best) {
+                      const relV = Math.max(60, st.beltSpeed + best.cm * HURDLE_AIR_SPEED);
+                      const tti = distFront / relV;
+                      const baseTrig = 0.25 + (nearest.tall ? 0.05 : 0) + p.cpuJumpJitter;
+                      let mustJumpNow = false;
+                      if (prof.hurdleLookAhead && tti < 0.36) {
+                        const gVx = moveInput > 0 ? runRightSpeed : (moveInput < 0 ? -(st.beltSpeed + 125) : -st.beltSpeed);
+                        const nx = p.x + gVx * 0.04;
+                        const shifted = st.hurdles.map((h) => ({ x: h.x - st.beltSpeed * 0.04, w: h.w, h: h.h, tall: h.tall }));
+                        if (!simHurdleJumpArc(nx, p.y, shifted, st.beltSpeed, best.cm, best.hd, 2, 2).ok) {
+                          mustJumpNow = true;
+                        }
+                      }
+                      if (tti <= baseTrig || mustJumpNow) {
+                        const lateScale = st.isTrial ? 0.35 : (1 + (st.elapsed / HURDLE_DURATION) * 0.50);
+                        if (prof.hurdleMissChance > 0 && Math.random() < prof.hurdleMissChance * lateScale) {
+                          p.cpuSkippedHurdle = nearest;
+                        } else {
+                          p.jumpBuf = HURDLE_JUMP_BUF;
+                          p.cpuAirMove = best.cm;
+                          p.cpuJumpHold = best.hd;
+                          p.cpuJumpCd = 0.06;
+                          p.cpuLastJumpHurdle = nearest;
+                          p.cpuJumpJitter = (Math.random() * 2 - 1) * prof.hurdleReactNoise;
+                          moveInput = best.cm;
+                          jumpHeld = true;
+                        }
+                      }
+                    } else if (distFront < 85 && distFront > -4) {
+                      // Emergency unpadded jump search — try every air move & hop height!
+                      let saved = false;
+                      const eHolds = [0.45, 0.28, 0.18];
+                      for (let mi = 0; mi < 3 && !saved; mi++) {
+                        const cm = [1, 0, -1][mi];
+                        for (let hi = 0; hi < eHolds.length; hi++) {
+                          const hd = eHolds[hi];
+                          if (simHurdleJumpArc(p.x, p.y, st.hurdles, st.beltSpeed, cm, hd, 0, 0).ok) {
+                            p.jumpBuf = HURDLE_JUMP_BUF;
+                            p.cpuAirMove = cm;
+                            p.cpuJumpHold = hd;
+                            p.cpuJumpCd = 0.06;
+                            moveInput = cm;
+                            jumpHeld = true;
+                            saved = true;
+                            break;
+                          }
+                        }
+                      }
+                      if (!saved && distFront < 40 && distFront > 0) {
+                        p.jumpBuf = HURDLE_JUMP_BUF;
+                        p.cpuAirMove = 0;
+                        p.cpuJumpHold = 0.45;
+                        p.cpuJumpCd = 0.06;
+                        moveInput = 0;
+                        jumpHeld = true;
+                      }
+                    }
+                  }
+                }
+              } else {
+                // Airborne: maintain planned air trajectory & cancel forward thrust if descending right into a hurdle face
+                jumpHeld = p.cpuJumpHold > 0;
+                if (p.cpuJumpHold > 0) p.cpuJumpHold = Math.max(0, p.cpuJumpHold - dt);
+                moveInput = p.cpuAirMove;
+                if (prof.hurdleMidAirSave && p.vy > 0 && moveInput > 0) {
+                  for (let hi = 0; hi < st.hurdles.length; hi++) {
+                    const h = st.hurdles[hi];
+                    const dF = (h.x + 3) - (p.x + HURDLE_PW - 4);
+                    const dB = (h.x + h.w - 3) - (p.x + 4);
+                    if (dB > 0 && dF < 38 && p.y + HURDLE_PH - 2 > HURDLE_BELT_Y - h.h + 4 && p.y + 4 < HURDLE_BELT_Y) {
+                      moveInput = 0;
+                      break;
                     }
                   }
                 }
@@ -28348,8 +28473,8 @@
             else p.x -= st.beltSpeed * dt; // neutral on belt drags left immediately
           } else {
             // Crisp air control with zero conveyor tug mid-jump so clearing hurdles feels fair & tight!
-            if (moveInput > 0) p.x += 178 * dt;
-            else if (moveInput < 0) p.x -= 178 * dt;
+            if (moveInput > 0) p.x += HURDLE_AIR_SPEED * dt;
+            else if (moveInput < 0) p.x -= HURDLE_AIR_SPEED * dt;
           }
           p.x = Math.min(HURDLE_MAX_X, p.x);
 
@@ -28802,7 +28927,7 @@
           beltOffset: 0,
           speedTier: isTrial ? 0 : 1,
           shakeTimer: 0,
-          nextSpawnIn: isTrial ? 1.05 : 0.72,
+          nextSpawnIn: isTrial ? 1.05 : 0.62,
           hurdles: [],
           particles: [],
           pops: [],
@@ -28825,6 +28950,8 @@
             cpuBiasX: (id - 1.5) * 34 + (Math.random() * 20 - 10),
             cpuJumpJitter: (Math.random() * 2 - 1) * prof.hurdleReactNoise,
             cpuJumpHold: 0,
+            cpuAirMove: 0,
+            cpuJumpCd: 0,
             cpuSkippedHurdle: null,
             cpuLastJumpHurdle: null
           }))
