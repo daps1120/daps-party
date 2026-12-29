@@ -30534,6 +30534,32 @@
         const c = p ? getCharacterById(selectedCharacters[p.id]) : null;
         const nameTag = p && c ? `<strong>P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</strong>` : '<strong>Player</strong>';
 
+        if (partyState.trapModal && Array.isArray(partyState.trapModal.candidates) && partyState.trapModal.candidates.length) {
+          const tm = partyState.trapModal;
+          const cand = tm.candidates[tm.cursor] || tm.candidates[0];
+          const offLbl = cand.offset > 0 ? `+${cand.offset}` : `${cand.offset}`;
+          const tName = tm.itemId === 'bombTrap' ? '💣 Bomb' : (tm.itemId === 'tornadoTrap' ? '🌪️ Tornado' : '🪤 Coin Trap');
+          const colLbl = cand.type === 'red' ? 'Red' : 'Blue';
+          const canPrev = tm.cursor > 0;
+          const canNext = tm.cursor < tm.candidates.length - 1;
+          const pKeys = tm.playerId === 1 ? 'WASD • E/Q' : (tm.playerId === 2 ? 'IJKL • O/U' : (tm.playerId === 3 ? '8456 • 9/7' : 'Arrows • Space'));
+          promptEl.innerHTML = `<strong>${tName}</strong> • Space <strong>${cand.nodeId}</strong> (<span style="color:${cand.type === 'red' ? '#fca5a5' : '#93c5fd'};">${offLbl} ${colLbl}</span>) • ${pKeys}`;
+          btnsEl.innerHTML = `
+            <button id="partyTrapPrevBtn" class="btn-secondary font-arcade" type="button" style="padding:7px 10px;font-size:12px;"${canPrev ? '' : ' disabled'}>◀</button>
+            <button id="partyTrapNextBtn" class="btn-secondary font-arcade" type="button" style="padding:7px 10px;font-size:12px;"${canNext ? '' : ' disabled'}>▶</button>
+            <button id="partyTrapConfirmBtn" class="party-roll-btn font-arcade" type="button" style="padding:8px 14px;font-size:11px;">Place (${offLbl})</button>
+            <button id="partyTrapDockCancelBtn" class="btn-secondary font-arcade" type="button" style="padding:7px 11px;font-size:11px;">Cancel</button>
+          `;
+          const prevB = $('partyTrapPrevBtn');
+          const nextB = $('partyTrapNextBtn');
+          const okB = $('partyTrapConfirmBtn');
+          const canB = $('partyTrapDockCancelBtn');
+          if (prevB) prevB.addEventListener('click', () => movePartyTrapCursor(-1));
+          if (nextB) nextB.addEventListener('click', () => movePartyTrapCursor(1));
+          if (okB) okB.addEventListener('click', confirmPartyTrapPlacement);
+          if (canB) canB.addEventListener('click', cancelPartyTrapModal);
+          return;
+        }
         if (partyState.phase === 'turnOrder') {
           promptEl.innerHTML = `Random turn order ready! Press <strong>Start Game</strong> to begin Turn 1.`;
           btnsEl.innerHTML = '';
@@ -33499,10 +33525,11 @@
         if (partyState.caveFlipFlash > 0) partyState.caveFlipFlash = Math.max(0, partyState.caveFlipFlash - dt);
 
         // Smooth camera zoom & pan (free pan via drag / D-pad / arrows when zoomed in)
-        const targetZoom = partyState.zoomed ? 2.2 : 1;
+        const trapSelActive = !!(partyState.trapModal && Array.isArray(partyState.trapModal.candidates) && partyState.trapModal.candidates.length);
+        const targetZoom = trapSelActive ? (partyState.zoomed ? 2.1 : 1.72) : (partyState.zoomed ? 2.2 : 1);
         const halfW = (PARTY_W / 2) / targetZoom;
         const halfH = (PARTY_H / 2) / targetZoom;
-        if (partyState.zoomed && (isAnyPartyModalMinimized() || (!partyState.itemMenuOpen && !partyState.discardOpen && partyState.phase !== 'lucky' && partyState.phase !== 'turnOrder' && partyState.phase !== 'branch'))) {
+        if (!trapSelActive && partyState.zoomed && (isAnyPartyModalMinimized() || (!partyState.itemMenuOpen && !partyState.discardOpen && partyState.phase !== 'lucky' && partyState.phase !== 'turnOrder' && partyState.phase !== 'branch'))) {
           let pdx = 0, pdy = 0;
           if (heldKeys.has('ArrowLeft') || heldKeys.has('a')) pdx -= 1;
           if (heldKeys.has('ArrowRight') || heldKeys.has('d')) pdx += 1;
@@ -33522,11 +33549,26 @@
         }
         const isStarFocus = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || (partyState.phase === 'caveStarEvilPause' && (partyState.caveStarEvilResume === 'star' || partyState.caveStarEvilResume === 'turnStart'));
         const camActive = getPartyActivePlayer();
-        const rawTarget = (partyState.zoomed && partyState.manualPan)
-          ? { x: partyState.panX, y: partyState.panY }
-          : (isStarFocus && isCaveStarBoard()
-            ? getCaveStarPos()
-            : (camActive ? getPartyPlayerPos(camActive) : { x: PARTY_W / 2, y: PARTY_H / 2 }));
+        let trapTarget = null;
+        if (trapSelActive) {
+          const tNodes = getBoardNodes();
+          const tCand = partyState.trapModal.candidates[partyState.trapModal.cursor];
+          const tNode = tCand && tNodes[tCand.nodeId];
+          const tPlayer = partyState.players[partyState.trapModal.playerId];
+          const tp = tPlayer ? getPartyPlayerPos(tPlayer) : null;
+          if (tNode && tp) {
+            trapTarget = { x: tp.x * 0.42 + tNode.x * 0.58, y: tp.y * 0.42 + tNode.y * 0.58 };
+          } else if (tNode) {
+            trapTarget = { x: tNode.x, y: tNode.y };
+          }
+        }
+        const rawTarget = trapTarget
+          ? trapTarget
+          : ((partyState.zoomed && partyState.manualPan)
+            ? { x: partyState.panX, y: partyState.panY }
+            : (isStarFocus && isCaveStarBoard()
+              ? getCaveStarPos()
+              : (camActive ? getPartyPlayerPos(camActive) : { x: PARTY_W / 2, y: PARTY_H / 2 })));
         const targetX = Math.max(halfW, Math.min(PARTY_W - halfW, rawTarget.x));
         const targetY = Math.max(halfH, Math.min(PARTY_H - halfH, rawTarget.y));
         const lerp = 1 - Math.exp(-9 * dt);
@@ -35458,17 +35500,41 @@
             ctx.restore();
           });
         }
-        // Highlight candidate spaces while placing a Coin Trap
+        // Highlight candidate spaces directly on the board while placing a Trap
         if (partyState.trapModal && Array.isArray(partyState.trapModal.candidates)) {
+          const tm = partyState.trapModal;
           const tNodes = getBoardNodes();
-          partyState.trapModal.candidates.forEach((cand, idx) => {
+          const selCand = tm.candidates[tm.cursor];
+          const selNode = selCand && tNodes[selCand.nodeId];
+          const tp = partyState.players[tm.playerId];
+          if (selNode && tp) {
+            const pPos = getPartyPlayerPos(tp);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([7, 6]);
+            ctx.lineDashOffset = -t * 28;
+            ctx.beginPath();
+            ctx.moveTo(pPos.x, pPos.groundY);
+            ctx.lineTo(selNode.x, selNode.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+          tm.candidates.forEach((cand, idx) => {
             const cn = tNodes[cand.nodeId];
             if (!cn) return;
-            const isSel = idx === partyState.trapModal.cursor;
-            const rr = (isSel ? 20 : 17) + Math.sin(t * 7) * 2;
+            const isSel = idx === tm.cursor;
+            const rr = (isSel ? 22 : 17) + Math.sin(t * (isSel ? 8 : 5) + idx) * (isSel ? 2.6 : 1.3);
             ctx.save();
-            ctx.strokeStyle = isSel ? '#fde047' : '#22d3ee';
-            ctx.lineWidth = isSel ? 4 : 2.5;
+            if (isSel) {
+              ctx.fillStyle = 'rgba(253, 224, 71, 0.24)';
+              ctx.beginPath(); ctx.arc(cn.x, cn.y, rr + 2, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 7;
+              ctx.beginPath(); ctx.arc(cn.x, cn.y, rr, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.strokeStyle = isSel ? '#fde047' : (cand.type === 'red' ? 'rgba(248, 113, 113, 0.92)' : 'rgba(34, 211, 238, 0.95)');
+            ctx.lineWidth = isSel ? 4.2 : 2.6;
             ctx.beginPath(); ctx.arc(cn.x, cn.y, rr, 0, Math.PI * 2); ctx.stroke();
             ctx.restore();
           });
@@ -35728,7 +35794,7 @@
         }
 
         // Dice Block / Remaining Steps bubble above active player
-        if (active && (partyState.phase === 'roll' || partyState.phase === 'rolled' || partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toCaveStar' || partyState.phase === 'branch')) {
+        if (active && !partyState.trapModal && (partyState.phase === 'roll' || partyState.phase === 'rolled' || partyState.phase === 'moving' || partyState.phase === 'toJunction' || partyState.phase === 'toCaveStar' || partyState.phase === 'branch')) {
           const ap = getPartyPlayerPos(active);
           const dy = ap.y - 58 + (partyState.phase === 'roll' ? Math.sin(t * 6) * 4 : 0);
           const bx = Math.max(30, Math.min(PARTY_W - 30, ap.x));
@@ -35801,6 +35867,62 @@
         }
 
         // Floating coin popups
+        // On-board trap placement cursor badge & floating preview (always above tokens)
+        if (partyState.trapModal && Array.isArray(partyState.trapModal.candidates)) {
+          const tm = partyState.trapModal;
+          const tNodes = getBoardNodes();
+          const trapIcon = tm.itemId === 'bombTrap' ? '💣' : (tm.itemId === 'tornadoTrap' ? '🌪️' : '🪤');
+          tm.candidates.forEach((cand, idx) => {
+            if (idx === tm.cursor) return;
+            const cn = tNodes[cand.nodeId];
+            if (!cn) return;
+            const offTxt = cand.offset > 0 ? `+${cand.offset}` : `${cand.offset}`;
+            ctx.save();
+            ctx.font = 'bold 9.5px ui-monospace, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const bw = 22, bh = 13;
+            const by = cn.y - 24;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.strokeStyle = cand.type === 'red' ? '#f87171' : '#22d3ee';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(cn.x - bw / 2, by - bh / 2, bw, bh, 5);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(offTxt, cn.x, by + 0.5);
+            ctx.restore();
+          });
+          const selCand = tm.candidates[tm.cursor];
+          const selNode = selCand && tNodes[selCand.nodeId];
+          if (selNode) {
+            const bob = Math.sin(t * 7.5) * 3;
+            const offTxt = selCand.offset > 0 ? `+${selCand.offset}` : `${selCand.offset}`;
+            const placeAbove = selNode.y > 70;
+            const label = `${trapIcon} ${offTxt} • #${selCand.nodeId}`;
+            ctx.save();
+            ctx.font = 'bold 11.5px ui-monospace, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const tw = ctx.measureText(label).width;
+            const pw = Math.max(66, tw + 16);
+            const ph = 21;
+            const py = placeAbove ? (selNode.y - 36 + bob) : (selNode.y + 36 - bob);
+            ctx.shadowColor = 'rgba(0,0,0,0.55)';
+            ctx.shadowBlur = 6;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.roundRect(selNode.x - pw / 2, py - ph / 2, pw, ph, 8);
+            ctx.fill(); ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = selCand.type === 'red' ? '#fca5a5' : '#fde047';
+            ctx.fillText(label, selNode.x, py + 0.5);
+            ctx.restore();
+          }
+        }
+
         partyState.floats.forEach((f) => {
           const alpha = Math.max(0, 1 - f.life / f.maxLife);
           ctx.save();
@@ -36083,7 +36205,6 @@
         ['partyTeleOverlay', '🌀 Teleporter ▲'],
         ['partyItemFillOverlay', '🧰 Item Chest ▲'],
         ['partyBatOverlay', '🦇 Bat ▲'],
-        ['partyTrapOverlay', '🪤 Trap ▲'],
         ['partyCustomDiceOverlay', '🎯 Custom Dice ▲'],
         ['partyGardenChoiceOverlay', '🪞 Mirror Garden ▲'],
         ['partyMgLaunchOverlay', '🎮 Minigame ▲']
@@ -36157,7 +36278,7 @@
           if (wrap && wrap.classList) wrap.classList.toggle('is-zoomed', isZ);
         }
         if (ib) {
-          const noItems = !!(partyState && partyState.isBonusRoll);
+          const noItems = !!(partyState && (partyState.isBonusRoll || partyState.trapModal));
           ib.disabled = !ready || noItems;
           const isOpen = !!(partyState && partyState.itemMenuOpen);
           ib.classList.toggle('is-active', isOpen);
@@ -36920,34 +37041,64 @@
       }
 
       function openPartyTrapModal(p, slotIdx, candidates, itemId = 'coinTrap') {
-        partyState.trapModal = { playerId: p.id, slotIdx, candidates, itemId, cursor: 0 };
+        if (!partyState || !candidates || !candidates.length) return;
+        // Start cursor on closest forward space (+1, etc.); fallback to closest backward (-1, etc.)
+        let initIdx = candidates.findIndex((c) => c.offset > 0);
+        if (initIdx === -1) initIdx = candidates.length - 1;
+        partyState.trapModal = {
+          playerId: p.id,
+          slotIdx,
+          candidates,
+          itemId,
+          cursor: initIdx,
+          prevZoomed: !!partyState.zoomed,
+          prevManualPan: !!partyState.manualPan,
+          prevPanX: partyState.panX,
+          prevPanY: partyState.panY
+        };
         const ov = $('partyTrapOverlay');
-        if (ov) ov.classList.remove('hidden');
-        renderPartyTrapModal();
+        if (ov) ov.classList.add('hidden');
+        partyState.manualPan = false;
         playSelectSound();
+        renderPartyDock();
+        updatePartyToolBtns();
+      }
+
+      function restoreTrapCamera(tm) {
+        if (!partyState || !tm) return;
+        partyState.zoomed = !!tm.prevZoomed;
+        partyState.manualPan = !!tm.prevManualPan;
+        if (tm.prevPanX !== undefined) partyState.panX = tm.prevPanX;
+        if (tm.prevPanY !== undefined) partyState.panY = tm.prevPanY;
       }
 
       function movePartyTrapCursor(delta) {
         if (!partyState || !partyState.trapModal) return;
         const tm = partyState.trapModal;
-        const total = tm.candidates.length + 1;
-        tm.cursor = ((tm.cursor + delta) % total + total) % total;
+        const maxIdx = tm.candidates.length - 1;
+        const nextIdx = Math.max(0, Math.min(maxIdx, tm.cursor + delta));
+        if (nextIdx === tm.cursor) return;
+        tm.cursor = nextIdx;
         playMoveSound();
-        updatePartyTrapFocus();
+        renderPartyDock();
       }
 
       function cancelPartyTrapModal() {
         if (!partyState) return;
+        const tm = partyState.trapModal;
         partyState.trapModal = null;
+        restoreTrapCamera(tm);
         const ov = $('partyTrapOverlay');
         if (ov) ov.classList.add('hidden');
         playBackSound();
+        renderPartyDock();
+        updatePartyToolBtns();
       }
 
       function confirmPartyTrapPlacement() {
         if (!partyState || !partyState.trapModal) return false;
         const tm = partyState.trapModal;
-        if (tm.cursor >= tm.candidates.length) {
+        if (tm.cursor < 0 || tm.cursor >= tm.candidates.length) {
           cancelPartyTrapModal();
           return false;
         }
@@ -36963,6 +37114,7 @@
         partyState.traps ||= {};
         partyState.traps[chosen.nodeId] = { ownerId: p.id, type: trapId };
         partyState.trapModal = null;
+        restoreTrapCamera(tm);
         const ov = $('partyTrapOverlay');
         if (ov) ov.classList.add('hidden');
         const nd = getBoardNodes()[chosen.nodeId];
@@ -37309,6 +37461,23 @@
               return;
             }
           }
+          if (partyState && partyState.trapModal && Array.isArray(partyState.trapModal.candidates)) {
+            const ptPos = toBoardCoords(ev);
+            const tNodes = getBoardNodes();
+            let hit = -1;
+            partyState.trapModal.candidates.forEach((cand, idx) => {
+              const cn = tNodes[cand.nodeId];
+              if (cn && Math.hypot(ptPos.x - cn.x, ptPos.y - cn.y) <= 28) hit = idx;
+            });
+            if (hit !== -1 && hit !== partyState.trapModal.cursor) {
+              partyState.trapModal.cursor = hit;
+              playMoveSound();
+              renderPartyDock();
+            }
+            partyCanvasEl.style.cursor = hit !== -1 ? 'pointer' : 'default';
+            partyBranchHover = -1;
+            return;
+          }
           if (!partyState || partyState.itemMenuOpen || partyState.phase !== 'branch') { partyBranchHover = -1; return; }
           const active = getPartyActivePlayer();
           const br = active && getBoardBranches()[active.node];
@@ -37333,7 +37502,20 @@
         partyCanvasEl.addEventListener('pointercancel', endPartyDrag);
         partyCanvasEl.addEventListener('click', (ev) => {
           if (lastPartyDragMoved) { lastPartyDragMoved = false; return; }
-          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.gardenModal || partyState.phase === 'roundMgSplash') return;
+          if (partyState && partyState.trapModal && Array.isArray(partyState.trapModal.candidates)) {
+            const ptPos = toBoardCoords(ev);
+            const tNodes = getBoardNodes();
+            for (let i = 0; i < partyState.trapModal.candidates.length; i++) {
+              const cn = tNodes[partyState.trapModal.candidates[i].nodeId];
+              if (cn && Math.hypot(ptPos.x - cn.x, ptPos.y - cn.y) <= 30) {
+                partyState.trapModal.cursor = i;
+                confirmPartyTrapPlacement();
+                return;
+              }
+            }
+            return;
+          }
+          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.customDiceModal || partyState.gardenModal || partyState.phase === 'roundMgSplash') return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
@@ -38516,9 +38698,16 @@
             return;
           }
           if (partyState.trapModal) {
-            if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl === 'a' || kl === 'w' ? kl : k)) { e.preventDefault(); movePartyTrapCursor(-1); }
-            else if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl === 'd' || kl === 's' ? kl : k)) { e.preventDefault(); movePartyTrapCursor(1); }
-            else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmPartyTrapPlacement(); }
+            const tmPid = partyState.trapModal.playerId;
+            const fwdKeys = ['ArrowUp', 'ArrowRight'];
+            const backKeys = ['ArrowDown', 'ArrowLeft'];
+            const okKeys = ['Enter', ' '];
+            if (tmPid === 1) { fwdKeys.push('w', 'd'); backKeys.push('s', 'a'); okKeys.push('e', 'q'); }
+            else if (tmPid === 2) { fwdKeys.push('i', 'l'); backKeys.push('k', 'j'); okKeys.push('o', 'u'); }
+            else if (tmPid === 3) { fwdKeys.push('8', '6'); backKeys.push('5', '4'); okKeys.push('9', '7'); }
+            if (fwdKeys.includes(k) || fwdKeys.includes(kl)) { e.preventDefault(); movePartyTrapCursor(1); }
+            else if (backKeys.includes(k) || backKeys.includes(kl)) { e.preventDefault(); movePartyTrapCursor(-1); }
+            else if (okKeys.includes(k) || okKeys.includes(kl)) { e.preventDefault(); confirmPartyTrapPlacement(); }
             else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); cancelPartyTrapModal(); }
             return;
           }
@@ -38917,8 +39106,8 @@
           if (dc < 0 || dr < 0) movePartyBatCursor(-1);
           else if (dc > 0 || dr > 0) movePartyBatCursor(1);
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.trapModal) {
-          if (dc < 0 || dr < 0) movePartyTrapCursor(-1);
-          else if (dc > 0 || dr > 0) movePartyTrapCursor(1);
+          if (dr < 0 || dc > 0) movePartyTrapCursor(1);
+          else if (dr > 0 || dc < 0) movePartyTrapCursor(-1);
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.customDiceModal) {
           if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) movePartyCustomDiceCursor(dr < 0 ? -1 : 1, 0);
           else if (dc !== 0) movePartyCustomDiceCursor(0, dc < 0 ? -1 : 1);
