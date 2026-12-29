@@ -14399,7 +14399,7 @@
       const PLAT_FALL_MULT = 1.22;
       const PLAT_RUN_SPEED = 132;
       const PLAT_JUMP_VY = -268;
-      const PLAT_COYOTE = 0.155;
+      const PLAT_COYOTE = 0.16;
       const PLAT_JUMP_BUF = 0.15;
       const PLAT_LEFT_KEYS = ['a', 'f', 'j', '4'];
       const PLAT_RIGHT_KEYS = ['d', 'h', 'l', '6'];
@@ -14766,23 +14766,14 @@
             p.y += p.ridingMover.dy;
           }
 
-          // Horizontal acceleration & friction
+          // Crisp zero-slip horizontal movement (instant start, stop & direction snap)
           const maxSpd = PLAT_RUN_SPEED * cpuMaxScale;
-          const accel = p.grounded ? 980 : 720;
-          const fric = p.grounded ? 1120 : 180;
           if (Math.abs(moveInput) > 0.04) {
-            p.vx += moveInput * accel * clampedDt;
-            const lim = maxSpd * Math.min(1, Math.abs(moveInput));
-            if (Math.abs(p.vx) > lim) {
-              // Preserve slightly faster speed briefly in air, smoothly cap on ground
-              const damp = p.grounded ? 18 : 6;
-              p.vx += (Math.sign(p.vx) * lim - p.vx) * Math.min(1, damp * clampedDt);
-            }
+            p.vx = Math.max(-1, Math.min(1, moveInput)) * maxSpd;
             p.facing = moveInput < 0 ? -1 : 1;
             if (p.grounded) p.runCycle += Math.abs(p.vx) * clampedDt * 0.14;
           } else {
-            if (Math.abs(p.vx) <= fric * clampedDt) p.vx = 0;
-            else p.vx -= Math.sign(p.vx) * fric * clampedDt;
+            p.vx = 0;
           }
 
           // Coyote & jump buffer timers
@@ -18530,8 +18521,8 @@
       const GHOST_DURATION_SEC = 35.0;
       const GHOST_STUN_SEC = 0.92;
       const GHOST_TAG_CD = 1.15;
-      const GHOST_COYOTE = 0.13;
-      const GHOST_JUMP_BUF = 0.13;
+      const GHOST_COYOTE = 0.16;
+      const GHOST_JUMP_BUF = 0.15;
       const GHOST_KEY_MAPS = [
         { left: 'a', right: 'd', jump: 'w', down: 's' },
         { left: 'f', right: 'h', jump: 't', down: 'g' },
@@ -19052,7 +19043,7 @@
               if (downKey || (idx === 0 && (ghostHoldDown || (gbJoyVec.active && gbJoyVec.y > 0.55)))) {
                 p.downHeld = true;
               }
-              if (idx === 0 && ghostHoldJump && p.grounded) p.jumpBuf = GHOST_JUMP_BUF;
+              if (idx === 0 && ghostHoldJump && (p.grounded || p.coyote > 0)) p.jumpBuf = GHOST_JUMP_BUF;
             } else {
               const ai = computeGhostCpuInput(p, cDt);
               moveAxis = ai.move;
