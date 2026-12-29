@@ -4992,6 +4992,40 @@
       font-weight: 900;
     }
     .lucky-result-box.is-hidden-res { opacity: 0.72; color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
+    #partyLuckyOverlay.is-evil-wheel .party-turnorder-card {
+      background: linear-gradient(165deg, #09090b 0%, #1e1b2e 55%, #2a0a18 100%);
+      border-color: #ef4444;
+      box-shadow: 0 0 36px rgba(220, 38, 38, 0.42), 0 20px 44px rgba(0, 0, 0, 0.85);
+    }
+    #partyLuckyOverlay.is-evil-wheel .lucky-pointer { border-top-color: #ef4444; }
+    #partyLuckyOverlay.is-evil-wheel .lucky-result-box {
+      background: rgba(24, 6, 16, 0.9);
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fecaca;
+    }
+    #partyLuckyOverlay.is-evil-wheel .lucky-result-pop {
+      border-color: #ef4444;
+      background: rgba(17, 7, 20, 0.96);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.55);
+    }
+    .evil-half-pill {
+      display: inline-block;
+      margin: 2px auto 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: rgba(127, 29, 29, 0.65);
+      border: 1.5px solid #ef4444;
+      color: #fecaca;
+    }
+    .evil-half-pill.is-h2 {
+      background: rgba(88, 28, 135, 0.72);
+      border-color: #c084fc;
+      color: #f3e8ff;
+    }
+    .evil-half-pill.hidden { display: none; }
     @keyframes luckyBoomPop {
       0% { opacity: 0; transform: translate(-50%, -50%) scale(0.32) rotate(-5deg); }
       55% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(1.5deg); }
@@ -7606,7 +7640,8 @@
             </div>
             <div id="partyLuckyOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Lucky Space Roulette">
               <div class="party-turnorder-card" style="max-width:390px;">
-                <h3 class="screen-title font-arcade" style="font-size:16px;">🍀 Lucky Space!</h3>
+                <h3 id="partyLuckyTitle" class="screen-title font-arcade" style="font-size:16px;">🍀 Lucky Space!</h3>
+                <div id="partyLuckyHalfBadge" class="evil-half-pill hidden">1st Half</div>
                 <div id="partyLuckyOwner" class="party-item-owner"></div>
                 <div class="lucky-wheel-stage">
                   <div class="lucky-pointer" aria-hidden="true"></div>
@@ -29712,6 +29747,34 @@
         { id: 'steal_3',     kind: 'steal', amount: 3,            icon: '😈', label: 'Steal 3',  color: '#dc2626', text: 'Take 3 coins from everyone!' },
         { id: 'item_trap',   kind: 'item',  itemId: 'coinTrap',   icon: '🪤', label: 'Trap',     color: '#db2777', text: 'Coin Trap item!' }
       ];
+      const isPartySecondHalf = () => {
+        if (!partyState) return false;
+        const totalT = partyState.totalTurns || PARTY_TOTAL_TURNS;
+        return totalT > 1 && partyState.turn > Math.floor(totalT / 2);
+      };
+      function getPartyEvilOptions() {
+        const h2 = isPartySecondHalf();
+        return [
+          h2
+            ? { id: 'evil_star_1', kind: 'loseStar', amount: 1, icon: '💔', label: '-1 Star', color: '#7f1d1d', text: 'Lose 1 Star!' }
+            : { id: 'evil_c10_1',  kind: 'loseCoins', amount: 10, icon: '🪙', label: '-10', color: '#991b1b', text: 'Lose 10 Coins!' },
+          { id: 'evil_item_1', kind: 'loseItem', icon: '🗑️', label: '-1 Item', color: '#581c87', text: 'Lose 1 random Item!' },
+          { id: 'evil_c20',    kind: 'loseCoins', amount: 20, icon: '💸', label: '-20', color: '#b91c1c', text: 'Lose 20 Coins!' },
+          { id: 'evil_star_4', kind: 'loseStar', amount: 1, icon: '💔', label: '-1 Star', color: '#450a0a', text: 'Lose 1 Star!' },
+          h2
+            ? { id: 'evil_rev_5',  kind: 'coinRevolution', icon: '⚖️', label: 'Rev.', color: '#0f766e', text: 'Coin Revolution!' }
+            : { id: 'evil_c15_5',  kind: 'loseCoins', amount: 15, icon: '🪙', label: '-15', color: '#9a3412', text: 'Lose 15 Coins!' },
+          h2
+            ? { id: 'evil_star_6', kind: 'loseStar', amount: 1, icon: '💔', label: '-1 Star', color: '#6b21a8', text: 'Lose 1 Star!' }
+            : { id: 'evil_all_items', kind: 'loseAllItems', icon: '💥', label: 'No Items', color: '#4c1d95', text: 'Lose ALL your items!' },
+          { id: 'evil_half',   kind: 'loseHalfCoins', icon: '½', label: 'Half 🪙', color: '#be123c', text: 'Lose half your coins!' },
+          { id: 'evil_all10',  kind: 'allLoseCoins', amount: 10, icon: '☄️', label: 'All -10', color: '#1f2937', text: 'Everyone loses 10 coins!' }
+        ];
+      }
+      function getPartyItemSpacePool() {
+        const boardId = partyState ? partyState.board : selectedPartyBoard;
+        return PARTY_ITEMS.filter((it) => !it.unaccessible && (!it.boardOnly || it.boardOnly === boardId));
+      }
       const PARTY_BONUS_STAR_COUNT = 2;
       const PARTY_BONUS_STARS = [
         {
@@ -29760,7 +29823,7 @@
           unitPlural: 'landings',
           color: '#f87171',
           shortRule: 'Most Red / Evil landings',
-          desc: 'Most landings on Red or Evil spaces! (Evil spaces coming soon)'
+          desc: 'Most landings on Red or Evil spaces!'
         },
         {
           id: 'running',
@@ -30444,7 +30507,8 @@
       const SG_SUN_SHOP_SPACES = new Set([48, 49]);
       const SG_WARP_A_SPACES = new Set([35, 36]);
       const SG_WARP_B_SPACES = new Set([60, 61]);
-      const SG_EVENT_SPACES = new Set([...SG_SUN_SHOP_SPACES, ...SG_WARP_A_SPACES, ...SG_WARP_B_SPACES]);
+      const SG_BUTTERFLY_SPACES = new Set([19, 20]);
+      const SG_EVENT_SPACES = new Set([...SG_SUN_SHOP_SPACES, ...SG_WARP_A_SPACES, ...SG_WARP_B_SPACES, ...SG_BUTTERFLY_SPACES]);
       const SG_STAR_CANDIDATES = [33, 40, 53, 3, 23];
       const SG_RAW_NODES = [
         [42.8, 79.5], // 0 START -> 18
@@ -31151,6 +31215,104 @@
         ctx.restore();
       }
 
+      function drawPartyItemSpace(ctx, x, y, r, id) {
+        const bg = ctx.createRadialGradient(x - 4, y - 5, 2, x, y, r);
+        bg.addColorStop(0, '#e9d5ff');
+        bg.addColorStop(0.45, '#9333ea');
+        bg.addColorStop(1, '#4c1d95');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.beginPath(); ctx.ellipse(x - 3.5, y - 5.5, 4.4, 2.1, -0.45, 0, Math.PI * 2); ctx.fill();
+        // Crisp Gift / Item Box icon with golden ribbon & bow
+        ctx.save();
+        ctx.translate(x, y - 0.5);
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#3b0764';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(-6.8, -3.5, 13.6, 8.8, 1.8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.roundRect(-7.8, -6.2, 15.6, 3.4, 1.3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ec4899';
+        ctx.fillRect(-1.5, -6.2, 3, 11.5);
+        ctx.fillRect(-6.8, 0.2, 13.6, 2.2);
+        // Little bow loops
+        ctx.strokeStyle = '#f472b6';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(-2.6, -7.2, 2.2, 0.2, Math.PI * 1.9);
+        ctx.moveTo(4.8, -7.2);
+        ctx.arc(2.6, -7.2, 2.2, 0.2, Math.PI * 1.9);
+        ctx.stroke();
+        ctx.restore();
+        // Space number badge
+        ctx.font = '900 7.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(String(id), x, y + 12.2);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(String(id), x, y + 12.2);
+      }
+
+      function drawPartyEvilSpace(ctx, x, y, r, id) {
+        const bg = ctx.createRadialGradient(x - 3, y - 4, 2, x, y, r);
+        bg.addColorStop(0, '#374151');
+        bg.addColorStop(0.5, '#111827');
+        bg.addColorStop(1, '#020617');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+        // Inner dark violet-crimson ring
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(x, y, r - 3.2, 0, Math.PI * 2); ctx.stroke();
+        // Crisp Evil horned face icon (always sharp across every browser!)
+        ctx.save();
+        ctx.translate(x, y - 1);
+        // Horns
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(-6.2, -3.5); ctx.lineTo(-7.8, -9.2); ctx.lineTo(-2.4, -5.8); ctx.closePath();
+        ctx.moveTo(6.2, -3.5);  ctx.lineTo(7.8, -9.2);  ctx.lineTo(2.4, -5.8);  ctx.closePath();
+        ctx.fill();
+        // Head
+        ctx.fillStyle = '#7f1d1d';
+        ctx.strokeStyle = '#fecaca';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(0, 0.2, 6.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Angry slanted glowing eyes
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(-4.4, -2.1); ctx.lineTo(-1.4, -0.8); ctx.lineTo(-3.9, 0.4); ctx.closePath();
+        ctx.moveTo(4.4, -2.1);  ctx.lineTo(1.4, -0.8);  ctx.lineTo(3.9, 0.4);  ctx.closePath();
+        ctx.fill();
+        // Wicked grin
+        ctx.strokeStyle = '#fecaca';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 1.5, 3.3, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+        // Space number badge
+        ctx.font = '900 7.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.96)';
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(String(id), x, y + 12.2);
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText(String(id), x, y + 12.2);
+      }
+
       function buildTropicalIslandBg() {
         const cv = document.createElement('canvas');
         cv.width = PARTY_W;
@@ -31440,6 +31602,14 @@
           const r = 13.5;
           ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
           ctx.beginPath(); ctx.ellipse(n.x, n.y + 2.5, r + 0.5, r - 1.5, 0, 0, Math.PI * 2); ctx.fill();
+          if (n.type === 'item') {
+            drawPartyItemSpace(ctx, n.x, n.y, r, n.id);
+            return;
+          }
+          if (n.type === 'evil') {
+            drawPartyEvilSpace(ctx, n.x, n.y, r, n.id);
+            return;
+          }
           const bg = ctx.createRadialGradient(n.x - 4, n.y - 5, 2, n.x, n.y, r);
           if (n.type === 'red') {
             bg.addColorStop(0, '#fca5a5');
@@ -31931,6 +32101,14 @@
           const r = 13.5;
           ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
           ctx.beginPath(); ctx.ellipse(n.x, n.y + 2.5, r + 0.5, r - 1.5, 0, 0, Math.PI * 2); ctx.fill();
+          if (n.type === 'item') {
+            drawPartyItemSpace(ctx, n.x, n.y, r, n.id);
+            return;
+          }
+          if (n.type === 'evil') {
+            drawPartyEvilSpace(ctx, n.x, n.y, r, n.id);
+            return;
+          }
           const bg = ctx.createRadialGradient(n.x - 4, n.y - 5, 2, n.x, n.y, r);
           if (n.type === 'event' || n.type === 'bank') {
             bg.addColorStop(0, '#86efac');
@@ -32331,6 +32509,23 @@
         drawPinkArrow(74.8, 24.4, -0.05);
         drawPinkArrow(86.8, 63.8, Math.PI * 0.45);
 
+        // Dashed pink/violet connectors linking Flutterbelle (27.0, 88.2) to Event Spaces 19 & 20!
+        const fbHome = pt(27.0, 88.2);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244, 114, 182, 0.88)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 4]);
+        [19, 20].forEach((nid) => {
+          const nd = SG_NODES[nid];
+          if (!nd) return;
+          ctx.beginPath();
+          ctx.moveTo(fbHome.x, fbHome.y);
+          ctx.quadraticCurveTo((fbHome.x + nd.x) * 0.5, (fbHome.y + nd.y) * 0.5 + 16, nd.x, nd.y);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+        ctx.restore();
+
         // 7. Numbered Board Spaces (0..62)
         SG_NODES.forEach((n) => {
           ctx.save();
@@ -32348,6 +32543,10 @@
             ctx.textBaseline = 'middle';
             ctx.fillStyle = '#fef08a';
             ctx.fillText('START', n.x, n.y);
+          } else if (n.type === 'item') {
+            drawPartyItemSpace(ctx, n.x, n.y, 14, n.id);
+          } else if (n.type === 'evil') {
+            drawPartyEvilSpace(ctx, n.x, n.y, 14, n.id);
           } else if (n.type === 'bank') {
             // Exact Underground Cave green Bank Space building icon (spaces 4 & 12 share 1 pot!)
             const r = 14.5;
@@ -33156,8 +33355,18 @@
           return;
         }
         if (partyState.phase === 'lucky') {
-          promptEl.innerHTML = `${nameTag} landed on a <strong>🍀 Lucky Space</strong>! Spinning the roulette…`;
-          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#16a34a;">🍀 Roulette</span>`;
+          const isEv = !!(partyState.lucky && partyState.lucky.isEvil);
+          promptEl.innerHTML = isEv
+            ? `${nameTag} landed on an <strong>😈 Evil Space</strong>! Spinning the wheel…`
+            : `${nameTag} landed on a <strong>🍀 Lucky Space</strong>! Spinning the roulette…`;
+          btnsEl.innerHTML = isEv
+            ? `<span class="party-turn-pill font-arcade" style="background:#dc2626;">😈 EVIL</span>`
+            : `<span class="party-turn-pill font-arcade" style="background:#16a34a;">🍀 Roulette</span>`;
+          return;
+        }
+        if (partyState.phase === 'butterfly') {
+          promptEl.innerHTML = `<strong>🦋 Flutterbelle</strong> is looping the center circle!`;
+          btnsEl.innerHTML = `<span class="party-turn-pill font-arcade" style="background:#db2777;">🦋 Flying…</span>`;
           return;
         }
         if (partyState.phase === 'landed') {
@@ -34819,7 +35028,7 @@
         return true;
       }
 
-      function drawLuckyWheel(angle, highlightIdx = -1) {
+      function drawLuckyWheel(angle, highlightIdx = -1, opts = PARTY_LUCKY_OPTIONS, isEvil = false) {
         const cv = $('partyLuckyCanvas');
         if (!cv) return;
         const ctx = cv.getContext('2d');
@@ -34827,30 +35036,30 @@
         const cx = size / 2;
         const cy = size / 2;
         const r = size / 2 - 8;
-        const n = PARTY_LUCKY_OPTIONS.length;
+        const n = opts.length;
         const slice = (Math.PI * 2) / n;
         ctx.clearRect(0, 0, size, size);
 
         // Outer rim
-        ctx.fillStyle = '#fde047';
+        ctx.fillStyle = isEvil ? '#ef4444' : '#fde047';
         ctx.beginPath(); ctx.arc(cx, cy, r + 6, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#713f12';
+        ctx.strokeStyle = isEvil ? '#450a0a' : '#713f12';
         ctx.lineWidth = 3;
         ctx.stroke();
 
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(angle);
-        PARTY_LUCKY_OPTIONS.forEach((opt, i) => {
+        opts.forEach((opt, i) => {
           const a0 = i * slice;
           const a1 = a0 + slice;
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.arc(0, 0, r, a0, a1);
           ctx.closePath();
-          ctx.fillStyle = highlightIdx === i ? '#facc15' : opt.color;
+          ctx.fillStyle = highlightIdx === i ? (isEvil ? '#dc2626' : '#facc15') : opt.color;
           ctx.fill();
-          ctx.strokeStyle = '#ffffff';
+          ctx.strokeStyle = isEvil ? '#fca5a5' : '#ffffff';
           ctx.lineWidth = 2.5;
           ctx.stroke();
 
@@ -34860,27 +35069,30 @@
           ctx.textBaseline = 'middle';
           ctx.font = '18px system-ui, sans-serif';
           ctx.fillText(opt.icon, r * 0.72, 0);
-          ctx.fillStyle = highlightIdx === i ? '#0f172a' : '#ffffff';
-          ctx.font = '900 10px system-ui, sans-serif';
+          ctx.fillStyle = highlightIdx === i ? (isEvil ? '#fef2f2' : '#0f172a') : '#ffffff';
+          ctx.font = '900 9.5px system-ui, sans-serif';
           ctx.fillText(opt.label, r * 0.44, 0);
           ctx.restore();
         });
         ctx.restore();
 
         // Center hub
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = isEvil ? '#09090b' : '#0f172a';
         ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fde047';
+        ctx.strokeStyle = isEvil ? '#ef4444' : '#fde047';
         ctx.lineWidth = 3;
         ctx.stroke();
+        ctx.fillStyle = '#ffffff';
         ctx.font = '18px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('🍀', cx, cy + 1);
+        ctx.fillText(isEvil ? '😈' : '🍀', cx, cy + 1);
       }
 
-      function startLuckyWheel(p) {
-        const n = PARTY_LUCKY_OPTIONS.length;
+      function startRouletteWheel(p, isEvil = false) {
+        const opts = isEvil ? getPartyEvilOptions() : PARTY_LUCKY_OPTIONS;
+        const h2 = isEvil ? isPartySecondHalf() : false;
+        const n = opts.length;
         const slice = (Math.PI * 2) / n;
         const winIdx = Math.floor(Math.random() * n);
         const startAngle = 0;
@@ -34892,6 +35104,9 @@
 
         partyState.phase = 'lucky';
         partyState.lucky = {
+          isEvil,
+          options: opts,
+          secondHalf: h2,
           playerId: p.id,
           winIdx,
           startAngle,
@@ -34904,6 +35119,23 @@
           waitTimer: 0
         };
 
+        const ov = $('partyLuckyOverlay');
+        if (ov) {
+          ov.classList.toggle('is-evil-wheel', isEvil);
+          ov.classList.remove('hidden');
+        }
+        const titleEl = $('partyLuckyTitle');
+        if (titleEl) titleEl.textContent = isEvil ? '😈 Evil Space!' : '🍀 Lucky Space!';
+        const halfEl = $('partyLuckyHalfBadge');
+        if (halfEl) {
+          if (isEvil) {
+            halfEl.textContent = h2 ? '🔥 2nd Half — Upgraded!' : '1st Half';
+            halfEl.classList.toggle('is-h2', h2);
+            halfEl.classList.remove('hidden');
+          } else {
+            halfEl.classList.add('hidden');
+          }
+        }
         const owner = $('partyLuckyOwner');
         if (owner) {
           const c = getCharacterById(selectedCharacters[p.id]);
@@ -34921,11 +35153,11 @@
         }
         const doneBtn = $('partyLuckyDoneBtn');
         if (doneBtn) doneBtn.classList.add('hidden');
-        const ov = $('partyLuckyOverlay');
-        if (ov) ov.classList.remove('hidden');
-        drawLuckyWheel(startAngle, -1);
+        drawLuckyWheel(startAngle, -1, opts, isEvil);
         renderPartyDock();
       }
+      function startLuckyWheel(p) { startRouletteWheel(p, false); }
+      function startEvilWheel(p) { startRouletteWheel(p, true); }
 
       function finishLuckyWheel() {
         if (!partyState || !partyState.lucky) return;
@@ -34933,12 +35165,18 @@
         if (lk.state === 'done') return;
         lk.state = 'done';
         const ov = $('partyLuckyOverlay');
-        if (ov) ov.classList.add('hidden');
+        if (ov) {
+          ov.classList.add('hidden');
+          ov.classList.remove('is-evil-wheel');
+        }
+        const halfEl = $('partyLuckyHalfBadge');
+        if (halfEl) halfEl.classList.add('hidden');
         const p = partyState.players[lk.playerId];
-        const opt = PARTY_LUCKY_OPTIONS[lk.winIdx];
+        const opts = lk.options || PARTY_LUCKY_OPTIONS;
+        const opt = opts[lk.winIdx];
         partyState.lucky = null;
 
-        if (opt.kind === 'item') {
+        if (!lk.isEvil && opt && opt.kind === 'item') {
           givePartyItem(p.id, opt.itemId, () => {
             if (!partyState) return;
             partyState.phase = 'landed';
@@ -34958,11 +35196,12 @@
         if (!partyState || !partyState.lucky) return;
         const lk = partyState.lucky;
         const p = partyState.players[lk.playerId];
-        const opt = PARTY_LUCKY_OPTIONS[lk.winIdx];
+        const opts = lk.options || PARTY_LUCKY_OPTIONS;
+        const opt = opts[lk.winIdx];
         lk.state = 'result';
         lk.angle = lk.targetAngle;
         lk.waitTimer = getPartySpeed().luckyResultWait;
-        drawLuckyWheel(lk.angle, lk.winIdx);
+        drawLuckyWheel(lk.angle, lk.winIdx, opts, !!lk.isEvil);
 
         let resultText = `${opt.icon} ${opt.text}`;
         let popIcon = opt.icon;
@@ -35003,17 +35242,109 @@
           popTitle = `${it.name}!`;
           popSub = 'Item won!';
           renderPartyHud();
+        } else if (opt.kind === 'loseCoins') {
+          const lost = Math.min(opt.amount, Math.max(0, p.coins));
+          p.coins = Math.max(0, p.coins - lost);
+          clampPartyStats(p);
+          spawnPartyFloat(pos.x, pos.y - 34, lost > 0 ? `-${lost} 🪙` : '0 🪙', '#f87171');
+          resultText = lost > 0 ? `💸 Lost ${lost} ${lost === 1 ? 'coin' : 'coins'}!` : `💸 Already at 0 coins!`;
+          popTitle = lost > 0 ? `-${lost} Coins!` : '0 Coins Left';
+          popSub = lost > 0 ? 'Evil Space penalty!' : 'Nothing left to take!';
+          renderPartyHud(p.id, lost > 0 ? `-${lost} 🪙` : '', true);
+        } else if (opt.kind === 'loseHalfCoins') {
+          const before = Math.max(0, p.coins);
+          const after = Math.floor(before / 2);
+          const lost = before - after;
+          p.coins = after;
+          clampPartyStats(p);
+          spawnPartyFloat(pos.x, pos.y - 34, lost > 0 ? `-${lost} 🪙 (½)` : '0 🪙', '#f87171');
+          resultText = lost > 0 ? `½ Lost half your coins (-${lost} 🪙 → ${after} 🪙)!` : '½ Already at 0 coins!';
+          popTitle = lost > 0 ? `Lost Half (-${lost} 🪙)` : '0 Coins Left';
+          popSub = `Now at ${after} 🪙`;
+          renderPartyHud(p.id, lost > 0 ? `-${lost} 🪙` : '', true);
+        } else if (opt.kind === 'loseStar') {
+          if (p.stars > 0) {
+            p.stars = Math.max(0, p.stars - 1);
+            clampPartyStats(p);
+            spawnPartyFloat(pos.x, pos.y - 38, '💔 -1 ⭐!', '#fb7185');
+            resultText = '💔 Lost 1 Star!';
+            popTitle = '-1 Star!';
+            popSub = 'Evil Space took a star!';
+            renderPartyHud(p.id, '-1 ⭐', true);
+          } else {
+            resultText = '💔 No stars to lose — spared!';
+            popTitle = 'No Stars!';
+            popSub = 'Nothing happened!';
+            renderPartyHud();
+          }
+        } else if (opt.kind === 'loseItem') {
+          if (p.items && p.items.length > 0) {
+            const rIdx = Math.floor(Math.random() * p.items.length);
+            const removedId = p.items.splice(rIdx, 1)[0];
+            const removedIt = getPartyItemById(removedId);
+            spawnPartyFloat(pos.x, pos.y - 36, `-${removedIt ? removedIt.icon : '🎒'}`, '#fb7185');
+            resultText = `🗑️ Lost ${removedIt ? `${removedIt.icon} ${removedIt.name}` : '1 item'}!`;
+            popTitle = `Lost ${removedIt ? removedIt.name : 'an Item'}!`;
+            popSub = 'Removed from your bag!';
+          } else {
+            resultText = '🗑️ No items to lose!';
+            popTitle = 'No Items!';
+            popSub = 'Bag was already empty!';
+          }
+          renderPartyHud();
+        } else if (opt.kind === 'loseAllItems') {
+          const cnt = p.items ? p.items.length : 0;
+          if (cnt > 0) {
+            p.items = [];
+            spawnPartyFloat(pos.x, pos.y - 36, `💥 -${cnt} ITEMS!`, '#fb7185');
+            resultText = `💥 Lost ALL ${cnt} ${cnt === 1 ? 'item' : 'items'}!`;
+            popTitle = `Lost All Items!`;
+            popSub = `Cleared ${cnt} from your bag!`;
+          } else {
+            resultText = '💥 No items to lose!';
+            popTitle = 'Bag Empty!';
+            popSub = 'Nothing to destroy!';
+          }
+          renderPartyHud();
+        } else if (opt.kind === 'allLoseCoins') {
+          partyState.players.forEach((pl) => {
+            const lost = Math.min(opt.amount, Math.max(0, pl.coins));
+            pl.coins = Math.max(0, pl.coins - lost);
+            clampPartyStats(pl);
+            if (lost > 0) {
+              const op = getPartyPlayerPos(pl);
+              spawnPartyFloat(op.x, op.y - 30, `-${lost} 🪙`, '#f87171');
+            }
+          });
+          resultText = `☄️ Everyone lost up to ${opt.amount} coins!`;
+          popTitle = `Everyone -${opt.amount} 🪙!`;
+          popSub = 'Nobody is safe!';
+          renderPartyHud();
+        } else if (opt.kind === 'coinRevolution') {
+          const totalPool = partyState.players.reduce((s, pl) => s + Math.max(0, pl.coins), 0);
+          const each = Math.floor(totalPool / partyState.players.length);
+          const dropped = totalPool - each * partyState.players.length;
+          partyState.players.forEach((pl) => {
+            pl.coins = each;
+            clampPartyStats(pl);
+            const op = getPartyPlayerPos(pl);
+            spawnPartyFloat(op.x, op.y - 32, `⚖️ ${each} 🪙`, '#5eead4');
+          });
+          resultText = `⚖️ Coin Revolution! ${totalPool} 🪙 → everyone gets ${each} 🪙${dropped > 0 ? ` (${dropped} discarded)` : ''}!`;
+          popTitle = 'Coin Revolution!';
+          popSub = `All set to ${each} 🪙${dropped > 0 ? ` (${dropped} removed)` : ''}`;
+          renderPartyHud();
         } else {
-          resultText = `🏝️ Nothing yet! (Board event coming soon)`;
-          popTitle = 'Nothing Yet!';
-          popSub = 'Board event coming soon';
+          resultText = `🏝️ Nothing happened!`;
+          popTitle = 'Nothing!';
+          popSub = '';
           renderPartyHud();
         }
 
         const popEl = $('partyLuckyPop');
         if (popEl) {
           popEl.innerHTML = `<div class="lucky-pop-icon">${popIcon}</div><div class="lucky-pop-title font-arcade">${popTitle}</div><div class="lucky-pop-sub">${popSub}</div>`;
-          popEl.style.borderColor = opt.color;
+          popEl.style.borderColor = lk.isEvil ? '#ef4444' : opt.color;
           popEl.classList.add('hidden');
           void popEl.offsetWidth;
           popEl.classList.remove('hidden');
@@ -35025,8 +35356,13 @@
         }
         const doneBtn = $('partyLuckyDoneBtn');
         if (doneBtn) doneBtn.classList.toggle('hidden', !p.isHuman);
-        playTone(587, 0.08, 'triangle', 0.07, 784);
-        setTimeout(() => playTone(880, 0.14, 'triangle', 0.06, 1175), 80);
+        if (lk.isEvil) {
+          playTone(260, 0.12, 'sawtooth', 0.055, 160);
+          setTimeout(() => playTone(165, 0.22, 'sawtooth', 0.055, 95), 95);
+        } else {
+          playTone(587, 0.08, 'triangle', 0.07, 784);
+          setTimeout(() => playTone(880, 0.14, 'triangle', 0.06, 1175), 80);
+        }
       }
 
       function triggerBoardEvent(p) {
@@ -35124,6 +35460,37 @@
                 continueAfterShop(p, 'END_TURN');
               }
             }
+            return;
+          }
+          if (SG_BUTTERFLY_SPACES.has(p.node)) {
+            const home = pt(27.0, 88.2);
+            // Full clockwise loop around the BIG center oval (spaces 1..16 ONLY — never outer petals!)
+            const loopOrder = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 1, 2, 3, 4, 5];
+            const waypoints = [
+              { x: home.x, y: home.y, nodeId: null },
+              ...loopOrder.map((nid) => ({ x: SG_NODES[nid].x, y: SG_NODES[nid].y, nodeId: nid })),
+              { x: home.x, y: home.y, nodeId: null }
+            ];
+            const spMult = getPartySpeed().hopDur / 0.24; // scales cleanly with Normal / Medium / Fast!
+            partyState.butterfly = {
+              casterId: p.id,
+              waypoints,
+              segIdx: 0,
+              t: 0,
+              segDur: Math.max(0.06, 0.145 * spMult),
+              x: home.x,
+              y: home.y,
+              trail: [{ x: home.x, y: home.y }],
+              hitIds: new Set(),
+              hitCount: 0,
+              totalStolen: 0
+            };
+            partyState.phase = 'butterfly';
+            spawnPartyPuff(pos.x, pos.y - 8, '#f472b6');
+            spawnPartyFloat(pos.x, pos.y - 42, '🦋 GO FLUTTERBELLE!', '#fbcfe8');
+            playTone(587, 0.08, 'sine', 0.06, 880);
+            setTimeout(() => playTone(880, 0.12, 'sine', 0.06, 1319), 75);
+            renderPartyDock();
             return;
           }
           if (SG_WARP_A_SPACES.has(p.node) || SG_WARP_B_SPACES.has(p.node)) {
@@ -35289,6 +35656,41 @@
         }
         if (node.type === 'lucky') {
           startLuckyWheel(p);
+          return;
+        }
+        if (node.type === 'evil') {
+          p.redSpaces = (p.redSpaces || 0) + 1; // Counts toward Misfortune Bonus Star!
+          startEvilWheel(p);
+          return;
+        }
+        if (node.type === 'item') {
+          const pool = getPartyItemSpacePool();
+          const picked = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+          if (!picked) {
+            partyState.phase = 'landed';
+            partyState.phaseTimer = getPartySpeed().landPause;
+            partyState.landMsg = trapPrefix + 'landed on an Item Space! (No items available)';
+            partyState.landPill = '🎁 Item';
+            partyState.landColor = '#9333ea';
+            renderPartyHud();
+            renderPartyDock();
+            return;
+          }
+          const pos = getPartyPlayerPos(p);
+          spawnPartyPuff(pos.x, pos.y - 8, '#c084fc');
+          spawnPartyFloat(pos.x, pos.y - 38, `🎁 ${picked.icon} ${picked.name}!`, '#e9d5ff');
+          playTone(587, 0.08, 'triangle', 0.065, 880);
+          setTimeout(() => playTone(880, 0.14, 'triangle', 0.065, 1319), 75);
+          givePartyItem(p.id, picked.id, () => {
+            if (!partyState) return;
+            partyState.phase = 'landed';
+            partyState.phaseTimer = getPartySpeed().landItemPause;
+            partyState.landMsg = trapPrefix + `landed on an <strong>Item Space!</strong> Got <strong>${picked.icon} ${picked.name}</strong>!`;
+            partyState.landPill = `🎁 ${picked.icon}`;
+            partyState.landColor = '#9333ea';
+            renderPartyHud();
+            renderPartyDock();
+          });
           return;
         }
         if (node.type === 'red') {
@@ -37100,22 +37502,94 @@
         } else if (partyState.phase === 'lucky' && partyState.lucky) {
           const lk = partyState.lucky;
           if (lk.state === 'spinning') {
+            const opts = lk.options || PARTY_LUCKY_OPTIONS;
             lk.t = Math.min(1, lk.t + dt / lk.dur);
             const ease = 1 - Math.pow(1 - lk.t, 3.2);
             lk.angle = lk.startAngle + (lk.targetAngle - lk.startAngle) * ease;
-            const n = PARTY_LUCKY_OPTIONS.length;
+            const n = opts.length;
             const slice = (Math.PI * 2) / n;
             const pointerRel = ((-Math.PI / 2 - lk.angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
             const wedge = Math.floor(pointerRel / slice) % n;
             if (wedge !== lk.lastTickWedge) {
               lk.lastTickWedge = wedge;
-              playTone(540 + (wedge % 2) * 80, 0.025, 'triangle', 0.03);
+              playTone((lk.isEvil ? 340 : 540) + (wedge % 2) * 80, 0.025, 'triangle', 0.03);
             }
-            drawLuckyWheel(lk.angle, -1);
+            drawLuckyWheel(lk.angle, -1, opts, !!lk.isEvil);
             if (lk.t >= 1) resolveLuckyWheelStop();
           } else if (lk.state === 'result' && !p.isHuman) {
             lk.waitTimer -= dt;
             if (lk.waitTimer <= 0) finishLuckyWheel();
+          }
+        } else if (partyState.phase === 'butterfly' && partyState.butterfly) {
+          const bf = partyState.butterfly;
+          const caster = partyState.players[bf.casterId];
+          bf.t += dt / bf.segDur;
+          while (bf.t >= 1 && bf.segIdx < bf.waypoints.length - 1) {
+            bf.t -= 1;
+            bf.segIdx += 1;
+            const wp = bf.waypoints[bf.segIdx];
+            if (wp && typeof wp.nodeId === 'number') {
+              // Hit any OTHER player sitting on this center-circle space!
+              partyState.players.forEach((other) => {
+                if (!other || other.id === bf.casterId || bf.hitIds.has(other.id)) return;
+                if (other.node !== wp.nodeId) return;
+                bf.hitIds.add(other.id);
+                bf.hitCount += 1;
+                const taken = Math.min(5, Math.max(0, other.coins));
+                other.coins = Math.max(0, other.coins - taken);
+                clampPartyStats(other);
+                if (caster) {
+                  caster.coins += taken;
+                  clampPartyStats(caster);
+                }
+                bf.totalStolen += taken;
+                const oldPos = getPartyPlayerPos(other);
+                spawnPartyPuff(oldPos.x, oldPos.y - 8, '#f472b6');
+                spawnPartyFloat(oldPos.x, oldPos.y - 46, taken > 0 ? `🦋 -${taken} 🪙 • START!` : '🦋 TO START!', '#f9a8d4');
+                // Send victim back to START (0)
+                other.node = 0;
+                other.atJunctionAnchor = false;
+                other.atStarSpot = null;
+                other.atShopSpot = null;
+                other.atTeleSpot = null;
+                other.atCaveEventId = null;
+                other.atCaveShopId = null;
+                other.atSgShopId = null;
+                other.atSgEventId = null;
+                other.anim = null;
+                const sPos = getPartyPlayerPos(other);
+                spawnPartyPuff(sPos.x, sPos.y - 8, '#fde047');
+                if (caster && taken > 0) {
+                  const cPos = getPartyPlayerPos(caster);
+                  spawnPartyFloat(cPos.x, cPos.y - 46, `🦋 +${taken} 🪙!`, '#fde047');
+                }
+                playTone(660, 0.08, 'triangle', 0.065, 330);
+                setTimeout(() => playTone(988, 0.14, 'triangle', 0.06, 1319), 70);
+                renderPartyHud();
+              });
+            }
+          }
+          if (bf.segIdx >= bf.waypoints.length - 1) {
+            const hitCount = bf.hitCount;
+            const totalStolen = bf.totalStolen;
+            partyState.butterfly = null;
+            partyState.phase = 'landed';
+            partyState.phaseTimer = getPartySpeed().landPause;
+            partyState.landMsg = hitCount > 0
+              ? `<strong>🦋 Flutterbelle</strong> swept the center circle! Caught <strong>${hitCount} ${hitCount === 1 ? 'player' : 'players'}</strong> (sent to START, <strong>+${totalStolen} 🪙</strong>)!`
+              : `<strong>🦋 Flutterbelle</strong> looped the center circle — nobody was caught!`;
+            partyState.landPill = hitCount > 0 ? `🦋 +${totalStolen} 🪙` : '🦋 Safe!';
+            partyState.landColor = '#db2777';
+            renderPartyHud(bf.casterId, totalStolen > 0 ? `+${totalStolen} 🪙` : '', false);
+            renderPartyDock();
+          } else {
+            const a = bf.waypoints[bf.segIdx];
+            const b = bf.waypoints[bf.segIdx + 1];
+            const u = Math.max(0, Math.min(1, bf.t));
+            bf.x = a.x + (b.x - a.x) * u;
+            bf.y = a.y + (b.y - a.y) * u;
+            bf.trail.push({ x: bf.x, y: bf.y });
+            if (bf.trail.length > 22) bf.trail.shift();
           }
         } else if (partyState.phase === 'landed') {
           partyState.phaseTimer -= dt;
@@ -38158,13 +38632,32 @@
           drawGardenBee(pt(58.4, 9.4).x + Math.sin(t * 2.3) * 9, pt(58.4, 9.4).y, 0.85, 2.7);
           drawGardenBee(pt(35.8, 15.0).x + Math.sin(t * 2.8) * 8, pt(35.8, 15.0).y, 0.72, 4.0);
 
-          // 5. Animated butterfly NPC: Flutterbelle (bottom-left!)
-          const fb = pt(27.0, 88.2);
-          const fbx = fb.x + Math.sin(t * 1.15) * 18;
-          const fby = fb.y + Math.sin(t * 2.6) * 6;
-          const flap = 0.55 + Math.abs(Math.sin(t * 7.5)) * 0.45;
+          // 5. Animated butterfly NPC: Flutterbelle (bottom-left — loops the big center circle on 19/20 event!)
+          const fbHomePos = pt(27.0, 88.2);
+          const bf = partyState && partyState.butterfly ? partyState.butterfly : null;
+          const fbx = bf ? bf.x : (fbHomePos.x + Math.sin(t * 1.15) * 18);
+          const fby = bf ? bf.y : (fbHomePos.y + Math.sin(t * 2.6) * 6);
+          const flap = 0.55 + Math.abs(Math.sin(t * (bf ? 16 : 7.5))) * 0.45;
+          if (bf && bf.trail && bf.trail.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(244, 114, 182, 0.58)';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            bf.trail.forEach((tp, ti) => { if (ti === 0) ctx.moveTo(tp.x, tp.y); else ctx.lineTo(tp.x, tp.y); });
+            ctx.stroke();
+            ctx.restore();
+          }
           ctx.save();
           ctx.translate(fbx, fby);
+          if (bf) {
+            const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
+            aura.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+            aura.addColorStop(1, 'rgba(244, 114, 182, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
+            ctx.scale(1.22, 1.22);
+          }
           ctx.fillStyle = 'rgba(20, 83, 45, 0.35)';
           ctx.beginPath(); ctx.ellipse(0, 22, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
           ctx.save();
@@ -38897,7 +39390,12 @@
         if (branchPreviewToDraw && branchPreviewToDraw.trace && branchPreviewToDraw.trace.destNode) {
           const { opt, trace } = branchPreviewToDraw;
           const dn = trace.destNode;
-          const typeLbl = dn.type === 'red' ? 'Red Space' : (dn.type === 'lucky' ? 'Lucky Space' : (dn.type === 'bank' ? 'Bank Space' : (dn.type === 'event' ? 'Event Space' : 'Blue Space')));
+          const typeLbl = dn.type === 'red' ? 'Red Space'
+            : (dn.type === 'evil' ? 'Evil Space'
+            : (dn.type === 'item' ? 'Item Space'
+            : (dn.type === 'lucky' ? 'Lucky Space'
+            : (dn.type === 'bank' ? 'Bank Space'
+            : (dn.type === 'event' ? 'Event Space' : 'Blue Space')))));
           const line1 = `${trace.stepsLeft} ${trace.stepsLeft === 1 ? 'space' : 'spaces'} left`;
           const line2 = trace.hitFork ? 'Fork Ahead' : typeLbl;
           const tCost = opt.tollGate ? getTollCost(opt.tollGate) : 0;
@@ -38925,7 +39423,7 @@
           const px = Math.max(8, Math.min(PARTY_W - pw - 8, opt.arrowPos.x + offX));
           const py = Math.max(8, Math.min(PARTY_H - ph - 8, opt.arrowPos.y + offY));
           ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-          ctx.strokeStyle = tLocked ? '#f87171' : (dn.type === 'red' ? '#f87171' : (dn.type === 'lucky' || dn.type === 'event' || dn.type === 'bank' ? '#4ade80' : '#fde047'));
+          ctx.strokeStyle = tLocked ? '#f87171' : (dn.type === 'red' || dn.type === 'evil' ? '#ef4444' : (dn.type === 'item' ? '#c084fc' : (dn.type === 'lucky' || dn.type === 'event' || dn.type === 'bank' ? '#4ade80' : '#fde047')));
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill(); ctx.stroke();
           ctx.textAlign = 'center';
