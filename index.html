@@ -5372,6 +5372,8 @@
     .title-items-row {
       display: flex;
       justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
       margin: 10px auto 0;
     }
     .title-items-btn {
@@ -6788,6 +6790,402 @@
       background: #1f2937;
       box-shadow: 1px 0 0 rgba(255, 255, 255, 0.45);
     }
+    /* USB Gamepad Config (Nintendo Layout, P1) */
+    .gp-status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .gp-status-dot.connected {
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.9);
+    }
+    .gp-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+    }
+    .gp-modal-backdrop.hidden { display: none; }
+    .gp-modal-card {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      padding: 16px 16px 14px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);
+      border: 3px solid #38bdf8;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.75);
+      color: #f8fafc;
+    }
+    .gp-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .gp-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .gp-status-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      color: #cbd5e1;
+    }
+    .gp-status-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 310px;
+    }
+    .gp-last-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+    .gp-diagram-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px 12px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+    }
+    .gp-shoulders {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 14px 0 42px;
+      gap: 12px;
+    }
+    .gp-shoulder-pill {
+      padding: 3px 18px;
+      border-radius: 999px;
+      background: #334155;
+      border: 2px solid #475569;
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 900;
+      transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
+    }
+    .gp-shoulder-pill.is-lit {
+      background: #38bdf8;
+      border-color: #bae6fd;
+      color: #082f49;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+      transform: translateY(1px);
+    }
+    .gp-diagram-body {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .gp-dir-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .gp-vis-dpad {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+    }
+    .gp-vis-dpad span {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: #334155;
+      border: 1.5px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: #cbd5e1;
+      transition: background 0.06s ease, box-shadow 0.06s ease;
+    }
+    .gp-vis-dpad .gp-v-up { top: 0; left: 22px; }
+    .gp-vis-dpad .gp-v-down { bottom: 0; left: 22px; }
+    .gp-vis-dpad .gp-v-left { top: 22px; left: 0; }
+    .gp-vis-dpad .gp-v-right { top: 22px; right: 0; }
+    .gp-vis-dpad .gp-v-core { top: 22px; left: 22px; border-radius: 2px; border-color: #334155; }
+    .gp-vis-dpad span.is-lit {
+      background: #4ade80;
+      border-color: #bbf7d0;
+      color: #052e16;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.85);
+    }
+    .gp-vis-stick {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0f172a 0%, #1e293b 70%, #334155 100%);
+      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gp-vis-stick-knob {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #94a3b8, #334155);
+      border: 2px solid #cbd5e1;
+      transition: background 0.06s ease, box-shadow 0.06s ease;
+    }
+    .gp-vis-stick.is-lit {
+      border-color: #4ade80;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.55);
+    }
+    .gp-vis-stick.is-lit .gp-vis-stick-knob {
+      background: radial-gradient(circle at 35% 30%, #bbf7d0, #22c55e);
+      border-color: #f0fdf4;
+    }
+    .gp-center-pills {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .gp-sys-row {
+      display: flex;
+      gap: 8px;
+    }
+    .gp-sys-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #334155;
+      border: 1.5px solid #475569;
+      color: #e2e8f0;
+      font-size: 9px;
+      font-weight: 900;
+      transition: background 0.06s ease, box-shadow 0.06s ease;
+    }
+    .gp-sys-pill.is-lit {
+      background: #fde047;
+      border-color: #fef9c3;
+      color: #422006;
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.85);
+    }
+    .gp-link-note {
+      font-size: 9.5px;
+      color: #94a3b8;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .gp-vis-diamond {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+    .gp-vis-face {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #334155;
+      border: 2px solid #475569;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.06s ease, box-shadow 0.06s ease, transform 0.06s ease;
+    }
+    .gp-vis-face.gp-f-x { top: 0; left: 26px; }
+    .gp-vis-face.gp-f-y { top: 26px; left: 0; }
+    .gp-vis-face.gp-f-a { top: 26px; right: 0; }
+    .gp-vis-face.gp-f-b { bottom: 0; left: 26px; }
+    .gp-vis-face.is-lit {
+      transform: scale(1.08);
+      color: #0f172a;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.75);
+    }
+    .gp-vis-face.gp-f-a.is-lit { background: #fb7185; border-color: #ffe4e6; }
+    .gp-vis-face.gp-f-b.is-lit { background: #fde047; border-color: #fef9c3; }
+    .gp-vis-face.gp-f-x.is-lit { background: #38bdf8; border-color: #e0f2fe; }
+    .gp-vis-face.gp-f-y.is-lit { background: #4ade80; border-color: #dcfce7; }
+    .gp-bind-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.6) rgba(15, 23, 42, 0.45);
+    }
+    .gp-bind-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .gp-bind-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      transition: border-color 0.1s ease, background 0.1s ease, box-shadow 0.1s ease;
+    }
+    .gp-bind-row.is-live {
+      border-color: #4ade80;
+      background: rgba(20, 83, 45, 0.45);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+    }
+    .gp-bind-row.is-listening {
+      border-color: #fde047;
+      background: rgba(113, 63, 18, 0.42);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.5);
+    }
+    .gp-bind-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .gp-bind-label {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gp-bind-role {
+      font-size: 9.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gp-bind-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .gp-bind-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #bae6fd;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 6px;
+      white-space: nowrap;
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gp-bind-btn {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1.5px solid #38bdf8;
+      background: rgba(14, 165, 233, 0.2);
+      color: #f0f9ff;
+      font-size: 9.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease;
+    }
+    .gp-bind-btn:hover { background: rgba(56, 189, 248, 0.32); }
+    .gp-bind-btn.is-listening {
+      background: #fde047;
+      border-color: #fef08a;
+      color: #422006;
+    }
+    .gp-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .gp-tip {
+      font-size: 10px;
+      color: #94a3b8;
+      text-align: center;
+    }
+    @media (max-width: 620px) {
+      .gp-bind-grid { grid-template-columns: 1fr; }
+      .gp-diagram-body { gap: 6px; }
+      .gp-dir-group { gap: 7px; }
+      .gp-vis-dpad { width: 54px; height: 54px; }
+      .gp-vis-dpad span { width: 18px; height: 18px; font-size: 8px; }
+      .gp-vis-dpad .gp-v-up { left: 18px; }
+      .gp-vis-dpad .gp-v-down { left: 18px; }
+      .gp-vis-dpad .gp-v-left { top: 18px; }
+      .gp-vis-dpad .gp-v-right { top: 18px; }
+      .gp-vis-dpad .gp-v-core { top: 18px; left: 18px; }
+      .gp-vis-stick { width: 46px; height: 46px; }
+      .gp-vis-stick-knob { width: 20px; height: 20px; }
+      .gp-vis-diamond { width: 66px; height: 66px; }
+      .gp-vis-face { width: 22px; height: 22px; font-size: 10px; }
+      .gp-vis-face.gp-f-x { left: 22px; }
+      .gp-vis-face.gp-f-y { top: 22px; }
+      .gp-vis-face.gp-f-a { top: 22px; }
+      .gp-vis-face.gp-f-b { left: 22px; }
+    }
+    body.gb-mode .gp-modal-backdrop {
+      bottom: var(--gb-deck-h);
+      padding: 8px 10px;
+    }
+    body.gb-mode .gp-modal-card {
+      max-height: calc(100dvh - var(--gb-deck-h) - 18px);
+      padding: 12px 12px 10px;
+      border-radius: 14px;
+    }
   </style>
 </head>
 <body>
@@ -6828,6 +7226,7 @@
         </div>
         <div class="title-items-row">
           <button id="titleItemsBtn" class="title-items-btn font-arcade" type="button">🎒 Items</button>
+          <button id="titlePadBtn" class="title-items-btn font-arcade" type="button"><span id="titlePadDot" class="gp-status-dot"></span>🕹️ Controller</button>
         </div>
         <div id="partyNotice" class="title-notice hidden" role="status">Party Mode isn't finished yet! Pick Minigames to play.</div>
         <div class="hint-strip">Use <span class="kbd">↑</span><span class="kbd">↓</span> / <span class="kbd">W</span><span class="kbd">S</span> &amp; <span class="kbd">Enter</span> or click to start</div>
@@ -7195,6 +7594,7 @@
                 <p class="screen-sub" style="margin:2px 0 8px;">Game is paused. Pick an option below!</p>
                 <div class="party-pause-actions">
                   <button id="partyPauseResumeBtn" class="btn-primary font-arcade" type="button">▶ Resume</button>
+                  <button id="partyPausePadBtn" class="btn-secondary font-arcade" type="button">🕹️ Controller</button>
                   <button id="partyPauseExitBtn" class="btn-secondary font-arcade" type="button">🚪 Exit</button>
                 </div>
               </div>
@@ -8421,6 +8821,63 @@
     <span id="startCountdownLabel" class="countdown-label font-arcade">Get Ready!</span>
     <span id="startCountdownText" class="countdown-text font-arcade">3</span>
     <button id="countdownSkipCpuBtn" class="btn-secondary font-arcade countdown-skip-btn hidden" type="button">Skip CPU ⏭</button>
+  </div>
+
+  <div id="gamepadConfigOverlay" class="gp-modal-backdrop hidden" role="dialog" aria-label="USB Controller Button Mapping">
+    <div class="gp-modal-card">
+      <div class="gp-modal-head">
+        <h3 class="screen-title font-arcade" style="font-size:15px;margin:0;">🕹️ P1 USB Controller</h3>
+        <button id="gpConfigCloseTopBtn" class="btn-secondary font-arcade" type="button" style="padding:5px 10px;font-size:10px;">✕ Close</button>
+      </div>
+      <div class="gp-status-bar">
+        <div class="gp-status-left">
+          <span id="gpStatusDot" class="gp-status-dot"></span>
+          <span id="gpStatusName" class="gp-status-name">No controller detected — plug in USB &amp; press any button</span>
+        </div>
+        <span id="gpLastInput" class="gp-last-input">Last: —</span>
+      </div>
+      <div class="gp-diagram-wrap">
+        <div class="gp-shoulders">
+          <div id="gpVisL" class="gp-shoulder-pill font-arcade">L</div>
+          <div id="gpVisR" class="gp-shoulder-pill font-arcade">R</div>
+        </div>
+        <div class="gp-diagram-body">
+          <div class="gp-dir-group">
+            <div class="gp-vis-dpad" aria-label="D-Pad">
+              <span id="gpVisUp" class="gp-v-up">▲</span>
+              <span id="gpVisDown" class="gp-v-down">▼</span>
+              <span id="gpVisLeft" class="gp-v-left">◀</span>
+              <span id="gpVisRight" class="gp-v-right">▶</span>
+              <span class="gp-v-core"></span>
+            </div>
+            <div id="gpVisStick" class="gp-vis-stick" aria-label="Left Joystick">
+              <div id="gpVisStickKnob" class="gp-vis-stick-knob"></div>
+            </div>
+          </div>
+          <div class="gp-center-pills">
+            <div class="gp-sys-row">
+              <div id="gpVisSelect" class="gp-sys-pill font-arcade">-</div>
+              <div id="gpVisStart" class="gp-sys-pill font-arcade">+</div>
+            </div>
+            <div class="gp-link-note">Nintendo Layout<br>D-Pad &amp; Stick linked</div>
+          </div>
+          <div class="gp-vis-diamond" aria-label="Nintendo Face Buttons">
+            <div id="gpVisX" class="gp-vis-face gp-f-x font-arcade">X</div>
+            <div id="gpVisY" class="gp-vis-face gp-f-y font-arcade">Y</div>
+            <div id="gpVisA" class="gp-vis-face gp-f-a font-arcade">A</div>
+            <div id="gpVisB" class="gp-vis-face gp-f-b font-arcade">B</div>
+          </div>
+        </div>
+      </div>
+      <div class="gp-bind-scroll">
+        <div id="gpBindGrid" class="gp-bind-grid"></div>
+      </div>
+      <div class="gp-tip">Click <strong>Bind</strong>, then press a button or push the stick on your USB controller. Press <strong>Esc</strong> to cancel binding. Changes save automatically.</div>
+      <div class="gp-modal-footer">
+        <button id="gpResetBtn" class="btn-secondary font-arcade" type="button" style="font-size:10px;padding:7px 12px;">↻ Reset Nintendo Defaults</button>
+        <button id="gpDoneBtn" class="btn-primary font-arcade" type="button" style="font-size:11px;padding:7px 18px;">Done</button>
+      </div>
+    </div>
   </div>
 
   <div id="gbController" class="gb-controller" aria-label="Game Boy Touchscreen Controls">
@@ -38008,9 +38465,11 @@
 
       function updatePartyPauseFocus() {
         const res = $('partyPauseResumeBtn');
+        const pad = $('partyPausePadBtn');
         const ex = $('partyPauseExitBtn');
         if (res) res.classList.toggle('is-kb-focus', !!(partyState && partyState.pauseCursor === 0));
-        if (ex) ex.classList.toggle('is-kb-focus', !!(partyState && partyState.pauseCursor === 1));
+        if (pad) pad.classList.toggle('is-kb-focus', !!(partyState && partyState.pauseCursor === 1));
+        if (ex) ex.classList.toggle('is-kb-focus', !!(partyState && partyState.pauseCursor === 2));
       }
       function openPartyPauseMenu() {
         if (!partyState) return;
@@ -38033,6 +38492,8 @@
       function confirmPartyPauseMenu() {
         if (!partyState || !partyState.paused) return;
         if (partyState.pauseCursor === 1) {
+          openGamepadConfig();
+        } else if (partyState.pauseCursor === 2) {
           partyState.paused = false;
           const ov = $('partyPauseOverlay');
           if (ov) ov.classList.add('hidden', 'is-party-min');
@@ -38330,6 +38791,7 @@
         else openPartyPauseMenu();
       });
       $('partyPauseResumeBtn').addEventListener('click', closePartyPauseMenu);
+      if ($('partyPausePadBtn')) $('partyPausePadBtn').addEventListener('click', () => openGamepadConfig());
       $('partyPauseExitBtn').addEventListener('click', () => {
         if (!partyState) return;
         partyState.paused = false;
@@ -38826,6 +39288,16 @@
       document.addEventListener('keydown', (e) => {
         const k = e.key;
         const kl = k.length === 1 ? k.toLowerCase() : k;
+        if (typeof gpIsConfigOpen === 'function' && gpIsConfigOpen()) {
+          if (k === 'Escape' || k === 'Backspace') {
+            e.preventDefault();
+            if (gpListenAction) cancelGpListen();
+            else closeGamepadConfig();
+          } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) {
+            if (gpListenAction) e.preventDefault();
+          }
+          return;
+        }
         heldKeys.add(kl);
 
         if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow' || currentScreenId === 'screen-path' || currentScreenId === 'screen-brawl') {
@@ -39351,7 +39823,7 @@
           if (partyState.paused) {
             if (isPrev || isNext) {
               e.preventDefault();
-              partyState.pauseCursor = partyState.pauseCursor === 0 ? 1 : 0;
+              partyState.pauseCursor = (partyState.pauseCursor + (isPrev ? 2 : 1)) % 3;
               playMoveSound();
               updatePartyPauseFocus();
             } else if (isConfirmKey) {
@@ -39872,7 +40344,12 @@
           if (dc < 0 || dr < 0) movePartyBatCursor(-1);
           else if (dc > 0 || dr > 0) movePartyBatCursor(1);
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.paused) {
-          if (dc !== 0 || dr !== 0) { partyState.pauseCursor = partyState.pauseCursor === 0 ? 1 : 0; playMoveSound(); updatePartyPauseFocus(); }
+          if (dc !== 0 || dr !== 0) {
+            const step = (dc < 0 || dr < 0) ? 2 : 1;
+            partyState.pauseCursor = (partyState.pauseCursor + step) % 3;
+            playMoveSound();
+            updatePartyPauseFocus();
+          }
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.itemMenuOpen) {
           if (dc < 0 || dr < 0) movePartyItemCursor(-1);
           else if (dc > 0 || dr > 0) movePartyItemCursor(1);
@@ -40335,6 +40812,625 @@
       ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => {
         document.addEventListener(ev, (e) => { e.preventDefault(); }, { passive: false });
       });
+
+      // ---- USB Controller Support (Player 1, Nintendo Layout + Custom Remap) ----
+      const GP_STORAGE_KEY = 'daps_party_gp_map_v1';
+      const GP_STICK_DEADZONE = 0.45;
+      const GP_CAPTURE_THRESHOLD = 0.65;
+      const GP_DEFAULT_MAP = {
+        up:         { type: 'button', index: 12 },
+        down:       { type: 'button', index: 13 },
+        left:       { type: 'button', index: 14 },
+        right:      { type: 'button', index: 15 },
+        stickUp:    { type: 'axis',   index: 1, dir: -1 },
+        stickDown:  { type: 'axis',   index: 1, dir: 1 },
+        stickLeft:  { type: 'axis',   index: 0, dir: -1 },
+        stickRight: { type: 'axis',   index: 0, dir: 1 },
+        a:          { type: 'button', index: 1 }, // Nintendo Right
+        b:          { type: 'button', index: 0 }, // Nintendo Bottom
+        x:          { type: 'button', index: 3 }, // Nintendo Top
+        y:          { type: 'button', index: 2 }, // Nintendo Left
+        start:      { type: 'button', index: 9 }, // + / Start
+        select:     { type: 'button', index: 8 }, // - / Select
+        l:          { type: 'button', index: 4 }, // L shoulder
+        r:          { type: 'button', index: 5 }  // R shoulder
+      };
+      const GP_DIR_STICK_PAIR = {
+        up: 'stickUp',
+        down: 'stickDown',
+        left: 'stickLeft',
+        right: 'stickRight'
+      };
+      const GP_ACTIONS_META = [
+        { key: 'up',     label: '▲ Up',       role: 'D-Pad & Stick linked', isDir: true },
+        { key: 'down',   label: '▼ Down',     role: 'D-Pad & Stick linked', isDir: true },
+        { key: 'left',   label: '◀ Left',     role: 'D-Pad & Stick linked', isDir: true },
+        { key: 'right',  label: '▶ Right',    role: 'D-Pad & Stick linked', isDir: true },
+        { key: 'a',      label: 'A (Right)',  role: 'Confirm / Roll / Action' },
+        { key: 'b',      label: 'B (Bottom)', role: 'Back / Secondary' },
+        { key: 'x',      label: 'X (Top)',    role: 'Up / 4-Btn Top' },
+        { key: 'y',      label: 'Y (Left)',   role: 'Left / 4-Btn Left' },
+        { key: 'start',  label: '+ Start',    role: 'Pause / Confirm' },
+        { key: 'select', label: '- Select',   role: 'Back / Exit Game' },
+        { key: 'l',      label: 'L Shoulder', role: 'Zoom Map / Scroll Up' },
+        { key: 'r',      label: 'R Shoulder', role: 'Items Menu / Scroll Down' }
+      ];
+      const GP_MINIGAME_SCREENS = new Set([
+        'screen-laser', 'screen-react', 'screen-swipe', 'screen-bomb', 'screen-memflip',
+        'screen-like', 'screen-tower', 'screen-bike', 'screen-catch', 'screen-race',
+        'screen-balloon', 'screen-trace', 'screen-fire', 'screen-plat', 'screen-spin',
+        'screen-chop', 'screen-shock', 'screen-toss', 'screen-clock', 'screen-ghost',
+        'screen-bug', 'screen-flap', 'screen-area', 'screen-dog', 'screen-drop',
+        'screen-dizzy', 'screen-cups', 'screen-bow', 'screen-path', 'screen-brawl'
+      ]);
+
+      function cloneGpMap(src) {
+        const out = {};
+        Object.keys(GP_DEFAULT_MAP).forEach((k) => {
+          const v = (src && src[k]) || GP_DEFAULT_MAP[k];
+          out[k] = v ? { ...v } : { ...GP_DEFAULT_MAP[k] };
+        });
+        return out;
+      }
+      function loadGpMap() {
+        try {
+          const raw = localStorage.getItem(GP_STORAGE_KEY);
+          if (!raw) return cloneGpMap(GP_DEFAULT_MAP);
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return cloneGpMap(GP_DEFAULT_MAP);
+          return cloneGpMap(parsed);
+        } catch (err) {
+          return cloneGpMap(GP_DEFAULT_MAP);
+        }
+      }
+      function saveGpMap() {
+        try {
+          localStorage.setItem(GP_STORAGE_KEY, JSON.stringify(gpMap));
+        } catch (err) { /* ignore storage errors */ }
+      }
+      function formatGpBinding(b) {
+        if (!b) return 'Unset';
+        if (b.type === 'button') return `Btn ${b.index}`;
+        if (b.type === 'axis') return `Axis ${b.index}${b.dir < 0 ? '-' : '+'}`;
+        return 'Unset';
+      }
+      function formatGpActionBinding(actionKey) {
+        const base = formatGpBinding(gpMap[actionKey]);
+        const stickKey = GP_DIR_STICK_PAIR[actionKey];
+        if (stickKey) return `${base} / ${formatGpBinding(gpMap[stickKey])}`;
+        return base;
+      }
+
+      let gpMap = loadGpMap();
+      let gpPreferredIndex = -1;
+      let gpListenAction = null;
+      let gpCaptureBaseline = null;
+      let gpCaptureCooldownUntil = 0;
+      let gpLastInputLabel = '—';
+      let gpLastConnectedSig = '';
+      const gpHeldKeys = new Set();
+      let gpBHeldArrowDown = false;
+      const gpPrevState = {
+        up: false, down: false, left: false, right: false,
+        a: false, b: false, x: false, y: false,
+        start: false, select: false, l: false, r: false
+      };
+      const gpRepeatInfo = {
+        up: { nextAt: 0 }, down: { nextAt: 0 }, left: { nextAt: 0 }, right: { nextAt: 0 }
+      };
+
+      const gpOverlayEl = $('gamepadConfigOverlay');
+      const gpBindGridEl = $('gpBindGrid');
+      const gpStatusDotEl = $('gpStatusDot');
+      const gpStatusNameEl = $('gpStatusName');
+      const gpLastInputEl = $('gpLastInput');
+      const titlePadDotEl = $('titlePadDot');
+
+      function gpIsConfigOpen() {
+        return !!(gpOverlayEl && !gpOverlayEl.classList.contains('hidden'));
+      }
+      function dispatchKeyEx(key, repeat = false) {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, repeat }));
+      }
+      function dispatchKeyUp(key) {
+        document.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true }));
+      }
+      function isGpBindingPressed(pad, bind, threshold = GP_STICK_DEADZONE) {
+        if (!pad || !bind) return false;
+        if (bind.type === 'button') {
+          const btn = pad.buttons && pad.buttons[bind.index];
+          return !!(btn && (btn.pressed || btn.value > 0.5));
+        }
+        if (bind.type === 'axis') {
+          const val = pad.axes && pad.axes[bind.index];
+          if (typeof val !== 'number') return false;
+          return bind.dir < 0 ? val <= -threshold : val >= threshold;
+        }
+        return false;
+      }
+      function getActiveGamepad() {
+        if (!navigator.getGamepads) return null;
+        let pads;
+        try { pads = navigator.getGamepads(); } catch (err) { return null; }
+        if (!pads) return null;
+        const connected = [];
+        for (let i = 0; i < pads.length; i++) {
+          if (pads[i] && pads[i].connected) connected.push(pads[i]);
+        }
+        if (!connected.length) return null;
+        // Prefer whichever pad has active input right now (avoids ghost dongle on slot 0)
+        for (let i = 0; i < connected.length; i++) {
+          const p = connected[i];
+          const anyBtn = p.buttons && p.buttons.some((b) => b && (b.pressed || b.value > 0.5));
+          const anyAxis = p.axes && p.axes.some((a) => typeof a === 'number' && Math.abs(a) > GP_CAPTURE_THRESHOLD);
+          if (anyBtn || anyAxis) {
+            gpPreferredIndex = p.index;
+            return p;
+          }
+        }
+        const pref = connected.find((p) => p.index === gpPreferredIndex);
+        return pref || connected[0];
+      }
+      function syncGpStatusUi(pad) {
+        const isConn = !!pad;
+        if (titlePadDotEl) titlePadDotEl.classList.toggle('connected', isConn);
+        if (gpStatusDotEl) gpStatusDotEl.classList.toggle('connected', isConn);
+        const sig = isConn ? `1:${pad.index}:${pad.id || 'USB'}` : '0';
+        if (sig !== gpLastConnectedSig) {
+          gpLastConnectedSig = sig;
+          if (gpStatusNameEl) {
+            if (isConn) {
+              const cleanName = String(pad.id || 'USB Gamepad').replace(/\s*\(STANDARD GAMEPAD.*?\)/i, '').trim();
+              gpStatusNameEl.textContent = `Connected (P1): ${cleanName || 'USB Gamepad'}`;
+            } else {
+              gpStatusNameEl.textContent = 'No controller detected — plug in USB & press any button';
+            }
+          }
+        }
+        if (gpLastInputEl) gpLastInputEl.textContent = `Last: ${gpLastInputLabel}`;
+      }
+      function renderGpBindGrid() {
+        if (!gpBindGridEl) return;
+        gpBindGridEl.innerHTML = GP_ACTIONS_META.map((m) => {
+          const listening = gpListenAction === m.key;
+          return `<div class="gp-bind-row${listening ? ' is-listening' : ''}" data-gp-row="${m.key}">
+            <div class="gp-bind-info">
+              <div class="gp-bind-label">${m.label}</div>
+              <div class="gp-bind-role">${m.role}</div>
+            </div>
+            <div class="gp-bind-right">
+              <span class="gp-bind-pill" title="${formatGpActionBinding(m.key)}">${formatGpActionBinding(m.key)}</span>
+              <button class="gp-bind-btn font-arcade${listening ? ' is-listening' : ''}" type="button" data-gp-bind="${m.key}">${listening ? 'Press...' : 'Bind'}</button>
+            </div>
+          </div>`;
+        }).join('');
+        gpBindGridEl.querySelectorAll('[data-gp-bind]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const act = btn.getAttribute('data-gp-bind');
+            if (gpListenAction === act) cancelGpListen();
+            else startGpListen(act);
+          });
+        });
+      }
+      function snapshotGpBaseline(pad) {
+        if (!pad) return null;
+        return {
+          padIndex: pad.index,
+          buttons: (pad.buttons || []).map((b) => !!(b && (b.pressed || b.value > 0.5))),
+          axes: (pad.axes || []).map((v) => (typeof v === 'number' ? v : 0))
+        };
+      }
+      function startGpListen(actionKey) {
+        gpListenAction = actionKey;
+        gpCaptureBaseline = snapshotGpBaseline(getActiveGamepad());
+        playMoveSound();
+        renderGpBindGrid();
+      }
+      function cancelGpListen() {
+        gpListenAction = null;
+        gpCaptureBaseline = null;
+        renderGpBindGrid();
+      }
+      function releaseAllGpInputs() {
+        gpHeldKeys.forEach((k) => {
+          heldKeys.delete(k);
+          dispatchKeyUp(k);
+        });
+        gpHeldKeys.clear();
+        if (gpBHeldArrowDown) {
+          gpBHeldArrowDown = false;
+          if (!gpHeldKeys.has('ArrowDown')) {
+            heldKeys.delete('ArrowDown');
+            dispatchKeyUp('ArrowDown');
+          }
+        }
+        Object.keys(gpPrevState).forEach((k) => { gpPrevState[k] = false; });
+      }
+      function readGpActionState(pad) {
+        return {
+          up:     isGpBindingPressed(pad, gpMap.up)     || isGpBindingPressed(pad, gpMap.stickUp),
+          down:   isGpBindingPressed(pad, gpMap.down)   || isGpBindingPressed(pad, gpMap.stickDown),
+          left:   isGpBindingPressed(pad, gpMap.left)   || isGpBindingPressed(pad, gpMap.stickLeft),
+          right:  isGpBindingPressed(pad, gpMap.right)  || isGpBindingPressed(pad, gpMap.stickRight),
+          a:      isGpBindingPressed(pad, gpMap.a),
+          b:      isGpBindingPressed(pad, gpMap.b),
+          x:      isGpBindingPressed(pad, gpMap.x),
+          y:      isGpBindingPressed(pad, gpMap.y),
+          start:  isGpBindingPressed(pad, gpMap.start),
+          select: isGpBindingPressed(pad, gpMap.select),
+          l:      isGpBindingPressed(pad, gpMap.l),
+          r:      isGpBindingPressed(pad, gpMap.r)
+        };
+      }
+      function openGamepadConfig() {
+        releaseAllGpInputs();
+        gpListenAction = null;
+        gpCaptureBaseline = null;
+        gpCaptureCooldownUntil = performance.now() + 260;
+        if (gpOverlayEl) gpOverlayEl.classList.remove('hidden');
+        renderGpBindGrid();
+        syncGpStatusUi(getActiveGamepad());
+        playSelectSound();
+      }
+      function closeGamepadConfig() {
+        gpListenAction = null;
+        gpCaptureBaseline = null;
+        if (gpOverlayEl) gpOverlayEl.classList.add('hidden');
+        // Sync previous state so holding a button while closing doesn't misfire into menus
+        const pad = getActiveGamepad();
+        const st = readGpActionState(pad);
+        Object.keys(gpPrevState).forEach((k) => { gpPrevState[k] = !!st[k]; });
+        gpCaptureCooldownUntil = performance.now() + 260;
+        playBackSound();
+      }
+      function resetGpDefaults() {
+        gpMap = cloneGpMap(GP_DEFAULT_MAP);
+        saveGpMap();
+        gpListenAction = null;
+        gpCaptureBaseline = null;
+        renderGpBindGrid();
+        playSelectSound();
+      }
+      function detectFreshGpInput(pad) {
+        if (!pad) return null;
+        const base = (gpCaptureBaseline && gpCaptureBaseline.padIndex === pad.index) ? gpCaptureBaseline : null;
+        if (pad.buttons) {
+          for (let i = 0; i < pad.buttons.length; i++) {
+            const down = !!(pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.5));
+            const wasDown = base ? !!base.buttons[i] : false;
+            if (down && !wasDown) return { type: 'button', index: i };
+          }
+        }
+        if (pad.axes) {
+          for (let i = 0; i < pad.axes.length; i++) {
+            const val = typeof pad.axes[i] === 'number' ? pad.axes[i] : 0;
+            const bVal = base && typeof base.axes[i] === 'number' ? base.axes[i] : 0;
+            if (Math.abs(val) >= GP_CAPTURE_THRESHOLD && Math.abs(val - bVal) >= 0.4) {
+              return { type: 'axis', index: i, dir: val < 0 ? -1 : 1 };
+            }
+          }
+        }
+        return null;
+      }
+      function updateGpVisualizer(pad, st) {
+        const setLit = (id, on) => { const el = $(id); if (el) el.classList.toggle('is-lit', !!on); };
+        setLit('gpVisUp', st.up);
+        setLit('gpVisDown', st.down);
+        setLit('gpVisLeft', st.left);
+        setLit('gpVisRight', st.right);
+        setLit('gpVisA', st.a);
+        setLit('gpVisB', st.b);
+        setLit('gpVisX', st.x);
+        setLit('gpVisY', st.y);
+        setLit('gpVisStart', st.start);
+        setLit('gpVisSelect', st.select);
+        setLit('gpVisL', st.l);
+        setLit('gpVisR', st.r);
+
+        const stickEl = $('gpVisStick');
+        const knobEl = $('gpVisStickKnob');
+        let sx = 0;
+        let sy = 0;
+        if (pad && pad.axes) {
+          const leftAxis = (gpMap.stickRight && gpMap.stickRight.type === 'axis') ? gpMap.stickRight.index : 0;
+          const upAxis = (gpMap.stickDown && gpMap.stickDown.type === 'axis') ? gpMap.stickDown.index : 1;
+          sx = typeof pad.axes[leftAxis] === 'number' ? pad.axes[leftAxis] : 0;
+          sy = typeof pad.axes[upAxis] === 'number' ? pad.axes[upAxis] : 0;
+          if (Math.abs(sx) < 0.14) sx = 0;
+          if (Math.abs(sy) < 0.14) sy = 0;
+        }
+        // Mirror D-pad deflection onto the stick visual so the linked behavior is unmistakable
+        if (sx === 0 && (st.left || st.right)) sx = st.left ? -0.85 : 0.85;
+        if (sy === 0 && (st.up || st.down)) sy = st.up ? -0.85 : 0.85;
+        if (stickEl) stickEl.classList.toggle('is-lit', Math.hypot(sx, sy) > 0.25);
+        if (knobEl) knobEl.style.transform = `translate(${(sx * 12).toFixed(1)}px, ${(sy * 12).toFixed(1)}px)`;
+
+        if (gpBindGridEl) {
+          gpBindGridEl.querySelectorAll('[data-gp-row]').forEach((row) => {
+            const k = row.getAttribute('data-gp-row');
+            row.classList.toggle('is-live', !!st[k]);
+          });
+        }
+      }
+      function shouldGpRepeatDir() {
+        if (GB_MENU_SCREENS.has(currentScreenId)) return true;
+        if (currentScreenId === 'screen-title') return true;
+        if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-cups') return true;
+        if (currentScreenId === 'screen-party-board' && partyState) {
+          return !!(partyState.paused || partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.gardenModal);
+        }
+        return false;
+      }
+      function isPartyBlockingModalOpen() {
+        if (!partyState) return false;
+        return !!(partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.starModal || partyState.gardenModal || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash' || partyState.phase === 'lucky');
+      }
+      function setGpHeldKey(key, held) {
+        if (held) {
+          gpHeldKeys.add(key);
+          heldKeys.add(key);
+        } else {
+          gpHeldKeys.delete(key);
+          heldKeys.delete(key);
+        }
+      }
+      function triggerGpAEdge() {
+        if (isCountingDown) return;
+        const onMinigame = GP_MINIGAME_SCREENS.has(currentScreenId);
+        if (onMinigame && getVisibleResultsPrimaryBtn()) {
+          confirmVisibleResultsCard(320);
+          return;
+        }
+        if (onMinigame) {
+          if (currentScreenId === 'screen-spin') {
+            if (spinState && spinState.phase === 'inter' && spinState.players[spinState.turnIdx]?.isHuman) {
+              playSelectSound();
+              launchSpinTurnCountdown(spinState.turnIdx);
+            } else handleSpinPress(0, false);
+            return;
+          }
+          if (currentScreenId === 'screen-chop') { handleChopPress(0, 0, false); return; }
+          if (currentScreenId === 'screen-bug') {
+            if (bugState && bugState.phase === 'pick') confirmBugPick(bugState.pickCursor);
+            else handleBugInput(0, 0, false);
+            return;
+          }
+          if (currentScreenId === 'screen-area') { handleAreaPick(0, 0, false); return; }
+        }
+        setGpHeldKey(' ', true);
+        dispatchKeyEx(' ', false);
+      }
+      function releaseGpAEdge() {
+        if (gpHeldKeys.has(' ')) {
+          setGpHeldKey(' ', false);
+          dispatchKeyUp(' ');
+        }
+      }
+      function triggerGpBEdge() {
+        if (isCountingDown) return;
+        const igOv = $('itemsGuideOverlay');
+        if (currentScreenId === 'screen-title' && igOv && !igOv.classList.contains('hidden')) {
+          closeItemsGuide();
+          return;
+        }
+        if (GB_MENU_SCREENS.has(currentScreenId)) {
+          dispatchKeyEx('Escape', false);
+          return;
+        }
+        if (currentScreenId === 'screen-party-board' && partyState) {
+          if (partyState.paused || isPartyBlockingModalOpen()) {
+            dispatchKeyEx('Escape', false);
+          }
+          return;
+        }
+        if (GP_MINIGAME_SCREENS.has(currentScreenId)) {
+          // Never exit minigame on B; use Select (-) for exit.
+          if (currentScreenId === 'screen-spin') handleSpinPress(1, false);
+          else if (currentScreenId === 'screen-chop') handleChopPress(1, 0, false);
+          else if (currentScreenId === 'screen-bug') handleBugInput(1, 0, false);
+          else if (currentScreenId === 'screen-area') handleAreaPick(1, 0, false);
+          else if (currentScreenId === 'screen-plat') { platHoldJump = true; triggerPlatJump(0); }
+          else if (currentScreenId === 'screen-ghost') { ghostHoldDown = true; triggerGhostDrop(0); }
+          else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
+          else if (currentScreenId === 'screen-laser') movePlayer(laserState, 0, 1, 0, renderLaserBoard);
+          else if (currentScreenId === 'screen-react') handleReactInput(0, 'down');
+          else if (currentScreenId === 'screen-memflip') moveMemCursor(0, 1, 0);
+          else if (currentScreenId === 'screen-shock') handleShockInput(0, 'down', false);
+          else if (currentScreenId === 'screen-flap') handleFlapPress(0, false);
+          else if (currentScreenId === 'screen-dog') handleDogAction(0, false);
+          else if (currentScreenId === 'screen-drop') handleDropStop(0, false);
+          else if (GB_4WAY_SCREENS.has(currentScreenId)) {
+            gpBHeldArrowDown = true;
+            heldKeys.add('ArrowDown');
+          }
+        }
+      }
+      function releaseGpBEdge() {
+        if (currentScreenId === 'screen-plat') platHoldJump = false;
+        if (currentScreenId === 'screen-ghost') ghostHoldDown = false;
+        if (currentScreenId === 'screen-brawl') handleBrawlRelease(0, false);
+        if (gpBHeldArrowDown) {
+          gpBHeldArrowDown = false;
+          if (!gpHeldKeys.has('ArrowDown')) heldKeys.delete('ArrowDown');
+        }
+      }
+      function triggerGpXEdge() {
+        if (isCountingDown) return;
+        if (GB_MENU_SCREENS.has(currentScreenId)) { dispatchKeyEx('ArrowUp', false); return; }
+        if (currentScreenId === 'screen-spin') handleSpinPress(3, false);
+        else if (currentScreenId === 'screen-chop') handleChopPress(3, 0, false);
+        else if (currentScreenId === 'screen-bug') handleBugInput(3, 0, false);
+        else if (currentScreenId === 'screen-area') handleAreaPick(3, 0, false);
+        else if (currentScreenId === 'screen-laser') movePlayer(laserState, 0, -1, 0, renderLaserBoard);
+        else if (currentScreenId === 'screen-react') handleReactInput(0, 'up');
+        else if (currentScreenId === 'screen-memflip') moveMemCursor(0, -1, 0);
+        else if (currentScreenId === 'screen-shock') handleShockInput(0, 'up', false);
+        else if (currentScreenId === 'screen-flap') handleFlapPress(0, false);
+        else if (currentScreenId === 'screen-dog') handleDogAction(0, false);
+        else if (currentScreenId === 'screen-drop') handleDropStop(0, false);
+        else if (currentScreenId === 'screen-ghost') { ghostHoldJump = true; triggerGhostJump(0); }
+      }
+      function releaseGpXEdge() {
+        if (currentScreenId === 'screen-ghost') ghostHoldJump = false;
+      }
+      function triggerGpYEdge() {
+        if (isCountingDown) return;
+        if (GB_MENU_SCREENS.has(currentScreenId)) { dispatchKeyEx('ArrowLeft', false); return; }
+        if (currentScreenId === 'screen-spin') handleSpinPress(2, false);
+        else if (currentScreenId === 'screen-chop') handleChopPress(2, 0, false);
+        else if (currentScreenId === 'screen-bug') {
+          if (bugState && bugState.phase === 'pick') shiftBugPickCursor(-1);
+          else handleBugInput(2, 0, false);
+        }
+        else if (currentScreenId === 'screen-area') handleAreaPick(2, 0, false);
+        else if (currentScreenId === 'screen-laser') movePlayer(laserState, 0, 0, -1, renderLaserBoard);
+        else if (currentScreenId === 'screen-react') handleReactInput(0, 'left');
+        else if (currentScreenId === 'screen-swipe') handleSwipeInput(0, 'left');
+        else if (currentScreenId === 'screen-memflip') moveMemCursor(0, 0, -1);
+        else if (currentScreenId === 'screen-shock') handleShockInput(0, 'left', false);
+      }
+      function triggerGpStartEdge() {
+        if (currentScreenId === 'screen-party-board' && partyState) {
+          if (partyState.paused) closePartyPauseMenu();
+          else if (!isPartyBlockingModalOpen()) openPartyPauseMenu();
+          else dispatchKeyEx('Enter', false);
+          return;
+        }
+        dispatchKeyEx('Enter', false);
+      }
+      function triggerGpSelectEdge() {
+        dispatchKeyEx('Escape', false);
+      }
+
+      const GP_DIR_KEYS = [
+        { k: 'up',    arrow: 'ArrowUp' },
+        { k: 'down',  arrow: 'ArrowDown' },
+        { k: 'left',  arrow: 'ArrowLeft' },
+        { k: 'right', arrow: 'ArrowRight' }
+      ];
+
+      function pollGamepadLoop(now) {
+        const pad = getActiveGamepad();
+        syncGpStatusUi(pad);
+
+        if (gpIsConfigOpen()) {
+          if (pad) {
+            const fresh = detectFreshGpInput(pad);
+            if (fresh) {
+              gpLastInputLabel = formatGpBinding(fresh);
+              if (gpLastInputEl) gpLastInputEl.textContent = `Last: ${gpLastInputLabel}`;
+            }
+            if (gpListenAction && fresh && now >= gpCaptureCooldownUntil) {
+              const target = gpListenAction;
+              const stickPair = GP_DIR_STICK_PAIR[target];
+              // Linking rule: for directions, button or extra hat axis binds the D-pad slot,
+              // while primary joystick axes (0/1) bind the stick slot — both always stay linked!
+              if (stickPair && fresh.type === 'axis' && (fresh.index === 0 || fresh.index === 1)) {
+                gpMap[stickPair] = fresh;
+              } else {
+                gpMap[target] = fresh;
+              }
+              saveGpMap();
+              gpListenAction = null;
+              gpCaptureBaseline = null;
+              gpCaptureCooldownUntil = now + 340;
+              playSelectSound();
+              renderGpBindGrid();
+              const row = gpBindGridEl && gpBindGridEl.querySelector(`[data-gp-row="${target}"]`);
+              if (row) {
+                row.classList.add('is-live');
+                setTimeout(() => row.classList.remove('is-live'), 280);
+              }
+            }
+            updateGpVisualizer(pad, readGpActionState(pad));
+          } else {
+            updateGpVisualizer(null, { up: false, down: false, left: false, right: false, a: false, b: false, x: false, y: false, start: false, select: false, l: false, r: false });
+          }
+          requestAnimationFrame(pollGamepadLoop);
+          return;
+        }
+
+        if (pad && now >= gpCaptureCooldownUntil) {
+          const st = readGpActionState(pad);
+
+          // Directions: D-pad and Joystick are strictly unified
+          const canRepeat = shouldGpRepeatDir();
+          for (let i = 0; i < GP_DIR_KEYS.length; i++) {
+            const { k, arrow } = GP_DIR_KEYS[i];
+            const pressed = !!st[k];
+            const prev = !!gpPrevState[k];
+            if (pressed && !prev) {
+              setGpHeldKey(arrow, true);
+              dispatchKeyEx(arrow, false);
+              gpRepeatInfo[k].nextAt = now + 320;
+            } else if (pressed && prev && canRepeat && now >= gpRepeatInfo[k].nextAt) {
+              dispatchKeyEx(arrow, true);
+              gpRepeatInfo[k].nextAt = now + 170;
+            } else if (!pressed && prev) {
+              setGpHeldKey(arrow, false);
+              dispatchKeyUp(arrow);
+            }
+            gpPrevState[k] = pressed;
+          }
+
+          // Nintendo face buttons + system/shoulders
+          if (st.a && !gpPrevState.a) triggerGpAEdge();
+          else if (!st.a && gpPrevState.a) releaseGpAEdge();
+
+          if (st.b && !gpPrevState.b) triggerGpBEdge();
+          else if (!st.b && gpPrevState.b) releaseGpBEdge();
+
+          if (st.x && !gpPrevState.x) triggerGpXEdge();
+          else if (!st.x && gpPrevState.x) releaseGpXEdge();
+
+          if (st.y && !gpPrevState.y) triggerGpYEdge();
+
+          if (st.start && !gpPrevState.start) triggerGpStartEdge();
+          if (st.select && !gpPrevState.select) triggerGpSelectEdge();
+
+          if (st.l && !gpPrevState.l) {
+            if (currentScreenId === 'screen-party-board' && partyState) dispatchKeyEx('z', false);
+            else if (currentScreenId === 'screen-title') scrollItemsGuide(-72);
+          }
+          if (st.r && !gpPrevState.r) {
+            if (currentScreenId === 'screen-party-board' && partyState) dispatchKeyEx('i', false);
+            else if (currentScreenId === 'screen-title') scrollItemsGuide(72);
+          }
+
+          gpPrevState.a = st.a;
+          gpPrevState.b = st.b;
+          gpPrevState.x = st.x;
+          gpPrevState.y = st.y;
+          gpPrevState.start = st.start;
+          gpPrevState.select = st.select;
+          gpPrevState.l = st.l;
+          gpPrevState.r = st.r;
+        } else if (!pad && gpHeldKeys.size > 0) {
+          releaseAllGpInputs();
+        }
+
+        requestAnimationFrame(pollGamepadLoop);
+      }
+
+      if ($('titlePadBtn')) $('titlePadBtn').addEventListener('click', openGamepadConfig);
+      if ($('gpConfigCloseTopBtn')) $('gpConfigCloseTopBtn').addEventListener('click', closeGamepadConfig);
+      if ($('gpDoneBtn')) $('gpDoneBtn').addEventListener('click', closeGamepadConfig);
+      if ($('gpResetBtn')) $('gpResetBtn').addEventListener('click', resetGpDefaults);
+      if (gpOverlayEl) {
+        gpOverlayEl.addEventListener('click', (e) => {
+          if (e.target === gpOverlayEl) closeGamepadConfig();
+        });
+      }
+      window.addEventListener('gamepadconnected', (e) => {
+        if (e.gamepad) gpPreferredIndex = e.gamepad.index;
+        syncGpStatusUi(e.gamepad || getActiveGamepad());
+      });
+      window.addEventListener('gamepaddisconnected', () => {
+        releaseAllGpInputs();
+        syncGpStatusUi(getActiveGamepad());
+      });
+      window.addEventListener('blur', releaseAllGpInputs);
+      requestAnimationFrame(pollGamepadLoop);
 
       renderTitleParade();
       updateTitleActive();
