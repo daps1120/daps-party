@@ -981,8 +981,8 @@
     }
     .legend-chip { padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.25); }
 
-    #screen-laser .btn-row, #screen-react .btn-row, #screen-swipe .btn-row, #screen-bomb .btn-row, #screen-memflip .btn-row, #screen-like .btn-row, #screen-tower .btn-row, #screen-bike .btn-row, #screen-catch .btn-row, #screen-race .btn-row, #screen-balloon .btn-row, #screen-trace .btn-row, #screen-fire .btn-row, #screen-plat .btn-row, #screen-spin .btn-row, #screen-chop .btn-row, #screen-shock .btn-row, #screen-toss .btn-row, #screen-clock .btn-row, #screen-ghost .btn-row, #screen-bug .btn-row, #screen-flap .btn-row, #screen-area .btn-row, #screen-dog .btn-row, #screen-drop .btn-row, #screen-dizzy .btn-row, #screen-cups .btn-row, #screen-bow .btn-row, #screen-path .btn-row, #screen-brawl .btn-row { margin-top: 8px; }
-    #screen-laser .btn-secondary, #screen-react .btn-secondary, #screen-swipe .btn-secondary, #screen-bomb .btn-secondary, #screen-memflip .btn-secondary, #screen-like .btn-secondary, #screen-tower .btn-secondary, #screen-bike .btn-secondary, #screen-catch .btn-secondary, #screen-race .btn-secondary, #screen-balloon .btn-secondary, #screen-trace .btn-secondary, #screen-fire .btn-secondary, #screen-plat .btn-secondary, #screen-spin .btn-secondary, #screen-chop .btn-secondary, #screen-shock .btn-secondary, #screen-toss .btn-secondary, #screen-clock .btn-secondary, #screen-ghost .btn-secondary, #screen-bug .btn-secondary, #screen-flap .btn-secondary, #screen-area .btn-secondary, #screen-dog .btn-secondary, #screen-drop .btn-secondary, #screen-dizzy .btn-secondary, #screen-cups .btn-secondary, #screen-bow .btn-secondary, #screen-path .btn-secondary, #screen-brawl .btn-secondary { padding: 7px 15px; font-size: 12px; }
+    #screen-laser .btn-row, #screen-react .btn-row, #screen-swipe .btn-row, #screen-bomb .btn-row, #screen-memflip .btn-row, #screen-like .btn-row, #screen-tower .btn-row, #screen-bike .btn-row, #screen-catch .btn-row, #screen-race .btn-row, #screen-balloon .btn-row, #screen-trace .btn-row, #screen-fire .btn-row, #screen-plat .btn-row, #screen-spin .btn-row, #screen-chop .btn-row, #screen-shock .btn-row, #screen-toss .btn-row, #screen-clock .btn-row, #screen-ghost .btn-row, #screen-bug .btn-row, #screen-flap .btn-row, #screen-area .btn-row, #screen-dog .btn-row, #screen-drop .btn-row, #screen-dizzy .btn-row, #screen-cups .btn-row, #screen-bow .btn-row, #screen-path .btn-row, #screen-brawl .btn-row, #screen-hurdle .btn-row { margin-top: 8px; }
+    #screen-laser .btn-secondary, #screen-react .btn-secondary, #screen-swipe .btn-secondary, #screen-bomb .btn-secondary, #screen-memflip .btn-secondary, #screen-like .btn-secondary, #screen-tower .btn-secondary, #screen-bike .btn-secondary, #screen-catch .btn-secondary, #screen-race .btn-secondary, #screen-balloon .btn-secondary, #screen-trace .btn-secondary, #screen-fire .btn-secondary, #screen-plat .btn-secondary, #screen-spin .btn-secondary, #screen-chop .btn-secondary, #screen-shock .btn-secondary, #screen-toss .btn-secondary, #screen-clock .btn-secondary, #screen-ghost .btn-secondary, #screen-bug .btn-secondary, #screen-flap .btn-secondary, #screen-area .btn-secondary, #screen-dog .btn-secondary, #screen-drop .btn-secondary, #screen-dizzy .btn-secondary, #screen-cups .btn-secondary, #screen-bow .btn-secondary, #screen-path .btn-secondary, #screen-brawl .btn-secondary, #screen-hurdle .btn-secondary { padding: 7px 15px; font-size: 12px; }
 
     /* Bomb Drop (2D Side-Scroller Plinko Dodge) */
     .bomb-arena-wrap {
@@ -3935,6 +3935,28 @@
       touch-action: none;
     }
 
+    /* Volt Hurdles (35s Conveyor Belt Electric Hurdle Survival!) */
+    .hurdle-arena-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      margin: 2px auto 0;
+      padding: 6px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.96) 100%);
+      border: 2.5px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+    }
+    .hurdle-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 760 / 360;
+      border-radius: 10px;
+      background: #0b1120;
+      touch-action: none;
+    }
+
     /* Minigame Mode Hub & Tournament Mode */
     .mg-mode-grid {
       display: grid;
@@ -5780,6 +5802,9 @@
       body.is-minigame-active:not(.gb-mode) .brawl-arena-wrap {
         max-width: min(1440px, 95vw, calc((100dvh - 235px) * 720 / 440));
       }
+      body.is-minigame-active:not(.gb-mode) .hurdle-arena-wrap {
+        max-width: min(1520px, 95vw, calc((100dvh - 260px) * 760 / 360));
+      }
       /* 4-column, lane, grid, & DOM stage minigames */
       body.is-minigame-active:not(.gb-mode) .swipe-arena,
       body.is-minigame-active:not(.gb-mode) #swipeArenaWrap {
@@ -6277,7 +6302,8 @@
     body.gb-mode .btn-row > #cupsQuitBtn,
     body.gb-mode .btn-row > #bowQuitBtn,
     body.gb-mode .btn-row > #pathQuitBtn,
-    body.gb-mode .btn-row > #brawlQuitBtn {
+    body.gb-mode .btn-row > #brawlQuitBtn,
+    body.gb-mode .btn-row > #hurdleQuitBtn {
       display: none !important;
     }
     body.gb-mode .dog-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
@@ -6299,6 +6325,8 @@
     body.gb-mode .path-canvas { border-radius: 6px; }
     body.gb-mode .brawl-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
     body.gb-mode .brawl-canvas { border-radius: 6px; }
+    body.gb-mode .hurdle-arena-wrap { padding: 4px; border-radius: 11px; border-width: 2px; }
+    body.gb-mode .hurdle-canvas { border-radius: 6px; }
     body.gb-mode .area-arena-wrap { padding: 4px; border-radius: 11px; max-width: 248px; }
     body.gb-mode .area-canvas { border-radius: 8px; }
     body.gb-mode .area-pick-badges { gap: 4px; margin-top: 5px; }
@@ -7982,6 +8010,14 @@
               <span class="mg-tag">35s • 4 Balloons</span>
             </span>
           </button>
+          <button class="mg-card" type="button" data-mg="hurdle">
+            <span class="mg-icon">⚡</span>
+            <span class="mg-title font-arcade">Volt Hurdles</span>
+            <span class="mg-popover" role="tooltip">
+              <span class="mg-desc">Run right on a speeding conveyor belt and jump electrified hurdles! No player bumping — getting stunned lets the belt drag you into the pit!</span>
+              <span class="mg-tag">35s • Survive</span>
+            </span>
+          </button>
         </div>
         <div class="btn-row">
           <button id="mgChangePlayersBtn" class="btn-secondary font-arcade" type="button">← Mode</button>
@@ -8826,6 +8862,29 @@
       <div id="brawlResults" class="results-card hidden"></div>
       <div class="btn-row"><button id="brawlQuitBtn" class="btn-secondary font-arcade" type="button">← Exit Game</button></div>
     </section>
+
+    <section id="screen-hurdle" class="screen hidden">
+      <div class="game-hud" id="hurdleHud"></div>
+      <div id="hurdleTrialBar" class="trial-bar">
+        <div class="trial-info">
+          <span class="trial-badge font-arcade">TRIAL</span>
+          <span class="trial-text">Jump the electrified hurdles! Practice tight movement &amp; recovering from stuns!</span>
+        </div>
+        <button id="hurdleTrialNextBtn" class="btn-primary trial-next-btn font-arcade" type="button">Next →</button>
+      </div>
+      <div class="arena-status-bar">
+        <span id="hurdlePhaseText" class="status-phase font-arcade">Stay on the Conveyor Belt!</span>
+        <span id="hurdleTimerText" class="status-timer">35.0s</span>
+      </div>
+      <div class="timer-bar-wrap"><div id="hurdleTimerBar" class="timer-bar-fill"></div></div>
+      <div id="hurdleArenaWrap" class="hurdle-arena-wrap">
+        <div id="hurdleTrialWatermark" class="trial-watermark"><span>TRIAL</span></div>
+        <canvas id="hurdleCanvas" class="hurdle-canvas" width="760" height="360"></canvas>
+      </div>
+      <div class="controls-legend" id="hurdleControlsLegend"></div>
+      <div id="hurdleResults" class="results-card hidden"></div>
+      <div class="btn-row"><button id="hurdleQuitBtn" class="btn-secondary font-arcade" type="button">← Exit Game</button></div>
+    </section>
   </div>
 
   <div id="startCountdownOverlay" class="start-countdown hidden" aria-live="polite">
@@ -9141,7 +9200,8 @@
           cupAccBase: 0.40, cupAccDrop: 0.055, cupWaitMin: 1.6, cupWaitSpan: 2.2,
           bowErrPx: 42, bowBombChance: 0.36, bowShotCd: 1.35, bowHoldTarget: 0.38,
           pathStepMin: 0.46, pathStepSpan: 0.30, pathMemLen: 3, pathErrChance: 0.16, pathLateErr: 0.24,
-          brawlSpeedMult: 0.76, brawlAimErr: 0.52, brawlShotCd: 1.65, brawlDodgeR: 18, brawlPowErr: 0.36, brawlBirdAvoidY: 76
+          brawlSpeedMult: 0.76, brawlAimErr: 0.52, brawlShotCd: 1.65, brawlDodgeR: 18, brawlPowErr: 0.36, brawlBirdAvoidY: 76,
+          hurdleReactNoise: 0.24, hurdleMissChance: 0.14, hurdleTargetX: 300, hurdleHoldRight: 0.65
         },
         medium: {
           laserTickMult: 1.0, laserFreezeChance: 0.14,
@@ -9174,7 +9234,8 @@
           cupAccBase: 0.74, cupAccDrop: 0.075, cupWaitMin: 0.9, cupWaitSpan: 1.6,
           bowErrPx: 20, bowBombChance: 0.14, bowShotCd: 0.85, bowHoldTarget: 0.65,
           pathStepMin: 0.26, pathStepSpan: 0.18, pathMemLen: 6, pathErrChance: 0.065, pathLateErr: 0.13,
-          brawlSpeedMult: 0.92, brawlAimErr: 0.14, brawlShotCd: 0.56, brawlDodgeR: 62, brawlPowErr: 0.12, brawlBirdAvoidY: 130
+          brawlSpeedMult: 0.92, brawlAimErr: 0.14, brawlShotCd: 0.56, brawlDodgeR: 62, brawlPowErr: 0.12, brawlBirdAvoidY: 130,
+          hurdleReactNoise: 0.12, hurdleMissChance: 0.06, hurdleTargetX: 410, hurdleHoldRight: 0.85
         },
         hard: {
           laserTickMult: 0.56, laserFreezeChance: 0.02,
@@ -9207,7 +9268,8 @@
           cupAccBase: 0.93, cupAccDrop: 0.05, cupWaitMin: 0.45, cupWaitSpan: 0.9,
           bowErrPx: 8, bowBombChance: 0.03, bowShotCd: 0.45, bowHoldTarget: 0.88,
           pathStepMin: 0.15, pathStepSpan: 0.09, pathMemLen: 12, pathErrChance: 0.018, pathLateErr: 0.04,
-          brawlSpeedMult: 1.02, brawlAimErr: 0.045, brawlShotCd: 0.26, brawlDodgeR: 88, brawlPowErr: 0.04, brawlBirdAvoidY: 148
+          brawlSpeedMult: 1.02, brawlAimErr: 0.045, brawlShotCd: 0.26, brawlDodgeR: 88, brawlPowErr: 0.04, brawlBirdAvoidY: 148,
+          hurdleReactNoise: 0.045, hurdleMissChance: 0.02, hurdleTargetX: 495, hurdleHoldRight: 0.96
         }
       };
       const getCpuProfile = () => CPU_PROFILES[cpuDifficulty] || CPU_PROFILES.medium;
@@ -9277,6 +9339,8 @@
       let bowState = null;
       let pathState = null;
       let brawlState = null;
+      let hurdleState = null;
+      let hurdleHoldJump = false;
       let tourneyState = null;
       let tourneyModeIdx = 0; // 0 = Free Play, 1 = Tournament
       let tourneyGameCount = 6;
@@ -27935,6 +27999,852 @@
         else runStartCountdown(beginLoop);
       }
 
+      // ============================================================
+      //  MINIGAME 31: VOLT HURDLES (35s Conveyor Belt Survival!)
+      // ============================================================
+      const HURDLE_W = 760;
+      const HURDLE_H = 360;
+      const HURDLE_DURATION = 35.0;
+      const HURDLE_BELT_Y = 286;
+      const HURDLE_BELT_H = 38;
+      const HURDLE_PIT_EDGE_X = 98;
+      const HURDLE_FALL_X = 82;
+      const HURDLE_MAX_X = 720;
+      const HURDLE_PW = 26;
+      const HURDLE_PH = 30;
+      const HURDLE_GRAVITY = 1280;
+      const HURDLE_JUMP_VY = -492;
+      const HURDLE_COYOTE = 0.14;
+      const HURDLE_JUMP_BUF = 0.14;
+      const HURDLE_STUN_SEC = 0.72;
+      const HURDLE_INVULN_SEC = 0.55;
+      const HURDLE_LEFT_KEYS = ['ArrowLeft', 'a', 'j', '4'];
+      const HURDLE_RIGHT_KEYS = ['ArrowRight', 'd', 'l', '6'];
+      const HURDLE_JUMP_KEYS = ['ArrowUp', 'w', 'i', '8'];
+      const HURDLE_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
+
+      function getHurdleBeltSpeed(elapsed, isTrial) {
+        if (isTrial) return 86;
+        // 0s -> 76 px/s (super chill, easy recovery)
+        // 10s -> 118 px/s
+        // 22s -> 212 px/s
+        // 35s -> 332 px/s (intense! 0.72s stun drags ~240px toward the pit!)
+        const t = Math.max(0, Math.min(1, elapsed / HURDLE_DURATION));
+        return 76 + 98 * t + 158 * Math.pow(t, 2.15);
+      }
+
+      function getHurdleRunRightSpeed(elapsed, isTrial) {
+        if (isTrial) return 165;
+        const t = Math.max(0, Math.min(1, elapsed / HURDLE_DURATION));
+        return 162 - 28 * t; // stays crisp and responsive even at overdrive speed
+      }
+
+      function triggerHurdleJump(idx) {
+        if (!hurdleState || hurdleState.phase !== 'play') return;
+        const p = hurdleState.players[idx];
+        if (!p || !p.alive || p.falling || p.stunTimer > 0) return;
+        p.jumpBuf = HURDLE_JUMP_BUF;
+      }
+
+      function updateHurdleHud() {
+        const hud = $('hurdleHud');
+        if (!hud || !hurdleState) return;
+        const st = hurdleState;
+        hud.innerHTML = st.players.map((p, idx) => {
+          const c = getCharacterById(selectedCharacters[idx]);
+          let statusTxt;
+          if (st.isTrial) statusTxt = p.stunTimer > 0 ? '⚡ ZAPPED!' : 'Practice';
+          else if (!p.alive) statusTxt = `OUT ${p.outTime.toFixed(1)}s`;
+          else if (p.stunTimer > 0) statusTxt = '⚡ STUN!';
+          else statusTxt = `${p.stuns} zap${p.stuns === 1 ? '' : 's'}`;
+          const cls = !p.alive ? 'is-out' : (p.stunTimer > 0 ? 'is-stun' : '');
+          const isGb = document.body.classList.contains('gb-mode');
+          const subTxt = isGb ? '' : (p.isHuman
+            ? (idx === 0 && isP1PadUiActive() ? '←/→ + A' : ['←/→ + ↑', 'A/D + W', 'J/L + I', '4/6 + 8'][idx])
+            : (p.alive ? 'CPU' : 'KO'));
+          return `<div class="hud-player ${cls}" style="${!p.alive ? 'opacity:0.48;' : ''}">`
+            + `<div class="hud-avatar token-p${idx + 1}">${charIconHtml(c, 28)}</div>`
+            + `<div class="hud-info"><div class="hud-name">P${idx + 1} ${p.isHuman ? '' : '(CPU)'}</div>`
+            + `<div class="hud-stats"><span>${statusTxt}</span>${subTxt ? ` <span style="opacity:0.72;font-size:10px;">${subTxt}</span>` : ''}</div></div></div>`;
+        }).join('');
+      }
+
+      function refreshHurdleLegend() {
+        renderControlsLegend('hurdleControlsLegend', [
+          isP1PadUiActive() ? 'P1: Stick/D-Pad Move + A Jump' : (selectedHumanCount === 1 ? 'P1: ←/→ Move + ↑ Jump (or Stick + A)' : 'P1: ←/→ + ↑'),
+          'P2: A/D + W',
+          'P3: J/L + I',
+          'P4: 4/6 + 8'
+        ]);
+      }
+
+      function spawnHurdleWave(st) {
+        const elapsed = st.elapsed;
+        const speed = st.beltSpeed;
+        const t = st.isTrial ? 0 : Math.min(1, elapsed / HURDLE_DURATION);
+
+        // Tall hurdle chance grows with time; always comfortably jumpable
+        const tallChance = st.isTrial ? 0.2 : (elapsed < 7 ? 0 : Math.min(0.46, 0.14 + t * 0.34));
+        const h1Tall = Math.random() < tallChance;
+        const h1W = h1Tall ? 20 : 18;
+        const h1H = h1Tall ? 56 : 40;
+        const baseX = HURDLE_W + 26;
+        st.hurdles.push({
+          x: baseX,
+          w: h1W,
+          h: h1H,
+          tall: h1Tall,
+          seed: Math.random() * 10
+        });
+
+        // Double hurdle pairs start after 11s for extra late-game spice (strictly passable!)
+        let extraOffset = 0;
+        const doubleChance = st.isTrial ? 0 : (elapsed < 11 ? 0 : Math.min(0.48, (t - 0.3) * 0.68));
+        if (Math.random() < doubleChance) {
+          const h2Tall = Math.random() < (h1Tall ? 0.2 : 0.45);
+          // Minimum safe gap scales with belt speed so full jump arc always lands cleanly before #2
+          const minGap = Math.max(145, speed * 0.72);
+          const gap = minGap + Math.random() * 48;
+          extraOffset = gap;
+          st.hurdles.push({
+            x: baseX + gap,
+            w: h2Tall ? 20 : 18,
+            h: h2Tall ? 56 : 40,
+            tall: h2Tall,
+            seed: Math.random() * 10
+          });
+        }
+
+        // Next wave delay tightens dramatically over the 35 seconds
+        const minSec = st.isTrial ? 2.1 : Math.max(0.76, 1.88 - t * 1.12);
+        const spanSec = st.isTrial ? 0.7 : Math.max(0.24, 0.66 - t * 0.42);
+        const doubleExtraSec = extraOffset > 0 ? Math.max(0.32, (extraOffset / Math.max(100, speed)) * 0.55) : 0;
+        st.nextSpawnIn = minSec + Math.random() * spanSec + doubleExtraSec;
+      }
+
+      function addHurdleSparks(st, x, y, color, count = 10, dirY = -1) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.random() * Math.PI * 1.2 - Math.PI * 0.1) * (dirY < 0 ? -1 : 1);
+          const spd = 65 + Math.random() * 175;
+          st.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd + (Math.random() * 40 - 20),
+            vy: Math.sin(ang) * spd - 40,
+            life: 0.22 + Math.random() * 0.28,
+            maxLife: 0.5,
+            size: 2 + Math.random() * 3,
+            color
+          });
+        }
+      }
+
+      function finishHurdleGame(reason = 'time') {
+        const st = hurdleState;
+        if (!st || st.phase !== 'play') return;
+        st.phase = 'over';
+        clearGameLoop();
+        const ranked = [...st.players].sort((a, b) => {
+          if (a.alive !== b.alive) return a.alive ? -1 : 1;
+          if (!a.alive && !b.alive) {
+            if (Math.abs(b.outTime - a.outTime) > 0.05) return b.outTime - a.outTime;
+          }
+          if (a.stuns !== b.stuns) return a.stuns - b.stuns;
+          return b.x - a.x;
+        });
+        // Assign comparable score so ties & rankings stay crisp
+        ranked.forEach((p) => {
+          p.score = p.alive ? Math.round(10000 - p.stuns * 100 + p.x * 0.1) : Math.round(p.outTime * 10);
+        });
+        $('hurdlePhaseText').textContent = reason === 'last'
+          ? '⚡ Last Player Standing!'
+          : '⚡ Final Volt Hurdles Results!';
+        updateHurdleHud();
+        renderHurdleArena();
+        finishMinigameResults(
+          ranked,
+          $('hurdleResults'),
+          () => startHurdleGame(false),
+          (p) => p.alive
+            ? `Survived • ${p.stuns} zap${p.stuns === 1 ? '' : 's'}`
+            : `Out at ${p.outTime.toFixed(1)}s`,
+          (p, i, best, medals, rIdx) => {
+            if (!p.alive) return medals[Math.min(rIdx, 3)];
+            return p.stuns === ranked[0].stuns && ranked[0].alive ? '1st' : medals[Math.min(rIdx, 3)];
+          }
+        );
+      }
+
+      function tickHurdleGame(rawDt) {
+        const st = hurdleState;
+        if (!st || st.phase !== 'play') return;
+        const dt = Math.min(0.05, Math.max(0.001, rawDt));
+        st.elapsed += dt;
+        st.animT += dt;
+
+        if (!st.isTrial) {
+          st.timer = Math.max(0, HURDLE_DURATION - st.elapsed);
+          $('hurdleTimerText').textContent = `${st.timer.toFixed(1)}s`;
+          $('hurdleTimerBar').style.width = `${(st.timer / HURDLE_DURATION) * 100}%`;
+        } else {
+          $('hurdleTimerText').textContent = 'TRIAL';
+          $('hurdleTimerBar').style.width = '100%';
+        }
+
+        const prevTier = st.speedTier;
+        st.beltSpeed = getHurdleBeltSpeed(st.elapsed, st.isTrial);
+        st.beltOffset = (st.beltOffset + st.beltSpeed * dt) % 48;
+        const mult = st.beltSpeed / 76;
+        st.speedTier = st.isTrial ? 0 : (mult >= 3.0 ? 3 : (mult >= 2.1 ? 2 : (mult >= 1.45 ? 1 : 0)));
+        if (!st.isTrial && st.speedTier > prevTier) {
+          playTone(440 + st.speedTier * 140, 0.14, 'sawtooth', 0.05, 680 + st.speedTier * 140);
+          st.shakeTimer = Math.max(st.shakeTimer, 0.16);
+          $('hurdlePhaseText').textContent = st.speedTier === 3
+            ? '⚡⚡ OVERDRIVE! Don\'t Get Zapped!'
+            : (st.speedTier === 2 ? '⚡ FAST BELT! Stuns Are Deadly!' : '⚡ Belt Speeding Up!');
+        }
+        if (st.shakeTimer > 0) st.shakeTimer = Math.max(0, st.shakeTimer - dt);
+
+        // Spawn hurdles
+        st.nextSpawnIn -= dt;
+        if (st.nextSpawnIn <= 0) {
+          spawnHurdleWave(st);
+        }
+
+        // Move hurdles at exact belt speed so they ride planted on the track
+        for (let i = st.hurdles.length - 1; i >= 0; i--) {
+          const h = st.hurdles[i];
+          h.x -= st.beltSpeed * dt;
+          if (h.x + h.w < HURDLE_PIT_EDGE_X - 18) st.hurdles.splice(i, 1);
+        }
+
+        // Update particles & floating popups
+        for (let i = st.particles.length - 1; i >= 0; i--) {
+          const pt = st.particles[i];
+          pt.vy += 420 * dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) st.particles.splice(i, 1);
+        }
+        for (let i = st.pops.length - 1; i >= 0; i--) {
+          const pop = st.pops[i];
+          pop.y -= 36 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) st.pops.splice(i, 1);
+        }
+
+        const runRightSpeed = getHurdleRunRightSpeed(st.elapsed, st.isTrial);
+        const prof = getCpuProfile();
+        let hudDirty = false;
+
+        // Update players (STRICTLY NO player-to-player collision!)
+        st.players.forEach((p, idx) => {
+          if (!p.alive) return;
+          if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+          if (p.stunTimer > 0) {
+            p.stunTimer = Math.max(0, p.stunTimer - dt);
+            if (p.stunTimer === 0) {
+              p.invulnTimer = HURDLE_INVULN_SEC;
+              hudDirty = true;
+            }
+          }
+          if (p.coyote > 0) p.coyote = Math.max(0, p.coyote - dt);
+          if (p.jumpBuf > 0) p.jumpBuf = Math.max(0, p.jumpBuf - dt);
+
+          // Falling off the left pit edge
+          if (p.falling) {
+            p.x -= Math.max(60, st.beltSpeed * 0.35) * dt;
+            p.vy += HURDLE_GRAVITY * dt;
+            p.y += p.vy * dt;
+            if (p.y > HURDLE_H + 46) {
+              if (st.isTrial) {
+                // Friendly practice respawn right back onto the belt!
+                p.x = 390 + idx * 44;
+                p.y = HURDLE_BELT_Y - HURDLE_PH - 40;
+                p.vy = 0;
+                p.falling = false;
+                p.onGround = false;
+                p.stunTimer = 0;
+                p.invulnTimer = 1.1;
+                st.pops.push({ x: p.x, y: p.y - 10, text: 'RETRY!', color: '#7dd3fc', life: 0.85 });
+                hudDirty = true;
+              } else {
+                p.alive = false;
+                p.outTime = st.elapsed;
+                addHurdleSparks(st, Math.max(24, p.x), HURDLE_H - 12, '#fb7185', 18, -1);
+                playTone(220, 0.28, 'sawtooth', 0.08, 70);
+                st.pops.push({ x: Math.max(46, Math.min(120, p.x)), y: HURDLE_BELT_Y - 26, text: `P${idx + 1} OUT!`, color: '#fb7185', life: 1.25 });
+                hudDirty = true;
+              }
+            }
+            return;
+          }
+
+          let moveInput = 0;
+          let jumpHeld = false;
+
+          if (p.stunTimer <= 0) {
+            if (p.isHuman) {
+              if (idx === 0 && gbJoyVec.active) {
+                if (gbJoyVec.x < -0.18) moveInput = -1;
+                else if (gbJoyVec.x > 0.18) moveInput = 1;
+              } else {
+                if (heldKeys.has(HURDLE_LEFT_KEYS[idx])) moveInput -= 1;
+                if (heldKeys.has(HURDLE_RIGHT_KEYS[idx])) moveInput += 1;
+              }
+              jumpHeld = heldKeys.has(HURDLE_JUMP_KEYS[idx]) || (idx === 0 && hurdleHoldJump);
+            } else {
+              // CPU decision: run right toward comfortable spot & time jumps over oncoming hurdles
+              const targetX = prof.hurdleTargetX + p.cpuBiasX;
+              if (p.x < targetX - 18) moveInput = 1;
+              else if (p.x < targetX + 18 && Math.random() < prof.hurdleHoldRight) moveInput = 1;
+              else if (p.x > targetX + 85) moveInput = -1;
+              jumpHeld = p.cpuJumpHold > 0;
+              if (p.cpuJumpHold > 0) p.cpuJumpHold = Math.max(0, p.cpuJumpHold - dt);
+
+              if (p.onGround || p.coyote > 0) {
+                // Look for closest hurdle in front
+                let nearest = null;
+                let nearestDist = Infinity;
+                for (let hi = 0; hi < st.hurdles.length; hi++) {
+                  const h = st.hurdles[hi];
+                  const dist = h.x - (p.x + HURDLE_PW * 0.5);
+                  if (dist > -4 && dist < nearestDist) {
+                    nearestDist = dist;
+                    nearest = h;
+                  }
+                }
+                if (nearest) {
+                  // Ideal jump lead distance scales with belt speed
+                  const lead = st.beltSpeed * (0.28 + (nearest.tall ? 0.05 : 0));
+                  const trigger = lead * (1 + p.cpuJumpJitter);
+                  if (nearestDist <= trigger && nearestDist > 4 && nearest !== p.cpuSkippedHurdle && nearest !== p.cpuLastJumpHurdle) {
+                    const lateScale = st.isTrial ? 0.45 : (1 + (st.elapsed / HURDLE_DURATION) * 0.55);
+                    if (Math.random() < prof.hurdleMissChance * lateScale) {
+                      p.cpuSkippedHurdle = nearest; // occasional human-like clip!
+                    } else {
+                      p.jumpBuf = HURDLE_JUMP_BUF;
+                      p.cpuJumpHold = nearest.tall ? 0.34 : 0.22;
+                      p.cpuLastJumpHurdle = nearest;
+                      p.cpuJumpJitter = (Math.random() * 2 - 1) * prof.hurdleReactNoise;
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          // Tight, ZERO-slip horizontal motion!
+          if (p.stunTimer > 0) {
+            // While stunned, NO control — conveyor belt drags you ruthlessly toward the pit!
+            const drag = p.onGround ? st.beltSpeed : st.beltSpeed * 0.62;
+            p.x -= drag * dt;
+          } else if (p.onGround) {
+            if (moveInput > 0) p.x += runRightSpeed * dt;
+            else if (moveInput < 0) p.x -= (st.beltSpeed + 125) * dt;
+            else p.x -= st.beltSpeed * dt; // neutral on belt drags left immediately
+          } else {
+            // Crisp air control with zero conveyor tug mid-jump so clearing hurdles feels fair & tight!
+            if (moveInput > 0) p.x += 165 * dt;
+            else if (moveInput < 0) p.x -= 165 * dt;
+          }
+          p.x = Math.min(HURDLE_MAX_X, p.x);
+
+          // Execute buffered / coyote jump
+          if (p.jumpBuf > 0 && (p.onGround || p.coyote > 0) && p.stunTimer <= 0) {
+            p.vy = HURDLE_JUMP_VY;
+            p.onGround = false;
+            p.coyote = 0;
+            p.jumpBuf = 0;
+            playTone(340 + idx * 25, 0.08, 'triangle', 0.045, 560 + idx * 25);
+          }
+
+          // Variable jump height (short hop vs full arc)
+          if (!jumpHeld && p.vy < -180 && p.stunTimer <= 0) {
+            p.vy *= 0.56;
+          }
+
+          // Vertical physics
+          p.vy += HURDLE_GRAVITY * dt;
+          p.y += p.vy * dt;
+
+          // Check left edge of belt -> plunge into pit!
+          const feetOnBelt = p.x + HURDLE_PW * 0.5 >= HURDLE_PIT_EDGE_X;
+          if (feetOnBelt && p.y + HURDLE_PH >= HURDLE_BELT_Y && p.vy >= 0) {
+            p.y = HURDLE_BELT_Y - HURDLE_PH;
+            p.vy = 0;
+            p.onGround = true;
+            p.coyote = HURDLE_COYOTE;
+          } else {
+            p.onGround = false;
+            if (!feetOnBelt && p.y + HURDLE_PH >= HURDLE_BELT_Y - 2 && p.x < HURDLE_FALL_X + 18) {
+              p.falling = true;
+              p.stunTimer = 0;
+              addHurdleSparks(st, Math.max(HURDLE_PIT_EDGE_X - 8, p.x + 8), HURDLE_BELT_Y + 8, '#fb7185', 10, 1);
+            }
+          }
+
+          // Electrified hurdle collision (forgiving 3px inner inset!)
+          if (!p.falling && p.stunTimer <= 0 && p.invulnTimer <= 0) {
+            const px1 = p.x + 4;
+            const px2 = p.x + HURDLE_PW - 4;
+            const py1 = p.y + 4;
+            const py2 = p.y + HURDLE_PH - 2;
+            for (let hi = 0; hi < st.hurdles.length; hi++) {
+              const h = st.hurdles[hi];
+              const hx1 = h.x + 3;
+              const hx2 = h.x + h.w - 3;
+              const hy1 = HURDLE_BELT_Y - h.h + 4;
+              const hy2 = HURDLE_BELT_Y;
+              if (px2 > hx1 && px1 < hx2 && py2 > hy1 && py1 < hy2) {
+                p.stunTimer = HURDLE_STUN_SEC;
+                p.stuns += 1;
+                p.jumpBuf = 0;
+                p.x = Math.max(HURDLE_FALL_X - 4, p.x - 10);
+                st.shakeTimer = Math.max(st.shakeTimer, 0.14);
+                addHurdleSparks(st, p.x + HURDLE_PW * 0.5, p.y + HURDLE_PH * 0.5, '#fde047', 14, -1);
+                addHurdleSparks(st, p.x + HURDLE_PW * 0.5, p.y + HURDLE_PH * 0.5, '#38bdf8', 10, -1);
+                st.pops.push({ x: p.x + HURDLE_PW * 0.5, y: p.y - 6, text: '⚡ ZAP!', color: '#fde047', life: 0.68 });
+                playTone(150, 0.18, 'square', 0.06, 95);
+                hudDirty = true;
+                break;
+              }
+            }
+          }
+        });
+
+        if (hudDirty) updateHurdleHud();
+        renderHurdleArena();
+
+        // End checks (Real mode only)
+        if (!st.isTrial) {
+          const aliveCount = st.players.filter((p) => p.alive).length;
+          if (aliveCount === 0) {
+            finishHurdleGame('last');
+            return;
+          }
+          if (aliveCount === 1 && st.players.length > 1) {
+            finishHurdleGame('last');
+            return;
+          }
+          if (st.timer <= 0) {
+            finishHurdleGame('time');
+            return;
+          }
+        }
+      }
+
+      function renderHurdleArena() {
+        const canvas = $('hurdleCanvas');
+        if (!canvas || !hurdleState) return;
+        const ctx = canvas.getContext('2d');
+        const st = hurdleState;
+        const t = st.animT;
+        const mult = st.beltSpeed / 76;
+
+        ctx.save();
+        // Micro screen shake on zap or speed tier climb
+        if (st.shakeTimer > 0) {
+          const mag = st.shakeTimer * 18;
+          ctx.translate((Math.random() * 2 - 1) * mag, (Math.random() * 2 - 1) * mag);
+        }
+
+        // Factory night backdrop
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, HURDLE_H);
+        bgGrad.addColorStop(0, '#090f1d');
+        bgGrad.addColorStop(0.65, '#111c33');
+        bgGrad.addColorStop(1, '#0b101d');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, HURDLE_W, HURDLE_H);
+
+        // Background steel trusses
+        ctx.strokeStyle = 'rgba(71, 85, 105, 0.25)';
+        ctx.lineWidth = 4;
+        for (let gx = 120; gx < HURDLE_W; gx += 160) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, HURDLE_BELT_Y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(gx - 22, 0);
+          ctx.lineTo(gx + 22, 62);
+          ctx.moveTo(gx + 22, 0);
+          ctx.lineTo(gx - 22, 62);
+          ctx.stroke();
+        }
+
+        // Overhead factory warning lamps (tint hotter as belt speeds up!)
+        const lampColor = st.speedTier >= 3 ? '#fb7185' : (st.speedTier >= 2 ? '#fb923c' : (st.speedTier >= 1 ? '#fde047' : '#38bdf8'));
+        for (let lx = 180; lx < HURDLE_W; lx += 200) {
+          const lg = ctx.createRadialGradient(lx, 18, 4, lx, 100, 120);
+          lg.addColorStop(0, lampColor + '38');
+          lg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = lg;
+          ctx.fillRect(lx - 120, 0, 240, 240);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(lx - 26, 0, 52, 8);
+          ctx.fillStyle = lampColor;
+          ctx.fillRect(lx - 18, 7, 36, 4);
+        }
+
+        // Left Death Pit abyss
+        const pitGrad = ctx.createLinearGradient(0, HURDLE_BELT_Y, 0, HURDLE_H);
+        pitGrad.addColorStop(0, 'rgba(15, 23, 42, 0.95)');
+        pitGrad.addColorStop(0.55, 'rgba(127, 29, 29, 0.85)');
+        pitGrad.addColorStop(1, 'rgba(225, 29, 72, 0.95)');
+        ctx.fillStyle = pitGrad;
+        ctx.fillRect(0, HURDLE_BELT_Y - 10, HURDLE_PIT_EDGE_X + 6, HURDLE_H - HURDLE_BELT_Y + 10);
+
+        // Glowing hazard spikes / plasma glow at pit floor
+        ctx.fillStyle = '#fb7185';
+        for (let sx = 0; sx < HURDLE_PIT_EDGE_X + 4; sx += 16) {
+          const flick = Math.sin(t * 14 + sx * 0.25) * 3;
+          ctx.beginPath();
+          ctx.moveTo(sx, HURDLE_H);
+          ctx.lineTo(sx + 8, HURDLE_H - 14 + flick);
+          ctx.lineTo(sx + 16, HURDLE_H);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Downward danger chevrons inside pit
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.6)';
+        ctx.lineWidth = 3;
+        const dropOff = (t * 48) % 28;
+        for (let dy = HURDLE_BELT_Y + 8 + dropOff; dy < HURDLE_H - 18; dy += 28) {
+          ctx.beginPath();
+          ctx.moveTo(32, dy - 7);
+          ctx.lineTo(48, dy + 4);
+          ctx.lineTo(64, dy - 7);
+          ctx.stroke();
+        }
+
+        // Belt steel frame underneath
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(HURDLE_PIT_EDGE_X + 4, HURDLE_BELT_Y + HURDLE_BELT_H, HURDLE_W - HURDLE_PIT_EDGE_X, HURDLE_H - (HURDLE_BELT_Y + HURDLE_BELT_H));
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(HURDLE_PIT_EDGE_X + 4, HURDLE_BELT_Y + HURDLE_BELT_H - 2, HURDLE_W - HURDLE_PIT_EDGE_X, 6);
+
+        // Main Conveyor Belt body
+        const beltGrad = ctx.createLinearGradient(0, HURDLE_BELT_Y, 0, HURDLE_BELT_Y + HURDLE_BELT_H);
+        beltGrad.addColorStop(0, '#334155');
+        beltGrad.addColorStop(0.25, '#1e293b');
+        beltGrad.addColorStop(0.85, '#0f172a');
+        beltGrad.addColorStop(1, '#334155');
+        ctx.fillStyle = beltGrad;
+        ctx.fillRect(HURDLE_PIT_EDGE_X, HURDLE_BELT_Y, HURDLE_W - HURDLE_PIT_EDGE_X, HURDLE_BELT_H);
+
+        // Rounded left roller drum spinning counterclockwise
+        const drumX = HURDLE_PIT_EDGE_X + 2;
+        const drumY = HURDLE_BELT_Y + HURDLE_BELT_H * 0.5;
+        const drumR = HURDLE_BELT_H * 0.5;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(drumX, drumY, drumR, 0, Math.PI * 2);
+        ctx.fillStyle = '#334155';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#64748b';
+        ctx.stroke();
+        const spinAng = -t * (st.beltSpeed / drumR);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 4; i++) {
+          const a = spinAng + i * (Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(drumX, drumY);
+          ctx.lineTo(drumX + Math.cos(a) * (drumR - 4), drumY + Math.sin(a) * (drumR - 4));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Animated scrolling chevron treads moving LEFT at exact belt speed!
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(HURDLE_PIT_EDGE_X, HURDLE_BELT_Y + 2, HURDLE_W - HURDLE_PIT_EDGE_X, HURDLE_BELT_H - 4);
+        ctx.clip();
+        ctx.strokeStyle = st.speedTier >= 3 ? '#fb7185' : (st.speedTier >= 2 ? '#fb923c' : (st.speedTier >= 1 ? '#fde047' : '#38bdf8'));
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 4;
+        for (let tx = HURDLE_PIT_EDGE_X - st.beltOffset; tx < HURDLE_W + 48; tx += 48) {
+          // Top tread mark
+          ctx.beginPath();
+          ctx.moveTo(tx + 12, HURDLE_BELT_Y + 6);
+          ctx.lineTo(tx, HURDLE_BELT_Y + HURDLE_BELT_H * 0.5);
+          ctx.lineTo(tx + 12, HURDLE_BELT_Y + HURDLE_BELT_H - 6);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Left lip hazard stripes (pulses redder when someone is near the edge!)
+        const nearEdge = st.players.some((p) => p.alive && !p.falling && p.x < 185);
+        ctx.fillStyle = nearEdge ? '#ef4444' : '#facc15';
+        ctx.fillRect(HURDLE_PIT_EDGE_X, HURDLE_BELT_Y, 44, 5);
+        ctx.fillStyle = '#0f172a';
+        for (let hs = HURDLE_PIT_EDGE_X; hs < HURDLE_PIT_EDGE_X + 44; hs += 12) {
+          ctx.fillRect(hs, HURDLE_BELT_Y, 5, 5);
+        }
+
+        // Top glowing belt rim
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(HURDLE_PIT_EDGE_X, HURDLE_BELT_Y - 1, HURDLE_W - HURDLE_PIT_EDGE_X, 2.5);
+
+        // Spinning steel under-rollers
+        for (let rx = 152; rx < HURDLE_W; rx += 92) {
+          const ry = HURDLE_BELT_Y + HURDLE_BELT_H + 10;
+          ctx.beginPath();
+          ctx.arc(rx, ry, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#475569';
+          ctx.fill();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // Electrified Hurdles
+        st.hurdles.forEach((h) => {
+          const hx = h.x;
+          const topY = HURDLE_BELT_Y - h.h;
+          // Electric aura
+          ctx.save();
+          const aura = ctx.createRadialGradient(hx + h.w * 0.5, topY + h.h * 0.4, 2, hx + h.w * 0.5, topY + h.h * 0.4, h.h * 0.72);
+          aura.addColorStop(0, h.tall ? 'rgba(250, 204, 21, 0.36)' : 'rgba(56, 189, 248, 0.34)');
+          aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = aura;
+          ctx.fillRect(hx - 24, topY - 18, h.w + 48, h.h + 24);
+
+          // Metallic base plate planted on belt
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(hx - 5, HURDLE_BELT_Y - 6, h.w + 10, 6);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(hx - 3, HURDLE_BELT_Y - 4, h.w + 6, 3);
+
+          // Insulated uprights
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(hx, topY, 5, h.h - 4);
+          ctx.fillRect(hx + h.w - 5, topY, 5, h.h - 4);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(hx + 1, topY + 2, 1.5, h.h - 8);
+          ctx.fillRect(hx + h.w - 4, topY + 2, 1.5, h.h - 8);
+
+          // Glowing top & mid insulated electrode caps
+          const barYs = h.tall ? [topY + 4, topY + 20, topY + 36] : [topY + 4, topY + 20];
+          barYs.forEach((by, bi) => {
+            ctx.fillStyle = h.tall ? '#fde047' : '#38bdf8';
+            ctx.fillRect(hx - 2, by, h.w + 4, 5);
+            // Crackling lightning arc across each bar
+            ctx.strokeStyle = (Math.floor(t * 24 + bi + h.seed) % 2 === 0) ? '#ffffff' : (h.tall ? '#fef08a' : '#bae6fd');
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(hx - 1, by + 2.5);
+            for (let s = 1; s <= 3; s++) {
+              const jx = hx + (h.w * s) / 4;
+              const jy = by + 2.5 + Math.sin(t * 48 + h.seed * 3 + s * 2.1 + bi) * 4.5;
+              ctx.lineTo(jx, jy);
+            }
+            ctx.lineTo(hx + h.w + 1, by + 2.5);
+            ctx.stroke();
+          });
+
+          // Top warning orb
+          ctx.beginPath();
+          ctx.arc(hx + h.w * 0.5, topY - 1, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = h.tall ? '#facc15' : '#38bdf8';
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Draw 4 players (NO collision; slight transparency blink on post-stun invuln)
+        st.players.forEach((p, idx) => {
+          if (!p.alive) return;
+          if (p.invulnTimer > 0 && Math.floor(t * 16) % 2 === 0) return;
+          const c = getCharacterById(selectedCharacters[idx]);
+          const cx = p.x + HURDLE_PW * 0.5;
+          const cy = p.y + HURDLE_PH * 0.5;
+
+          // Contact shadow on belt surface
+          if (!p.falling && p.x + HURDLE_PW * 0.5 >= HURDLE_PIT_EDGE_X) {
+            const hAbove = Math.max(0, HURDLE_BELT_Y - (p.y + HURDLE_PH));
+            const sScale = Math.max(0.35, 1 - hAbove / 120);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(cx, HURDLE_BELT_Y + 1, 13 * sScale, 4 * sScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.save();
+          // Stun jitter!
+          if (p.stunTimer > 0) {
+            ctx.translate((Math.random() * 2 - 1) * 3.5, (Math.random() * 2 - 1) * 2.5);
+          }
+
+          // Character sprite (pixel-art)
+          if (typeof drawCharSprite === 'function') {
+            drawCharSprite(ctx, c.id, cx, cy, 32, c.emoji);
+          } else {
+            ctx.fillStyle = HURDLE_COLORS[idx];
+            ctx.fillRect(p.x, p.y, HURDLE_PW, HURDLE_PH);
+          }
+
+          // Crackling stun ring around zapped player
+          if (p.stunTimer > 0) {
+            ctx.strokeStyle = Math.floor(t * 28 + idx) % 2 === 0 ? '#fde047' : '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 19, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Player badge pill above head
+          const tagY = p.y - 11;
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.roundRect(cx - 12, tagY - 7, 24, 13, 5);
+          ctx.fill();
+          ctx.strokeStyle = HURDLE_COLORS[idx];
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 8.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`P${idx + 1}`, cx, tagY - 0.5);
+          ctx.restore();
+        });
+
+        // Sparks & particles
+        st.particles.forEach((pt) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
+          ctx.restore();
+        });
+
+        // Floating popups
+        st.pops.forEach((pop) => {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pop.life * 2);
+          ctx.font = '900 13px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(pop.text, pop.x + 1, pop.y + 1);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        });
+
+        // Top-left live Belt Speed badge
+        ctx.save();
+        const spdLabel = st.isTrial
+          ? '⚡ BELT: TRIAL'
+          : `⚡ BELT: ${mult.toFixed(1)}×${st.speedTier >= 3 ? ' MAX!' : ''}`;
+        ctx.font = '900 11px system-ui, sans-serif';
+        const spdW = Math.max(96, Math.ceil(ctx.measureText(spdLabel).width) + 22);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+        ctx.beginPath();
+        ctx.roundRect(12, 12, spdW, 28, 9);
+        ctx.fill();
+        ctx.strokeStyle = lampColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = lampColor;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(spdLabel, 22, 26);
+        ctx.restore();
+
+        // Top-right "PIT ←" warning arrow
+        ctx.save();
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(12, 46, 72, 22, 7);
+        ctx.fill();
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#ffe4e6';
+        ctx.font = '900 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('← PIT!', 48, 57);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function startHurdleGame(isTrial = true) {
+        clearGameLoop();
+        hurdleHoldJump = false;
+        showScreen('screen-hurdle');
+        $('hurdleResults').classList.add('hidden');
+        $('hurdleResults').classList.remove('minimized');
+        $('hurdleTrialBar').classList.toggle('hidden', !isTrial);
+        $('hurdleTrialWatermark').classList.toggle('hidden', !isTrial);
+        $('hurdleTimerText').textContent = isTrial ? 'TRIAL' : `${HURDLE_DURATION.toFixed(1)}s`;
+        $('hurdleTimerBar').style.width = '100%';
+        $('hurdlePhaseText').textContent = isTrial
+          ? '🧪 Practice Jumping Electrified Hurdles!'
+          : '⚡ Jump Hurdles! Belt Speeds Up!';
+        refreshHurdleLegend();
+
+        const prof = getCpuProfile();
+        hurdleState = {
+          isTrial,
+          phase: 'play',
+          elapsed: 0,
+          animT: 0,
+          timer: HURDLE_DURATION,
+          beltSpeed: getHurdleBeltSpeed(0, isTrial),
+          beltOffset: 0,
+          speedTier: 0,
+          shakeTimer: 0,
+          nextSpawnIn: isTrial ? 1.2 : 1.0,
+          hurdles: [],
+          particles: [],
+          pops: [],
+          players: Array.from({ length: 4 }, (_, id) => ({
+            id,
+            isHuman: id < selectedHumanCount,
+            x: 340 + id * 48,
+            y: HURDLE_BELT_Y - HURDLE_PH,
+            vy: 0,
+            onGround: true,
+            coyote: HURDLE_COYOTE,
+            jumpBuf: 0,
+            alive: true,
+            falling: false,
+            stunTimer: 0,
+            invulnTimer: 0,
+            stuns: 0,
+            outTime: 0,
+            score: 0,
+            cpuBiasX: (id - 1.5) * 34 + (Math.random() * 20 - 10),
+            cpuJumpJitter: (Math.random() * 2 - 1) * prof.hurdleReactNoise,
+            cpuJumpHold: 0,
+            cpuSkippedHurdle: null,
+            cpuLastJumpHurdle: null
+          }))
+        };
+        updateHurdleHud();
+        renderHurdleArena();
+
+        const beginLoop = () => {
+          if (!hurdleState) return;
+          let lastTs = performance.now();
+          const frame = (ts) => {
+            const dt = (ts - lastTs) / 1000;
+            lastTs = ts;
+            tickHurdleGame(dt);
+            if (hurdleState && hurdleState.phase === 'play') activeRaf = requestAnimationFrame(frame);
+          };
+          activeRaf = requestAnimationFrame(frame);
+        };
+        if (isTrial) beginLoop();
+        else runStartCountdown(beginLoop);
+      }
+
       // Every minigame always opens in Trial (practice) mode first!
       const launchMinigame = (id) => {
         playSelectSound();
@@ -27968,6 +28878,7 @@
         else if (id === 'bow') startBowGame(true);
         else if (id === 'path') startPathGame(true);
         else if (id === 'brawl') startBrawlGame(true);
+        else if (id === 'hurdle') startHurdleGame(true);
       };
       // ============================================================
       // TOURNAMENT MODE (Free Play vs 3–12 Random Minigames!)
@@ -39318,6 +40229,8 @@
       $('pathQuitBtn').addEventListener('click', exitMinigame);
       $('brawlTrialNextBtn').addEventListener('click', () => { playSelectSound(); startBrawlGame(false); });
       $('brawlQuitBtn').addEventListener('click', exitMinigame);
+      $('hurdleTrialNextBtn').addEventListener('click', () => { playSelectSound(); startHurdleGame(false); });
+      $('hurdleQuitBtn').addEventListener('click', exitMinigame);
       $('bowCanvas').addEventListener('pointerdown', (e) => {
         if (!bowState || bowState.phase !== 'play' || isCountingDown) return;
         e.preventDefault();
@@ -39408,6 +40321,7 @@
       document.addEventListener('keyup', (e) => {
         const kl = e.key.length === 1 ? e.key.toLowerCase() : e.key;
         heldKeys.delete(kl);
+        if (kl === ' ') hurdleHoldJump = false;
         if (currentScreenId === 'screen-bow' && bowState && bowState.phase === 'play') {
           for (let i = 0; i < selectedHumanCount; i++) {
             if (kl === BOW_KEYS[i]) { handleBowRelease(i, false); break; }
@@ -39439,6 +40353,7 @@
         platHoldJump = false;
         ghostHoldJump = false;
         ghostHoldDown = false;
+        hurdleHoldJump = false;
         bpHoldEl.classList.remove('holding');
       });
 
@@ -39473,7 +40388,7 @@
         }
         heldKeys.add(kl);
 
-        if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow' || currentScreenId === 'screen-path' || currentScreenId === 'screen-brawl') {
+        if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-react' || currentScreenId === 'screen-swipe' || currentScreenId === 'screen-bomb' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-like' || currentScreenId === 'screen-tower' || currentScreenId === 'screen-bike' || currentScreenId === 'screen-catch' || currentScreenId === 'screen-race' || currentScreenId === 'screen-balloon' || currentScreenId === 'screen-trace' || currentScreenId === 'screen-fire' || currentScreenId === 'screen-plat' || currentScreenId === 'screen-spin' || currentScreenId === 'screen-chop' || currentScreenId === 'screen-shock' || currentScreenId === 'screen-toss' || currentScreenId === 'screen-clock' || currentScreenId === 'screen-ghost' || currentScreenId === 'screen-bug' || currentScreenId === 'screen-flap' || currentScreenId === 'screen-area' || currentScreenId === 'screen-dog' || currentScreenId === 'screen-drop' || currentScreenId === 'screen-dizzy' || currentScreenId === 'screen-cups' || currentScreenId === 'screen-bow' || currentScreenId === 'screen-path' || currentScreenId === 'screen-brawl' || currentScreenId === 'screen-hurdle') {
           if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
           if (k === 'Escape') { e.preventDefault(); exitMinigame(); return; }
           if (getVisibleResultsCard()) {
@@ -39552,7 +40467,9 @@
                                                                   ? bowState
                                                                   : currentScreenId === 'screen-path'
                                                                     ? pathState
-                                                                    : brawlState;
+                                                                    : currentScreenId === 'screen-brawl'
+                                                                      ? brawlState
+                                                                      : hurdleState;
           if (k === 'Enter' && st && st.isTrial) {
             e.preventDefault();
             playSelectSound();
@@ -39585,7 +40502,18 @@
             else if (currentScreenId === 'screen-cups') startCupsGame(false);
             else if (currentScreenId === 'screen-bow') startBowGame(false);
             else if (currentScreenId === 'screen-path') startPathGame(false);
-            else startBrawlGame(false);
+            else if (currentScreenId === 'screen-brawl') startBrawlGame(false);
+            else startHurdleGame(false);
+            return;
+          }
+          // Volt Hurdles: tight L/R + Jump (Arrows/WASD/IJKL/8456, or P1 Space!)
+          if (currentScreenId === 'screen-hurdle') {
+            if (!e.repeat && hurdleState && hurdleState.phase === 'play') {
+              if (k === ' ') { e.preventDefault(); hurdleHoldJump = true; triggerHurdleJump(0); return; }
+              for (let i = 0; i < selectedHumanCount; i++) {
+                if (kl === HURDLE_JUMP_KEYS[i]) { e.preventDefault(); triggerHurdleJump(i); return; }
+              }
+            }
             return;
           }
           // Balloon Brawl: 8-dir Arrows/WASD/IJKL/8456 read continuously; hold Space/E/O/9 (or Enter/Q/U/7) to draw & release!
@@ -40412,11 +41340,12 @@
         'screen-cups': ['CUPS • ◀ ▶ A', true, true, true],
         'screen-bow': ['BOW • HOLD A', true, true, true],
         'screen-path': ['PATH • D-PAD', false, false, false],
-        'screen-brawl': ['BRAWL • 360° + A', true, true, false]
+        'screen-brawl': ['BRAWL • 360° + A', true, true, false],
+        'screen-hurdle': ['HURDLES • ◀ ▶ + A', true, true, false]
       };
 
       const GB_LR_SCREENS = new Set([
-        'screen-bomb', 'screen-tower', 'screen-bike', 'screen-catch', 'screen-race'
+        'screen-bomb', 'screen-tower', 'screen-bike', 'screen-catch', 'screen-race', 'screen-plat', 'screen-hurdle'
       ]);
       const GB_4WAY_SCREENS = new Set([
         'screen-trace', 'screen-fire', 'screen-dizzy', 'screen-brawl'
@@ -40506,6 +41435,7 @@
         platHoldJump = false;
         ghostHoldJump = false;
         ghostHoldDown = false;
+        hurdleHoldJump = false;
         gbJoyPointerId = null;
         gbJoyLastDir = '';
         gbDpadPointerId = null;
@@ -40842,6 +41772,7 @@
         else if (currentScreenId === 'screen-memflip') attemptMemFlip(0);
         else if (currentScreenId === 'screen-swipe') handleSwipeInput(0, 'right');
         else if (currentScreenId === 'screen-plat') { platHoldJump = true; triggerPlatJump(0); }
+        else if (currentScreenId === 'screen-hurdle') { hurdleHoldJump = true; triggerHurdleJump(0); }
         else if (currentScreenId === 'screen-spin') {
           if (spinState && spinState.phase === 'inter' && spinState.players[spinState.turnIdx]?.isHuman) {
             playSelectSound();
@@ -40896,7 +41827,7 @@
       });
       const releaseGbA = () => {
         gbBtnA.classList.remove('pressed');
-        balloonHoldP1 = false; platHoldJump = false; ghostHoldJump = false;
+        balloonHoldP1 = false; platHoldJump = false; ghostHoldJump = false; hurdleHoldJump = false;
         if (currentScreenId === 'screen-bow') handleBowRelease(0, false);
         if (currentScreenId === 'screen-brawl') handleBrawlRelease(0, false);
         releaseHoldAbKey('ArrowRight');
@@ -40958,6 +41889,7 @@
         else if (currentScreenId === 'screen-react') handleReactInput(0, 'down');
         else if (currentScreenId === 'screen-memflip') moveMemCursor(0, 1, 0);
         else if (currentScreenId === 'screen-plat') { platHoldJump = true; triggerPlatJump(0); }
+        else if (currentScreenId === 'screen-hurdle') { hurdleHoldJump = true; triggerHurdleJump(0); }
         else if (currentScreenId === 'screen-spin') handleSpinPress(1, false);
         else if (currentScreenId === 'screen-chop') handleChopPress(1, 0, false);
         else if (currentScreenId === 'screen-bug') handleBugInput(1, 0, false);
@@ -40972,7 +41904,7 @@
       });
       const releaseGbB = () => {
         gbBtnB.classList.remove('pressed');
-        platHoldJump = false; ghostHoldDown = false;
+        platHoldJump = false; ghostHoldDown = false; hurdleHoldJump = false;
         if (currentScreenId === 'screen-brawl') handleBrawlRelease(0, false);
         releaseHoldAbKey('ArrowDown');
       };
@@ -41091,7 +42023,7 @@
         'screen-balloon', 'screen-trace', 'screen-fire', 'screen-plat', 'screen-spin',
         'screen-chop', 'screen-shock', 'screen-toss', 'screen-clock', 'screen-ghost',
         'screen-bug', 'screen-flap', 'screen-area', 'screen-dog', 'screen-drop',
-        'screen-dizzy', 'screen-cups', 'screen-bow', 'screen-path', 'screen-brawl'
+        'screen-dizzy', 'screen-cups', 'screen-bow', 'screen-path', 'screen-brawl', 'screen-hurdle'
       ]);
 
       function cloneGpMap(src) {
@@ -41250,6 +42182,9 @@
             'P3: J / L',
             'P4: 4 / 6'
           ]);
+        } else if (currentScreenId === 'screen-hurdle') {
+          if (typeof updateHurdleHud === 'function') updateHurdleHud();
+          if (typeof refreshHurdleLegend === 'function') refreshHurdleLegend();
         }
       }
       function syncGpStatusUi(pad) {
@@ -41513,6 +42448,7 @@
           }
           if (currentScreenId === 'screen-area') { handleAreaPick(0, 0, false); return; }
           if (currentScreenId === 'screen-plat') { platHoldJump = true; triggerPlatJump(0); return; }
+          if (currentScreenId === 'screen-hurdle') { hurdleHoldJump = true; triggerHurdleJump(0); return; }
           if (currentScreenId === 'screen-ghost') { ghostHoldJump = true; triggerGhostJump(0); return; }
           if (currentScreenId === 'screen-swipe') { handleSwipeInput(0, 'right'); return; }
         }
@@ -41521,6 +42457,7 @@
       }
       function releaseGpAEdge() {
         if (currentScreenId === 'screen-plat') platHoldJump = false;
+        if (currentScreenId === 'screen-hurdle') hurdleHoldJump = false;
         if (currentScreenId === 'screen-ghost') ghostHoldJump = false;
         if (gpHeldKeys.has(' ')) {
           setGpHeldKey(' ', false);
@@ -41558,6 +42495,7 @@
           else if (currentScreenId === 'screen-bug') handleBugInput(1, 0, false);
           else if (currentScreenId === 'screen-area') handleAreaPick(1, 0, false);
           else if (currentScreenId === 'screen-plat') { platHoldJump = true; triggerPlatJump(0); }
+          else if (currentScreenId === 'screen-hurdle') { hurdleHoldJump = true; triggerHurdleJump(0); }
           else if (currentScreenId === 'screen-ghost') { ghostHoldDown = true; triggerGhostDrop(0); }
           else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
           else if (currentScreenId === 'screen-memflip') moveMemCursor(0, 1, 0);
@@ -41572,6 +42510,7 @@
       }
       function releaseGpBEdge() {
         if (currentScreenId === 'screen-plat') platHoldJump = false;
+        if (currentScreenId === 'screen-hurdle') hurdleHoldJump = false;
         if (currentScreenId === 'screen-ghost') ghostHoldDown = false;
         if (currentScreenId === 'screen-brawl') handleBrawlRelease(0, false);
         if (gpBHeldArrowDown) {
