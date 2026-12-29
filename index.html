@@ -10437,7 +10437,7 @@
         $('swipeTrialBar').classList.toggle('hidden', !isTrial);
         $('swipeTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('swipeControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: ← / → (or Buttons)' : 'P1: ← / →',
+          isP1PadUiActive() ? 'P1: Y Left / A Right (or Stick)' : (selectedHumanCount === 1 ? 'P1: ← / → (or Buttons)' : 'P1: ← / →'),
           'P2: A / D',
           'P3: J / L',
           'P4: 4 / 6'
@@ -16620,7 +16620,7 @@
           const scoreEl = $('platHudScore' + idx);
           const subEl = $('platHudSub' + idx);
           if (scoreEl) scoreEl.textContent = platState.isTrial ? 'Trial' : (p.finished ? '🚩 WIN' : `S${p.stage} ${p.score}%`);
-          if (subEl) subEl.textContent = p.isHuman ? (document.body.classList.contains('gb-mode') ? 'P1' : PLAT_KEY_LABELS[idx]) : (p.deaths > 0 && !document.body.classList.contains('gb-mode') ? `CPU (${p.deaths}×)` : 'CPU');
+          if (subEl) subEl.textContent = p.isHuman ? (idx === 0 && isP1PadUiActive() ? '←/→ + A' : PLAT_KEY_LABELS[idx]) : (p.deaths > 0 && !document.body.classList.contains('gb-mode') ? `CPU (${p.deaths}×)` : 'CPU');
         });
       }
 
@@ -16631,7 +16631,7 @@
         $('platTrialBar').classList.toggle('hidden', !isTrial);
         $('platTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('platControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: ←/→ Move + ↑ Jump (or Stick + A)' : 'P1: ←/→ + ↑',
+          isP1PadUiActive() ? 'P1: Stick/D-Pad Move + A Jump' : (selectedHumanCount === 1 ? 'P1: ←/→ Move + ↑ Jump (or Stick + A)' : 'P1: ←/→ + ↑'),
           'P2: A/D + W',
           'P3: J/L + I',
           'P4: 4/6 + 8'
@@ -16754,7 +16754,7 @@
       const SPIN_NOTES = [523, 587, 659, 784];
 
       function getSpinLabels(playerIdx) {
-        if (playerIdx === 0 && document.body.classList.contains('gb-mode')) return SPIN_GB_LABELS;
+        if (playerIdx === 0 && isP1PadUiActive()) return SPIN_GB_LABELS;
         return SPIN_KEY_LABELS[playerIdx] || SPIN_KEY_LABELS[0];
       }
 
@@ -16813,7 +16813,7 @@
           if (subEl) {
             subEl.textContent = spinState.isTrial
               ? (p.isHuman ? `${p.hits} hits` : 'CPU Trial')
-              : (p.done ? `${p.hits} hits` : (active ? 'SPINNING!' : (p.isHuman ? SPIN_KEY_LABELS[idx].join('') : 'CPU')));
+              : (p.done ? `${p.hits} hits` : (active ? 'SPINNING!' : (p.isHuman ? getSpinLabels(idx).join('') : 'CPU')));
           }
         });
       }
@@ -17105,7 +17105,7 @@
         $('spinTrialWatermark').classList.toggle('hidden', !isTrial);
         $('spinSkipCpuBtn').classList.add('hidden');
         renderControlsLegend('spinControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: Right→Down→Left→Up (or Handheld A→B→Y→X)' : 'P1: Right→Down→Left→Up',
+          isP1PadUiActive() ? 'P1: A→B→Y→X' : (selectedHumanCount === 1 ? 'P1: Right→Down→Left→Up (or Controller A→B→Y→X)' : 'P1: Right→Down→Left→Up'),
           'P2: D→S→A→W',
           'P3: L→K→J→I',
           'P4: 6→5→4→8'
@@ -17263,7 +17263,7 @@
       ];
 
       function getChopLabels(playerIdx) {
-        if (playerIdx === 0 && document.body.classList.contains('gb-mode')) return CHOP_GB_LABELS;
+        if (playerIdx === 0 && isP1PadUiActive()) return CHOP_GB_LABELS;
         return CHOP_KEY_LABELS[playerIdx] || CHOP_KEY_LABELS[0];
       }
 
@@ -17702,7 +17702,7 @@
         $('chopTrialBar').classList.toggle('hidden', !isTrial);
         $('chopTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('chopControlsLegend', [
-          selectedHumanCount === 1 ? 'P1: →/↓/←/↑ (or Handheld A/B/Y/X)' : 'P1: →/↓/←/↑',
+          isP1PadUiActive() ? 'P1: A / B / Y / X' : (selectedHumanCount === 1 ? 'P1: →/↓/←/↑ (or Controller A/B/Y/X)' : 'P1: →/↓/←/↑'),
           'P2: D/S/A/W',
           'P3: L/K/J/I',
           'P4: 6/5/4/8'
@@ -20514,7 +20514,7 @@
         $('ghostTrialBar').classList.toggle('hidden', !isTrial);
         $('ghostTrialWatermark').classList.toggle('hidden', !isTrial);
         renderControlsLegend('ghostControlsLegend', [
-          selectedHumanCount === 1 ? 'Move: ←/→ • Jump: ↑ • Drop (Ghost): ↓ (or Stick/A/B)' : 'P1: Arrows • P2: WASD • P3: IJKL • P4: 8456',
+          isP1PadUiActive() ? 'P1: Stick/D-Pad Move • A Jump • B Drop (Ghost)' : (selectedHumanCount === 1 ? 'Move: ←/→ • Jump: ↑ • Drop (Ghost): ↓ (or Stick/A/B)' : 'P1: Arrows • P2: WASD • P3: IJKL • P4: 8456'),
           'Ghost timers stay hidden until 35s ends!'
         ]);
 
@@ -20728,12 +20728,12 @@
       function renderBugControlsLegend() {
         const el = $('bugControlsLegend');
         if (!el) return;
-        const isGb = document.body.classList.contains('gb-mode');
+        const usePadUi = isP1PadUiActive();
         const chips = [];
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
           const lbl = getChopLabels(i);
-          if (i === 0 && isGb) {
+          if (i === 0 && usePadUi) {
             chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>A</b> <b>B</b> <b>Y</b> <b>X</b></span>`);
           } else {
             chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${lbl[0]}</b>/<b>${lbl[1]}</b>/<b>${lbl[2]}</b>/<b>${lbl[3]}</b></span>`);
@@ -41201,6 +41201,57 @@
         const pref = connected.find((p) => p.index === gpPreferredIndex);
         return pref || connected[0];
       }
+      function gpHasConnectedPad() {
+        return !!(gpLastConnectedSig && gpLastConnectedSig.startsWith('1:'));
+      }
+      function isP1PadUiActive() {
+        return document.body.classList.contains('gb-mode') || gpHasConnectedPad();
+      }
+      function refreshP1ControlLabels() {
+        if (currentScreenId === 'screen-spin' && typeof refreshSpinButtonLabels === 'function') {
+          refreshSpinButtonLabels();
+          if (typeof updateSpinHud === 'function') updateSpinHud();
+          renderControlsLegend('spinControlsLegend', [
+            isP1PadUiActive() ? 'P1: A→B→Y→X' : (selectedHumanCount === 1 ? 'P1: Right→Down→Left→Up (or Controller A→B→Y→X)' : 'P1: Right→Down→Left→Up'),
+            'P2: D→S→A→W',
+            'P3: L→K→J→I',
+            'P4: 6→5→4→8'
+          ]);
+        } else if (currentScreenId === 'screen-chop' && typeof renderChopAll === 'function') {
+          renderChopAll();
+          renderControlsLegend('chopControlsLegend', [
+            isP1PadUiActive() ? 'P1: A / B / Y / X' : (selectedHumanCount === 1 ? 'P1: →/↓/←/↑ (or Controller A/B/Y/X)' : 'P1: →/↓/←/↑'),
+            'P2: D/S/A/W',
+            'P3: L/K/J/I',
+            'P4: 6/5/4/8'
+          ]);
+        } else if (currentScreenId === 'screen-bug') {
+          if (typeof renderBugCards === 'function') renderBugCards();
+          if (typeof renderBugControlsLegend === 'function') renderBugControlsLegend();
+        } else if (currentScreenId === 'screen-area' && typeof renderAreaControls === 'function') {
+          renderAreaControls();
+        } else if (currentScreenId === 'screen-plat') {
+          if (typeof updatePlatHud === 'function') updatePlatHud();
+          renderControlsLegend('platControlsLegend', [
+            isP1PadUiActive() ? 'P1: Stick/D-Pad Move + A Jump' : (selectedHumanCount === 1 ? 'P1: ←/→ Move + ↑ Jump (or Stick + A)' : 'P1: ←/→ + ↑'),
+            'P2: A/D + W',
+            'P3: J/L + I',
+            'P4: 4/6 + 8'
+          ]);
+        } else if (currentScreenId === 'screen-ghost') {
+          renderControlsLegend('ghostControlsLegend', [
+            isP1PadUiActive() ? 'P1: Stick/D-Pad Move • A Jump • B Drop (Ghost)' : (selectedHumanCount === 1 ? 'Move: ←/→ • Jump: ↑ • Drop (Ghost): ↓ (or Stick/A/B)' : 'P1: Arrows • P2: WASD • P3: IJKL • P4: 8456'),
+            'Ghost timers stay hidden until 35s ends!'
+          ]);
+        } else if (currentScreenId === 'screen-swipe') {
+          renderControlsLegend('swipeControlsLegend', [
+            isP1PadUiActive() ? 'P1: Y Left / A Right (or Stick)' : (selectedHumanCount === 1 ? 'P1: ← / → (or Buttons)' : 'P1: ← / →'),
+            'P2: A / D',
+            'P3: J / L',
+            'P4: 4 / 6'
+          ]);
+        }
+      }
       function syncGpStatusUi(pad) {
         const isConn = !!pad;
         if (titlePadDotEl) titlePadDotEl.classList.toggle('connected', isConn);
@@ -41216,6 +41267,7 @@
               gpStatusNameEl.textContent = 'No controller detected — plug in USB & press any button';
             }
           }
+          refreshP1ControlLabels();
         }
         if (gpLastInputEl) gpLastInputEl.textContent = `Last: ${gpLastInputLabel}`;
       }
@@ -41460,11 +41512,16 @@
             return;
           }
           if (currentScreenId === 'screen-area') { handleAreaPick(0, 0, false); return; }
+          if (currentScreenId === 'screen-plat') { platHoldJump = true; triggerPlatJump(0); return; }
+          if (currentScreenId === 'screen-ghost') { ghostHoldJump = true; triggerGhostJump(0); return; }
+          if (currentScreenId === 'screen-swipe') { handleSwipeInput(0, 'right'); return; }
         }
         setGpHeldKey(' ', true);
         dispatchKeyEx(' ', false);
       }
       function releaseGpAEdge() {
+        if (currentScreenId === 'screen-plat') platHoldJump = false;
+        if (currentScreenId === 'screen-ghost') ghostHoldJump = false;
         if (gpHeldKeys.has(' ')) {
           setGpHeldKey(' ', false);
           dispatchKeyUp(' ');
@@ -41503,10 +41560,7 @@
           else if (currentScreenId === 'screen-plat') { platHoldJump = true; triggerPlatJump(0); }
           else if (currentScreenId === 'screen-ghost') { ghostHoldDown = true; triggerGhostDrop(0); }
           else if (currentScreenId === 'screen-brawl') handleBrawlDown(0, false);
-          else if (currentScreenId === 'screen-laser') movePlayer(laserState, 0, 1, 0, renderLaserBoard);
-          else if (currentScreenId === 'screen-react') handleReactInput(0, 'down');
           else if (currentScreenId === 'screen-memflip') moveMemCursor(0, 1, 0);
-          else if (currentScreenId === 'screen-shock') handleShockInput(0, 'down', false);
           else if (currentScreenId === 'screen-flap') handleFlapPress(0, false);
           else if (currentScreenId === 'screen-dog') handleDogAction(0, false);
           else if (currentScreenId === 'screen-drop') handleDropStop(0, false);
@@ -41531,12 +41585,12 @@
         if (GB_MENU_SCREENS.has(currentScreenId)) { dispatchKeyEx('ArrowUp', false); return; }
         if (currentScreenId === 'screen-spin') handleSpinPress(3, false);
         else if (currentScreenId === 'screen-chop') handleChopPress(3, 0, false);
-        else if (currentScreenId === 'screen-bug') handleBugInput(3, 0, false);
+        else if (currentScreenId === 'screen-bug') {
+          if (bugState && bugState.phase === 'pick') shiftBugPickCursor(1);
+          else handleBugInput(3, 0, false);
+        }
         else if (currentScreenId === 'screen-area') handleAreaPick(3, 0, false);
-        else if (currentScreenId === 'screen-laser') movePlayer(laserState, 0, -1, 0, renderLaserBoard);
-        else if (currentScreenId === 'screen-react') handleReactInput(0, 'up');
         else if (currentScreenId === 'screen-memflip') moveMemCursor(0, -1, 0);
-        else if (currentScreenId === 'screen-shock') handleShockInput(0, 'up', false);
         else if (currentScreenId === 'screen-flap') handleFlapPress(0, false);
         else if (currentScreenId === 'screen-dog') handleDogAction(0, false);
         else if (currentScreenId === 'screen-drop') handleDropStop(0, false);
@@ -41556,11 +41610,8 @@
           else handleBugInput(2, 0, false);
         }
         else if (currentScreenId === 'screen-area') handleAreaPick(2, 0, false);
-        else if (currentScreenId === 'screen-laser') movePlayer(laserState, 0, 0, -1, renderLaserBoard);
-        else if (currentScreenId === 'screen-react') handleReactInput(0, 'left');
         else if (currentScreenId === 'screen-swipe') handleSwipeInput(0, 'left');
         else if (currentScreenId === 'screen-memflip') moveMemCursor(0, 0, -1);
-        else if (currentScreenId === 'screen-shock') handleShockInput(0, 'left', false);
       }
       function getVisibleTrialNextBtn() {
         const scr = currentScreenId ? $(currentScreenId) : null;
@@ -41714,10 +41765,20 @@
           if (st.l && !gpPrevState.l) {
             if (currentScreenId === 'screen-party-board' && partyState) dispatchKeyEx('z', false);
             else if (currentScreenId === 'screen-title') scrollItemsGuide(-72);
+            else if (currentScreenId === 'screen-bug' && bugState && bugState.isTrial && bugState.phase === 'play') {
+              const tabs = Array.from(document.querySelectorAll('.bug-trial-tab'));
+              const cur = tabs.findIndex((t) => t.classList.contains('is-active'));
+              if (tabs.length) tabs[(cur + tabs.length - 1) % tabs.length].click();
+            }
           }
           if (st.r && !gpPrevState.r) {
             if (currentScreenId === 'screen-party-board' && partyState) dispatchKeyEx('i', false);
             else if (currentScreenId === 'screen-title') scrollItemsGuide(72);
+            else if (currentScreenId === 'screen-bug' && bugState && bugState.isTrial && bugState.phase === 'play') {
+              const tabs = Array.from(document.querySelectorAll('.bug-trial-tab'));
+              const cur = tabs.findIndex((t) => t.classList.contains('is-active'));
+              if (tabs.length) tabs[(cur + 1) % tabs.length].click();
+            }
           }
 
           gpPrevState.a = st.a;
