@@ -28024,19 +28024,21 @@
       const HURDLE_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
 
       function getHurdleBeltSpeed(elapsed, isTrial) {
-        if (isTrial) return 86;
-        // 0s -> 76 px/s (super chill, easy recovery)
-        // 10s -> 118 px/s
-        // 22s -> 212 px/s
-        // 35s -> 332 px/s (intense! 0.72s stun drags ~240px toward the pit!)
+        if (isTrial) return 118;
+        // Starts right at 2.0x (152 px/s) and ramps aggressively!
+        // 0s  -> 152 px/s (2.0x)
+        // 10s -> 223 px/s (2.9x)
+        // 20s -> 316 px/s (4.2x)
+        // 30s -> 429 px/s (5.6x)
+        // 35s -> 492 px/s (6.5x — overdrive! 0.72s stun drags ~354px!)
         const t = Math.max(0, Math.min(1, elapsed / HURDLE_DURATION));
-        return 76 + 98 * t + 158 * Math.pow(t, 2.15);
+        return 152 + 188 * t + 152 * Math.pow(t, 1.75);
       }
 
       function getHurdleRunRightSpeed(elapsed, isTrial) {
-        if (isTrial) return 165;
+        if (isTrial) return 172;
         const t = Math.max(0, Math.min(1, elapsed / HURDLE_DURATION));
-        return 162 - 28 * t; // stays crisp and responsive even at overdrive speed
+        return 175 - 20 * t; // stays crisp and responsive even at overdrive speed
       }
 
       function triggerHurdleJump(idx) {
@@ -28083,8 +28085,8 @@
         const speed = st.beltSpeed;
         const t = st.isTrial ? 0 : Math.min(1, elapsed / HURDLE_DURATION);
 
-        // Tall hurdle chance grows with time; always comfortably jumpable
-        const tallChance = st.isTrial ? 0.2 : (elapsed < 7 ? 0 : Math.min(0.46, 0.14 + t * 0.34));
+        // Tall hurdle chance grows quickly; always comfortably jumpable
+        const tallChance = st.isTrial ? 0.22 : (elapsed < 4 ? 0 : Math.min(0.50, 0.16 + t * 0.36));
         const h1Tall = Math.random() < tallChance;
         const h1W = h1Tall ? 20 : 18;
         const h1H = h1Tall ? 56 : 40;
@@ -28097,14 +28099,14 @@
           seed: Math.random() * 10
         });
 
-        // Double hurdle pairs start after 11s for extra late-game spice (strictly passable!)
+        // Double hurdle pairs start after 7s (strictly passable!)
         let extraOffset = 0;
-        const doubleChance = st.isTrial ? 0 : (elapsed < 11 ? 0 : Math.min(0.48, (t - 0.3) * 0.68));
+        const doubleChance = st.isTrial ? 0 : (elapsed < 7 ? 0 : Math.min(0.52, (t - 0.18) * 0.72));
         if (Math.random() < doubleChance) {
           const h2Tall = Math.random() < (h1Tall ? 0.2 : 0.45);
           // Minimum safe gap scales with belt speed so full jump arc always lands cleanly before #2
-          const minGap = Math.max(145, speed * 0.72);
-          const gap = minGap + Math.random() * 48;
+          const minGap = Math.max(155, speed * 0.68);
+          const gap = minGap + Math.random() * 44;
           extraOffset = gap;
           st.hurdles.push({
             x: baseX + gap,
@@ -28115,10 +28117,10 @@
           });
         }
 
-        // Next wave delay tightens dramatically over the 35 seconds
-        const minSec = st.isTrial ? 2.1 : Math.max(0.76, 1.88 - t * 1.12);
-        const spanSec = st.isTrial ? 0.7 : Math.max(0.24, 0.66 - t * 0.42);
-        const doubleExtraSec = extraOffset > 0 ? Math.max(0.32, (extraOffset / Math.max(100, speed)) * 0.55) : 0;
+        // Next wave delay tightens fast over the 35 seconds
+        const minSec = st.isTrial ? 1.8 : Math.max(0.62, 1.42 - t * 0.80);
+        const spanSec = st.isTrial ? 0.55 : Math.max(0.18, 0.46 - t * 0.28);
+        const doubleExtraSec = extraOffset > 0 ? Math.max(0.30, (extraOffset / Math.max(120, speed)) * 0.56) : 0;
         st.nextSpawnIn = minSec + Math.random() * spanSec + doubleExtraSec;
       }
 
@@ -28195,13 +28197,13 @@
         st.beltSpeed = getHurdleBeltSpeed(st.elapsed, st.isTrial);
         st.beltOffset = (st.beltOffset + st.beltSpeed * dt) % 48;
         const mult = st.beltSpeed / 76;
-        st.speedTier = st.isTrial ? 0 : (mult >= 3.0 ? 3 : (mult >= 2.1 ? 2 : (mult >= 1.45 ? 1 : 0)));
+        st.speedTier = st.isTrial ? 0 : (mult >= 4.4 ? 3 : (mult >= 3.0 ? 2 : 1));
         if (!st.isTrial && st.speedTier > prevTier) {
           playTone(440 + st.speedTier * 140, 0.14, 'sawtooth', 0.05, 680 + st.speedTier * 140);
           st.shakeTimer = Math.max(st.shakeTimer, 0.16);
           $('hurdlePhaseText').textContent = st.speedTier === 3
-            ? '⚡⚡ OVERDRIVE! Don\'t Get Zapped!'
-            : (st.speedTier === 2 ? '⚡ FAST BELT! Stuns Are Deadly!' : '⚡ Belt Speeding Up!');
+            ? '⚡⚡ OVERDRIVE! MAX SPEED!'
+            : '⚡ FAST BELT! Stuns Are Deadly!';
         }
         if (st.shakeTimer > 0) st.shakeTimer = Math.max(0, st.shakeTimer - dt);
 
@@ -28346,8 +28348,8 @@
             else p.x -= st.beltSpeed * dt; // neutral on belt drags left immediately
           } else {
             // Crisp air control with zero conveyor tug mid-jump so clearing hurdles feels fair & tight!
-            if (moveInput > 0) p.x += 165 * dt;
-            else if (moveInput < 0) p.x -= 165 * dt;
+            if (moveInput > 0) p.x += 178 * dt;
+            else if (moveInput < 0) p.x -= 178 * dt;
           }
           p.x = Math.min(HURDLE_MAX_X, p.x);
 
@@ -28786,7 +28788,7 @@
         $('hurdleTimerBar').style.width = '100%';
         $('hurdlePhaseText').textContent = isTrial
           ? '🧪 Practice Jumping Electrified Hurdles!'
-          : '⚡ Jump Hurdles! Belt Speeds Up!';
+          : '⚡ BELT 2.0× — Jump Hurdles!';
         refreshHurdleLegend();
 
         const prof = getCpuProfile();
@@ -28798,9 +28800,9 @@
           timer: HURDLE_DURATION,
           beltSpeed: getHurdleBeltSpeed(0, isTrial),
           beltOffset: 0,
-          speedTier: 0,
+          speedTier: isTrial ? 0 : 1,
           shakeTimer: 0,
-          nextSpawnIn: isTrial ? 1.2 : 1.0,
+          nextSpawnIn: isTrial ? 1.05 : 0.72,
           hurdles: [],
           particles: [],
           pops: [],
