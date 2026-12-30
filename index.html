@@ -7664,6 +7664,14 @@
                 <button id="partyStartTurnBtn" class="btn-primary font-arcade" type="button">Start Game!</button>
               </div>
             </div>
+            <div id="partyYourTurnOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Your Turn">
+              <div id="partyYourTurnCard" class="party-turnorder-card" style="max-width:390px;border-width:3px;">
+                <div id="partyYourTurnAvatar" style="width:72px;height:72px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:3px solid #fde047;background:rgba(15,23,42,0.85);box-shadow:0 0 24px rgba(250,204,21,0.35);"></div>
+                <h3 id="partyYourTurnTitle" class="screen-title font-arcade" style="font-size:20px;margin:4px 0 6px;">PLAYER 1</h3>
+                <p id="partyYourTurnSub" class="screen-sub" style="font-size:14px;font-weight:800;color:#fef08a;margin:0 0 14px;">It's your turn!</p>
+                <button id="partyYourTurnBtn" class="btn-primary font-arcade" type="button" style="width:100%;padding:12px 18px;font-size:13px;">Press A to Begin!</button>
+              </div>
+            </div>
             <div id="partyItemOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Item Menu">
               <div class="party-turnorder-card" style="max-width:400px;">
                 <h3 class="screen-title font-arcade" style="font-size:16px;">🎒 Items</h3>
@@ -9717,7 +9725,10 @@
         isCountingDown = true;
         countdownSkipFn = typeof onSkipCpu === 'function' ? onSkipCpu : null;
         const skipBtn = $('countdownSkipCpuBtn');
-        if (skipBtn) skipBtn.classList.toggle('hidden', !countdownSkipFn);
+        if (skipBtn) {
+          skipBtn.classList.toggle('hidden', !countdownSkipFn);
+          if (countdownSkipFn) skipBtn.textContent = (typeof isP1PadUiActive === 'function' && isP1PadUiActive()) ? 'Skip CPU (A) ⏭' : 'Skip CPU ⏭';
+        }
         if (startCountdownLabel) {
           startCountdownLabel.textContent = label || 'Get Ready!';
           startCountdownLabel.classList.toggle('is-turn', !!label);
@@ -9767,6 +9778,7 @@
         if (screenId !== 'screen-title' && partyNotice) partyNotice.classList.add('hidden');
         if (screenId !== 'screen-title') { const ig = $('itemsGuideOverlay'); if (ig) ig.classList.add('hidden'); const bg = $('bonusStarsGuideOverlay'); if (bg) bg.classList.add('hidden'); }
         if (screenId !== 'screen-party-finale') { const bs = $('bonusStatsOverlay'); if (bs) bs.classList.add('hidden'); }
+        if (screenId !== 'screen-party-board') { const yt = $('partyYourTurnOverlay'); if (yt) yt.classList.add('hidden'); }
         if (screenId !== 'screen-board-select') {
           const bn = $('boardNotice');
           if (bn) bn.classList.add('hidden');
@@ -10156,6 +10168,8 @@
 
       let lastResultsShownAt = 0;
       let resultsFocusIdx = 0;
+      let resultsFreshReleaseReq = false;
+      let resultsPadLockTimer = null;
       function getVisibleResultsCard() {
         const scr = currentScreenId ? $(currentScreenId) : null;
         if (!scr || !scr.querySelector) return null;
@@ -10188,11 +10202,13 @@
         const btn = card.querySelector('.res-party-back-btn, .res-tourney-next-btn, .res-retry-btn, .btn-primary');
         return (btn && !btn.disabled && !btn.classList.contains('hidden')) ? btn : null;
       }
-      function confirmVisibleResultsCard(minDelayMs = 0) {
+      function confirmVisibleResultsCard(minDelayMs = 0, requireFresh = false) {
         const btns = getVisibleResultsButtons();
         const btn = (btns.length && btns[resultsFocusIdx]) ? btns[resultsFocusIdx] : getVisibleResultsPrimaryBtn();
         if (!btn) return false;
-        if (minDelayMs > 0 && performance.now() - lastResultsShownAt < minDelayMs) return true;
+        const waitMs = Math.max(minDelayMs, 0);
+        if (waitMs > 0 && performance.now() - lastResultsShownAt < waitMs) return true;
+        if (requireFresh && resultsFreshReleaseReq) return true;
         btn.click();
         return true;
       }
@@ -10209,6 +10225,17 @@
       function finishMinigameResults(ranked, resultsEl, retryFn, scoreLabelFn, rankLabelFn = null) {
         lastResultsShownAt = performance.now();
         resultsFocusIdx = 0;
+        // Require a fresh release of A/Space/Enter + 1.5s lockout so players never accidentally skip results!
+        const p1AHeld = typeof gpPrevState !== 'undefined' && !!gpPrevState.a;
+        const p2AHeld = typeof gp2PrevState !== 'undefined' && !!gp2PrevState.a;
+        const kbHeld = heldKeys.has(' ') || heldKeys.has('Enter');
+        resultsFreshReleaseReq = p1AHeld || p2AHeld || kbHeld;
+        if (resultsPadLockTimer) clearTimeout(resultsPadLockTimer);
+        resultsPadLockTimer = setTimeout(() => {
+          const pBtn = getVisibleResultsPrimaryBtn();
+          if (pBtn) pBtn.style.opacity = '';
+          resultsFreshReleaseReq = false;
+        }, 1500);
         playWinSound();
         const medals = ['1st', '2nd', '3rd', '4th'];
         const bestScore = ranked[0].score;
@@ -10217,6 +10244,7 @@
           ? `🏆 ${getCharacterById(selectedCharacters[topWinners[0].id]).name} Wins!`
           : `🏆 Tie for 1st!`;
         resultsEl.classList.remove('hidden', 'minimized');
+        setTimeout(() => { const pb = getVisibleResultsPrimaryBtn(); if (pb && performance.now() - lastResultsShownAt < 1450) pb.style.opacity = '0.55'; }, 10);
         let prevRankIdx = 0;
         const computedRanks = [];
         const rowsHtml = ranked.map((p, i) => {
@@ -15338,7 +15366,13 @@
           if (p.finished) return;
 
           if (p.isHuman) {
-            if (idx === 0 && gbJoyVec.active) {
+            const gpAnalog = (typeof getGpAnalogStickVec === 'function') ? getGpAnalogStickVec(idx) : null;
+            if (gpAnalog && gpAnalog.active) {
+              if (!p.started) p.started = true;
+              p.diagLatch = 0;
+              p.dx = gpAnalog.x;
+              p.dy = gpAnalog.y;
+            } else if (idx === 0 && gbJoyVec.active) {
               const mag = Math.hypot(gbJoyVec.x, gbJoyVec.y);
               if (mag > 0.001) {
                 if (!p.started) p.started = true;
@@ -27293,8 +27327,8 @@
           ctx.fillText(p.hadMistake ? 'Worth +1' : '★ Worth +3', infoX, rect.y + 135);
 
           // Compact control pill
-          const keyHint = (p.id === 0 && document.body.classList.contains('gb-mode'))
-            ? 'D-PAD'
+          const keyHint = (typeof isPlayerPadUiActive === 'function' && isPlayerPadUiActive(p.id))
+            ? 'STICK/D-PAD'
             : PATH_KEY_MAPS[p.id].label;
           ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
           ctx.strokeStyle = `${col}55`;
@@ -27601,8 +27635,8 @@
           : 'Move When Ready • +3 Clean / +1 Retry!';
 
         renderControlsLegend('pathControlsLegend', [
-          'P1: Arrows (or D-Pad)',
-          'P2: W/A/S/D',
+          (typeof isP1PadUiActive === 'function' && isP1PadUiActive()) ? 'P1: Stick / D-Pad' : 'P1: Arrows (or D-Pad)',
+          (typeof isP2PadUiActive === 'function' && isP2PadUiActive()) ? 'P2: Stick / D-Pad' : 'P2: W/A/S/D',
           'P3: I/J/K/L',
           'P4: 8/4/5/6'
         ]);
@@ -32216,7 +32250,7 @@
           shopEntry: {},
           shopPrevEntry: {},
           shopStallOffsets: {},
-          shopEntries: [22, 29, 50],
+          shopEntries: [23, 30, 55],
           startStarSpot: null,
           buildBg: () => buildSunflowerGardenBg()
         }
@@ -34881,10 +34915,47 @@
         partyState.diceCycleTimer = 0;
         if (p && !p.isHuman) {
           partyState.cpuWait = getPartySpeed().cpuWait;
+          hidePartyYourTurnPrompt();
+        } else if (p && p.isHuman) {
+          showPartyYourTurnPrompt(p);
         }
         renderPartyHud();
         renderPartyDock();
         updatePartyToolBtns();
+      }
+
+      function showPartyYourTurnPrompt(p) {
+        const ov = $('partyYourTurnOverlay');
+        if (!partyState || !ov || !p) return;
+        const c = getCharacterById(selectedCharacters[p.id]);
+        const col = PARTY_PLAYER_COLORS[p.id] || '#fde047';
+        const card = $('partyYourTurnCard');
+        const av = $('partyYourTurnAvatar');
+        const title = $('partyYourTurnTitle');
+        const sub = $('partyYourTurnSub');
+        const btn = $('partyYourTurnBtn');
+        if (card) { card.style.borderColor = col; card.style.boxShadow = `0 0 36px ${col}66, 0 18px 42px rgba(0,0,0,0.65)`; }
+        if (av) { av.style.borderColor = col; av.innerHTML = charIconHtml(c, 50); }
+        if (title) { title.textContent = `PLAYER ${p.id + 1}`; title.style.color = col; }
+        if (sub) sub.textContent = `${c.name} — It's your turn!`;
+        const padOn = typeof isPlayerPadUiActive === 'function' && isPlayerPadUiActive(p.id);
+        if (btn) btn.textContent = padOn ? 'Press A to Begin!' : 'Press Space / A to Begin!';
+        partyState.yourTurnPrompt = { playerId: p.id, readyAt: performance.now() + 420 };
+        ov.classList.remove('hidden');
+      }
+      function hidePartyYourTurnPrompt() {
+        if (partyState) partyState.yourTurnPrompt = null;
+        const ov = $('partyYourTurnOverlay');
+        if (ov) ov.classList.add('hidden');
+      }
+      function dismissPartyYourTurnPrompt(force = false) {
+        if (!partyState || !partyState.yourTurnPrompt) return false;
+        if (!force && performance.now() < partyState.yourTurnPrompt.readyAt) return true;
+        hidePartyYourTurnPrompt();
+        playSelectSound();
+        renderPartyDock();
+        updatePartyToolBtns();
+        return true;
       }
 
       function beginAfterRocketRoll() {
@@ -34964,6 +35035,8 @@
 
       function triggerPartyRoll() {
         if (!partyState || partyState.phase !== 'roll') return;
+        if (partyState.yourTurnPrompt) { dismissPartyYourTurnPrompt(false); return; }
+        if (partyState.zoomed) { partyState.zoomed = false; partyState.manualPan = false; updatePartyToolBtns(); }
         const p = getPartyActivePlayer();
         if (!p) return;
         const count = Math.max(1, Math.min(3, partyState.activeDiceCount || 1));
@@ -38231,7 +38304,7 @@
             ctx.stroke();
             ctx.font = '900 12px system-ui, sans-serif';
             ctx.fillStyle = '#fde047';
-            ctx.fillText(`⭐ ${shownStars[a.id]}`, a.x, groundY + 39);
+            ctx.fillText(`⭐ ?`, a.x, groundY + 39);
             ctx.restore();
 
             // Floating "+1 ⭐!" pop!
@@ -38277,6 +38350,31 @@
         partyFinaleStageRaf = requestAnimationFrame(tick);
       }
 
+      let finaleFocusIdx = 0;
+      function getFinaleActionBtns() {
+        return ['partyFinaleStatsBtn', 'partyFinaleAgainBtn', 'partyFinaleBoardsBtn', 'partyFinaleTitleBtn']
+          .map((id) => $(id))
+          .filter((el) => el && !el.classList.contains('hidden') && !el.disabled);
+      }
+      function syncFinaleFocus() {
+        const btns = getFinaleActionBtns();
+        if (!btns.length) return;
+        finaleFocusIdx = ((finaleFocusIdx % btns.length) + btns.length) % btns.length;
+        btns.forEach((b, i) => b.classList.toggle('is-kb-focus', i === finaleFocusIdx));
+      }
+      function moveFinaleFocus(delta) {
+        const btns = getFinaleActionBtns();
+        if (!btns.length) return;
+        finaleFocusIdx = ((finaleFocusIdx + delta) % btns.length + btns.length) % btns.length;
+        syncFinaleFocus();
+        playMoveSound();
+      }
+      function confirmFinaleFocus() {
+        const btns = getFinaleActionBtns();
+        if (!btns.length) return;
+        const btn = btns[finaleFocusIdx] || btns[0];
+        if (btn) btn.click();
+      }
       function showPartyFinale() {
         stopPartyBoardLoop();
         const players = partyState ? partyState.players : [];
@@ -38327,7 +38425,9 @@
         const statsOv = $('bonusStatsOverlay');
         if (statsOv) statsOv.classList.add('hidden');
 
+        finaleFocusIdx = 0;
         showScreen('screen-party-finale');
+        syncFinaleFocus();
         launchPartyBonusCeremony(
           bonusAwards,
           preStarsById,
@@ -41942,7 +42042,7 @@
           const newP = getPartyPlayerPos(p);
           spawnPartyPuff(oldP.x, oldP.y - 10, '#38bdf8');
           spawnPartyPuff(newP.x, newP.y - 10, '#fde047');
-          spawnPartyFloat(newP.x, newP.y - 44, '🏪 SHOP WARP!', '#38bdf8');
+          spawnPartyFloat(newP.x, newP.y - 44, '🏪 RIGHT BEFORE SHOP!', '#38bdf8');
           playTone(440, 0.08, 'sine', 0.07, 880);
           setTimeout(() => playTone(660, 0.12, 'sine', 0.07, 1175), 75);
         } else if (it.id === 'magicWand') {
@@ -43048,6 +43148,7 @@
       }
 
       function openPartyItemMenu() {
+        if (partyState && partyState.yourTurnPrompt) return;
         if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.phase === 'caveEventPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.gardenModal || partyState.isBonusRoll) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
@@ -43299,6 +43400,7 @@
         confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount);
       });
       $('partyStartTurnBtn').addEventListener('click', dismissPartyTurnOrder);
+      if ($('partyYourTurnBtn')) $('partyYourTurnBtn').addEventListener('click', () => dismissPartyYourTurnPrompt(false));
       function stepPartySpeed(delta = 1) {
         const idx = PARTY_SPEED_ORDER.indexOf(partySpeedMode);
         const len = PARTY_SPEED_ORDER.length;
@@ -43817,6 +43919,7 @@
         const kl = e.key.length === 1 ? e.key.toLowerCase() : e.key;
         heldKeys.delete(kl);
         if (kl === ' ') hurdleHoldJump = false;
+        if (kl === ' ' || kl === 'Enter') resultsFreshReleaseReq = false;
         if (currentScreenId === 'screen-bow' && bowState && bowState.phase === 'play') {
           for (let i = 0; i < selectedHumanCount; i++) {
             if (kl === BOW_KEYS[i]) { handleBowRelease(i, false); break; }
@@ -43899,7 +44002,7 @@
             }
             if (k === ' ' || k === 'Enter') {
               e.preventDefault();
-              if (!e.repeat) confirmVisibleResultsCard(320);
+              if (!e.repeat) confirmVisibleResultsCard(1500, true);
               return;
             }
           }
@@ -44689,9 +44792,14 @@
             togglePartyZoom();
             return;
           }
-          if (kl === 'i' && partyState.phase !== 'turnOrder' && partyState.phase !== 'roundMgSplash') {
+          if (kl === 'i' && !partyState.yourTurnPrompt && partyState.phase !== 'turnOrder' && partyState.phase !== 'roundMgSplash') {
             e.preventDefault();
             openPartyItemMenu();
+            return;
+          }
+          if (partyState.yourTurnPrompt) {
+            if (partyState.zoomed && k === 'Escape') { e.preventDefault(); togglePartyZoom(); return; }
+            if (isConfirmKey) { e.preventDefault(); if (!e.repeat) dismissPartyYourTurnPrompt(false); }
             return;
           }
           if (partyState.phase === 'lucky' && partyState.lucky && partyState.lucky.state === 'result' && isConfirmKey) {
@@ -44751,8 +44859,24 @@
             else if (k === 'Escape' || k === 'Backspace' || k === 'Enter' || k === ' ') { e.preventDefault(); closeBonusStatsModal(); }
             return;
           }
-          if (k === 'Enter' || k === ' ') { e.preventDefault(); startTropicalIslandBoard(); }
-          else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); openBoardSelectScreen(); }
+          const skipF = $('partyFinaleSkipBtn');
+          if (skipF && !skipF.classList.contains('hidden') && (k === 'Enter' || k === ' ')) {
+            e.preventDefault();
+            if (!e.repeat) skipF.click();
+            return;
+          }
+          if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl === 'a' || kl === 'w' ? kl : k)) {
+            e.preventDefault(); moveFinaleFocus(-1); return;
+          }
+          if (['ArrowRight', 'd', 'ArrowDown', 's'].includes(kl === 'd' || kl === 's' ? kl : k)) {
+            e.preventDefault(); moveFinaleFocus(1); return;
+          }
+          if (k === 'Enter' || k === ' ') {
+            e.preventDefault();
+            if (!e.repeat) confirmFinaleFocus();
+          } else if (k === 'Escape' || k === 'Backspace') {
+            e.preventDefault(); openBoardSelectScreen();
+          }
         } else if (currentScreenId === 'screen-mg-mode') {
           if (['ArrowLeft','a','ArrowRight','d','ArrowUp','w','ArrowDown','s'].includes(kl)) {
             e.preventDefault();
@@ -45353,7 +45477,7 @@
         gbBtnA.classList.add('pressed');
         if (isCountingDown) return;
         if (currentScreenId && currentScreenId.startsWith('screen-') && currentScreenId !== 'screen-party-board' && getVisibleResultsPrimaryBtn()) {
-          confirmVisibleResultsCard(260);
+          confirmVisibleResultsCard(1500, true);
           return;
         }
         if (GB_MENU_SCREENS.has(currentScreenId)) dispatchKey('Enter');
@@ -45728,6 +45852,15 @@
         }
         return false;
       }
+      function getGpAnalogStickVec(playerIdx) {
+        const pad = playerIdx === 0 ? getActiveGamepad() : (playerIdx === 1 ? getP2Gamepad(getActiveGamepad()) : null);
+        if (!pad || !pad.axes || pad.axes.length < 2) return null;
+        const ax = typeof pad.axes[0] === 'number' ? pad.axes[0] : 0;
+        const ay = typeof pad.axes[1] === 'number' ? pad.axes[1] : 0;
+        const mag = Math.hypot(ax, ay);
+        if (mag < 0.2) return { active: false, x: 0, y: 0 };
+        return { active: true, x: ax / mag, y: ay / mag, mag: Math.min(1, mag) };
+      }
       function getConnectedGamepads() {
         if (!navigator.getGamepads) return [];
         let pads;
@@ -45855,6 +45988,14 @@
         } else if (currentScreenId === 'screen-hurdle') {
           if (typeof updateHurdleHud === 'function') updateHurdleHud();
           if (typeof refreshHurdleLegend === 'function') refreshHurdleLegend();
+        } else if (currentScreenId === 'screen-path') {
+          renderControlsLegend('pathControlsLegend', [
+            p1Pad ? 'P1: Stick / D-Pad' : 'P1: Arrows (or D-Pad)',
+            p2Pad ? 'P2: Stick / D-Pad' : 'P2: W/A/S/D',
+            'P3: I/J/K/L',
+            'P4: 8/4/5/6'
+          ]);
+          if (typeof renderPathBoard === 'function') renderPathBoard();
         } else if (currentScreenId === 'screen-dizzy' && typeof renderDizzyLegend === 'function') {
           renderDizzyLegend();
         } else if (currentScreenId === 'screen-flip') {
@@ -46082,7 +46223,7 @@
       }
       function isPartyBlockingModalOpen() {
         if (!partyState) return false;
-        return !!(partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.starModal || partyState.gardenModal || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash' || partyState.phase === 'lucky');
+        return !!(partyState.yourTurnPrompt || partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.starModal || partyState.gardenModal || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash' || partyState.phase === 'lucky');
       }
       let gpConfigFocusIdx = -1;
       function getGpConfigButtons() {
@@ -46122,13 +46263,22 @@
           confirmPartyPauseMenu();
           return;
         }
-        if (isCountingDown) return;
+        // Allow P1 controller A to trigger Skip CPU during 3-2-1 countdown!
+        if (isCountingDown) {
+          const skipCd = $('countdownSkipCpuBtn');
+          if (skipCd && !skipCd.classList.contains('hidden')) { skipCd.click(); }
+          return;
+        }
         const onMinigame = GP_MINIGAME_SCREENS.has(currentScreenId);
         if (onMinigame && getVisibleResultsCard && getVisibleResultsCard()) {
-          confirmVisibleResultsCard(320);
+          confirmVisibleResultsCard(1500, true);
           return;
         }
         if (onMinigame) {
+          const spinSkip = currentScreenId === 'screen-spin' ? $('spinSkipCpuBtn') : null;
+          if (spinSkip && !spinSkip.classList.contains('hidden')) { spinSkip.click(); return; }
+          const tossSkip = currentScreenId === 'screen-toss' ? $('tossSkipCpuBtn') : null;
+          if (tossSkip && !tossSkip.classList.contains('hidden')) { tossSkip.click(); return; }
           if (currentScreenId === 'screen-spin') {
             if (spinState && spinState.phase === 'inter' && spinState.players[spinState.turnIdx]?.isHuman) {
               playSelectSound();
@@ -46153,6 +46303,7 @@
         dispatchKeyEx(' ', false);
       }
       function releaseGpAEdge() {
+        resultsFreshReleaseReq = false;
         if (currentScreenId === 'screen-plat') platHoldJump = false;
         if (currentScreenId === 'screen-hurdle') hurdleHoldJump = false;
         if (currentScreenId === 'screen-ghost') ghostHoldJump = false;
@@ -46191,6 +46342,8 @@
             closePartyPauseMenu();
           } else if (isPartyBlockingModalOpen() && !(typeof isAnyPartyModalMinimized === 'function' && isAnyPartyModalMinimized())) {
             dispatchKeyEx('Escape', false);
+          } else if (partyState.zoomed) {
+            togglePartyZoom();
           }
           return;
         }
@@ -46475,7 +46628,7 @@
         }
         const onMinigame = GP_MINIGAME_SCREENS.has(currentScreenId);
         if (onMinigame && getVisibleResultsCard && getVisibleResultsCard()) {
-          confirmVisibleResultsCard(320);
+          confirmVisibleResultsCard(1500, true);
           return;
         }
         if (onMinigame && selectedHumanCount >= 2) {
@@ -46510,6 +46663,7 @@
         }
       }
       function releaseGp2AEdge() {
+        resultsFreshReleaseReq = false;
         if (gp2AJumpHeldW) {
           gp2AJumpHeldW = false;
           if (!gp2HeldKeys.has('w')) heldKeys.delete('w');
@@ -46532,6 +46686,8 @@
           if (partyState.paused) closePartyPauseMenu();
           else if (isPartyP2TurnActive() && isPartyBlockingModalOpen() && !(typeof isAnyPartyModalMinimized === 'function' && isAnyPartyModalMinimized())) {
             dispatchKeyEx('Escape', false);
+          } else if (partyState.zoomed) {
+            togglePartyZoom();
           }
           return;
         }
@@ -46799,6 +46955,11 @@
             }
           }
 
+          // Always allow P1 B/L to zoom out if zoomed in during another player's turn!
+          if (p1BoardBlocked && currentScreenId === 'screen-party-board' && partyState && partyState.zoomed && !partyState.paused) {
+            if (st.b && !gpPrevState.b) togglePartyZoom();
+            else if (st.l && !gpPrevState.l) togglePartyZoom();
+          }
           if (st.start && !gpPrevState.start) triggerGpStartEdge();
           if (st.select && !gpPrevState.select) triggerGpSelectEdge();
           // P1-only board speed control via Left Trigger (ZL) / Right Trigger (ZR)
