@@ -32218,6 +32218,10 @@
       const UC_ROLL_AGAIN_SPACES = new Set([63, 64]);
       const UC_BROKER_SPACES = new Set([32, 33]);
       const UC_BANK_SPACES = new Set([47]);
+      const UC_RED_SPACES = new Set([1, 7, 14, 20, 25, 31, 41, 49, 56, 59, 60]);
+      const UC_LUCKY_SPACES = new Set([4, 16, 17, 22, 24, 27, 43, 51, 57, 66]);
+      const UC_ITEM_SPACES = new Set([6, 18, 26, 38, 45, 50, 53]);
+      const UC_EVIL_SPACES = new Set([35, 54]);
       function getPartyItemShopPrice(itemId) {
         const it = getPartyItemById(itemId);
         return (it && typeof it.price === 'number') ? it.price : 1;
@@ -32396,7 +32400,13 @@
           isToll: false,
           isStarSpot: false,
           isShopSpot: false,
-          type: i === 0 ? 'start' : (UC_BANK_SPACES.has(i) ? 'bank' : (UC_EVENT_SPACES.has(i) ? 'event' : 'blue')),
+          type: i === 0 ? 'start'
+            : (UC_BANK_SPACES.has(i) ? 'bank'
+            : (UC_EVENT_SPACES.has(i) ? 'event'
+            : (UC_EVIL_SPACES.has(i) ? 'evil'
+            : (UC_ITEM_SPACES.has(i) ? 'item'
+            : (UC_LUCKY_SPACES.has(i) ? 'lucky'
+            : (UC_RED_SPACES.has(i) ? 'red' : 'blue')))))),
           eventKind: UC_ROLL_AGAIN_SPACES.has(i) ? 'rollAgain' : (UC_BROKER_SPACES.has(i) ? 'broker' : (UC_EVENT_SPACES.has(i) ? 'flipDir' : null)),
           next
         };
@@ -34085,6 +34095,10 @@
             bg.addColorStop(0, '#86efac');
             bg.addColorStop(0.45, n.type === 'bank' ? '#15803d' : '#16a34a');
             bg.addColorStop(1, '#14532d');
+          } else if (n.type === 'red') {
+            bg.addColorStop(0, '#fca5a5');
+            bg.addColorStop(0.45, '#dc2626');
+            bg.addColorStop(1, '#7f1d1d');
           } else {
             bg.addColorStop(0, '#93c5fd');
             bg.addColorStop(0.45, '#2563eb');
@@ -34092,7 +34106,7 @@
           }
           ctx.fillStyle = bg;
           ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = n.type === 'bank' ? '#fef08a' : '#ffffff';
+          ctx.strokeStyle = n.type === 'bank' ? '#fef08a' : (n.type === 'red' ? '#fecaca' : '#ffffff');
           ctx.lineWidth = 2.5;
           ctx.stroke();
           // Gloss shine
@@ -34129,6 +34143,17 @@
             ctx.textBaseline = 'middle';
             ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
             ctx.lineWidth = 2.3;
+            ctx.strokeText(String(n.id), n.x, n.y + 12);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText(String(n.id), n.x, n.y + 12);
+          } else if (n.type === 'lucky') {
+            drawFourLeafClover(ctx, n.x, n.y - 1.5, 8.0);
+            ctx.font = '900 7.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.lineWidth = 2.4;
+            ctx.lineJoin = 'round';
             ctx.strokeText(String(n.id), n.x, n.y + 12);
             ctx.fillStyle = '#fef08a';
             ctx.fillText(String(n.id), n.x, n.y + 12);
