@@ -36990,9 +36990,8 @@
             if (p.isHuman) {
               openPartyShopModal(p, null, 'END_TURN', { title: '🌻 Sun Shop', mode: 'sunflower', stock });
             } else {
-              const affordableIdxs = stock.map((it, idx) => (p.coins >= getEffectiveShopPrice(p, it, false, PARTY_SHOP_PRICE) ? idx : -1)).filter((idx) => idx >= 0);
-              if (affordableIdxs.length > 0 && p.items.length < PARTY_MAX_ITEMS && Math.random() < 0.65) {
-                const pick = affordableIdxs[Math.floor(Math.random() * affordableIdxs.length)];
+              const pick = cpuPickBestShopItem(p, stock, PARTY_SHOP_PRICE, false, true);
+              if (pick >= 0) {
                 partyState.shopModal = { playerId: p.id, spot: null, nextNode: 'END_TURN', stock, price: PARTY_SHOP_PRICE, isFlip: false };
                 buyPartyShopItem(pick);
               } else {
@@ -38436,6 +38435,406 @@
         );
       }
 
+      // ============================================================
+      // BOARD CPU AI — EASY / MEDIUM / HARD
+      // Universal rules: Chase the Star + keep >= PARTY_STAR_COST (20) coins at shops.
+      // Easy: uses first usable item right away, basic Star pathing.
+      // Medium: strategic item saving (Sprint Shoes for Star reach, Payday when broke, etc.).
+      // Hard: optimal Star pathing + Bonus Star category heuristics (Event, Running, Shopping, Item)!
+      // ============================================================
+      function cpuTurnsRemaining() {
+        if (!partyState) return 5;
+        return Math.max(1, (partyState.totalTurns || PARTY_TOTAL_TURNS) - (partyState.turn || 1) + 1);
+      }
+      function cpuStarDistFor(nodeId, atStarSpot = null) {
+        if (!partyState) return 0;
+        const hasCave = isCaveStarBoard();
+        const atSp = atStarSpot !== null ? atStarSpot : (!hasCave && false);
+        const d = getStarDistanceFrom(nodeId, atSp);
+        return (hasCave && nodeId === partyState.caveStarNode) ? 0 : d;
+      }
+      function cpuNodeDistToGoal(p, nodeId) {
+        if (!partyState) return 0;
+        return getStarDistanceFrom(nodeId, !isCaveStarBoard() && p && p.node === nodeId && p.atStarSpot === partyState.starSpot);
+      }
+      function cpuScoreSpaceBonus(nodeId, p, depth = 1) {
+        const def = getBoardDef();
+        const n = def.nodes[nodeId];
+        if (!n) return 0;
+        let sc = 0;
+        const t = n.type;
+        if (partyState.traps && partyState.traps[nodeId] && partyState.traps[nodeId].ownerId !== p.id) {
+          const trapT = partyState.traps[nodeId].type;
+          sc -= trapT === 'tornadoTrap' ? 18 : (trapT === 'bombTrap' ? 14 : 9);
+        }
+        if (t === 'event') sc += 7.5; // Happening Bonus Star + board advantage
+        else if (t === 'item') sc += (p.items.length < PARTY_MAX_ITEMS ? 6.5 : 1.0); // Item/Shopping synergy
+        else if (t === 'bank' && (partyState.bankCoins || 0) >= 9) sc += 5 + Math.min(12, (partyState.bankCoins || 0) * 0.6);
+        else if (t === 'lucky') sc += 4.5;
+        else if (t === 'blue') sc += 2.2;
+        else if (t === 'red') sc -= 4.5;
+        else if (t === 'evil') sc -= 11;
+        return sc / Math.max(1, 1 + (depth - 1) * 0.35);
+      }
+      function cpuScoreBranchLookahead(startNodeId, p, maxDepth = 6) {
+        const nodes = getBoardNodes();
+        const visited = new Set([startNodeId]);
+        let q = [{ id: startNodeId, d: 1 }];
+        let total = 0;
+        let count = 0;
+        while (q.length) {
+          const cur = q.shift();
+          total += cpuScoreSpaceBonus(cur.id, p, cur.d);
+          count++;
+          if (cur.d >= maxDepth) continue;
+          const nexts = (nodes[cur.id] && nodes[cur.id].next) || [];
+          for (const nxt of nexts) {
+            if (!visited.has(nxt)) {
+              visited.add(nxt);
+              q.push({ id: nxt, d: cur.d + 1 });
+            }
+          }
+        }
+        return count > 0 ? total / Math.sqrt(count) : 0;
+      }
+      function cpuPickBestShopItem(p, stock, price = PARTY_SHOP_PRICE, isFlip = false, isSun = false) {
+        if (!partyState || !Array.isArray(stock) || !stock.length) return -1;
+        if (p.items.length >= PARTY_MAX_ITEMS) return -1;
+        const diff = cpuDifficulty || 'medium';
+        // Universal rule across ALL difficulties: preserve PARTY_STAR_COST (20 coins) reserve!
+        const eligible = [];
+        for (let i = 0; i < stock.length; i++) {
+          const it = stock[i];
+          if (!it) continue;
+          const eff = getEffectiveShopPrice(p, it, isFlip, price);
+          if (p.coins - eff >= PARTY_STAR_COST) {
+            eligible.push({ idx: i, it, eff });
+          }
+        }
+        if (!eligible.length) return -1;
+        if (diff === 'easy') {
+          if (Math.random() > 0.78) return -1;
+          return eligible[Math.floor(Math.random() * eligible.length)].idx;
+        }
+        const myDist = cpuNodeDistToGoal(p, p.node);
+        const turnsLeft = cpuTurnsRemaining();
+        const maxShop = Math.max(...partyState.players.map((pl) => pl.itemsBought || 0));
+        const maxUsed = Math.max(...partyState.players.map((pl) => pl.itemsUsed || 0));
+        const chaseBonus = diff === 'hard' && ((p.itemsBought || 0) >= maxShop - 1 || (p.itemsUsed || 0) >= maxUsed - 1);
+        let best = null;
+        let bestScore = -999;
+        for (const row of eligible) {
+          const { idx, it, eff } = row;
+          let sc = 4;
+          if (it.id === 'magicWand') sc += myDist > 8 ? 30 : 12;
+          else if (it.id === 'goodiesBag') sc += (PARTY_MAX_ITEMS - p.items.length) * 9;
+          else if (it.id === 'customDice') sc += 20;
+          else if (it.id === 'paydayDoubleDice') sc += p.coins < 34 ? 22 : 12;
+          else if (it.id === 'tripleDice') sc += myDist > 12 ? 20 : 9;
+          else if (it.id === 'doubleDice') sc += myDist > 8 ? 14 : 8;
+          else if (it.id === 'plus5') sc += (myDist >= 8 && myDist <= 16) ? 18 : 11;
+          else if (it.id === 'rocket') sc += myDist > 12 ? 15 : 6;
+          else if (it.id === 'hammer') sc += 12;
+          else if (it.id === 'starBell') sc += 13;
+          else if (it.id === 'mirror') sc += myDist > 12 ? 16 : 6;
+          else if (it.id === 'cursedDice') sc += 10;
+          else if (it.id === 'itemThief') sc += 9;
+          else if (it.id === 'key') sc += partyState.board === 'sunflower-garden' && !playerHasPartyKey(p) ? 18 : 2;
+          else if (it.id === 'dirSwitch') sc += isCaveStarBoard() && isEvilCaveStar() ? 18 : 5;
+          else if (it.id === 'bombTrap' || it.id === 'coinTrap' || it.id === 'tornadoTrap') sc += 8;
+          else if (it.id === 'shopWarp') sc += p.coins >= 36 ? 9 : 2;
+          else if (it.id === 'cellPhone') sc += p.coins >= 36 ? 8 : 3;
+          else if (it.id === 'reverseDice') sc += 5;
+          else if (it.id === 'swapRandom') sc += myDist > 14 ? 9 : 2;
+          // Hard values Shopping/Item Bonus Star progress & efficiency
+          if (diff === 'hard') {
+            if (chaseBonus) sc += 5;
+            sc -= eff * 0.15;
+            if (turnsLeft <= 1 && it.id !== 'magicWand' && it.id !== 'customDice' && it.id !== 'plus5' && it.id !== 'doubleDice' && it.id !== 'tripleDice') {
+              sc -= 14;
+            }
+          } else {
+            sc += (Math.random() - 0.5) * 4;
+          }
+          if (sc > bestScore) { bestScore = sc; best = idx; }
+        }
+        if (best === null) return -1;
+        if (diff === 'medium' && bestScore < 7 && p.items.length >= 2) return -1;
+        if (diff === 'hard' && bestScore < 6) return -1;
+        return best;
+      }
+      function cpuPickBranchDecision(p, br) {
+        if (!br || !br.options || !br.options.length) return { idx: 0, tollPay: null };
+        const diff = cpuDifficulty || 'medium';
+        const isEvil = isCaveStarBoard() && isEvilCaveStar();
+        const scored = br.options.map((opt, idx) => {
+          const gId = opt.tollGate || null;
+          const isKey = !!opt.keyGate;
+          const minCost = gId ? getTollCost(gId) : 0;
+          const canAffordToll = !gId || p.coins >= minCost;
+          const canUseKey = !isKey || playerHasPartyKey(p);
+          if (!canAffordToll || !canUseKey) return { idx, blocked: true, score: -99999 };
+          const dist = cpuNodeDistToGoal(p, opt.to);
+          // Primary rule for ALL difficulties: move toward Star (or away from Evil Dark Star in Cave CCW!)
+          let score = isEvil ? dist * 3.0 : -dist * 3.0;
+          // Keep 20 coins reserved for the Star when deciding on toll gates
+          if (gId && p.coins - minCost < PARTY_STAR_COST) score -= 28;
+          else if (gId) score -= minCost * 0.25;
+          if (isKey) score -= 1.2; // Slight value on preserving Key if both paths are equally close
+          if (diff === 'hard') {
+            score += cpuScoreBranchLookahead(opt.to, p, 6) * 0.62;
+          }
+          return { idx, blocked: false, dist, score, gId, minCost };
+        });
+        const valid = scored.filter((s) => !s.blocked);
+        if (!valid.length) return { idx: 0, tollPay: null };
+        valid.sort((a, b) => b.score - a.score);
+        let pick = valid[0];
+        // Easy still chases the Star most of the time, with occasional casual detour (~20%)
+        if (diff === 'easy' && valid.length > 1 && Math.random() < 0.20) {
+          pick = valid[1];
+        }
+        let tollPay = null;
+        if (pick.gId) {
+          const maxExtra = diff === 'hard'
+            ? (p.coins - pick.minCost >= 40 ? 2 : 1)
+            : (diff === 'medium' ? 1 : 0);
+          const extra = Math.min(Math.max(0, p.coins - pick.minCost - PARTY_STAR_COST), maxExtra);
+          tollPay = pick.minCost + Math.max(0, extra);
+        }
+        return { idx: pick.idx, tollPay };
+      }
+      function cpuPickCustomDiceVal(p, easy = false) {
+        if (easy) return 1 + Math.floor(Math.random() * 10);
+        const nodes = getBoardNodes();
+        const myDist = cpuNodeDistToGoal(p, p.node);
+        // Hit Star immediately if within 1..10 and can afford (or close)
+        if (!isEvilCaveStar() && myDist >= 1 && myDist <= 10 && p.coins >= PARTY_STAR_COST) {
+          return myDist;
+        }
+        // Lookahead scoring across reachable nodes at distance 1..10
+        const bestByStep = {};
+        const q = [{ id: p.node, d: 0 }];
+        const seen = new Set([`${p.node}:0`]);
+        while (q.length) {
+          const cur = q.shift();
+          if (cur.d === 10) continue;
+          const nexts = (nodes[cur.id] && nodes[cur.id].next) || [];
+          for (const nxt of nexts) {
+            const nd = cur.d + 1;
+            const key = `${nxt}:${nd}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const distStar = cpuNodeDistToGoal(p, nxt);
+            let sc = isEvilCaveStar() ? distStar * 1.4 : -distStar * 1.4;
+            sc += cpuScoreSpaceBonus(nxt, p, 1);
+            if (bestByStep[nd] === undefined || sc > bestByStep[nd]) bestByStep[nd] = sc;
+            q.push({ id: nxt, d: nd });
+          }
+        }
+        let bestStep = 10;
+        let bestSc = -9999;
+        for (let s = 1; s <= 10; s++) {
+          const sc = bestByStep[s] !== undefined ? bestByStep[s] : -100;
+          if (sc > bestSc) { bestSc = sc; bestStep = s; }
+        }
+        return bestStep;
+      }
+      function cpuExecTargetItem(p, slotIdx, mode, targetId) {
+        partyState.targetModal = { playerId: p.id, slotIdx, mode };
+        return confirmPartyCurseTarget(targetId);
+      }
+      function cpuExecTrapItem(p, slotIdx, itemId, easy = false) {
+        const cands = getTrapCandidateSpaces(p);
+        if (!cands.length) return false;
+        let chosenIdx = Math.floor(Math.random() * cands.length);
+        if (!easy) {
+          // Prefer forward space (+1..+3) or closest space ahead of an opponent
+          const opps = partyState.players.filter((pl) => pl.id !== p.id);
+          let bestIdx = 0, bestSc = -999;
+          cands.forEach((cand, i) => {
+            let sc = cand.offset > 0 ? 3 : 1;
+            opps.forEach((o) => {
+              const d = Math.abs((o.node || 0) - cand.nodeId);
+              if (d >= 1 && d <= 6) sc += (7 - d) * 1.5;
+            });
+            if (sc > bestSc) { bestSc = sc; bestIdx = i; }
+          });
+          chosenIdx = bestIdx;
+        }
+        partyState.trapModal = {
+          playerId: p.id, slotIdx, candidates: cands, itemId, cursor: chosenIdx,
+          prevZoomed: !!partyState.zoomed, prevManualPan: !!partyState.manualPan,
+          prevPanX: partyState.panX, prevPanY: partyState.panY
+        };
+        return confirmPartyTrapPlacement();
+      }
+      function cpuExecCustomDice(p, slotIdx, val) {
+        partyState.customDiceModal = { playerId: p.id, slotIdx, cursor: Math.max(0, Math.min(9, val - 1)) };
+        return confirmPartyCustomDice();
+      }
+      function cpuExecCellPhone(p, slotIdx) {
+        const stock = sampleShopItems(4);
+        const pick = cpuPickBestShopItem(p, stock, PARTY_SHOP_PRICE, false, false);
+        if (pick < 0) return false;
+        p.items.splice(slotIdx, 1);
+        p.itemsUsed = (p.itemsUsed || 0) + 1;
+        partyState.usedItemThisTurn = true;
+        const it = stock[pick];
+        const eff = getEffectiveShopPrice(p, it, false, PARTY_SHOP_PRICE);
+        p.coins -= eff;
+        p.itemsBought = (p.itemsBought || 0) + 1;
+        if (it.id === 'goodiesBag') openGoodiesBagForPlayer(p);
+        else p.items.push(it.id);
+        const pos = getPartyPlayerPos(p);
+        spawnPartyFloat(pos.x, pos.y - 46, `📱 BOUGHT ${it.icon}!`, '#38bdf8');
+        playSelectSound();
+        renderPartyHud();
+        renderPartyDock();
+        return true;
+      }
+      function cpuCanUseItemSlot(p, id) {
+        if (!id || id === 'duelGlove' || id === 'key' || id === 'itemDiscount') return false;
+        if (id === 'shopWarp') {
+          const isCave = partyState.board === 'underground-cave';
+          return (isCave ? [13] : getBoardDef().shopEntries).length > 0;
+        }
+        if (id === 'starBell') return isCaveStarBoard() || getBoardDef().starSpots.size > 0;
+        if (id === 'magicWand') return findNodeBeforeStar() !== null;
+        if (id === 'dirSwitch') return partyState.board === 'underground-cave';
+        if (id === 'itemThief') return partyState.players.some((pl) => pl.id !== p.id && pl.items && pl.items.length > 0);
+        if (id === 'mirror' || id === 'swapRandom') return partyState.players.some((pl) => pl.id !== p.id);
+        if (PARTY_TRAP_ITEM_IDS.has(id)) return getTrapCandidateSpaces(p).length > 0;
+        return true;
+      }
+      function tryCpuUseItemBeforeRoll(p) {
+        if (!partyState || !p || p.isHuman || partyState.phase !== 'roll' || partyState.usedItemThisTurn || partyState.isBonusRoll) return false;
+        if (!p.items || !p.items.length) return false;
+        const diff = cpuDifficulty || 'medium';
+        const myDist = cpuNodeDistToGoal(p, p.node);
+        const turnsLeft = cpuTurnsRemaining();
+        const opps = partyState.players.filter((pl) => pl.id !== p.id);
+        const oppsByStar = opps.slice().sort((a, b) => cpuNodeDistToGoal(a, a.node) - cpuNodeDistToGoal(b, b.node));
+        const closestOpp = oppsByStar[0] || null;
+        const closestOppDist = closestOpp ? cpuNodeDistToGoal(closestOpp, closestOpp.node) : 99;
+        const richLeader = opps.slice().sort((a, b) => (b.stars - a.stars) || (b.coins - a.coins))[0] || closestOpp;
+
+        // EASY: immediately use the very first usable item — zero saving or strategy!
+        if (diff === 'easy') {
+          for (let i = 0; i < p.items.length; i++) {
+            const id = p.items[i];
+            if (!cpuCanUseItemSlot(p, id)) continue;
+            if (id === 'cursedDice') {
+              const t = opps.length ? opps[Math.floor(Math.random() * opps.length)].id : p.id;
+              return cpuExecTargetItem(p, i, 'curse', t);
+            }
+            if (id === 'hammer') return cpuExecTargetItem(p, i, 'hammer', p.id);
+            if (id === 'itemThief') {
+              const cands = opps.filter((pl) => pl.items && pl.items.length > 0);
+              return cands.length ? cpuExecTargetItem(p, i, 'stealItem', cands[Math.floor(Math.random() * cands.length)].id) : false;
+            }
+            if (id === 'mirror') {
+              return opps.length ? cpuExecTargetItem(p, i, 'swapPick', opps[Math.floor(Math.random() * opps.length)].id) : false;
+            }
+            if (PARTY_TRAP_ITEM_IDS.has(id)) return cpuExecTrapItem(p, i, id, true);
+            if (id === 'customDice') return cpuExecCustomDice(p, i, 1 + Math.floor(Math.random() * 10));
+            if (id === 'cellPhone') return cpuExecCellPhone(p, i);
+            return usePartyItem(i);
+          }
+          return false;
+        }
+
+        // MEDIUM & HARD: strategic priority evaluation!
+        const isHard = diff === 'hard';
+        const isLate = turnsLeft <= (isHard ? 2 : 1);
+        const bagFull = p.items.length >= PARTY_MAX_ITEMS;
+
+        for (let i = 0; i < p.items.length; i++) {
+          const id = p.items[i];
+          if (!cpuCanUseItemSlot(p, id)) continue;
+
+          if (id === 'magicWand') {
+            if (p.coins >= PARTY_STAR_COST && myDist > (isHard ? 7 : 9)) return usePartyItem(i);
+            if (isLate && myDist > 5) return usePartyItem(i);
+          } else if (id === 'customDice') {
+            if (!isEvilCaveStar() && myDist >= 1 && myDist <= 10 && p.coins >= PARTY_STAR_COST) {
+              return cpuExecCustomDice(p, i, myDist);
+            }
+            if (isLate || (isHard && (partyState.bankCoins || 0) >= 12)) {
+              return cpuExecCustomDice(p, i, cpuPickCustomDiceVal(p, false));
+            }
+          } else if (id === 'plus5') {
+            // Save Sprint Shoes until it actually helps reach the Star (or late game / bag full!)
+            if (!isEvilCaveStar() && myDist >= 11 && myDist <= 15 && p.coins >= PARTY_STAR_COST) return usePartyItem(i);
+            if (isLate || (isHard && myDist >= 11 && myDist <= 18) || bagFull) return usePartyItem(i);
+          } else if (id === 'paydayDoubleDice') {
+            // Smart money play: pop Payday Dice whenever short on coins for Star (or far away!)
+            if (p.coins < PARTY_STAR_COST || myDist > (isHard ? 8 : 11) || isLate) return usePartyItem(i);
+          } else if (id === 'tripleDice') {
+            if (myDist >= (isHard ? 9 : 12) || isLate) return usePartyItem(i);
+          } else if (id === 'doubleDice') {
+            if (myDist >= (isHard ? 7 : 10) || isLate) return usePartyItem(i);
+          } else if (id === 'rocket') {
+            if (myDist >= (isHard ? 11 : 13) || (isHard && turnsLeft > 1 && p.coins < PARTY_STAR_COST)) return usePartyItem(i);
+          } else if (id === 'hammer') {
+            // Hard uses Hammer offensively to make a close rival SKIP the Star!
+            if (isHard && closestOpp && closestOppDist <= 12 && closestOpp.coins >= PARTY_STAR_COST && myDist > closestOppDist) {
+              return cpuExecTargetItem(p, i, 'hammer', closestOpp.id);
+            }
+            if (myDist > 14 || isLate) return cpuExecTargetItem(p, i, 'hammer', p.id);
+          } else if (id === 'starBell') {
+            if (closestOpp && closestOppDist <= (isHard ? 9 : 7) && closestOpp.coins >= PARTY_STAR_COST && myDist > closestOppDist + 2) {
+              return usePartyItem(i);
+            }
+            if (isLate && myDist > 12) return usePartyItem(i);
+          } else if (id === 'cursedDice') {
+            const target = (closestOpp && closestOppDist <= 12) ? closestOpp : richLeader;
+            if (target && (closestOppDist <= 12 || isLate || bagFull || isHard)) {
+              return cpuExecTargetItem(p, i, 'curse', target.id);
+            }
+          } else if (id === 'mirror') {
+            if (closestOpp && myDist - closestOppDist >= (isHard ? 6 : 9)) {
+              return cpuExecTargetItem(p, i, 'swapPick', closestOpp.id);
+            }
+            if (isLate && closestOpp && closestOppDist < myDist) {
+              return cpuExecTargetItem(p, i, 'swapPick', closestOpp.id);
+            }
+          } else if (id === 'swapRandom') {
+            if (myDist > 15 && opps.length) {
+              const avgOppDist = opps.reduce((s, o) => s + cpuNodeDistToGoal(o, o.node), 0) / opps.length;
+              if (avgOppDist < myDist - 4) return usePartyItem(i);
+            }
+          } else if (id === 'itemThief') {
+            const cands = opps.filter((pl) => pl.items && pl.items.length > 0).sort((a, b) => (b.stars - a.stars) || (b.items.length - a.items.length));
+            if (cands.length && (isHard || bagFull || isLate || cands[0].items.length >= 2)) {
+              return cpuExecTargetItem(p, i, 'stealItem', cands[0].id);
+            }
+          } else if (id === 'shopWarp') {
+            if (p.coins >= (isHard ? 26 : 28) && p.items.length < PARTY_MAX_ITEMS) return usePartyItem(i);
+          } else if (id === 'cellPhone') {
+            if (p.coins >= (isHard ? 26 : 29) && p.items.length < PARTY_MAX_ITEMS) {
+              if (cpuExecCellPhone(p, i)) return true;
+            }
+          } else if (PARTY_TRAP_ITEM_IDS.has(id)) {
+            if (isHard || bagFull || isLate || Math.random() < 0.45) {
+              return cpuExecTrapItem(p, i, id, false);
+            }
+          } else if (id === 'dirSwitch') {
+            if (isCaveStarBoard() && isEvilCaveStar()) return usePartyItem(i);
+            if (isLate && myDist > 14) return usePartyItem(i);
+          } else if (id === 'reverseDice') {
+            // Check if moving 1..10 backward lands closer to Star than forward
+            const nodes = getBoardNodes();
+            const prevIds = nodes.filter((n) => n && n.next && n.next.includes(p.node)).map((n) => n.id);
+            if (prevIds.length) {
+              const backBest = Math.min(...prevIds.map((pid) => cpuNodeDistToGoal(p, pid)));
+              if (!isEvilCaveStar() && backBest < myDist) return usePartyItem(i);
+            }
+          }
+        }
+        return false;
+      }
+
       function updatePartyBoard(dt) {
         if (!partyState || partyState.paused) return;
         partyState.clock += dt;
@@ -38528,7 +38927,13 @@
           }
           if (!p.isHuman) {
             partyState.cpuWait -= dt;
-            if (partyState.cpuWait <= 0) triggerPartyRoll();
+            if (partyState.cpuWait <= 0) {
+              if (tryCpuUseItemBeforeRoll(p)) {
+                partyState.cpuWait = Math.max(getPartySpeed().cpuWait, 0.35);
+              } else {
+                triggerPartyRoll();
+              }
+            }
           }
         } else if (partyState.phase === 'rolled') {
           partyState.phaseTimer -= dt;
@@ -38553,29 +38958,8 @@
           partyState.cpuWait -= dt;
           if (partyState.cpuWait <= 0) {
             const br = getBoardBranches()[p.node];
-            const bridgeIdx = br ? br.options.findIndex((o) => !!o.tollGate) : -1;
-            const keyIdx = br ? br.options.findIndex((o) => !!o.keyGate) : -1;
-            const freeIdx = br ? br.options.findIndex((o) => !o.tollGate && !o.keyGate) : 0;
-            if (bridgeIdx !== -1 && br) {
-              const gId = br.options[bridgeIdx].tollGate;
-              const minCost = getTollCost(gId);
-              const crossChance = p.coins >= minCost + 4 ? 0.55 : (p.coins >= minCost ? 0.3 : 0);
-              if (p.coins >= minCost && Math.random() < crossChance) {
-                const maxExtra = cpuDifficulty === 'hard' ? 5 : (cpuDifficulty === 'medium' ? 2 : 1);
-                const extra = Math.min(p.coins - minCost, Math.floor(Math.random() * (maxExtra + 1)));
-                choosePartyBranch(bridgeIdx, minCost + extra);
-              } else {
-                choosePartyBranch(freeIdx >= 0 ? freeIdx : 0);
-              }
-            } else if (keyIdx !== -1 && br) {
-              if (playerHasPartyKey(p) && Math.random() < 0.65) {
-                choosePartyBranch(keyIdx);
-              } else {
-                choosePartyBranch(freeIdx >= 0 ? freeIdx : 0);
-              }
-            } else {
-              choosePartyBranch(Math.random() < 0.5 ? 0 : 1);
-            }
+            const dec = cpuPickBranchDecision(p, br);
+            choosePartyBranch(dec.idx, dec.tollPay);
           }
         } else if (partyState.phase === 'toStar' && p.anim) {
           p.anim.t += dt / p.anim.dur;
@@ -38617,10 +39001,8 @@
               if (p.isHuman) {
                 openPartyShopModal(p, null, nextNode, { title: ss.title, mode: ss.mode, stock });
               } else {
-                const buyChance = ss.mode === 'sunflower' ? 0.6 : (p.items.length === 0 ? 0.8 : 0.45);
-                const affordableIdxs = stock.map((it, idx) => (p.coins >= getEffectiveShopPrice(p, it, false, PARTY_SHOP_PRICE) ? idx : -1)).filter((idx) => idx >= 0);
-                if (affordableIdxs.length > 0 && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
-                  const pick = affordableIdxs[Math.floor(Math.random() * affordableIdxs.length)];
+                const pick = cpuPickBestShopItem(p, stock, PARTY_SHOP_PRICE, false, ss.mode === 'sunflower');
+                if (pick >= 0) {
                   partyState.shopModal = { playerId: p.id, spot: null, nextNode, stock, price: PARTY_SHOP_PRICE, isFlip: false };
                   buyPartyShopItem(pick);
                 } else {
@@ -38635,11 +39017,8 @@
               if (p.isHuman) {
                 openPartyShopModal(p, null, nextNode, { price, title: cs.title, mode: cs.mode, stock });
               } else {
-                const buyChance = isFlip ? 0.35 : (p.items.length === 0 ? 0.8 : 0.45);
-                const minCoins = isFlip ? price + 4 : PARTY_SHOP_PRICE;
-                const affordableIdxs = stock.map((it, idx) => (p.coins >= getEffectiveShopPrice(p, it, isFlip, price) ? idx : -1)).filter((idx) => idx >= 0);
-                if (p.coins >= minCoins && affordableIdxs.length > 0 && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
-                  const pick = affordableIdxs[Math.floor(Math.random() * affordableIdxs.length)];
+                const pick = cpuPickBestShopItem(p, stock, price, isFlip, false);
+                if (pick >= 0) {
                   partyState.shopModal = { playerId: p.id, spot: null, nextNode, stock, price, isFlip };
                   buyPartyShopItem(pick);
                 } else {
@@ -38651,12 +39030,9 @@
               if (p.isHuman) {
                 openPartyShopModal(p, spot, nextNode);
               } else {
-                // CPU buys 1 random affordable item when it has room
-                const buyChance = p.items.length === 0 ? 0.8 : 0.45;
                 const stock = sampleShopItems(4);
-                const affordableIdxs = stock.map((it, idx) => (p.coins >= getEffectiveShopPrice(p, it, false, PARTY_SHOP_PRICE) ? idx : -1)).filter((idx) => idx >= 0);
-                if (affordableIdxs.length > 0 && p.items.length < PARTY_MAX_ITEMS && Math.random() < buyChance) {
-                  const pick = affordableIdxs[Math.floor(Math.random() * affordableIdxs.length)];
+                const pick = cpuPickBestShopItem(p, stock, PARTY_SHOP_PRICE, false, false);
+                if (pick >= 0) {
                   partyState.shopModal = { playerId: p.id, spot, nextNode, stock, price: PARTY_SHOP_PRICE, isFlip: false };
                   buyPartyShopItem(pick);
                 } else {
@@ -38736,7 +39112,16 @@
                 openPartyBatModal(p, nextAfterEvent);
               } else {
                 const kind = starOk ? 'star' : 'coins';
-                const targets = getBatEligibleTargets(p.id, kind).sort((a, b) => (kind === 'star' ? b.stars - a.stars : b.coins - a.coins));
+                const targets = getBatEligibleTargets(p.id, kind).sort((a, b) => {
+                  if (kind === 'star') return (b.stars - a.stars) || (b.coins - a.coins);
+                  if (cpuDifficulty === 'hard') {
+                    // Knock a rival sitting near Star price (20-34 coins) below 20 first!
+                    const aNear = a.coins >= PARTY_STAR_COST && a.coins < PARTY_STAR_COST + 15 ? 1 : 0;
+                    const bNear = b.coins >= PARTY_STAR_COST && b.coins < PARTY_STAR_COST + 15 ? 1 : 0;
+                    if (aNear !== bNear) return bNear - aNear;
+                  }
+                  return b.coins - a.coins;
+                });
                 partyState.batModal = { playerId: p.id, nextAfterEvent, step: 'target', kind, cursor: 0, targetCursor: 0 };
                 executePartyBatSteal(targets[0].id, kind);
               }
