@@ -7881,7 +7881,7 @@
                 <p id="partyGardenChoiceSub" class="screen-sub" style="margin:2px 0 10px;">Choose a reward!</p>
                 <div id="partyGardenChoiceStep1" style="display:flex;flex-direction:column;gap:8px;width:100%;">
                   <button id="partyGardenChoiceOpt1" class="btn-primary font-arcade" type="button">🪙 Get +10 Coins</button>
-                  <button id="partyGardenChoiceOpt2" class="btn-secondary font-arcade" type="button">🪞 Teleport a Player Here</button>
+                  <button id="partyGardenChoiceOpt2" class="btn-secondary font-arcade" type="button">🪞 Teleport to a Player</button>
                 </div>
                 <div id="partyGardenChoiceStep2" class="hidden" style="width:100%;">
                   <div id="partyGardenTargetGrid" class="party-target-grid"></div>
@@ -32149,119 +32149,120 @@
 
       // === SUNFLOWER GARDEN (Board 3) ===
       // Clockwise inner oval AND all 6 petal loops run clockwise!
-      // 2 Key Gates (require Key item), 3 Item Shops (white dots: 21-22, 29-30, 50-51),
-      // Sun Shop (land-on event spaces 53 & 54), 2 shared Banks (4 & 12),
-      // Blue Flower Warp land-on events (38/39 <-> 65/66, +4..8 coins),
-      // Butterfly loop land-on events (20 & 21),
-      // Mirror Gardener pass-through (40-41), Vampire Bat pass-through (61-62),
-      // Bee Trap pass-through (47-48: places 4 random traps!), Flutterbelle,
-      // and 5-spot shuffled rotating Star ([35, 44, 58, 3, 24] — non-space while Star sits there)!
-      const SG_RED_SPACES = new Set([1, 7, 13, 23, 31, 37, 42, 48, 49, 52, 61]);
-      const SG_LUCKY_SPACES = new Set([14, 18, 28, 45, 58]);
-      const SG_ITEM_SPACES = new Set([6, 26, 35, 46, 51, 67]);
-      const SG_EVIL_SPACES = new Set([11, 44]);
-      const SG_BANK_SPACES = new Set([4, 12]);
-      const SG_SUN_SHOP_SPACES = new Set([53, 54]);
-      const SG_WARP_A_SPACES = new Set([38, 39]);
-      const SG_WARP_B_SPACES = new Set([65, 66]);
-      const SG_BUTTERFLY_SPACES = new Set([20, 21]);
+      // 2 Key Gates requiring a Key item, 3 Item Shops (white dots: 24-23, 31-32, 56-57),
+      // Sun Shop (land-on event spaces 54 & 55), 2 shared Banks (4 & 13),
+      // Blue Flower Warp land-on events (39/40 <-> 66/67, +4..8 coins),
+      // Butterfly loop land-on events (21 & 22),
+      // Mirror Gardener pass-through (41-42), Vampire Bat pass-through (62-63),
+      // Bee Trap pass-through (48-49: places 4 random traps!), Flutterbelle,
+      // and 5-spot shuffled rotating Star ([36, 45, 59, 3, 25] — non-space while Star sits there)!
+      const SG_RED_SPACES = new Set([1, 7, 14, 24, 32, 38, 43, 49, 50, 53, 62]);
+      const SG_LUCKY_SPACES = new Set([15, 19, 29, 46, 59]);
+      const SG_ITEM_SPACES = new Set([6, 27, 36, 47, 52, 68]);
+      const SG_EVIL_SPACES = new Set([12, 45]);
+      const SG_BANK_SPACES = new Set([4, 13]);
+      const SG_SUN_SHOP_SPACES = new Set([54, 55]);
+      const SG_WARP_A_SPACES = new Set([39, 40]);
+      const SG_WARP_B_SPACES = new Set([66, 67]);
+      const SG_BUTTERFLY_SPACES = new Set([21, 22]);
       const SG_EVENT_SPACES = new Set([...SG_SUN_SHOP_SPACES, ...SG_WARP_A_SPACES, ...SG_WARP_B_SPACES, ...SG_BUTTERFLY_SPACES]);
-      const SG_STAR_CANDIDATES = [35, 44, 58, 3, 24];
+      const SG_STAR_CANDIDATES = [36, 45, 59, 3, 25];
       const SG_RAW_NODES = [
-        [42.8, 79.5], // 0 START -> 19
-        // Inner Oval (1..17, clockwise)
+        [42.8, 79.5], // 0 START -> 20
+        // Inner Oval (1..18, clockwise)
         [64.0, 61.8], // 1 Inner Bot-R (red, Vampire petal merges here)
-        [58.0, 64.8], // 2 Fork: Inner ← (3) or Start Petal ↓ (26)
+        [58.0, 64.8], // 2 Fork: Inner ← (3) or Start Petal ↓ (27)
         [51.5, 65.8], // 3 Inner Bot-Center (Star candidate)
         [45.0, 65.8], // 4 BANK #1 (shared pool)
-        [38.5, 64.6], // 5 Inner Bot-L (Start petal merges here: 18 -> 5)
-        [32.2, 60.8], // 6 Fork: Inner ↑ (7) or Bottom-Left Petal ↙ (27) — ITEM
-        [28.0, 54.0], // 7 Inner Left-Low (red)
-        [27.5, 46.8], // 8 Inner Left-High (Bottom-Left petal merges here)
-        [30.6, 40.2], // 9 Fork: Inner → (10) or Top-Left Mirror Petal ↖ (36)
-        [36.8, 36.8], // 10 Fork: Inner → (11) or KEY GATE #1 ↑ (45)
-        [41.8, 35.9], // 11 Inner Top-MidL (EVIL)
-        [46.9, 35.5], // 12 BANK #2 (shared pool)
-        [52.0, 35.6], // 13 Inner Top-Center (RED)
-        [57.1, 36.2], // 14 Inner Top-MidR (LUCKY, Bee petal merges here)
-        [62.0, 38.0], // 15 Fork: Inner ↓ (16) or Top-Right Sun Shop Petal ↗ (51)
-        [67.0, 44.2], // 16 Inner Right-High (Top-Right petal merges here)
-        [68.2, 52.8], // 17 Fork: Inner ↓ (1) or KEY GATE #2 → (60)
-        // Start / Bottom Petal (18..26, CLOCKWISE: 2 -> 26 -> ... -> 19 -> 18 -> 5)
-        [36.8, 73.2], // 18 -> 5 (LUCKY)
-        [35.0, 80.8], // 19 -> 18 (START 0 joins here)
-        [38.0, 87.2], // 20 -> 19 (! Butterfly Event)
-        [43.8, 89.4], // 21 -> 20 (! Butterfly Event)
-        [49.8, 89.2], // 22 -> 21 (pink arrow ←)
-        [55.8, 87.2], // 23 -> 22 (red, Shop #1 white dot between 23 & 22)
-        [60.4, 82.8], // 24 -> 23 (blue, Star candidate)
-        [62.2, 75.8], // 25 -> 24 (blue)
-        [60.6, 69.8], // 26 -> 25 (branched from 2, ITEM)
-        // Bottom-Left Petal (27..35, CW)
-        [26.8, 67.6], // 27
-        [22.8, 73.8], // 28 (LUCKY)
-        [16.8, 75.4], // 29
-        [11.4, 70.6], // 30 (Shop #2 white dot between 30 & 31)
-        [10.4, 61.6], // 31 red
-        [12.5, 55.9], // 32 (near Fire Flower decor — ignored for now)
-        [15.5, 51.5], // 33 blue (evenly spaced between 32 & 34)
-        [19.1, 48.2], // 34 blue
-        [23.2, 46.6], // 35 ITEM (Star candidate) -> 8
-        // Top-Left Mirror Petal (36..44, CW)
-        [26.4, 40.0], // 36 blue (between 9 & 37)
-        [22.2, 39.8], // 37 red
-        [16.2, 36.2], // 38 ! Blue Flower Warp A -> 66 (+4..8 coins)
-        [14.4, 28.0], // 39 ! Blue Flower Warp A -> 66 (+4..8 coins)
-        [18.2, 21.2], // 40 (Gardener Mirror white dot -> 41)
-        [25.2, 18.6], // 41 (pink arrow →)
-        [29.5, 20.5], // 42 red
-        [32.4, 25.0], // 43 blue (evenly spaced between 42 & 44)
-        [34.5, 31.0], // 44 EVIL (Star candidate) -> 10
-        // Top-Center Bee Petal (45..50, behind KEY GATE #1)
-        [39.8, 22.0], // 45 LUCKY (first space after Key Gate #1)
-        [43.0, 15.2], // 46 ITEM
-        [47.8, 13.8], // 47 blue (Bee Event white dot between 47 & 48)
-        [56.6, 15.4], // 48 RED
-        [60.8, 21.0], // 49 red
-        [60.8, 28.4], // 50 blue -> 14
-        // Top-Right Sun Shop Petal (51..59, CW)
-        [65.1, 32.3], // 51 ITEM (evenly spaced between 15 & 52)
-        [68.8, 27.4], // 52 red
-        [73.1, 24.8], // 53 ! Sun Shop event space
-        [78.0, 24.2], // 54 ! Sun Shop event space
-        [84.4, 26.8], // 55 (Shop #3 white dot between 55 & 56)
-        [87.8, 32.6], // 56
-        [85.8, 41.6], // 57
-        [80.2, 44.8], // 58 LUCKY (Star candidate)
-        [73.6, 45.2], // 59 -> 16
-        // Bottom-Right Vampire Petal (60..67, behind KEY GATE #2)
-        [76.4, 52.8], // 60 (first space after Key Gate #2)
-        [82.0, 54.8], // 61 red (Vampire white dot between 61 & 62)
-        [86.2, 60.4], // 62
-        [87.0, 67.6], // 63
-        [83.4, 73.6], // 64
-        [77.6, 76.8], // 65 ! Blue Flower Warp B -> 39 (+4..8 coins)
-        [71.6, 74.6], // 66 ! Blue Flower Warp B -> 39 (+4..8 coins)
-        [67.4, 68.4]  // 67 ITEM -> 1
+        [38.5, 64.6], // 5 Inner Bot-L (Start petal merges here: 19 -> 5)
+        [32.2, 60.8], // 6 Fork: Inner ↑ (7) or Bottom-Left Petal ↙ (28) — ITEM
+        [28.8, 56.1], // 7 Inner Left-Low (red)
+        [26.7, 50.6], // 8 Inner Left-Mid (blue — added between 7 & 9!)
+        [27.2, 44.6], // 9 Inner Left-High (Bottom-Left petal merges here: 36 -> 9)
+        [30.6, 40.2], // 10 Fork: Inner → (11) or Top-Left Mirror Petal ↖ (37)
+        [36.8, 36.8], // 11 Fork: Inner → (12) or KEY GATE #1 ↑ (46)
+        [41.8, 35.9], // 12 Inner Top-MidL (EVIL)
+        [46.9, 35.5], // 13 BANK #2 (shared pool)
+        [52.0, 35.6], // 14 Inner Top-Center (RED)
+        [57.1, 36.2], // 15 Inner Top-MidR (LUCKY, Bee petal merges here)
+        [62.0, 38.0], // 16 Fork: Inner ↓ (17) or Top-Right Sun Shop Petal ↗ (52)
+        [67.0, 44.2], // 17 Inner Right-High (Top-Right petal merges here)
+        [68.2, 52.8], // 18 Fork: Inner ↓ (1) or KEY GATE #2 → (61)
+        // Start / Bottom Petal (19..27, CLOCKWISE: 2 -> 27 -> ... -> 20 -> 19 -> 5)
+        [36.8, 73.2], // 19 -> 5 (LUCKY)
+        [35.0, 80.8], // 20 -> 19 (START 0 joins here)
+        [38.0, 87.2], // 21 -> 20 (! Butterfly Event)
+        [43.8, 89.4], // 22 -> 21 (! Butterfly Event)
+        [49.8, 89.2], // 23 -> 22 (pink arrow ←)
+        [55.8, 87.2], // 24 -> 23 (red, Shop #1 white dot between 24 & 23)
+        [60.4, 82.8], // 25 -> 24 (blue, Star candidate)
+        [62.2, 75.8], // 26 -> 25 (blue)
+        [60.6, 69.8], // 27 -> 26 (branched from 2, ITEM)
+        // Bottom-Left Petal (28..36, CW)
+        [26.8, 67.6], // 28
+        [22.8, 73.8], // 29 (LUCKY)
+        [16.8, 75.4], // 30
+        [11.4, 70.6], // 31 (Shop #2 white dot between 31 & 32)
+        [10.4, 61.6], // 32 red
+        [12.5, 55.9], // 33 (near Fire Flower decor — ignored for now)
+        [15.5, 51.5], // 34 blue (evenly spaced between 33 & 35)
+        [19.1, 48.2], // 35 blue
+        [23.2, 46.6], // 36 ITEM (Star candidate) -> 9
+        // Top-Left Mirror Petal (37..45, CW)
+        [26.4, 40.0], // 37 blue (between 10 & 38)
+        [22.2, 39.8], // 38 red
+        [16.2, 36.2], // 39 ! Blue Flower Warp A -> 67 (+4..8 coins)
+        [14.4, 28.0], // 40 ! Blue Flower Warp A -> 67 (+4..8 coins)
+        [18.2, 21.2], // 41 (Gardener Mirror white dot -> 42)
+        [25.2, 18.6], // 42 (pink arrow →)
+        [29.5, 20.5], // 43 red
+        [32.4, 25.0], // 44 blue (evenly spaced between 43 & 45)
+        [34.5, 31.0], // 45 EVIL (Star candidate) -> 11
+        // Top-Center Bee Petal (46..51, behind KEY GATE #1)
+        [39.8, 22.0], // 46 LUCKY (first space after Key Gate #1)
+        [43.0, 15.2], // 47 ITEM
+        [47.8, 13.8], // 48 blue (Bee Event white dot between 48 & 49)
+        [56.6, 15.4], // 49 RED
+        [60.8, 21.0], // 50 red
+        [60.8, 28.4], // 51 blue -> 15
+        // Top-Right Sun Shop Petal (52..60, CW)
+        [65.1, 32.3], // 52 ITEM (evenly spaced between 16 & 53)
+        [68.8, 27.4], // 53 red
+        [73.1, 24.8], // 54 ! Sun Shop event space
+        [78.0, 24.2], // 55 ! Sun Shop event space
+        [84.4, 26.8], // 56 (Shop #3 white dot between 56 & 57)
+        [87.8, 32.6], // 57
+        [85.8, 41.6], // 58
+        [80.2, 44.8], // 59 LUCKY (Star candidate)
+        [73.6, 45.2], // 60 -> 17
+        // Bottom-Right Vampire Petal (61..68, behind KEY GATE #2)
+        [76.4, 52.8], // 61 (first space after Key Gate #2)
+        [82.0, 54.8], // 62 red (Vampire white dot between 62 & 63)
+        [86.2, 60.4], // 63
+        [87.0, 67.6], // 64
+        [83.4, 73.6], // 65
+        [77.6, 76.8], // 66 ! Blue Flower Warp B -> 40 (+4..8 coins)
+        [71.6, 74.6], // 67 ! Blue Flower Warp B -> 40 (+4..8 coins)
+        [67.4, 68.4]  // 68 ITEM -> 1
       ];
       const SG_NODES = SG_RAW_NODES.map(([px, py], i) => {
         let next = [];
-        if (i === 0) next = [19];
-        else if (i === 2) next = [3, 26];
-        else if (i === 6) next = [7, 27];
-        else if (i === 9) next = [10, 36];
-        else if (i === 10) next = [11, 45];
-        else if (i === 15) next = [16, 51];
-        else if (i === 17) next = [1, 60];
-        // Start Petal runs CLOCKWISE: 26 -> 25 -> ... -> 20 -> 19 -> 18 -> 5
-        else if (i === 18) next = [5];
-        else if (i >= 19 && i <= 26) next = [i - 1];
-        else if (i === 35) next = [8];
-        else if (i === 44) next = [10];
-        else if (i === 50) next = [14];
-        else if (i === 59) next = [16];
-        else if (i === 67) next = [1];
-        else if (i >= 1 && i <= 66) next = [i + 1];
+        if (i === 0) next = [20];
+        else if (i === 2) next = [3, 27];
+        else if (i === 6) next = [7, 28];
+        else if (i === 10) next = [11, 37];
+        else if (i === 11) next = [12, 46];
+        else if (i === 16) next = [17, 52];
+        else if (i === 18) next = [1, 61];
+        // Start Petal runs CLOCKWISE: 27 -> 26 -> ... -> 21 -> 20 -> 19 -> 5
+        else if (i === 19) next = [5];
+        else if (i >= 20 && i <= 27) next = [i - 1];
+        else if (i === 36) next = [9];
+        else if (i === 45) next = [11];
+        else if (i === 51) next = [15];
+        else if (i === 60) next = [17];
+        else if (i === 68) next = [1];
+        else if (i >= 1 && i <= 67) next = [i + 1];
         const pos = pt(px, py);
         const type = i === 0
           ? 'start'
@@ -32274,76 +32275,76 @@
         return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll: false, isStarSpot: false, isShopSpot: false, type, next };
       });
       const SG_PREV_NODE = {
-        1: 17, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9,
-        11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16,
-        18: 19, 19: 20, 20: 21, 21: 22, 22: 23, 23: 24, 24: 25, 25: 26, 26: 2,
-        27: 6, 28: 27, 29: 28, 30: 29, 31: 30, 32: 31, 33: 32, 34: 33, 35: 34,
-        36: 9, 37: 36, 38: 37, 39: 38, 40: 39, 41: 40, 42: 41, 43: 42, 44: 43,
-        45: 10, 46: 45, 47: 46, 48: 47, 49: 48, 50: 49,
-        51: 15, 52: 51, 53: 52, 54: 53, 55: 54, 56: 55, 57: 56, 58: 57, 59: 58,
-        60: 17, 61: 60, 62: 61, 63: 62, 64: 63, 65: 64, 66: 65, 67: 66
+        1: 18, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9, 11: 10,
+        12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17,
+        19: 20, 20: 21, 21: 22, 22: 23, 23: 24, 24: 25, 25: 26, 26: 27, 27: 2,
+        28: 6, 29: 28, 30: 29, 31: 30, 32: 31, 33: 32, 34: 33, 35: 34, 36: 35,
+        37: 10, 38: 37, 39: 38, 40: 39, 41: 40, 42: 41, 43: 42, 44: 43, 45: 44,
+        46: 11, 47: 46, 48: 47, 49: 48, 50: 49, 51: 50,
+        52: 16, 53: 52, 54: 53, 55: 54, 56: 55, 57: 56, 58: 57, 59: 58, 60: 59,
+        61: 18, 62: 61, 63: 62, 64: 63, 65: 64, 66: 65, 67: 66, 68: 67
       };
       // 2 Key Gates requiring a Key item in inventory
       const SG_KEY_GATES = {
-        beeGate: { from: 10, to: 45, pos: pt(38.8, 29.8), label: '🔑 BEE PETAL' },
-        vampGate: { from: 17, to: 60, pos: pt(72.3, 52.8), label: '🔑 VAMPIRE PETAL' }
+        beeGate: { from: 11, to: 46, pos: pt(38.8, 29.8), label: '🔑 BEE PETAL' },
+        vampGate: { from: 18, to: 61, pos: pt(72.3, 52.8), label: '🔑 VAMPIRE PETAL' }
       };
       const SG_BRANCHES = {
         2: {
           anchor: SG_NODES[2],
           options: [
             { to: 3,  label: '← Inner Oval',    short: '←', arrowPos: { x: SG_NODES[2].x - 28, y: SG_NODES[2].y + 2 },  angle: Math.PI, dirKeys: ['left', 'up'] },
-            { to: 26, label: '↓ Start Petal',   short: '↓', arrowPos: { x: SG_NODES[2].x + 12, y: SG_NODES[2].y + 28 }, angle: 1.25, dirKeys: ['down', 'right'] }
+            { to: 27, label: '↓ Start Petal',   short: '↓', arrowPos: { x: SG_NODES[2].x + 12, y: SG_NODES[2].y + 28 }, angle: 1.25, dirKeys: ['down', 'right'] }
           ]
         },
         6: {
           anchor: SG_NODES[6],
           options: [
             { to: 7,  label: '↑ Inner Oval',    short: '↑', arrowPos: { x: SG_NODES[6].x - 16, y: SG_NODES[6].y - 26 }, angle: -2.1, dirKeys: ['up', 'right'] },
-            { to: 27, label: '↙ SW Petal',      short: '↙', arrowPos: { x: SG_NODES[6].x - 26, y: SG_NODES[6].y + 22 }, angle: 2.38, dirKeys: ['left', 'down'] }
-          ]
-        },
-        9: {
-          anchor: SG_NODES[9],
-          options: [
-            { to: 10, label: '→ Inner Oval',    short: '→', arrowPos: { x: SG_NODES[9].x + 28, y: SG_NODES[9].y - 14 }, angle: -0.45, dirKeys: ['right', 'up'] },
-            { to: 36, label: '↖ Mirror Petal',  short: '↖', arrowPos: { x: SG_NODES[9].x - 30, y: SG_NODES[9].y - 2 },  angle: Math.PI, dirKeys: ['left'] }
+            { to: 28, label: '↙ SW Petal',      short: '↙', arrowPos: { x: SG_NODES[6].x - 26, y: SG_NODES[6].y + 22 }, angle: 2.38, dirKeys: ['left', 'down'] }
           ]
         },
         10: {
           anchor: SG_NODES[10],
           options: [
-            { to: 11, label: '→ Inner Oval',    short: '→', arrowPos: { x: SG_NODES[10].x + 30, y: SG_NODES[10].y - 6 },  angle: -0.18, dirKeys: ['right'] },
-            { to: 45, label: '🔑 Bee Petal',    short: '↑', arrowPos: { x: SG_NODES[10].x + 12, y: SG_NODES[10].y - 30 }, angle: -1.35, dirKeys: ['up'], keyGate: 'beeGate' }
+            { to: 11, label: '→ Inner Oval',    short: '→', arrowPos: { x: SG_NODES[10].x + 28, y: SG_NODES[10].y - 14 }, angle: -0.45, dirKeys: ['right', 'up'] },
+            { to: 37, label: '↖ Mirror Petal',  short: '↖', arrowPos: { x: SG_NODES[10].x - 30, y: SG_NODES[10].y - 2 },  angle: Math.PI, dirKeys: ['left'] }
           ]
         },
-        15: {
-          anchor: SG_NODES[15],
+        11: {
+          anchor: SG_NODES[11],
           options: [
-            { to: 16, label: '↘ Inner Oval',    short: '↘', arrowPos: { x: SG_NODES[15].x + 24, y: SG_NODES[15].y + 24 }, angle: 0.78, dirKeys: ['down'] },
-            { to: 51, label: '↗ Sun Shop Petal', short: '↗', arrowPos: { x: SG_NODES[15].x + 22, y: SG_NODES[15].y - 26 }, angle: -0.92, dirKeys: ['up', 'right'] }
+            { to: 12, label: '→ Inner Oval',    short: '→', arrowPos: { x: SG_NODES[11].x + 30, y: SG_NODES[11].y - 6 },  angle: -0.18, dirKeys: ['right'] },
+            { to: 46, label: '🔑 Bee Petal',    short: '↑', arrowPos: { x: SG_NODES[11].x + 12, y: SG_NODES[11].y - 30 }, angle: -1.35, dirKeys: ['up'], keyGate: 'beeGate' }
           ]
         },
-        17: {
-          anchor: SG_NODES[17],
+        16: {
+          anchor: SG_NODES[16],
           options: [
-            { to: 1,  label: '↓ Inner Oval',    short: '↓', arrowPos: { x: SG_NODES[17].x - 16, y: SG_NODES[17].y + 28 }, angle: 2.02, dirKeys: ['down', 'left'] },
-            { to: 60, label: '🔑 Vampire Petal', short: '→', arrowPos: { x: SG_NODES[17].x + 30, y: SG_NODES[17].y },   angle: 0, dirKeys: ['right'], keyGate: 'vampGate' }
+            { to: 17, label: '↘ Inner Oval',    short: '↘', arrowPos: { x: SG_NODES[16].x + 24, y: SG_NODES[16].y + 24 }, angle: 0.78, dirKeys: ['down'] },
+            { to: 52, label: '↗ Sun Shop Petal', short: '↗', arrowPos: { x: SG_NODES[16].x + 22, y: SG_NODES[16].y - 26 }, angle: -0.92, dirKeys: ['up', 'right'] }
+          ]
+        },
+        18: {
+          anchor: SG_NODES[18],
+          options: [
+            { to: 1,  label: '↓ Inner Oval',    short: '↓', arrowPos: { x: SG_NODES[18].x - 16, y: SG_NODES[18].y + 28 }, angle: 2.02, dirKeys: ['down', 'left'] },
+            { to: 61, label: '🔑 Vampire Petal', short: '→', arrowPos: { x: SG_NODES[18].x + 30, y: SG_NODES[18].y },   angle: 0, dirKeys: ['right'], keyGate: 'vampGate' }
           ]
         }
       };
-      // 3 Regular Item Shops (non-space white dots!) — Sun Shop is now land-on event spaces 53 & 54!
+      // 3 Regular Item Shops (non-space white dots!) — Sun Shop is land-on event spaces 54 & 55!
       const SG_SHOPS = {
-        shop1: { id: 'shop1', from: 23, to: 22, spot: pt(52.8, 88.2), iconPos: pt(50.8, 76.8), r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
-        shop2: { id: 'shop2', from: 30, to: 31, spot: pt(10.9, 66.1), iconPos: pt(4.6, 67.2),  r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
-        shop3: { id: 'shop3', from: 55, to: 56, spot: pt(86.1, 29.7), iconPos: pt(92.8, 20.6), r: 7.4, title: '🎒 Item Shop', mode: 'normal' }
+        shop1: { id: 'shop1', from: 24, to: 23, spot: pt(52.8, 88.2), iconPos: pt(50.8, 76.8), r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
+        shop2: { id: 'shop2', from: 31, to: 32, spot: pt(10.9, 66.1), iconPos: pt(4.6, 67.2),  r: 7.4, title: '🎒 Item Shop', mode: 'normal' },
+        shop3: { id: 'shop3', from: 56, to: 57, spot: pt(86.1, 29.7), iconPos: pt(92.8, 20.6), r: 7.4, title: '🎒 Item Shop', mode: 'normal' }
       };
       const SG_SUN_SHOP_STOCK_IDS = ['magicWand', 'mirror', 'goodiesBag'];
       // Non-space pass-through Garden events (Gardener Mirror, Bee Traps, Vampire Bat)
       const SG_PASS_EVENTS = {
-        mirrorEv: { id: 'mirrorEv', type: 'mirror', from: 40, to: 41, spot: pt(21.7, 19.9), iconPos: pt(20.6, 9.6), r: 7.4 },
-        beesEv:   { id: 'beesEv',   type: 'bees',   from: 47, to: 48, spot: pt(52.2, 14.6), iconPos: pt(52.2, 5.8), r: 7.5 },
-        vampire:  { id: 'vampire',  type: 'bat',    from: 61, to: 62, spot: pt(84.1, 57.6), iconPos: pt(93.4, 56.6), r: 7.6 }
+        mirrorEv: { id: 'mirrorEv', type: 'mirror', from: 41, to: 42, spot: pt(21.7, 19.9), iconPos: pt(20.6, 9.6), r: 7.4 },
+        beesEv:   { id: 'beesEv',   type: 'bees',   from: 48, to: 49, spot: pt(52.2, 14.6), iconPos: pt(52.2, 5.8), r: 7.5 },
+        vampire:  { id: 'vampire',  type: 'bat',    from: 62, to: 63, spot: pt(84.1, 57.6), iconPos: pt(93.4, 56.6), r: 7.6 }
       };
       function getSgShopBetween(fromId, toId) {
         for (const s of Object.values(SG_SHOPS)) {
@@ -32483,7 +32484,7 @@
           shopEntry: {},
           shopPrevEntry: {},
           shopStallOffsets: {},
-          shopEntries: [23, 30, 55],
+          shopEntries: [24, 31, 56],
           startStarSpot: null,
           buildBg: () => buildSunflowerGardenBg()
         }
@@ -34181,13 +34182,13 @@
         drawPinkArrow(11.6, 65.8, -Math.PI * 0.62);
         drawPinkArrow(22.0, 19.6, -0.2);
 
-        // Dashed pink/violet connectors linking Flutterbelle (27.0, 88.2) to Event Spaces 20 & 21!
+        // Dashed pink/violet connectors linking Flutterbelle (27.0, 88.2) to Event Spaces 21 & 22!
         const fbHome = pt(27.0, 88.2);
         ctx.save();
         ctx.strokeStyle = 'rgba(244, 114, 182, 0.88)';
         ctx.lineWidth = 3;
         ctx.setLineDash([5, 4]);
-        [20, 21].forEach((nid) => {
+        [21, 22].forEach((nid) => {
           const nd = SG_NODES[nid];
           if (!nd) return;
           ctx.beginPath();
@@ -34198,7 +34199,7 @@
         ctx.setLineDash([]);
         ctx.restore();
 
-        // 7. Numbered Board Spaces (0..67)
+        // 7. Numbered Board Spaces (0..68)
         SG_NODES.forEach((n) => {
           ctx.save();
           // Ground shadow
@@ -34882,11 +34883,19 @@
           return;
         }
         if (isPartyInspectActive()) {
-          const iInfo = getInspectSpaceInfo(partyState.inspectNode);
-          const dInfo = p ? getInspectDistanceInfo(p.node, partyState.inspectNode) : { fwdDist: null };
-          const dShort = dInfo.fwdDist === 0 ? 'Here' : (dInfo.fwdDist !== null ? `${dInfo.fwdDist} away` : '—');
-          promptEl.classList.remove('is-empty');
-          promptEl.innerHTML = `<strong>${iInfo.icon} #${partyState.inspectNode}</strong> • <span style="color:#fde047;">${dShort}</span>`;
+          const iDot = getActiveInspectPassDot();
+          if (iDot) {
+            const dInfo = p ? getInspectDistanceInfo(p.node, iDot.from) : { fwdDist: null };
+            const dShort = dInfo.fwdDist === 0 ? 'Just ahead' : (dInfo.fwdDist !== null ? `after #${iDot.from} (${dInfo.fwdDist})` : `#${iDot.from}–#${iDot.to}`);
+            promptEl.classList.remove('is-empty');
+            promptEl.innerHTML = `<strong>${iDot.icon} ${iDot.title}</strong> • <span style="color:#67e8f9;">${dShort}</span>`;
+          } else {
+            const iInfo = getInspectSpaceInfo(partyState.inspectNode);
+            const dInfo = p ? getInspectDistanceInfo(p.node, partyState.inspectNode) : { fwdDist: null };
+            const dShort = dInfo.fwdDist === 0 ? 'Here' : (dInfo.fwdDist !== null ? `${dInfo.fwdDist} away` : '—');
+            promptEl.classList.remove('is-empty');
+            promptEl.innerHTML = `<strong>${iInfo.icon} #${partyState.inspectNode}</strong> • <span style="color:#fde047;">${dShort}</span>`;
+          }
           btnsEl.innerHTML = `
             <button id="partyInspPrevBtn" class="btn-secondary font-arcade" type="button" style="padding:7px 10px;font-size:12px;">◀</button>
             <button id="partyInspNextBtn" class="btn-secondary font-arcade" type="button" style="padding:7px 10px;font-size:12px;">▶</button>
@@ -37235,8 +37244,8 @@
           }
           if (SG_BUTTERFLY_SPACES.has(p.node)) {
             const home = pt(27.0, 88.2);
-            // Full clockwise loop around the BIG center oval (spaces 1..17 ONLY — never outer petals!)
-            const loopOrder = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 1, 2, 3, 4, 5];
+            // Full clockwise loop around the BIG center oval (spaces 1..18 ONLY — never outer petals!)
+            const loopOrder = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 1, 2, 3, 4, 5];
             const waypoints = [
               { x: home.x, y: home.y, nodeId: null },
               ...loopOrder.map((nid) => ({ x: SG_NODES[nid].x, y: SG_NODES[nid].y, nodeId: nid })),
@@ -37266,7 +37275,7 @@
           }
           if (SG_WARP_A_SPACES.has(p.node) || SG_WARP_B_SPACES.has(p.node)) {
             const toB = SG_WARP_A_SPACES.has(p.node);
-            const destId = toB ? 66 : 39;
+            const destId = toB ? 67 : 40;
             const bonus = 4 + Math.floor(Math.random() * 5); // 4..8 coins
             const oldPos = getPartyPlayerPos(p);
             p.coins += bonus;
@@ -39096,12 +39105,11 @@
         }
         let inspectTarget = null;
         if (inspectActive) {
-          const iNodes = getBoardNodes();
-          const iNode = iNodes[partyState.inspectNode];
-          if (iNode) {
-            // Bias slightly toward the info card so both the space and its card sit comfortably in view
-            const yShift = iNode.y > 140 ? -36 : 36;
-            inspectTarget = { x: iNode.x, y: iNode.y + yShift };
+          const iTarget = getInspectTargetPos();
+          if (iTarget) {
+            // Bias slightly toward the info card so both the spot and its card sit comfortably in view
+            const yShift = iTarget.y > 140 ? -36 : 36;
+            inspectTarget = { x: iTarget.x, y: iTarget.y + yShift };
           }
         }
         const rawTarget = trapTarget
@@ -40602,9 +40610,9 @@
             ctx.restore();
           });
 
-          // 1b. Combined SUN SHOP + 2 Gardeners big emblem above land-on event spaces 53 & 54!
+          // 1b. Combined SUN SHOP + 2 Gardeners big emblem above land-on event spaces 54 & 55!
           const sunHub = pt(73.8, 11.4);
-          const s48 = SG_NODES[53], s49 = SG_NODES[54];
+          const s48 = SG_NODES[54], s49 = SG_NODES[55];
           const sunPulse = 0.5 + 0.5 * Math.sin(t * 3.8);
           ctx.save();
           ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
@@ -41165,14 +41173,16 @@
             ctx.restore();
           });
         }
-        // Space-by-space zoom camera inspect route trail & highlight ring
+        // Space-by-space (and white pass-by dot) zoom camera inspect route trail & highlight ring
         if (isPartyInspectActive()) {
           const iNodes = getBoardNodes();
-          const iNode = iNodes[partyState.inspectNode];
+          const iDot = getActiveInspectPassDot();
+          const iNode = iDot ? null : iNodes[partyState.inspectNode];
           const ap = getPartyActivePlayer();
-          if (iNode) {
-            const distInfo = ap ? getInspectDistanceInfo(ap.node, partyState.inspectNode) : { fwdPath: [] };
-            if (distInfo.fwdPath && distInfo.fwdPath.length > 1) {
+          const trailTarget = iDot ? iDot.from : partyState.inspectNode;
+          if (iDot || iNode) {
+            const distInfo = ap ? getInspectDistanceInfo(ap.node, trailTarget) : { fwdPath: [] };
+            if (distInfo.fwdPath && distInfo.fwdPath.length > 0 && (distInfo.fwdPath.length > 1 || iDot)) {
               ctx.save();
               ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
               ctx.lineWidth = 6.5;
@@ -41185,25 +41195,43 @@
                 if (k === 0) ctx.moveTo(pn.x, pn.y);
                 else ctx.lineTo(pn.x, pn.y);
               });
+              if (iDot) ctx.lineTo(iDot.x, iDot.y);
               ctx.stroke();
-              ctx.strokeStyle = distInfo.needsKey ? '#fbbf24' : '#38bdf8';
+              ctx.strokeStyle = iDot ? (iDot.color || '#67e8f9') : (distInfo.needsKey ? '#fbbf24' : '#38bdf8');
               ctx.lineWidth = 3.2;
               ctx.setLineDash([7, 6]);
               ctx.lineDashOffset = -t * 34;
               ctx.stroke();
               ctx.restore();
             }
-            const rr = 21 + Math.sin(t * 7.5) * 2.5;
-            ctx.save();
-            ctx.fillStyle = 'rgba(253, 224, 71, 0.18)';
-            ctx.beginPath(); ctx.arc(iNode.x, iNode.y, rr + 2, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 7;
-            ctx.beginPath(); ctx.arc(iNode.x, iNode.y, rr, 0, Math.PI * 2); ctx.stroke();
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 3.8;
-            ctx.beginPath(); ctx.arc(iNode.x, iNode.y, rr, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
+            if (iDot) {
+              const rr = (iDot.r || 8) + 9 + Math.sin(t * 7.5) * 2.2;
+              const col = iDot.color || '#67e8f9';
+              ctx.save();
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+              ctx.beginPath(); ctx.arc(iDot.x, iDot.y, rr + 1, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 6.5;
+              ctx.beginPath(); ctx.arc(iDot.x, iDot.y, rr, 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = col;
+              ctx.lineWidth = 3.6;
+              ctx.setLineDash([6, 4]);
+              ctx.lineDashOffset = -t * 18;
+              ctx.beginPath(); ctx.arc(iDot.x, iDot.y, rr, 0, Math.PI * 2); ctx.stroke();
+              ctx.restore();
+            } else {
+              const rr = 21 + Math.sin(t * 7.5) * 2.5;
+              ctx.save();
+              ctx.fillStyle = 'rgba(253, 224, 71, 0.18)';
+              ctx.beginPath(); ctx.arc(iNode.x, iNode.y, rr + 2, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 7;
+              ctx.beginPath(); ctx.arc(iNode.x, iNode.y, rr, 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = 3.8;
+              ctx.beginPath(); ctx.arc(iNode.x, iNode.y, rr, 0, Math.PI * 2); ctx.stroke();
+              ctx.restore();
+            }
           }
         }
 
@@ -41589,16 +41617,31 @@
             ctx.restore();
           }
         }
-        // Space-by-space zoom camera floating Info Card (clamped to zoomed viewport!)
+        // Space-by-space (and white pass-by dot) zoom camera floating Info Card (clamped to zoomed viewport!)
         if (isPartyInspectActive()) {
           const iNodes = getBoardNodes();
-          const iNode = iNodes[partyState.inspectNode];
+          const iDot = getActiveInspectPassDot();
+          const iNode = iDot ? null : iNodes[partyState.inspectNode];
+          const anchor = iDot || iNode;
           const ap = getPartyActivePlayer();
-          if (iNode) {
-            const info = getInspectSpaceInfo(partyState.inspectNode);
-            const distInfo = ap ? getInspectDistanceInfo(ap.node, partyState.inspectNode) : { fwdDist: null, backDist: null, needsKey: false };
+          if (anchor) {
+            const info = iDot
+              ? { icon: iDot.icon, title: iDot.title, color: iDot.color, desc: iDot.desc, extra: iDot.extra }
+              : getInspectSpaceInfo(partyState.inspectNode);
+            const distTarget = iDot ? iDot.from : partyState.inspectNode;
+            const distInfo = ap ? getInspectDistanceInfo(ap.node, distTarget) : { fwdDist: null, backDist: null, needsKey: false };
             let distLine = '';
-            if (distInfo.fwdDist === 0) {
+            if (iDot) {
+              if (distInfo.fwdDist === 0) {
+                distLine = `⚪ Pass right after #${iDot.from} (next step!)`;
+              } else if (distInfo.fwdDist !== null) {
+                distLine = `⚪ Between #${iDot.from} & #${iDot.to} • ~${distInfo.fwdDist} away`;
+              } else if (distInfo.backDist !== null) {
+                distLine = `⚪ Between #${iDot.from} & #${iDot.to} • ${distInfo.backDist} behind`;
+              } else {
+                distLine = `⚪ Between #${iDot.from} & #${iDot.to}`;
+              }
+            } else if (distInfo.fwdDist === 0) {
               distLine = '📍 You are here (0 spaces away)';
             } else if (distInfo.fwdDist !== null) {
               distLine = `👣 ${distInfo.fwdDist} ${distInfo.fwdDist === 1 ? 'space' : 'spaces'} away`;
@@ -41610,9 +41653,9 @@
             } else {
               distLine = 'Unreachable forward';
             }
-            if (distInfo.needsKey && distInfo.fwdDist !== 0) distLine += ' • 🔑 Key';
+            if (distInfo.needsKey && (iDot || distInfo.fwdDist !== 0)) distLine += ' • 🔑 Key';
 
-            const maxTextW = 216;
+            const maxTextW = 240;
             const wrapLines = (text, fontStr) => {
               if (!text) return [];
               ctx.font = fontStr;
@@ -41632,7 +41675,7 @@
               return out;
             };
             ctx.save();
-            const titleText = `${info.icon} ${info.title} • #${partyState.inspectNode}`;
+            const titleText = iDot ? `${info.icon} ${info.title}` : `${info.icon} ${info.title} • #${partyState.inspectNode}`;
             ctx.font = '900 12px system-ui, sans-serif';
             const titleW = ctx.measureText(titleText).width;
             ctx.font = '800 10.5px ui-monospace, system-ui, sans-serif';
@@ -41645,7 +41688,7 @@
             ctx.font = '800 10px system-ui, sans-serif';
             extraLines.forEach((l) => { bodyMaxW = Math.max(bodyMaxW, ctx.measureText(l).width); });
 
-            const pw = Math.min(248, Math.max(150, Math.max(titleW, distW, bodyMaxW) + 22));
+            const pw = Math.min(272, Math.max(150, Math.max(titleW, distW, bodyMaxW) + 22));
             const lineH = 13.5;
             const ph = 14 + 16 + 15 + descLines.length * lineH + (extraLines.length ? 4 + extraLines.length * lineH : 0);
 
@@ -41657,10 +41700,10 @@
             const viewMinY = Math.max(6, (partyState.camY || PARTY_H / 2) - vHalfH + 8);
             const viewMaxY = Math.min(PARTY_H - 6, (partyState.camY || PARTY_H / 2) + vHalfH - 8);
 
-            const placeAbove = iNode.y > 140;
+            const placeAbove = anchor.y > 140;
             const bob = Math.sin(t * 6.5) * 1.8;
-            let px = iNode.x - pw / 2;
-            let py = placeAbove ? (iNode.y - 30 - ph + bob) : (iNode.y + 30 - bob);
+            let px = anchor.x - pw / 2;
+            let py = placeAbove ? (anchor.y - (iDot ? 24 : 30) - ph + bob) : (anchor.y + (iDot ? 24 : 30) - bob);
             px = Math.max(viewMinX, Math.min(viewMaxX - pw, px));
             py = Math.max(viewMinY, Math.min(viewMaxY - ph, py));
 
@@ -41676,8 +41719,8 @@
             ctx.stroke();
             ctx.shadowBlur = 0;
 
-            // Pointer notch toward space center
-            const ptrX = Math.max(px + 12, Math.min(px + pw - 12, iNode.x));
+            // Pointer notch toward spot center
+            const ptrX = Math.max(px + 12, Math.min(px + pw - 12, anchor.x));
             ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
             ctx.beginPath();
             if (placeAbove) {
@@ -41870,6 +41913,7 @@
           clock: 0,
           zoomed: false,
           inspectNode: 0,
+          inspectPassDot: null,
           inspectLastMove: 0,
           manualPan: false,
           panX: PARTY_W / 2,
@@ -42308,7 +42352,7 @@
         }
         if (n.type === 'bank') {
           const pot = (partyState && partyState.caveBankCoins) || 0;
-          const sharedNote = boardId === 'sunflower-garden' ? ' (Shared between #4 & #12!)' : '';
+          const sharedNote = boardId === 'sunflower-garden' ? ' (Shared between #4 & #13!)' : '';
           return {
             icon: '🏦',
             title: 'Bank Space',
@@ -42342,10 +42386,10 @@
               return { icon: '🦋', title: 'Flutterbelle Event', color: '#f472b6', desc: 'Butterfly loops the big inner oval! Hit players return to START & pay you 5 coins.', extra };
             }
             if (SG_WARP_A_SPACES.has(nodeId)) {
-              return { icon: '🌸', title: 'Blue Flower Warp', color: '#60a5fa', desc: 'Teleports to space #66 (Vampire Petal) and gives 4–8 random coins!', extra };
+              return { icon: '🌸', title: 'Blue Flower Warp', color: '#60a5fa', desc: 'Teleports to space #67 (Vampire Petal) and gives 4–8 random coins!', extra };
             }
             if (SG_WARP_B_SPACES.has(nodeId)) {
-              return { icon: '🌸', title: 'Blue Flower Warp', color: '#60a5fa', desc: 'Teleports to space #39 (Mirror Petal) and gives 4–8 random coins!', extra };
+              return { icon: '🌸', title: 'Blue Flower Warp', color: '#60a5fa', desc: 'Teleports to space #40 (Mirror Petal) and gives 4–8 random coins!', extra };
             }
             if (SG_SUN_SHOP_SPACES.has(nodeId)) {
               return { icon: '🌻', title: 'Sun Shop Event', color: '#fde047', desc: 'Visit the Sun Shop! Buy Magic Wand, Mirror Swap, or Bag of Goodies.', extra };
@@ -42356,63 +42400,266 @@
         return { icon: '🔵', title: 'Space', color: '#60a5fa', desc: '', extra };
       }
 
-      function movePartyInspectDir(dx, dy) {
-        if (!partyState || !partyState.zoomed || (dx === 0 && dy === 0)) return false;
+      function getBoardPassDots(boardId = null) {
+        const bId = boardId || (partyState ? partyState.board : 'tropical-island');
+        const nodes = getBoardNodes(boardId);
+        const orientEdge = (u, v) => {
+          if (nodes[u] && Array.isArray(nodes[u].next) && nodes[u].next.includes(v)) return [u, v];
+          if (nodes[v] && Array.isArray(nodes[v].next) && nodes[v].next.includes(u)) return [v, u];
+          return [u, v];
+        };
+        const out = [];
+        if (bId === 'tropical-island') {
+          Object.entries(TI_SHOP_ENTRY).forEach(([fromStr, info]) => {
+            const sn = TI_NODES[info.spot];
+            if (!sn) return;
+            out.push({
+              id: `ti-shop-${info.spot}`,
+              from: Number(fromStr),
+              to: info.next,
+              x: sn.x, y: sn.y, r: 9.5,
+              icon: '🏪', title: 'Item Shop', color: '#38bdf8',
+              desc: 'Buy items from the island shop when passing by!',
+              extra: "⚪ Not a movement space"
+            });
+          });
+          Object.entries(TI_STAR_ENTRY).forEach(([fromStr, info]) => {
+            const sn = TI_NODES[info.spot];
+            if (!sn) return;
+            const activeHere = !!(partyState && partyState.starSpot === info.spot);
+            out.push({
+              id: `ti-star-${info.spot}`,
+              from: Number(fromStr),
+              to: info.next,
+              x: sn.x, y: sn.y, r: 10.5,
+              icon: activeHere ? '⭐' : '✨',
+              title: activeHere ? 'Star Spot (Active!)' : 'Star Altar',
+              color: activeHere ? '#fde047' : '#94a3b8',
+              desc: activeHere
+                ? 'Buy a Star for 20 coins when passing by!'
+                : 'Inactive Star altar. Landing on an Event space swaps the Star here!',
+              extra: "⚪ Not a movement space"
+            });
+          });
+          [
+            { spot: 31, from: 7, to: 32, label: 'Bottom Bridge Toll' },
+            { spot: 61, from: 54, to: 15, label: 'Top Bridge Toll' }
+          ].forEach((g) => {
+            const gn = TI_NODES[g.spot];
+            if (!gn) return;
+            out.push({
+              id: `ti-toll-${g.spot}`,
+              from: g.from, to: g.to,
+              x: gn.x, y: gn.y, r: 9.5,
+              icon: '🚧', title: g.label, color: '#fb923c',
+              desc: 'Pay 5 coins to cross the bridge shortcut when passing!',
+              extra: "⚪ Not a movement space"
+            });
+          });
+        } else if (bId === 'underground-cave') {
+          Object.values(UC_TELEPORTERS).forEach((tp) => {
+            const [from, to] = orientEdge(tp.edge[0], tp.edge[1]);
+            const otherLabel = tp.id === 'sw' ? 'NE' : 'SW';
+            out.push({
+              id: `uc-tele-${tp.id}`,
+              from, to, x: tp.spot.x, y: tp.spot.y, r: tp.r || 8.0,
+              icon: '🌀', title: 'Teleporter', color: '#22d3ee',
+              desc: `Option to warp to the ${otherLabel} teleporter and keep rolling!`,
+              extra: "⚪ Not a movement space"
+            });
+          });
+          Object.values(UC_CAVE_SHOPS).forEach((sh) => {
+            const [from, to] = orientEdge(sh.edge[0], sh.edge[1]);
+            const isFlip = sh.mode === 'flip';
+            out.push({
+              id: `uc-shop-${sh.id}`,
+              from, to, x: sh.spot.x, y: sh.spot.y, r: sh.r || 7.5,
+              icon: isFlip ? '🔄' : '🏪',
+              title: isFlip ? 'Flip Shop' : 'Item Shop',
+              color: isFlip ? '#fb923c' : '#38bdf8',
+              desc: isFlip
+                ? `Sells only the Direction Switch (flips CW ↔ CCW) for ${PARTY_FLIP_SHOP_PRICE} coins!`
+                : 'Buy items when passing by! (Up to 3 items in your bag.)',
+              extra: "⚪ Not a movement space"
+            });
+          });
+          const [cFrom, cTo] = orientEdge(UC_PASS_EVENTS.coins10.edge[0], UC_PASS_EVENTS.coins10.edge[1]);
+          out.push({
+            id: 'uc-ev-coins10',
+            from: cFrom, to: cTo, x: UC_PASS_EVENTS.coins10.spot.x, y: UC_PASS_EVENTS.coins10.spot.y, r: UC_PASS_EVENTS.coins10.r || 7.0,
+            icon: '🪙', title: 'Free +10 Coins', color: '#fde047',
+            desc: `Automatically gain ${PARTY_FREE_COINS_AMT} free coins when passing by!`,
+            extra: "⚪ Not a movement space"
+          });
+          const [fFrom, fTo] = orientEdge(UC_PASS_EVENTS.itemFill.edge[0], UC_PASS_EVENTS.itemFill.edge[1]);
+          out.push({
+            id: 'uc-ev-itemFill',
+            from: fFrom, to: fTo, x: UC_PASS_EVENTS.itemFill.spot.x, y: UC_PASS_EVENTS.itemFill.spot.y, r: UC_PASS_EVENTS.itemFill.r || 8.0,
+            icon: '🎒', title: 'Bag Refill Event', color: '#c084fc',
+            desc: `Option to pay ${PARTY_ITEM_FILL_COST} coins to fill every empty slot with random items!`,
+            extra: "⚪ Not a movement space"
+          });
+          const batEv = UC_PASS_EVENTS.bat;
+          const [bFrom, bTo] = orientEdge(batEv.edge[0], batEv.edge[1]);
+          const batActive = isCavePassEventActive(batEv);
+          out.push({
+            id: 'uc-ev-bat',
+            from: bFrom, to: bTo, x: batEv.spot.x, y: batEv.spot.y, r: batEv.r || 7.5,
+            icon: '🦇',
+            title: batActive ? 'Vampire Bat (Active!)' : 'Vampire Bat (Sleeping)',
+            color: batActive ? '#fb923c' : '#94a3b8',
+            desc: batActive
+              ? `Steal ${PARTY_BAT_COIN_STEAL} coins free OR pay ${PARTY_BAT_STAR_COST} coins to steal a Star from any player!`
+              : 'Inactive during blue CW! Wakes up whenever the cave flips to orange CCW.',
+            extra: "⚪ Not a movement space"
+          });
+        } else if (bId === 'sunflower-garden') {
+          Object.values(SG_SHOPS).forEach((ss) => {
+            const [from, to] = orientEdge(ss.from, ss.to);
+            out.push({
+              id: `sg-shop-${ss.id}`,
+              from, to, x: ss.spot.x, y: ss.spot.y, r: ss.r || 7.4,
+              icon: '🎒', title: 'Item Shop', color: '#38bdf8',
+              desc: 'Buy items when passing by! (Magic Wand, Mirror Swap & Bag of Goodies are Sun Shop only.)',
+              extra: "⚪ Not a movement space"
+            });
+          });
+          Object.values(SG_PASS_EVENTS).forEach((ev) => {
+            const [from, to] = orientEdge(ev.from, ev.to);
+            if (ev.type === 'mirror') {
+              out.push({
+                id: `sg-ev-${ev.id}`,
+                from, to, x: ev.spot.x, y: ev.spot.y, r: ev.r || 7.4,
+                icon: '🪞', title: 'Mirror Gardener', color: '#67e8f9',
+                desc: 'Choose: get +10 coins OR teleport to any player of your choice (no swap — keep rolling!).',
+                extra: "⚪ Not a movement space"
+              });
+            } else if (ev.type === 'bees') {
+              out.push({
+                id: `sg-ev-${ev.id}`,
+                from, to, x: ev.spot.x, y: ev.spot.y, r: ev.r || 7.5,
+                icon: '🐝', title: 'Bee Swarm Event', color: '#facc15',
+                desc: 'Places 4 random traps belonging to you on open blue/red spaces (safe for you!).',
+                extra: "⚪ Not a movement space"
+              });
+            } else if (ev.type === 'bat') {
+              out.push({
+                id: `sg-ev-${ev.id}`,
+                from, to, x: ev.spot.x, y: ev.spot.y, r: ev.r || 7.6,
+                icon: '🦇', title: 'Vampire Bat', color: '#fb923c',
+                desc: `Steal ${PARTY_BAT_COIN_STEAL} coins free OR pay ${PARTY_BAT_STAR_COST} coins to steal a Star from any player!`,
+                extra: "⚪ Not a movement space"
+              });
+            }
+          });
+        }
+        return out;
+      }
+
+      function getActiveInspectPassDot() {
+        if (!partyState || !partyState.inspectPassDot) return null;
+        return getBoardPassDots().find((d) => d.id === partyState.inspectPassDot) || null;
+      }
+
+      function getInspectTargetPos() {
+        const dot = getActiveInspectPassDot();
+        if (dot) return { x: dot.x, y: dot.y, isPassDot: true, dot };
         const nodes = getBoardNodes();
+        const node = nodes[partyState ? partyState.inspectNode : 0];
+        if (node) return { x: node.x, y: node.y, isPassDot: false, node };
+        return null;
+      }
+
+      function getInspectAdjacentTargets() {
+        const nodes = getBoardNodes();
+        const dots = getBoardPassDots();
+        const curDot = getActiveInspectPassDot();
+        if (curDot) {
+          const fwd = nodes[curDot.to] ? [{ isPassDot: false, id: curDot.to, x: nodes[curDot.to].x, y: nodes[curDot.to].y }] : [];
+          const back = nodes[curDot.from] ? [{ isPassDot: false, id: curDot.from, x: nodes[curDot.from].x, y: nodes[curDot.from].y }] : [];
+          return { fwd, back };
+        }
         const curId = (typeof partyState.inspectNode === 'number' && nodes[partyState.inspectNode]) ? partyState.inspectNode : 0;
-        const cur = nodes[curId];
-        if (!cur) return false;
-        const { fwd, back } = getInspectAdjacentSpaces(curId);
-        const candidates = [...new Set([...fwd, ...back])];
-        if (!candidates.length) return false;
-        const mag = Math.hypot(dx, dy) || 1;
-        const ux = dx / mag, uy = dy / mag;
-        let bestId = null;
-        let bestScore = 0.28;
-        for (const nid of candidates) {
+        const { fwd: fwdIds, back: backIds } = getInspectAdjacentSpaces(curId);
+        const fwd = fwdIds.map((nid) => {
+          const dot = dots.find((d) => d.from === curId && d.to === nid);
+          if (dot) return { isPassDot: true, dotId: dot.id, x: dot.x, y: dot.y, fallbackNode: curId };
           const nb = nodes[nid];
-          if (!nb) continue;
-          const vx = nb.x - cur.x, vy = nb.y - cur.y;
-          const vd = Math.hypot(vx, vy) || 1;
-          const score = (vx / vd) * ux + (vy / vd) * uy;
-          if (score > bestScore) {
-            bestScore = score;
-            bestId = nid;
-          }
+          return nb ? { isPassDot: false, id: nid, x: nb.x, y: nb.y } : null;
+        }).filter(Boolean);
+        const back = backIds.map((nid) => {
+          const dot = dots.find((d) => d.from === nid && d.to === curId);
+          if (dot) return { isPassDot: true, dotId: dot.id, x: dot.x, y: dot.y, fallbackNode: curId };
+          const nb = nodes[nid];
+          return nb ? { isPassDot: false, id: nid, x: nb.x, y: nb.y } : null;
+        }).filter(Boolean);
+        return { fwd, back };
+      }
+
+      function applyInspectTarget(tObj) {
+        if (!partyState || !tObj) return false;
+        if (tObj.isPassDot) {
+          if (partyState.inspectPassDot === tObj.dotId) return false;
+          partyState.inspectPassDot = tObj.dotId;
+          if (typeof tObj.fallbackNode === 'number') partyState.inspectNode = tObj.fallbackNode;
+        } else {
+          if (!partyState.inspectPassDot && partyState.inspectNode === tObj.id) return false;
+          partyState.inspectPassDot = null;
+          partyState.inspectNode = tObj.id;
         }
-        if (bestId === null) {
-          // Smooth fallback along the track if pressing perpendicular to a straight segment
-          const wantFwd = (dx > 0) || (dx === 0 && dy < 0);
-          const pool = wantFwd ? fwd : back;
-          bestId = pool.length ? pool[0] : candidates[0];
-        }
-        if (bestId === null || bestId === curId) return false;
-        partyState.inspectNode = bestId;
         partyState.inspectLastMove = performance.now();
         playMoveSound();
         renderPartyDock();
         return true;
       }
 
+      function movePartyInspectDir(dx, dy) {
+        if (!partyState || !partyState.zoomed || (dx === 0 && dy === 0)) return false;
+        const cur = getInspectTargetPos();
+        if (!cur) return false;
+        const { fwd, back } = getInspectAdjacentTargets();
+        const seen = new Set();
+        const candidates = [];
+        [...fwd, ...back].forEach((c) => {
+          const key = c.isPassDot ? `p:${c.dotId}` : `n:${c.id}`;
+          if (!seen.has(key)) { seen.add(key); candidates.push(c); }
+        });
+        if (!candidates.length) return false;
+        const mag = Math.hypot(dx, dy) || 1;
+        const ux = dx / mag, uy = dy / mag;
+        let best = null;
+        let bestScore = 0.28;
+        for (const nb of candidates) {
+          const vx = nb.x - cur.x, vy = nb.y - cur.y;
+          const vd = Math.hypot(vx, vy) || 1;
+          const score = (vx / vd) * ux + (vy / vd) * uy;
+          if (score > bestScore) {
+            bestScore = score;
+            best = nb;
+          }
+        }
+        if (!best) {
+          const wantFwd = (dx > 0) || (dx === 0 && dy < 0);
+          const pool = wantFwd ? fwd : back;
+          best = pool.length ? pool[0] : candidates[0];
+        }
+        return applyInspectTarget(best);
+      }
+
       function movePartyInspectSeq(delta) {
         if (!partyState || !partyState.zoomed || !delta) return false;
-        const nodes = getBoardNodes();
-        const curId = (typeof partyState.inspectNode === 'number' && nodes[partyState.inspectNode]) ? partyState.inspectNode : 0;
-        const { fwd, back } = getInspectAdjacentSpaces(curId);
+        const { fwd, back } = getInspectAdjacentTargets();
         const pool = delta > 0 ? fwd : back;
-        const nextId = pool.length ? pool[0] : (delta > 0 ? back[0] : fwd[0]);
-        if (nextId === undefined || nextId === null || nextId === curId) return false;
-        partyState.inspectNode = nextId;
-        partyState.inspectLastMove = performance.now();
-        playMoveSound();
-        renderPartyDock();
-        return true;
+        const next = pool.length ? pool[0] : (delta > 0 ? back[0] : fwd[0]);
+        if (!next) return false;
+        return applyInspectTarget(next);
       }
 
       function togglePartyZoom() {
         if (!partyState || (partyState.phase === 'turnOrder' && !isAnyPartyModalMinimized()) || (partyState.phase === 'roundMgSplash' && !isAnyPartyModalMinimized())) return;
         partyState.zoomed = !partyState.zoomed;
         partyState.manualPan = false;
+        partyState.inspectPassDot = null;
         const ap = getPartyActivePlayer();
         if (partyState.zoomed) {
           const nodes = getBoardNodes();
@@ -43462,7 +43709,7 @@
         const grid = $('partyGardenTargetGrid');
         if (step1) step1.classList.add('hidden');
         if (step2) step2.classList.remove('hidden');
-        if (sub) sub.textContent = 'Pick another player to teleport right here!';
+        if (sub) sub.textContent = 'Pick a player to teleport to! (No swap — you keep rolling!)';
         if (grid) {
           grid.innerHTML = partyState.players.filter((pl) => pl.id !== playerId).map((pl) => {
             const c = getCharacterById(selectedCharacters[pl.id]);
@@ -43496,7 +43743,7 @@
 
       function summonPlayerToGardenMirror(targetId) {
         if (!partyState || !partyState.gardenModal) return false;
-        const { playerId, destNode, nextAfterEvent } = partyState.gardenModal;
+        const { playerId, nextAfterEvent } = partyState.gardenModal;
         const p = partyState.players[playerId];
         const target = partyState.players[targetId];
         closePartyGardenChoiceModal();
@@ -43504,25 +43751,31 @@
           if (p) continueFromCaveEvent(p, nextAfterEvent);
           return false;
         }
-        const oldPos = getPartyPlayerPos(target);
-        target.node = destNode;
-        target.atJunctionAnchor = false;
-        target.atStarSpot = null;
-        target.atShopSpot = null;
-        target.atTeleSpot = null;
-        target.atCaveEventId = null;
-        target.atCaveShopId = null;
-        target.atSgShopId = null;
-        target.atSgEventId = null;
-        target.anim = null;
-        const newPos = getPartyPlayerPos(target);
+        const oldPos = getPartyPlayerPos(p);
+        // Teleport active player TO the chosen rival (no swap — rival stays put!)
+        p.node = target.node;
+        p.atJunctionAnchor = false;
+        p.atStarSpot = null;
+        p.atShopSpot = null;
+        p.atTeleSpot = null;
+        p.atCaveEventId = null;
+        p.atCaveShopId = null;
+        p.atSgShopId = null;
+        p.atSgEventId = null;
+        p.anim = null;
+        partyState.manualPan = false;
+        const newPos = getPartyPlayerPos(p);
         spawnPartyPuff(oldPos.x, oldPos.y - 10, '#67e8f9');
         spawnPartyPuff(newPos.x, newPos.y - 10, '#c084fc');
-        spawnPartyFloat(newPos.x, newPos.y - 44, '🪞 SUMMONED!', '#67e8f9');
+        spawnPartyFloat(newPos.x, newPos.y - 44, `🪞 WARPED TO P${target.id + 1}!`, '#67e8f9');
         playTone(440, 0.08, 'sine', 0.07, 880);
         setTimeout(() => playTone(880, 0.14, 'sine', 0.07, 1319), 75);
+        updatePartyStarDistPill();
         renderPartyHud();
-        continueFromCaveEvent(p, nextAfterEvent);
+        partyState.phase = 'moving';
+        // Continue remaining roll from the rival's space (or land if 0 left)
+        stepActivePartyPlayer();
+        renderPartyDock();
         return true;
       }
 
@@ -43838,12 +44091,17 @@
           if (isPartyInspectActive()) {
             const ptPos = toBoardCoords(ev);
             const iNodes = getBoardNodes();
+            const iDots = getBoardPassDots();
             let hit = -1;
             let bestD = 28;
             iNodes.forEach((n, idx) => {
               if (!isInspectableSpace(n)) return;
               const d = Math.hypot(ptPos.x - n.x, ptPos.y - n.y);
               if (d <= bestD) { bestD = d; hit = idx; }
+            });
+            iDots.forEach((dot) => {
+              const d = Math.hypot(ptPos.x - dot.x, ptPos.y - dot.y);
+              if (d <= 24) hit = 9999;
             });
             partyCanvasEl.style.cursor = hit !== -1 ? 'pointer' : 'default';
             partyBranchHover = -1;
@@ -43889,19 +44147,21 @@
           if (isPartyInspectActive()) {
             const ptPos = toBoardCoords(ev);
             const iNodes = getBoardNodes();
-            let hit = -1;
+            const iDots = getBoardPassDots();
+            let hitTarget = null;
             let bestD = 30;
-            iNodes.forEach((n, idx) => {
-              if (!isInspectableSpace(n)) return;
-              const d = Math.hypot(ptPos.x - n.x, ptPos.y - n.y);
-              if (d <= bestD) { bestD = d; hit = idx; }
+            iDots.forEach((dot) => {
+              const d = Math.hypot(ptPos.x - dot.x, ptPos.y - dot.y);
+              if (d <= 24 && d < bestD) { bestD = d; hitTarget = { isPassDot: true, dotId: dot.id, fallbackNode: dot.from }; }
             });
-            if (hit !== -1) {
-              partyState.inspectNode = hit;
-              partyState.inspectLastMove = performance.now();
-              playMoveSound();
-              renderPartyDock();
+            if (!hitTarget) {
+              iNodes.forEach((n, idx) => {
+                if (!isInspectableSpace(n)) return;
+                const d = Math.hypot(ptPos.x - n.x, ptPos.y - n.y);
+                if (d <= bestD) { bestD = d; hitTarget = { isPassDot: false, id: idx }; }
+              });
             }
+            if (hitTarget) applyInspectTarget(hitTarget);
             return;
           }
           if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.customDiceModal || partyState.gardenModal || partyState.phase === 'roundMgSplash') return;
