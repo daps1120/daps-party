@@ -5726,6 +5726,13 @@
       pointer-events: none;
       filter: grayscale(0.45);
     }
+    /* TEMP: 4-CPU auto-test toggle */
+    #charAllCpuBtn.is-active {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border-color: #fde047;
+      color: #0f172a;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+    }
     .mp-stats-table {
       width: 100%;
       min-width: 780px;
@@ -7981,6 +7988,7 @@
         <div id="charLineupPreview" class="lineup-row"></div>
         <div class="btn-row">
           <button id="charBackBtn" class="btn-secondary font-arcade" type="button">← Players</button>
+          <button id="charAllCpuBtn" class="btn-secondary font-arcade" type="button" title="Temporary test mode: all 4 CPUs, minigames auto-resolved">🤖 4 CPUs (Test)</button>
           <button id="charContinueBtn" class="btn-primary font-arcade hidden" type="button">Continue →</button>
         </div>
         <div id="charHintStrip" class="hint-strip">P1: <span class="kbd">Arrows</span> + <span class="kbd">Space</span> / <span class="kbd">A</span> &bull; P2: <span class="kbd">WASD</span> + <span class="kbd">E</span> / <span class="kbd">A</span> &bull; Undo <span class="kbd">B</span> / <span class="kbd">Esc</span></div>
@@ -10349,7 +10357,29 @@
         }
       }
 
+      /* TEMP: 4-CPU auto-test state */
+      let tempAllCpuPrevHumans = 1;
+      function toggleTempAllCpuMode() {
+        if (selectedHumanCount > 0) {
+          tempAllCpuPrevHumans = selectedHumanCount;
+          selectedHumanCount = 0;
+          charConfirmed = [false, false, false, false];
+          assignCpuCharactersFromConfirmed();
+          charContinueFocused = true;
+          charReadyAt = performance.now() + 200;
+          playSelectSound();
+        } else {
+          selectedHumanCount = Math.max(1, tempAllCpuPrevHumans || 1);
+          charConfirmed = [false, false, false, false];
+          charContinueFocused = false;
+          playBackSound();
+        }
+        updateCpuDiffPills();
+        renderCharacterSelect();
+      }
+
       function allHumansConfirmed() {
+        if (selectedHumanCount === 0) return true;
         for (let i = 0; i < selectedHumanCount; i++) {
           if (!charConfirmed[i]) return false;
         }
@@ -10447,13 +10477,22 @@
           charLineupPreview.appendChild(pill);
         }
 
+        const allCpuBtn = $('charAllCpuBtn');
+        if (allCpuBtn) {
+          const on = selectedHumanCount === 0;
+          allCpuBtn.classList.toggle('is-active', on);
+          allCpuBtn.textContent = on ? '🤖 4 CPUs: ON' : '🤖 4 CPUs (Test)';
+        }
+
         const hintEl = $('charHintStrip');
         if (hintEl) {
           const p1Pad = typeof isP1PadUiActive === 'function' && isP1PadUiActive();
           const p2Pad = typeof isP2PadUiActive === 'function' && isP2PadUiActive();
           const p1Txt = p1Pad ? 'Stick/D-Pad + A (Undo B)' : 'Arrows + Space (Undo Esc)';
           const p2Txt = p2Pad ? 'Stick/D-Pad + A (Undo B)' : 'WASD + E (Undo Q)';
-          if (selectedHumanCount === 1) {
+          if (selectedHumanCount === 0) {
+            hintEl.innerHTML = 'TEMP TEST: <span class="kbd">4 CPUs</span> — Minigames auto-resolve with random results &amp; turns play automatically.';
+          } else if (selectedHumanCount === 1) {
             hintEl.innerHTML = p1Pad
               ? 'P1: <span class="kbd">Stick / D-Pad</span> &bull; Pick <span class="kbd">A</span> &bull; Undo <span class="kbd">B</span>'
               : 'Move <span class="kbd">Arrows</span> / <span class="kbd">WASD</span> &bull; Pick <span class="kbd">Space</span> / <span class="kbd">A</span> &bull; Undo <span class="kbd">Esc</span> / <span class="kbd">B</span>';
@@ -10477,7 +10516,9 @@
           charContinueBtn.classList.add('hidden');
           charContinueBtn.classList.remove('ring-4', 'ring-yellow-300', 'scale-105');
         } else {
-          charTurnBanner.textContent = 'All players ready! Press A, Space, or Enter to continue.';
+          charTurnBanner.textContent = selectedHumanCount === 0
+            ? 'TEMP TEST: 4 CPUs ready! Press Continue, Space, or Enter.'
+            : 'All players ready! Press A, Space, or Enter to continue.';
           charContinueBtn.classList.remove('hidden');
           if (charContinueFocused) charContinueBtn.classList.add('ring-4', 'ring-yellow-300', 'scale-105');
           else charContinueBtn.classList.remove('ring-4', 'ring-yellow-300', 'scale-105');
@@ -35958,6 +35999,7 @@
 
       function dismissPartyTurnOrder() {
         if (!partyState || partyState.phase !== 'turnOrder') return;
+        partyState.autoTurnOrderTimer = 0;
         playSelectSound();
         const ov = $('partyTurnOrderOverlay');
         if (ov) ov.classList.add('hidden');
@@ -38232,13 +38274,50 @@
         return partyState.mgBag.pop();
       }
 
+      /* TEMP: 4-CPU auto-test check */
+      function isPartyAllCpuTest() {
+        return !!(partyState && Array.isArray(partyState.players) && partyState.players.length > 0 && partyState.players.every((p) => !p.isHuman));
+      }
+
       function openPartyRoundMinigameSplash() {
         if (!partyState) return;
         const mgId = pickRandomPartyMinigameId(partyState.lastRoundMgId || null);
         partyState.lastRoundMgId = mgId;
+        const meta = getMgMeta(mgId);
+        if (isPartyAllCpuTest()) {
+          partyState.pendingRoundMgId = null;
+          const ov = $('partyMgLaunchOverlay');
+          if (ov) ov.classList.add('hidden');
+          const ids = [0, 1, 2, 3];
+          for (let i = ids.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [ids[i], ids[j]] = [ids[j], ids[i]];
+          }
+          const computedRanks = ids.map((id, rankIdx) => ({ id, rankIdx }));
+          partyMinigameState = {
+            active: true,
+            round: partyState.turn,
+            mgId,
+            scored: false,
+            lastPrizes: [0, 0, 0, 0],
+            lastRanks: []
+          };
+          recordPartyMinigameResults(computedRanks);
+          partyMinigameState.active = false;
+          partyState.turnIdx = 0;
+          partyState.phase = 'turnOrder';
+          renderPartyTurnOrderOverlay(true);
+          const subEl = $('partyTurnOrderSub');
+          if (subEl) subEl.textContent = `Auto-simulated ${meta.icon} ${meta.title} (4-CPU Test)!`;
+          partyState.autoTurnOrderTimer = Math.max(0.35, getPartySpeed().rollPause * 1.8);
+          renderPartyHud();
+          renderPartyDock();
+          updatePartyToolBtns();
+          playTone(587, 0.06, 'triangle', 0.05, 880);
+          return;
+        }
         partyState.pendingRoundMgId = mgId;
         partyState.phase = 'roundMgSplash';
-        const meta = getMgMeta(mgId);
         const titleEl = $('partyMgLaunchTitle');
         const iconEl = $('partyMgLaunchIcon');
         const nameEl = $('partyMgLaunchName');
@@ -39880,6 +39959,15 @@
         const isStarPhase = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || (partyState.phase === 'caveStarEvilPause' && (partyState.caveStarEvilResume === 'star' || partyState.caveStarEvilResume === 'turnStart'));
         const p = getPartyActivePlayer();
         if (!p && !isStarPhase) return;
+
+        if (partyState.phase === 'turnOrder' && isPartyAllCpuTest() && partyState.autoTurnOrderTimer > 0) {
+          partyState.autoTurnOrderTimer -= dt;
+          if (partyState.autoTurnOrderTimer <= 0) {
+            partyState.autoTurnOrderTimer = 0;
+            dismissPartyTurnOrder();
+          }
+          return;
+        }
 
         if (partyState.phase === 'roll') {
           partyState.diceCycleTimer += dt;
@@ -45265,6 +45353,7 @@
       $('diffBackBtn').addEventListener('click', goToPlayers);
       $('diffNextBtn').addEventListener('click', confirmCpuDifficulty);
       charBackBtn.addEventListener('click', () => (selectedHumanCount < 4 ? goToCpuDifficulty() : goToPlayers()));
+      if ($('charAllCpuBtn')) $('charAllCpuBtn').addEventListener('click', toggleTempAllCpuMode);
       charContinueBtn.addEventListener('click', continueFromCharacterSelect);
       mgChangePlayersBtn.addEventListener('click', () => { playBackSound(); openMgModeScreen(); });
 
