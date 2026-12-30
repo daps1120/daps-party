@@ -8277,6 +8277,30 @@
                 </div>
               </div>
             </div>
+            <div id="partyRyPilotOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Helicopter Pilot">
+              <div class="party-turnorder-card" style="max-width:430px;">
+                <h3 class="screen-title font-arcade" style="font-size:16px;">🚁 Owl Pilot Flight</h3>
+                <div id="partyRyPilotOwner" class="party-item-owner"></div>
+                <p class="screen-sub" style="margin:2px 0 10px;">Pick a helipad to fly to! (Roll next turn.)</p>
+                <div id="partyRyPilotBtns" style="display:flex;flex-direction:column;gap:8px;width:100%;">
+                  <button id="partyRyPilotBtn56" class="btn-primary font-arcade" type="button">🚁 West Helipad (Space #56)</button>
+                  <button id="partyRyPilotBtn9" class="btn-secondary font-arcade" type="button">🚁 South Helipad (Space #9)</button>
+                </div>
+              </div>
+            </div>
+            <div id="partyRyTrainOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Train Ticket">
+              <div class="party-turnorder-card" style="max-width:440px;">
+                <h3 class="screen-title font-arcade" style="font-size:16px;">🎟️ Train Ticket</h3>
+                <div id="partyRyTrainOwner" class="party-item-owner"></div>
+                <p class="screen-sub" style="margin:2px 0 10px;">Choose which train to launch along the tracks!</p>
+                <div id="partyRyTrainBtns" style="display:flex;flex-direction:column;gap:8px;width:100%;">
+                  <button id="partyRyTrainBlackBtn" class="btn-secondary font-arcade" type="button">⬛ Black Train (pushes to #1)</button>
+                  <button id="partyRyTrainBlueBtn" class="btn-secondary font-arcade" type="button">🟦 Blue Train (pushes to #6)</button>
+                  <button id="partyRyTrainRedBtn" class="btn-primary font-arcade" type="button">🟥 Both Red Trains (push to #31)</button>
+                  <button id="partyRyTrainCancelBtn" class="btn-secondary font-arcade" type="button">Cancel</button>
+                </div>
+              </div>
+            </div>
             <div id="partyMgLaunchOverlay" class="party-turnorder-overlay hidden" role="dialog" aria-label="Round Minigame">
               <div class="party-turnorder-card" style="max-width:420px;">
                 <h3 id="partyMgLaunchTitle" class="screen-title font-arcade" style="font-size:16px;">🎮 Round 1 Minigame!</h3>
@@ -31719,6 +31743,29 @@
           desc: 'Flips Underground Cave between CW & CCW and resets the timer to 3!'
         },
         {
+          id: 'trainTicket',
+          name: 'Train Ticket',
+          icon: '🎟️',
+          badge: 'RAILROAD ONLY',
+          price: 10,
+          boardOnly: 'railroad-yard',
+          specialShopOnly: true,
+          notInItemSpace: true,
+          desc: 'Activates the Black Train (→ #1), Blue Train (→ #6), or both Red Trains (→ #31) to clear their tracks!'
+        },
+        {
+          id: 'railStamp',
+          name: 'Rail Stamp',
+          icon: '📜',
+          badge: 'RAILROAD ONLY',
+          price: 20,
+          boardOnly: 'railroad-yard',
+          specialShopOnly: true,
+          notInItemSpace: true,
+          passive: true,
+          desc: 'Does nothing on use — carry it around the board back to Event #13 or #14 to trade it in for +20 Coins!'
+        },
+        {
           id: 'duelGlove',
           name: 'Duel Glove',
           icon: '🥊',
@@ -31863,6 +31910,7 @@
         const boardId = partyState ? partyState.board : selectedPartyBoard;
         return PARTY_ITEMS.filter((it) => (
           !it.unaccessible
+          && !it.notInItemSpace
           && (!it.boardOnly || it.boardOnly === boardId)
           && !(boardId === 'sunflower-garden' && SG_SUN_SHOP_ONLY_IDS.has(it.id))
         ));
@@ -33165,8 +33213,12 @@
       const RY_RED_SPACES   = new Set([6, 18, 28, 33, 41, 48, 51, 56, 61, 72, 74, 85, 94]);
       const RY_EVIL_SPACES  = new Set([21, 44, 57]);
       const RY_BANK_SPACES  = new Set([3, 34]);
-      const RY_ITEM_SPACES  = new Set([17, 20, 30, 39, 53, 84, 86, 87, 91, 95, 96]);
+      const RY_ITEM_SPACES  = new Set([17, 30, 39, 84, 86, 87, 91, 95, 96]);
       const RY_LUCKY_SPACES = new Set([2, 8, 9, 32, 38, 45, 50, 64, 66, 70, 75, 77, 90]);
+      const RY_STAMP_SPACES = new Set([13, 14]);
+      const RY_PILOT_SPACES = new Set([24, 25]);
+      const RY_DOUBLE_MG_SPACES = new Set([67, 68]);
+      const RY_ALL_TRAINS_SPACES = new Set([92, 93]);
       const RY_EVENT_SPACES = new Set([13, 14, 24, 25, 62, 67, 68, 79, 80, 92, 93]);
       const RY_STAR_CANDIDATES = [16, 29, 42, 54, 59, 73, 88];
       const RY_RAW_NODES = [
@@ -33428,10 +33480,42 @@
       };
       // Pass-by Item Shops on Railroad Yard (non-space white dots)
       const RY_SHOPS = {
-        bottom:   { id: 'bottom',   edge: [6, 7],   spot: pt(31.6, 94.5), iconPos: pt(31.8, 86.2), r: 6.8, mode: 'regular',  title: '🏪 Item Shop',     label: 'SHOP' },
-        right:    { id: 'right',    edge: [20, 21], spot: pt(91.5, 66.5), iconPos: pt(83.2, 66.2), r: 6.8, mode: 'regular',  title: '🏪 Item Shop',     label: 'SHOP' },
-        top:      { id: 'top',      edge: [33, 34], spot: pt(45.2, 17.7), iconPos: pt(45.2, 25.4), r: 6.8, mode: 'regular',  title: '🏪 Item Shop',     label: 'SHOP' },
-        backpack: { id: 'backpack', edge: [58, 59], spot: pt(39.3, 68.8), iconPos: pt(39.3, 59.8), r: 7.2, mode: 'backpack', title: '🎒 Backpack Shop', label: 'PACK SHOP' }
+        bottom:   { id: 'bottom',   edge: [6, 7],   spot: pt(31.6, 94.5), iconPos: pt(31.8, 86.2), r: 6.8, mode: 'regular',  title: '🏪 Item Shop',        label: 'SHOP' },
+        right:    { id: 'right',    edge: [20, 21], spot: pt(91.5, 66.5), iconPos: pt(83.2, 66.2), r: 6.8, mode: 'regular',  title: '🏪 Item Shop',        label: 'SHOP' },
+        top:      { id: 'top',      edge: [33, 34], spot: pt(45.2, 17.7), iconPos: pt(45.2, 25.4), r: 6.8, mode: 'regular',  title: '🏪 Item Shop',        label: 'SHOP' },
+        backpack: { id: 'backpack', edge: [58, 59], spot: pt(39.3, 68.8), iconPos: pt(39.3, 59.8), r: 7.2, mode: 'ticket',   title: '🎟️ Ticket Shop',      label: 'TICKETS', stockIds: ['trainTicket'], price: 10 }
+      };
+      // Off-track helipads for Owl Pilot Event (#24 / #25)
+      const RY_HELIPADS_OFFTRACK = {
+        west56: { id: 'west56', padPos: pt(28.0, 30.8), targetNode: 56, label: 'H • #56' },
+        south9: { id: 'south9', padPos: pt(43.5, 88.0), targetNode: 9,  label: 'H • #9' }
+      };
+      // 4 animated trains sweeping Railroad Yard tracks (triggered by Train Ticket or Events #92/#93)
+      const RY_TRAIN_DEFS = {
+        black: {
+          id: 'black', name: 'Black Train', color: '#1e293b', stripe: '#84cc16',
+          nodes: [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
+          startPos: pt(27.2, 6.6), endPos: pt(1.2, 85.2),
+          pushTo: 1, dur: 1.85
+        },
+        blue: {
+          id: 'blue', name: 'Blue Train', color: '#1d4ed8', stripe: '#93c5fd',
+          nodes: [35, 57, 56, 55, 54, 53, 52, 51, 50, 49, 5],
+          startPos: pt(35.6, 6.6), endPos: pt(24.2, 100.0),
+          pushTo: 6, dur: 1.65
+        },
+        redUpper: {
+          id: 'redUpper', name: 'Red Cargo Train', color: '#b91c1c', stripe: '#fecaca',
+          nodes: [22, 77, 76, 75, 74, 73, 72, 71, 60, 70, 69, 68, 67, 66, 65, 32],
+          startPos: pt(97.2, 48.0), endPos: pt(58.0, 14.5),
+          pushTo: 31, dur: 2.05
+        },
+        redLower: {
+          id: 'redLower', name: 'Red Express Train', color: '#dc2626', stripe: '#fde047',
+          nodes: [19, 81, 80, 79, 78, 73],
+          startPos: pt(97.2, 79.4), endPos: pt(68.2, 57.2),
+          pushTo: 31, dur: 1.45
+        }
       };
       // Pass-by Events on Railroad Yard (non-space white dots)
       const RY_PASS_EVENTS = {
@@ -35809,18 +35893,90 @@
           }
           ctx.restore();
         };
-        drawEngAnimal(11.8, 61.8, '🐶', '#fef3c7', 'TECH',   true);   // Dog Engineer
-        drawEngAnimal(50.2, 11.2, '🦬', '#fed7aa', 'BUFFALO', false); // Buffalo
-        drawEngAnimal(39.4, 44.5, '🦔', '#e2e8f0', 'WRENCH', true);   // Hedgehog Mechanic
-        drawEngAnimal(51.4, 42.6, '🦊', '#ffedd5', 'CHEM',   false);  // Fox Chemist
-        drawEngAnimal(67.8, 52.0, '🐻', '#fde68a', 'BOSS',   true);   // Bear Foreman
-        drawEngAnimal(85.2, 29.0, '🐸', '#dcfce7', 'FROG',   false);  // Frog Tech
-        drawEngAnimal(95.6, 33.0, '🦉', '#e0f2fe', 'PILOT',  true);   // Owl Helicopter Pilot
-        drawEngAnimal(64.8, 72.5, '🐦', '#f3e8ff', 'SCOUT',  false);  // Kiwi/Bird Scout
-        drawEngAnimal(28.5, 77.6, '🦩', '#fce7f3', 'FLAM',   false);  // Flamingo
-        drawEngAnimal(78.2, 85.4, '🐱', '#dbeafe', 'DRONE',  true);   // Cat Tech
-        drawEngAnimal(84.0, 56.5, '🐢', '#ccfbf1', 'TURTLE', true);   // Turtle Tank
-        drawEngAnimal(44.2, 74.8, '🐭', '#fef9c3', 'BOT',    false);  // Mouse Bot
+        // Subtle dashed connector links tying active events to their landmarks
+        const drawEventLink = (a, b, col) => {
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        };
+        drawEventLink(pt(95.6, 33.0), RY_NODES[24], 'rgba(56, 189, 248, 0.85)');
+        drawEventLink(pt(95.6, 33.0), RY_NODES[25], 'rgba(56, 189, 248, 0.85)');
+        drawEventLink(pt(51.4, 42.6), RY_NODES[67], 'rgba(244, 114, 182, 0.85)');
+        drawEventLink(pt(51.4, 42.6), RY_NODES[68], 'rgba(244, 114, 182, 0.85)');
+        drawEventLink(pt(20.6, 47.0), RY_NODES[92], 'rgba(239, 68, 68, 0.85)');
+        drawEventLink(pt(20.6, 47.0), RY_NODES[93], 'rgba(239, 68, 68, 0.85)');
+
+        // Off-track Helipads for Owl Pilot (#24/#25): left of #56 and on top of #9
+        Object.values(RY_HELIPADS_OFFTRACK).forEach((hp) => {
+          const target = RY_NODES[hp.targetNode];
+          drawEventLink(hp.padPos, target, 'rgba(250, 204, 21, 0.9)');
+          ctx.save();
+          ctx.translate(hp.padPos.x, hp.padPos.y);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.beginPath(); ctx.arc(0, 2, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#334155';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.arc(0, 0, 12.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '900 13px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fde047';
+          ctx.fillText('H', 0, 0.5);
+          ctx.font = '900 6.8px system-ui, sans-serif';
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.roundRect(-21, 13, 42, 11, 5.5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillText(hp.label, 0, 18.8);
+          ctx.restore();
+        });
+
+        // Rail Stamp station plaque above Event #13 & #14 (pick up Rail Stamp -> return for +20 Coins!)
+        (() => {
+          const sp = pt(65.0, 88.2);
+          drawEventLink(sp, RY_NODES[13], 'rgba(250, 204, 21, 0.85)');
+          drawEventLink(sp, RY_NODES[14], 'rgba(250, 204, 21, 0.85)');
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.beginPath(); ctx.arc(0, 2, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef3c7';
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '15px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('📜', 0, 1);
+          ctx.font = '900 6.6px system-ui, sans-serif';
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.roundRect(-24, 12, 48, 11, 5.5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText('STAMP 20', 0, 17.8);
+          ctx.restore();
+        })();
+
+        // Decorative animals have NO labels; only event-tied animals keep their labels!
+        drawEngAnimal(11.8, 61.8, '🐶', '#fef3c7', '',       true);   // Decorative Dog Engineer
+        drawEngAnimal(50.2, 11.2, '🦬', '#fed7aa', '',       false);  // Decorative Buffalo
+        drawEngAnimal(39.4, 44.5, '🦔', '#e2e8f0', '',       true);   // Decorative Hedgehog Mechanic
+        drawEngAnimal(51.4, 42.6, '🦊', '#ffedd5', '2× MG',  false);  // Event #67/#68: Double next MG coins
+        drawEngAnimal(67.8, 52.0, '🐻', '#fde68a', '',       true);   // Decorative Bear Foreman
+        drawEngAnimal(85.2, 29.0, '🐸', '#dcfce7', '',       false);  // Decorative Frog
+        drawEngAnimal(95.6, 33.0, '🦉', '#e0f2fe', 'PILOT',  true);   // Event #24/#25: Helicopter Pilot
+        drawEngAnimal(64.8, 72.5, '🐦', '#f3e8ff', '',       false);  // Decorative Bird
+        drawEngAnimal(28.5, 77.6, '🦩', '#fce7f3', '',       false);  // Decorative Flamingo
+        drawEngAnimal(78.2, 85.4, '🐱', '#dbeafe', '',       true);   // Decorative Cat
+        drawEngAnimal(84.0, 56.5, '🐢', '#ccfbf1', '',       true);   // Decorative Turtle
+        drawEngAnimal(44.2, 74.8, '🐭', '#fef9c3', '',       false);  // Decorative Mouse
 
         // Mortar weapon + animal operator right beside spaces 79 & 80
         (() => {
@@ -36478,7 +36634,7 @@
             <div class="party-player-head">
               <div class="party-p-avatar" style="background:${c.bg};border-color:${PARTY_PLAYER_COLORS[pid]};">${c.svg}</div>
               <div class="party-p-meta">
-                <div class="party-p-name">P${pid + 1} ${c.name}${p.cursedNextRoll ? '<span class="party-curse-badge">💀D4</span>' : ''}${p.hammerNextRoll ? '<span class="party-curse-badge" style="background:rgba(245,158,11,0.28);border-color:#fbbf24;color:#fde047;">🔨2×</span>' : ''}</div>
+                <div class="party-p-name">P${pid + 1} ${c.name}${p.cursedNextRoll ? '<span class="party-curse-badge">💀D4</span>' : ''}${p.hammerNextRoll ? '<span class="party-curse-badge" style="background:rgba(245,158,11,0.28);border-color:#fbbf24;color:#fde047;">🔨2×</span>' : ''}${p.doubleNextMgCoins ? '<span class="party-curse-badge" style="background:rgba(236,72,153,0.28);border-color:#f472b6;color:#fbcfe8;">🧪2×</span>' : ''}</div>
                 <div class="party-p-role">${p.isHuman ? 'HUMAN' : `CPU • ${cpuDifficulty.toUpperCase()}`}</div>
               </div>
               <span class="party-order-tag font-arcade">${ordLabels[orderIdx]}</span>
@@ -38834,6 +38990,229 @@
         }
       }
 
+      // ============================================================
+      // RAILROAD YARD EVENTS: Stamp (13/14), Pilot (24/25), Trains (Ticket & 92/93)
+      // ============================================================
+      function ryMovePlayerTo14If13(p) {
+        if (!p || p.node !== 13) return;
+        const from = RY_NODES[13], to = RY_NODES[14];
+        p.node = 14;
+        if (from && to) {
+          spawnPartyPuff(from.x, from.y, '#fde047');
+          spawnPartyPuff(to.x, to.y, '#fef08a');
+        }
+      }
+      function startRyStampEvent(p) {
+        if (!partyState || !p) return;
+        const pos = getPartyPlayerPos(p);
+        const idx = Array.isArray(p.items) ? p.items.indexOf('railStamp') : -1;
+        if (idx !== -1) {
+          p.items.splice(idx, 1);
+          p.coins += 20;
+          clampPartyStats(p);
+          ryMovePlayerTo14If13(p);
+          const nPos = getPartyPlayerPos(p);
+          spawnPartyPuff(pos.x, pos.y - 6, '#fde047');
+          spawnPartyFloat(nPos.x, nPos.y - 40, '📜 +20 🪙!', '#fde047');
+          playTone(587, 0.08, 'triangle', 0.065, 880);
+          setTimeout(() => playTone(880, 0.09, 'triangle', 0.065, 1175), 75);
+          setTimeout(() => playTone(1175, 0.16, 'triangle', 0.07, 1568), 150);
+          partyState.landMsg = 'turned in their <strong>📜 Rail Stamp!</strong> Earned <strong>+20 Coins!</strong>';
+          partyState.landPill = '📜 +20 🪙';
+          partyState.landColor = '#d97706';
+          partyState.phase = 'landed';
+          partyState.phaseTimer = getPartySpeed().landPause * 1.25;
+          renderPartyHud(p.id, '+20 🪙!', false);
+          renderPartyDock();
+          return;
+        }
+        // Grant the unique Rail Stamp item (then slide from #13 -> #14 without re-triggering!)
+        givePartyItem(p.id, 'railStamp', () => {
+          if (!partyState) return;
+          ryMovePlayerTo14If13(p);
+          const nPos = getPartyPlayerPos(p);
+          spawnPartyPuff(nPos.x, nPos.y - 6, '#fef08a');
+          spawnPartyFloat(nPos.x, nPos.y - 40, '📜 GOT STAMP!', '#fde047');
+          playTone(587, 0.08, 'triangle', 0.065, 880);
+          setTimeout(() => playTone(988, 0.14, 'triangle', 0.065, 1319), 75);
+          partyState.landMsg = 'received a <strong>📜 Rail Stamp!</strong> Bring it back to <strong>#13 or #14</strong> for <strong>+20 Coins!</strong>';
+          partyState.landPill = '📜 Stamp';
+          partyState.landColor = '#ca8a04';
+          partyState.phase = 'landed';
+          partyState.phaseTimer = getPartySpeed().landItemPause;
+          renderPartyHud(p.id, '📜 STAMP', false);
+          renderPartyDock();
+        });
+      }
+
+      function closeRyPilotModal() {
+        const ov = $('partyRyPilotOverlay');
+        if (ov) ov.classList.add('hidden');
+        if (partyState) partyState.ryPilotModal = null;
+      }
+      function chooseRyPilotHelipad(padId) {
+        if (!partyState || !partyState.ryPilotModal) return;
+        const { playerId } = partyState.ryPilotModal;
+        const p = partyState.players[playerId];
+        const hp = RY_HELIPADS_OFFTRACK[padId] || RY_HELIPADS_OFFTRACK.west56;
+        closeRyPilotModal();
+        if (!p || !hp) return;
+        const startPos = RY_NODES[p.node] || getPartyPlayerPos(p);
+        const endNode = RY_NODES[hp.targetNode];
+        partyState.ryHeliAnim = {
+          playerId: p.id,
+          from: { x: startPos.x, y: startPos.y },
+          padPos: { x: hp.padPos.x, y: hp.padPos.y },
+          to: { x: endNode.x, y: endNode.y },
+          targetNode: hp.targetNode,
+          t: 0,
+          dur: Math.max(0.55, 1.35 * (getPartySpeed().hopDur / 0.24))
+        };
+        partyState.phase = 'ryHeli';
+        playTone(440, 0.08, 'triangle', 0.06, 659);
+        setTimeout(() => playTone(659, 0.14, 'triangle', 0.05, 880), 90);
+        renderPartyHud();
+        renderPartyDock();
+      }
+      function startRyPilotEvent(p) {
+        if (!partyState || !p) return;
+        if (!p.isHuman) {
+          // CPU chooses whichever helipad is closer to the active Star
+          const star = partyState.starSpot;
+          const d56 = star != null ? getStarDistanceFrom(56) : 99;
+          const d9  = star != null ? getStarDistanceFrom(9)  : 99;
+          partyState.ryPilotModal = { playerId: p.id, cursor: 0 };
+          chooseRyPilotHelipad(d56 <= d9 ? 'west56' : 'south9');
+          return;
+        }
+        const c = getCharacterById(selectedCharacters[p.id]);
+        const own = $('partyRyPilotOwner');
+        if (own) {
+          own.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name}`;
+        }
+        partyState.ryPilotModal = { playerId: p.id, cursor: 0 };
+        const ov = $('partyRyPilotOverlay');
+        if (ov) { ov.classList.remove('hidden'); ov.classList.remove('is-party-min'); }
+        updatePartyListFocus('#partyRyPilotBtns button:not([disabled])', 'ryPilotCursor', 'partyRyPilotOverlay');
+        playSelectSound();
+      }
+
+      function closeRyTrainTicketModal(resumeRoll = false) {
+        const ov = $('partyRyTrainOverlay');
+        if (ov) ov.classList.add('hidden');
+        if (partyState) {
+          partyState.ryTrainModal = null;
+          if (resumeRoll) { renderPartyDock(); updatePartyToolBtns(); }
+        }
+      }
+      function openRyTrainTicketModal(p, slotIdx) {
+        if (!partyState || !p) return;
+        const c = getCharacterById(selectedCharacters[p.id]);
+        const own = $('partyRyTrainOwner');
+        if (own) {
+          own.innerHTML = `<span style="width:10px;height:10px;border-radius:999px;background:${PARTY_PLAYER_COLORS[p.id]};display:inline-block;"></span> P${p.id + 1} ${c.name}`;
+        }
+        partyState.ryTrainModal = { playerId: p.id, slotIdx, cursor: 0 };
+        const ov = $('partyRyTrainOverlay');
+        if (ov) { ov.classList.remove('hidden'); ov.classList.remove('is-party-min'); }
+        updatePartyListFocus('#partyRyTrainBtns button:not([disabled])', 'ryTrainCursor', 'partyRyTrainOverlay');
+        playSelectSound();
+      }
+      function buildRyTrainPolyline(def) {
+        const pts = [def.startPos, ...def.nodes.map((nid) => RY_NODES[nid]).filter(Boolean), def.endPos];
+        const segLens = [0];
+        let total = 0;
+        for (let i = 1; i < pts.length; i++) {
+          total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+          segLens.push(total);
+        }
+        const nodeDists = def.nodes.map((nid, idx) => ({ nid, dist: segLens[idx + 1] }));
+        return { pts, segLens, total: Math.max(1, total), nodeDists };
+      }
+      function sampleRyPolyline(poly, d) {
+        const cd = Math.max(0, Math.min(poly.total, d));
+        for (let i = 1; i < poly.pts.length; i++) {
+          if (cd <= poly.segLens[i]) {
+            const span = Math.max(0.001, poly.segLens[i] - poly.segLens[i - 1]);
+            const u = (cd - poly.segLens[i - 1]) / span;
+            const a = poly.pts[i - 1], b = poly.pts[i];
+            return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, angle: Math.atan2(b.y - a.y, b.x - a.x) };
+          }
+        }
+        const last = poly.pts[poly.pts.length - 1], prev = poly.pts[poly.pts.length - 2] || last;
+        return { x: last.x, y: last.y, angle: Math.atan2(last.y - prev.y, last.x - prev.x) };
+      }
+      function playTrainWhistle() {
+        playTone(440, 0.18, 'triangle', 0.065, 440);
+        playTone(554, 0.18, 'triangle', 0.055, 554);
+        setTimeout(() => {
+          playTone(440, 0.28, 'triangle', 0.06, 425);
+          playTone(554, 0.28, 'triangle', 0.05, 535);
+        }, 210);
+      }
+      function launchRyTrains(trainIds, afterAction = 'endTurn', actor = null) {
+        if (!partyState) return;
+        const speedMult = Math.max(0.35, getPartySpeed().hopDur / 0.24);
+        const trains = trainIds.map((tid) => {
+          const def = RY_TRAIN_DEFS[tid];
+          if (!def) return null;
+          return {
+            id: tid, def,
+            poly: buildRyTrainPolyline(def),
+            t: 0, dur: Math.max(0.5, def.dur * speedMult),
+            hitNodes: new Set(),
+            puffTimer: 0
+          };
+        }).filter(Boolean);
+        partyState.ryTrainAnim = {
+          trains,
+          afterAction,
+          actorId: actor ? actor.id : -1,
+          pushedCount: 0,
+          hitPlayers: new Set()
+        };
+        partyState.phase = 'ryTrains';
+        partyState.landMsg = trainIds.length >= 4
+          ? 'hit the <strong>🚨 BIG RED BUTTON!</strong> <strong>ALL 4 TRAINS</strong> are sweeping the tracks!'
+          : `activated the <strong>🚂 ${trainIds.includes('redUpper') ? 'Red Trains' : trains[0].def.name}!</strong>`;
+        partyState.landPill = trainIds.length >= 4 ? '🚨 ALL TRAINS!' : '🚂 TRAIN!';
+        partyState.landColor = '#dc2626';
+        playTrainWhistle();
+        renderPartyHud();
+        renderPartyDock();
+      }
+      function activateRyTrainGroup(group) {
+        if (!partyState || !partyState.ryTrainModal) return;
+        const { playerId, slotIdx } = partyState.ryTrainModal;
+        const p = partyState.players[playerId];
+        closeRyTrainTicketModal(false);
+        if (!p || !Array.isArray(p.items) || p.items[slotIdx] !== 'trainTicket') return;
+        p.items.splice(slotIdx, 1);
+        p.itemsUsed = (p.itemsUsed || 0) + 1;
+        partyState.usedItemThisTurn = true;
+        const ids = group === 'black' ? ['black'] : (group === 'blue' ? ['blue'] : ['redUpper', 'redLower']);
+        launchRyTrains(ids, 'roll', p);
+      }
+      function cpuPickRyTrainGroup(p) {
+        const groups = [
+          { key: 'black', ids: ['black'] },
+          { key: 'blue',  ids: ['blue'] },
+          { key: 'red',   ids: ['redUpper', 'redLower'] }
+        ];
+        let best = 'red', bestScore = -999;
+        groups.forEach((g) => {
+          const trackNodes = new Set();
+          g.ids.forEach((tid) => RY_TRAIN_DEFS[tid].nodes.forEach((nid) => trackNodes.add(nid)));
+          let sc = 0;
+          partyState.players.forEach((pl) => {
+            if (!trackNodes.has(pl.node)) return;
+            sc += (pl.id === p.id) ? -4 : (3 + (pl.stars || 0) * 2);
+          });
+          if (sc > bestScore) { bestScore = sc; best = g.key; }
+        });
+        return best;
+      }
+
       function triggerBoardEvent(p) {
         if (!partyState) return;
         partyState.phase = 'landed';
@@ -38998,6 +39377,31 @@
           partyState.landColor = '#16a34a';
           renderPartyHud();
         } else if (partyState.board === 'railroad-yard') {
+          if (RY_PILOT_SPACES.has(p.node)) {
+            startRyPilotEvent(p);
+            return;
+          }
+          if (RY_STAMP_SPACES.has(p.node)) {
+            startRyStampEvent(p);
+            return;
+          }
+          if (RY_DOUBLE_MG_SPACES.has(p.node)) {
+            p.doubleNextMgCoins = true;
+            spawnPartyPuff(pos.x, pos.y - 6, '#f472b6');
+            spawnPartyFloat(pos.x, pos.y - 38, '🧪 2× NEXT MG!', '#fbcfe8');
+            playTone(587, 0.08, 'triangle', 0.06, 880);
+            setTimeout(() => playTone(988, 0.14, 'triangle', 0.065, 1319), 75);
+            partyState.landMsg = 'visited the <strong>🧪 Chemist!</strong> Your <strong>next minigame coin reward is DOUBLED (2×)!</strong>';
+            partyState.landPill = '🧪 2× MG';
+            partyState.landColor = '#db2777';
+            renderPartyHud(p.id, '2× MG!', false);
+            renderPartyDock();
+            return;
+          }
+          if (RY_ALL_TRAINS_SPACES.has(p.node)) {
+            launchRyTrains(['black', 'blue', 'redUpper', 'redLower'], 'endTurn', p);
+            return;
+          }
           spawnPartyPuff(pos.x, pos.y, '#86efac');
           spawnPartyFloat(pos.x, pos.y - 34, '! Event (Soon)', '#86efac');
           playTone(523, 0.08, 'sine', 0.045, 659);
@@ -39322,9 +39726,13 @@
         partyMinigameState.lastPrizes = [0, 0, 0, 0];
         partyMinigameState.lastRanks = computedRanks.map((r) => ({ ...r }));
         computedRanks.forEach(({ id, rankIdx }) => {
-          const prize = PARTY_MG_COIN_PRIZES[Math.min(rankIdx, 3)] || 0;
-          partyMinigameState.lastPrizes[id] = prize;
+          let prize = PARTY_MG_COIN_PRIZES[Math.min(rankIdx, 3)] || 0;
           const pl = partyState.players[id];
+          if (pl && pl.doubleNextMgCoins) {
+            prize *= 2;
+            pl.doubleNextMgCoins = false;
+          }
+          partyMinigameState.lastPrizes[id] = prize;
           if (pl) {
             pl.coins += prize;
             if (rankIdx === 0) pl.minigameWins = (pl.minigameWins || 0) + 1;
@@ -40552,6 +40960,7 @@
           else if (it.id === 'itemThief') sc += 9;
           else if (it.id === 'key') sc += (partyState.board === 'sunflower-garden' || partyState.board === 'railroad-yard') && !playerHasPartyKey(p) ? 18 : 2;
           else if (it.id === 'dirSwitch') sc += isCaveStarBoard() && isEvilCaveStar() ? 18 : 5;
+          else if (it.id === 'trainTicket') sc += partyState.board === 'railroad-yard' ? 12 : 1;
           else if (it.id === 'bombTrap' || it.id === 'coinTrap' || it.id === 'tornadoTrap') sc += 8;
           else if (it.id === 'shopWarp') sc += p.coins >= 36 ? 9 : 2;
           else if (it.id === 'cellPhone') sc += p.coins >= 36 ? 8 : 3;
@@ -40833,6 +41242,18 @@
           } else if (id === 'dirSwitch') {
             if (isCaveStarBoard() && isEvilCaveStar()) return usePartyItem(i);
             if (isLate && myDist > 14) return usePartyItem(i);
+          } else if (id === 'trainTicket' && partyState.board === 'railroad-yard') {
+            const grp = cpuPickRyTrainGroup(p);
+            const gNodes = new Set();
+            (grp === 'black' ? ['black'] : (grp === 'blue' ? ['blue'] : ['redUpper', 'redLower']))
+              .forEach((tid) => RY_TRAIN_DEFS[tid].nodes.forEach((nid) => gNodes.add(nid)));
+            const hitsRival = partyState.players.some((pl) => pl.id !== p.id && gNodes.has(pl.node));
+            const hitsSelf = gNodes.has(p.node);
+            if (hitsRival && (!hitsSelf || cpuDifficulty === 'easy')) {
+              partyState.ryTrainModal = { playerId: p.id, slotIdx: i, cursor: 0 };
+              activateRyTrainGroup(grp);
+              return true;
+            }
           } else if (id === 'reverseDice') {
             // Check if moving 1..10 backward lands closer to Star than forward
             const nodes = getBoardNodes();
@@ -40918,11 +41339,100 @@
           });
         }
 
-        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.gardenModal || partyState.phase === 'roundMgSplash') return;
+        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.gardenModal || partyState.ryPilotModal || partyState.ryTrainModal || partyState.phase === 'roundMgSplash') return;
 
         const isStarPhase = partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || (partyState.phase === 'caveStarEvilPause' && (partyState.caveStarEvilResume === 'star' || partyState.caveStarEvilResume === 'turnStart'));
         const p = getPartyActivePlayer();
         if (!p && !isStarPhase) return;
+
+        if (partyState.phase === 'ryHeli' && partyState.ryHeliAnim) {
+          const ha = partyState.ryHeliAnim;
+          ha.t = Math.min(1, ha.t + dt / ha.dur);
+          if (ha.t >= 1) {
+            const flyer = partyState.players[ha.playerId];
+            const destNode = ha.targetNode;
+            partyState.ryHeliAnim = null;
+            if (flyer) {
+              flyer.node = destNode;
+              flyer.atJunctionAnchor = false;
+              flyer.atSgShopId = null;
+              flyer.atSgEventId = null;
+              const dPos = RY_NODES[destNode];
+              if (dPos) {
+                spawnPartyPuff(dPos.x, dPos.y - 6, '#38bdf8');
+                spawnPartyFloat(dPos.x, dPos.y - 38, `🚁 #${destNode}!`, '#7dd3fc');
+              }
+            }
+            partyState.landMsg = `flew via <strong>🚁 Owl Pilot</strong> to <strong>Space #${destNode}!</strong>`;
+            partyState.landPill = `🚁 #${destNode}`;
+            partyState.landColor = '#0284c7';
+            partyState.phase = 'landed';
+            partyState.phaseTimer = getPartySpeed().landPause * 1.1;
+            renderPartyHud();
+            renderPartyDock();
+          }
+          return;
+        }
+
+        if (partyState.phase === 'ryTrains' && partyState.ryTrainAnim) {
+          const ta = partyState.ryTrainAnim;
+          let allDone = true;
+          ta.trains.forEach((tr) => {
+            if (tr.t >= 1) return;
+            allDone = false;
+            tr.t = Math.min(1, tr.t + dt / tr.dur);
+            const curDist = tr.t * tr.poly.total;
+            const head = sampleRyPolyline(tr.poly, curDist);
+            tr.puffTimer += dt;
+            if (tr.puffTimer >= 0.08) {
+              tr.puffTimer = 0;
+              spawnPartyPuff(head.x - Math.cos(head.angle) * 14, head.y - Math.sin(head.angle) * 14, tr.def.id === 'black' ? '#94a3b8' : '#e2e8f0');
+            }
+            tr.poly.nodeDists.forEach(({ nid, dist }) => {
+              if (curDist < dist || tr.hitNodes.has(nid)) return;
+              tr.hitNodes.add(nid);
+              partyState.players.forEach((pl) => {
+                if (pl.node !== nid || ta.hitPlayers.has(pl.id)) return;
+                ta.hitPlayers.add(pl.id);
+                ta.pushedCount += 1;
+                const oldP = RY_NODES[pl.node];
+                const newP = RY_NODES[tr.def.pushTo];
+                pl.node = tr.def.pushTo;
+                pl.atJunctionAnchor = false;
+                pl.atSgShopId = null;
+                pl.atSgEventId = null;
+                if (oldP) spawnPartyPuff(oldP.x, oldP.y - 6, '#f87171');
+                if (newP) {
+                  spawnPartyPuff(newP.x, newP.y - 6, '#fde047');
+                  spawnPartyFloat(newP.x, newP.y - 40, `🚂 → #${tr.def.pushTo}!`, '#fca5a5');
+                }
+                playTone(220, 0.12, 'sawtooth', 0.07, 140);
+              });
+            });
+          });
+          if (allDone) {
+            const after = ta.afterAction;
+            const pushed = ta.pushedCount;
+            partyState.ryTrainAnim = null;
+            if (after === 'roll') {
+              partyState.phase = 'roll';
+              partyState.diceCycleTimer = 0;
+              if (p && !p.isHuman) partyState.cpuWait = getPartySpeed().cpuWait;
+              spawnPartyFloat(getPartyPlayerPos(p).x, getPartyPlayerPos(p).y - 40, pushed > 0 ? `🚂 HIT ${pushed}!` : '🚂 ALL CLEAR!', '#fde047');
+            } else {
+              partyState.landMsg = pushed > 0
+                ? `hit the <strong>🚨 Big Red Button!</strong> Trains pushed <strong>${pushed}</strong> ${pushed === 1 ? 'player' : 'players'} off the tracks!`
+                : `hit the <strong>🚨 Big Red Button!</strong> All 4 trains swept the tracks (nobody hit!).`;
+              partyState.landPill = pushed > 0 ? `🚂 Hit ${pushed}!` : '🚂 Clear!';
+              partyState.landColor = '#dc2626';
+              partyState.phase = 'landed';
+              partyState.phaseTimer = getPartySpeed().landPause * 1.15;
+            }
+            renderPartyHud();
+            renderPartyDock();
+          }
+          return;
+        }
 
         if (partyState.phase === 'turnOrder' && isPartyAllCpuTest() && partyState.autoTurnOrderTimer > 0) {
           partyState.autoTurnOrderTimer -= dt;
@@ -41016,15 +41526,16 @@
             p.anim = null;
             if (ss) {
               p.atSgShopId = sgShopId;
+              const price = typeof ss.price === 'number' ? ss.price : PARTY_SHOP_PRICE;
               const stock = Array.isArray(ss.stockIds) && ss.stockIds.length
                 ? ss.stockIds.map((id) => getPartyItemById(id)).filter(Boolean)
                 : sampleShopItems(4);
               if (p.isHuman) {
-                openPartyShopModal(p, null, nextNode, { title: ss.title, mode: ss.mode, stock });
+                openPartyShopModal(p, null, nextNode, { price, title: ss.title, mode: ss.mode, stock });
               } else {
-                const pick = cpuPickBestShopItem(p, stock, PARTY_SHOP_PRICE, false, ss.mode === 'sunflower');
+                const pick = cpuPickBestShopItem(p, stock, price, false, ss.mode === 'sunflower');
                 if (pick >= 0) {
-                  partyState.shopModal = { playerId: p.id, spot: null, nextNode, stock, price: PARTY_SHOP_PRICE, isFlip: false };
+                  partyState.shopModal = { playerId: p.id, spot: null, nextNode, stock, price, isFlip: false };
                   buyPartyShopItem(pick);
                 } else {
                   continueAfterShop(p, nextNode);
@@ -42717,7 +43228,7 @@
           Object.values(RY_SHOPS).forEach((ss) => {
             const sp = ss.spot, ip = ss.iconPos;
             const pulse = 0.5 + 0.5 * Math.sin(t * 4.4);
-            const isPack = ss.mode === 'backpack';
+            const isPack = ss.mode === 'ticket' || ss.mode === 'backpack';
             ctx.save();
             ctx.strokeStyle = isPack ? 'rgba(250, 204, 21, 0.85)' : 'rgba(56, 189, 248, 0.85)';
             ctx.lineWidth = 2.1;
@@ -42746,14 +43257,15 @@
             ctx.strokeStyle = isPack ? '#78350f' : '#0c4a6e';
             ctx.lineWidth = 1.8;
             ctx.strokeRect(-17, -17, 34, 8.5);
-            ctx.font = '13px system-ui, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '13px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(isPack ? '🎒' : '🛒', 0, 1.5);
+            ctx.fillText(isPack ? '🎟️' : '🛒', 0, 1.5);
             ctx.font = '900 6.8px system-ui, sans-serif';
             ctx.fillStyle = '#0f172a';
             ctx.strokeStyle = isPack ? '#facc15' : '#38bdf8';
             ctx.lineWidth = 1.4;
-            const lw = isPack ? 46 : 34;
+            const lw = isPack ? 42 : 34;
             ctx.beginPath(); ctx.roundRect(-lw / 2, 11.5, lw, 11.5, 5.5); ctx.fill(); ctx.stroke();
             ctx.fillStyle = isPack ? '#fef08a' : '#e0f2fe';
             ctx.fillText(ss.label, 0, 17.6);
@@ -42830,6 +43342,91 @@
             }
             ctx.restore();
           });
+
+          // Animated Owl Pilot Helicopter flight
+          if (partyState.ryHeliAnim) {
+            const ha = partyState.ryHeliAnim;
+            const u = Math.min(1, ha.t);
+            const ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            const mid = ha.padPos;
+            const bx = (1 - ease) * (1 - ease) * ha.from.x + 2 * (1 - ease) * ease * mid.x + ease * ease * ha.to.x;
+            const by = (1 - ease) * (1 - ease) * ha.from.y + 2 * (1 - ease) * ease * mid.y + ease * ease * ha.to.y;
+            const lift = Math.sin(u * Math.PI) * 34;
+            ctx.save();
+            // Ground shadow
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+            ctx.beginPath(); ctx.ellipse(bx, by + 6, 20, 9, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.translate(bx, by - lift);
+            // Tail boom
+            ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+            ctx.fillRect(-28, -4, 20, 7); ctx.strokeRect(-28, -4, 20, 7);
+            // Cabin body
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.ellipse(0, 0, 20, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#bae6fd';
+            ctx.beginPath(); ctx.arc(8, -2, 7.5, -Math.PI * 0.6, Math.PI * 0.45); ctx.fill();
+            // Skids
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.moveTo(-14, 14); ctx.lineTo(14, 14); ctx.moveTo(-8, 10); ctx.lineTo(-8, 14); ctx.moveTo(8, 10); ctx.lineTo(8, 14); ctx.stroke();
+            // Spinning top rotor
+            const spin = Math.sin(t * 42) * 34;
+            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3.2;
+            ctx.beginPath(); ctx.moveTo(-spin, -16); ctx.lineTo(spin, -16); ctx.stroke();
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(0, -16); ctx.stroke();
+            ctx.restore();
+          }
+
+          // Animated Railroad Trains sweeping their tracks!
+          if (partyState.ryTrainAnim) {
+            const ta = partyState.ryTrainAnim;
+            ta.trains.forEach((tr) => {
+              if (tr.t >= 1) return;
+              // Highlight active track glow
+              ctx.save();
+              ctx.strokeStyle = tr.def.id === 'black' ? 'rgba(132, 204, 22, 0.48)' : (tr.def.id === 'blue' ? 'rgba(56, 189, 248, 0.55)' : 'rgba(248, 113, 113, 0.58)');
+              ctx.lineWidth = 14;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              tr.poly.pts.forEach((ptItem, idx) => {
+                if (idx === 0) ctx.moveTo(ptItem.x, ptItem.y); else ctx.lineTo(ptItem.x, ptItem.y);
+              });
+              ctx.stroke();
+              ctx.restore();
+
+              // Draw locomotive + 1 trailing car
+              [34, 0].forEach((offsetBack, cIdx) => {
+                const d = tr.t * tr.poly.total - offsetBack;
+                if (d < 0 || d > tr.poly.total) return;
+                const sp = sampleRyPolyline(tr.poly, d);
+                ctx.save();
+                ctx.translate(sp.x, sp.y);
+                ctx.rotate(sp.angle);
+                // Shadow
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+                ctx.beginPath(); ctx.roundRect(-18, -11, 38, 25, 6); ctx.fill();
+                // Body
+                ctx.fillStyle = tr.def.color;
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath(); ctx.roundRect(-17, -12, cIdx === 1 ? 36 : 30, 24, 6); ctx.fill(); ctx.stroke();
+                // Accent stripe
+                ctx.fillStyle = tr.def.stripe;
+                ctx.fillRect(-10, -11, 6, 22);
+                if (cIdx === 1) {
+                  // Front windshield & bright headlights
+                  ctx.fillStyle = '#bae6fd';
+                  ctx.beginPath(); ctx.roundRect(7, -8, 8, 16, 3); ctx.fill();
+                  ctx.fillStyle = 'rgba(254, 240, 138, 0.36)';
+                  ctx.beginPath(); ctx.moveTo(18, -8); ctx.lineTo(44, -19); ctx.lineTo(44, 19); ctx.lineTo(18, 8); ctx.closePath(); ctx.fill();
+                  ctx.fillStyle = '#fef08a';
+                  ctx.beginPath(); ctx.arc(17, -5, 2.8, 0, Math.PI * 2); ctx.arc(17, 5, 2.8, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+              });
+            });
+          }
         }
 
         // Dynamic Star Spots (Tropical Island: 24 & 42; Sunflower Garden & Railroad Yard: ONLY the 1 active shuffled space!)
@@ -43907,6 +44504,12 @@
           activeHammer: false,
           activeRocket: false,
           gardenModal: null,
+          ryPilotModal: null,
+          ryTrainModal: null,
+          ryPilotCursor: 0,
+          ryTrainCursor: 0,
+          ryHeliAnim: null,
+          ryTrainAnim: null,
           lastPaydayCoins: 0,
           lastDoublesBonus: 0,
           caveStarEndOfRound: false,
@@ -44004,6 +44607,10 @@
         if (cdOv) cdOv.classList.add('hidden');
         const sgOv = $('partyGardenChoiceOverlay');
         if (sgOv) sgOv.classList.add('hidden');
+        const rpOv = $('partyRyPilotOverlay');
+        if (rpOv) rpOv.classList.add('hidden');
+        const rtOv = $('partyRyTrainOverlay');
+        if (rtOv) rtOv.classList.add('hidden');
         const mgOv = $('partyMgLaunchOverlay');
         if (mgOv) mgOv.classList.add('hidden');
         const pauseOv = $('partyPauseOverlay');
@@ -44038,6 +44645,8 @@
         ['partyBatOverlay', '🦇 Bat ▲'],
         ['partyCustomDiceOverlay', '🎯 Custom Dice ▲'],
         ['partyGardenChoiceOverlay', '🪞 Mirror Garden ▲'],
+        ['partyRyPilotOverlay', '🚁 Owl Pilot ▲'],
+        ['partyRyTrainOverlay', '🎟️ Train Ticket ▲'],
         ['partyMgLaunchOverlay', '🎮 Minigame ▲'],
         ['partyPauseOverlay', '⏸ Paused ▲']
       ];
@@ -44125,7 +44734,7 @@
       function isPartyInspectActive() {
         if (!partyState || !partyState.zoomed || partyState.trapModal) return false;
         if (typeof isAnyPartyModalMinimized === 'function' && isAnyPartyModalMinimized()) return true;
-        return !partyState.itemMenuOpen && !partyState.discardOpen && !partyState.tollModal && !partyState.starModal && !partyState.shopModal && !partyState.targetModal && !partyState.teleModal && !partyState.itemFillModal && !partyState.batModal && !partyState.customDiceModal && !partyState.gardenModal && partyState.phase !== 'lucky' && partyState.phase !== 'turnOrder' && partyState.phase !== 'roundMgSplash';
+        return !partyState.itemMenuOpen && !partyState.discardOpen && !partyState.tollModal && !partyState.starModal && !partyState.shopModal && !partyState.targetModal && !partyState.teleModal && !partyState.itemFillModal && !partyState.batModal && !partyState.customDiceModal && !partyState.gardenModal && !partyState.ryPilotModal && !partyState.ryTrainModal && partyState.phase !== 'lucky' && partyState.phase !== 'turnOrder' && partyState.phase !== 'roundMgSplash';
       }
 
       function getBoardRevAdj() {
@@ -44362,6 +44971,18 @@
             }
           }
           if (boardId === 'railroad-yard') {
+            if (RY_STAMP_SPACES.has(nodeId)) {
+              return { icon: '📜', title: 'Rail Stamp Station', color: '#fde047', desc: 'Get a Rail Stamp (moves #13→#14). Loop back with it to trade for +20 coins!', extra };
+            }
+            if (RY_PILOT_SPACES.has(nodeId)) {
+              return { icon: '🚁', title: 'Owl Pilot Flight', color: '#38bdf8', desc: 'Fly to the West Helipad (#56) or South Helipad (#9)! Roll next turn.', extra };
+            }
+            if (RY_DOUBLE_MG_SPACES.has(nodeId)) {
+              return { icon: '🧪', title: '2× Minigame Chemist', color: '#f472b6', desc: 'Your next minigame coin reward is DOUBLED (2×)! Applies only to you.', extra };
+            }
+            if (RY_ALL_TRAINS_SPACES.has(nodeId)) {
+              return { icon: '🚨', title: 'Big Red Button', color: '#f87171', desc: 'Launches ALL 4 trains! Black→#1, Blue→#6, Red→#31.', extra };
+            }
             return { icon: '❗', title: 'Railroad Event', color: '#4ade80', desc: 'Event effect coming soon! (Currently does nothing.)', extra };
           }
           return { icon: '❗', title: 'Event Space', color: '#4ade80', desc: 'Triggers a special board event!', extra };
@@ -44524,15 +45145,15 @@
         } else if (bId === 'railroad-yard') {
           Object.values(RY_SHOPS).forEach((ss) => {
             const [from, to] = orientEdge(ss.edge[0], ss.edge[1]);
-            const isPack = ss.mode === 'backpack';
+            const isTicket = ss.mode === 'ticket' || ss.mode === 'backpack';
             out.push({
               id: `ry-shop-${ss.id}`,
               from, to, x: ss.spot.x, y: ss.spot.y, r: ss.r || 6.8,
-              icon: isPack ? '🎒' : '🏪',
-              title: isPack ? 'Backpack Shop' : 'Item Shop',
-              color: isPack ? '#fde047' : '#38bdf8',
-              desc: isPack
-                ? 'Special backpack item shop (custom stock coming soon — sells regular items for now).'
+              icon: isTicket ? '🎟️' : '🏪',
+              title: isTicket ? 'Ticket Shop' : 'Item Shop',
+              color: isTicket ? '#fde047' : '#38bdf8',
+              desc: isTicket
+                ? 'Sells the Train Ticket (10 coins) — activate the Black, Blue, or both Red Trains!'
                 : 'Buy items when passing by!',
               extra: ''
             });
@@ -44785,6 +45406,18 @@
           const ov = $('partyItemOverlay');
           if (ov) ov.classList.add('hidden');
           openPartyTargetModal(p, slotIdx, 'hammer');
+          return true;
+        }
+        if (it.id === 'trainTicket') {
+          if (partyState.board !== 'railroad-yard') {
+            spawnPartyFloat(getPartyPlayerPos(p).x, getPartyPlayerPos(p).y - 44, 'Only on Railroad Yard!', '#fca5a5');
+            playBackSound();
+            return false;
+          }
+          partyState.itemMenuOpen = false;
+          const ov = $('partyItemOverlay');
+          if (ov) ov.classList.add('hidden');
+          openRyTrainTicketModal(p, slotIdx);
           return true;
         }
         if (it.id === 'itemThief') {
@@ -45831,7 +46464,7 @@
         if (!partyState || partyState.paused || partyState.phase !== 'roll' || partyState.zoomed) return;
         const ap = getPartyActivePlayer();
         if (!ap || !ap.isHuman) return;
-        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.gardenModal) return;
+        if (partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.gardenModal || partyState.ryPilotModal || partyState.ryTrainModal) return;
         const btns = getPartyDockButtons();
         if (!btns.length) return;
         partyState.dockFocus = Math.max(0, Math.min(btns.length - 1, partyState.dockFocus || 0));
@@ -46032,7 +46665,7 @@
 
       function openPartyItemMenu() {
         if (partyState && partyState.yourTurnPrompt) return;
-        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.phase === 'caveEventPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.gardenModal || partyState.isBonusRoll) return;
+        if (!partyState || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash' || partyState.phase === 'lucky' || partyState.phase === 'caveStarRoll' || partyState.phase === 'caveStarRolled' || partyState.phase === 'caveStarMoving' || partyState.phase === 'caveStarEvilPause' || partyState.phase === 'caveEventPause' || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.gardenModal || partyState.ryPilotModal || partyState.ryTrainModal || partyState.isBonusRoll) return;
         renderPartyItemMenu();
         partyState.itemMenuOpen = true;
         const ov = $('partyItemOverlay');
@@ -46176,7 +46809,7 @@
             if (hitTarget) applyInspectTarget(hitTarget);
             return;
           }
-          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.customDiceModal || partyState.gardenModal || partyState.phase === 'roundMgSplash') return;
+          if (!partyState || partyState.itemMenuOpen || partyState.discardOpen || partyState.tollModal || partyState.starModal || partyState.shopModal || partyState.targetModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.customDiceModal || partyState.gardenModal || partyState.ryPilotModal || partyState.ryTrainModal || partyState.phase === 'roundMgSplash') return;
           const active = getPartyActivePlayer();
           if (!active || !active.isHuman) return;
           if (partyState.phase === 'branch') {
@@ -46266,6 +46899,12 @@
       $('partyGardenChoiceOpt1').addEventListener('click', resolvePartyGardenCoins);
       $('partyGardenChoiceOpt2').addEventListener('click', showPartyGardenTargets);
       $('partyGardenBackBtn').addEventListener('click', backPartyGardenStep);
+      $('partyRyPilotBtn56').addEventListener('click', () => chooseRyPilotHelipad('west56'));
+      $('partyRyPilotBtn9').addEventListener('click', () => chooseRyPilotHelipad('south9'));
+      $('partyRyTrainBlackBtn').addEventListener('click', () => activateRyTrainGroup('black'));
+      $('partyRyTrainBlueBtn').addEventListener('click', () => activateRyTrainGroup('blue'));
+      $('partyRyTrainRedBtn').addEventListener('click', () => activateRyTrainGroup('red'));
+      $('partyRyTrainCancelBtn').addEventListener('click', () => closeRyTrainTicketModal(true));
       $('partyMgLaunchBtn').addEventListener('click', launchPartyRoundMinigame);
       [['partyBatCoinsBtn', 0], ['partyBatStarBtn', 1], ['partyBatSkipBtn', 2]].forEach(([id, idx]) => {
         $(id).addEventListener('mouseenter', () => {
@@ -47671,6 +48310,35 @@
             }
             return;
           }
+          if (partyState.ryPilotModal) {
+            const pSel = '#partyRyPilotBtns button:not([disabled])';
+            if (isPrev) { e.preventDefault(); movePartyListFocus(pSel, 'ryPilotCursor', 'partyRyPilotOverlay', -1); }
+            else if (isNext) { e.preventDefault(); movePartyListFocus(pSel, 'ryPilotCursor', 'partyRyPilotOverlay', 1); }
+            else if (isConfirmKey) {
+              e.preventDefault();
+              if (!e.repeat) {
+                const pList = updatePartyListFocus(pSel, 'ryPilotCursor', 'partyRyPilotOverlay');
+                if (pList.length) pList[partyState.ryPilotCursor].click();
+              }
+            }
+            return;
+          }
+          if (partyState.ryTrainModal) {
+            const tSel = '#partyRyTrainBtns button:not([disabled])';
+            if (isPrev) { e.preventDefault(); movePartyListFocus(tSel, 'ryTrainCursor', 'partyRyTrainOverlay', -1); }
+            else if (isNext) { e.preventDefault(); movePartyListFocus(tSel, 'ryTrainCursor', 'partyRyTrainOverlay', 1); }
+            else if (isConfirmKey) {
+              e.preventDefault();
+              if (!e.repeat) {
+                const tList = updatePartyListFocus(tSel, 'ryTrainCursor', 'partyRyTrainOverlay');
+                if (tList.length) tList[partyState.ryTrainCursor].click();
+              }
+            } else if (k === 'Escape' || k === 'Backspace') {
+              e.preventDefault();
+              closeRyTrainTicketModal(true);
+            }
+            return;
+          }
           if (partyState.shopModal) {
             if (k === 'ArrowLeft' || kl === 'a') { e.preventDefault(); movePartyShopCursor(0, -1); }
             else if (k === 'ArrowRight' || kl === 'd') { e.preventDefault(); movePartyShopCursor(0, 1); }
@@ -48265,6 +48933,12 @@
           const gSel = (step2 && !step2.classList.contains('hidden')) ? '#partyGardenTargetGrid button:not([disabled])' : '#partyGardenChoiceStep1 button:not([disabled])';
           if (dc < 0 || dr < 0) movePartyListFocus(gSel, 'gardenCursor', 'partyGardenChoiceOverlay', -1);
           else if (dc > 0 || dr > 0) movePartyListFocus(gSel, 'gardenCursor', 'partyGardenChoiceOverlay', 1);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.ryPilotModal) {
+          if (dc < 0 || dr < 0) movePartyListFocus('#partyRyPilotBtns button:not([disabled])', 'ryPilotCursor', 'partyRyPilotOverlay', -1);
+          else if (dc > 0 || dr > 0) movePartyListFocus('#partyRyPilotBtns button:not([disabled])', 'ryPilotCursor', 'partyRyPilotOverlay', 1);
+        } else if (currentScreenId === 'screen-party-board' && partyState && partyState.ryTrainModal) {
+          if (dc < 0 || dr < 0) movePartyListFocus('#partyRyTrainBtns button:not([disabled])', 'ryTrainCursor', 'partyRyTrainOverlay', -1);
+          else if (dc > 0 || dr > 0) movePartyListFocus('#partyRyTrainBtns button:not([disabled])', 'ryTrainCursor', 'partyRyTrainOverlay', 1);
         } else if (currentScreenId === 'screen-party-board' && partyState && partyState.trapModal) {
           if (dr < 0 || dc > 0) movePartyTrapCursor(1);
           else if (dr > 0 || dc < 0) movePartyTrapCursor(-1);
@@ -48552,6 +49226,16 @@
             else clickVisibleOverlayPrimaryBtn('partyGardenChoiceOverlay', '#partyGardenChoiceOpt1');
             return;
           }
+          if (partyState.ryPilotModal) {
+            const pL = updatePartyListFocus('#partyRyPilotBtns button:not([disabled])', 'ryPilotCursor', 'partyRyPilotOverlay');
+            if (pL.length) pL[partyState.ryPilotCursor].click();
+            return;
+          }
+          if (partyState.ryTrainModal) {
+            const tL = updatePartyListFocus('#partyRyTrainBtns button:not([disabled])', 'ryTrainCursor', 'partyRyTrainOverlay');
+            if (tL.length) tL[partyState.ryTrainCursor].click();
+            return;
+          }
           if (partyState.shopModal) { confirmPartyShopSelection(); return; }
           if (partyState.teleModal) { confirmPartyTeleSelection(); return; }
           if (partyState.itemFillModal) { confirmPartyItemFillSelection(); return; }
@@ -48610,6 +49294,10 @@
         }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.customDiceModal) {
           cancelPartyCustomDiceModal();
+          return;
+        }
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.ryTrainModal) {
+          closeRyTrainTicketModal(true);
           return;
         }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.targetModal) {
@@ -49244,13 +49932,13 @@
         if (currentScreenId === 'screen-title') return true;
         if (currentScreenId === 'screen-laser' || currentScreenId === 'screen-memflip' || currentScreenId === 'screen-cups') return true;
         if (currentScreenId === 'screen-party-board' && partyState) {
-          return !!(partyState.paused || partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.gardenModal || partyState.starModal);
+          return !!(partyState.paused || partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.gardenModal || partyState.ryPilotModal || partyState.ryTrainModal || partyState.starModal);
         }
         return false;
       }
       function isPartyBlockingModalOpen() {
         if (!partyState) return false;
-        return !!(partyState.yourTurnPrompt || partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.starModal || partyState.gardenModal || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash' || partyState.phase === 'lucky');
+        return !!(partyState.yourTurnPrompt || partyState.itemMenuOpen || partyState.discardOpen || partyState.shopModal || partyState.teleModal || partyState.itemFillModal || partyState.batModal || partyState.trapModal || partyState.customDiceModal || partyState.tollModal || partyState.targetModal || partyState.starModal || partyState.gardenModal || partyState.ryPilotModal || partyState.ryTrainModal || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash' || partyState.phase === 'lucky');
       }
       let gpConfigFocusIdx = -1;
       function getGpConfigButtons() {
