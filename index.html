@@ -8033,7 +8033,7 @@
             <span class="board-play-pill font-arcade">Play</span>
             <span class="board-icon-wrap" aria-hidden="true">🚂</span>
             <span class="board-title font-arcade">Railroad Yard</span>
-            <span class="board-desc">Railroads &amp; concrete tracks, 4 train tunnels, helipads &amp; engineering animals!</span>
+            <span class="board-desc">Railroads &amp; concrete tracks, 4 train tunnels, 2 Key Doors &amp; engineering animals!</span>
           </button>
         </div>
         <div id="boardNotice" class="title-notice hidden" role="status"></div>
@@ -33170,7 +33170,7 @@
       const RY_EVENT_SPACES = new Set([13, 14, 24, 25, 62, 67, 68, 79, 80, 92, 93]);
       const RY_STAR_CANDIDATES = [16, 29, 42, 54, 59, 73, 88];
       const RY_RAW_NODES = [
-        [2.3, 95.8],  // 0: Start pad
+        [6.0, 97.0],  // 0: Start pad (-> space 2, skips Coin Farm on Turn 1!)
         // Path 1: Bottom concrete left -> right (1..19)
         [2.6, 88.2],  // 1
         [10.0, 95.1], // 2 LUCKY (Coin Farm white dot between 1 & 2)
@@ -33214,14 +33214,14 @@
         [17.0, 18.2], // 38 LUCKY [RR]
         [11.4, 18.6], // 39 ITEM [RR]
         [7.4, 24.6],  // 40 [RR]
-        [5.8, 32.2],  // 41 RED [RR] FORK J6 -> 42, 91
+        [5.8, 32.2],  // 41 RED [RR] MERGE from 91 -> 42
         // Path 4: Left edge railroad top -> bottom (42..48)
         [5.8, 39.8],  // 42 ★ [RR] Star candidate
         [5.8, 46.8],  // 43 [RR]
         [6.0, 53.8],  // 44 EVIL [RR]
         [6.4, 60.6],  // 45 LUCKY [RR]
         [6.6, 68.2],  // 46 [RR]
-        [6.2, 76.2],  // 47 [RR] (Bat white dot 46->47; merge from 97)
+        [6.2, 76.2],  // 47 [RR] FORK J6 (Bat 46->47): 48 free OR 97 KEY GATE #1
         [2.3, 81.2],  // 48 RED [RR] -> 1
         // Path 5: Mid-left railroad B up (49..57)
         [24.4, 84.4], // 49 [RR]
@@ -33236,7 +33236,7 @@
         // Path 6: Center concrete bridge (58..60)
         [31.8, 68.5], // 58
         [46.8, 69.2], // 59 ★ Star candidate (Backpack shop white dot 58->59)
-        [55.8, 64.4], // 60 FORK J8 (5-way cross -> 71, 86; merges 59, 64, 70)
+        [55.8, 64.4], // 60 FORK J8: 71 free OR 86 KEY GATE #2 (merges 59, 64, 70)
         // Path 7: Bottom-center concrete up (61..64)
         [52.7, 88.8], // 61 RED
         [53.0, 82.6], // 62 ! EVENT (placeholder)
@@ -33266,20 +33266,20 @@
         [72.4, 39.2], // 83 (Sentry white dot 82->83)
         [67.2, 39.2], // 84 ITEM
         [62.0, 39.8], // 85 RED -> 88
-        // Path 11: Center vertical concrete + Helipad #2 (86..90)
-        [56.5, 50.8], // 86 ITEM (Helipad #2 on 60->86)
+        // Path 11: Center vertical concrete behind KEY GATE #2 (86..90)
+        [56.5, 50.8], // 86 ITEM (KEY GATE #2 on 60->86)
         [56.8, 44.4], // 87 ITEM
         [57.0, 39.0], // 88 ★ Star candidate (merge from 85)
         [57.8, 32.4], // 89
         [58.5, 26.8], // 90 LUCKY -> 31
-        // Path 12: Left inner concrete shortcut + Helipad #1 (91..97)
-        [11.6, 36.2], // 91 ITEM
-        [15.2, 43.2], // 92 ! EVENT (placeholder)
-        [17.2, 49.0], // 93 ! EVENT (placeholder)
-        [19.0, 56.0], // 94 RED
-        [19.4, 62.6], // 95 ITEM
-        [19.0, 69.5], // 96 ITEM
-        [14.5, 76.0]  // 97 -> 47 (Helipad #1 on 97->47)
+        // Path 12: Left inner concrete shortcut going UP behind KEY GATE #1 (47 -> 97..91 -> 41)
+        [11.6, 36.2], // 91 ITEM -> 41
+        [15.2, 43.2], // 92 ! EVENT (placeholder) -> 91
+        [17.2, 49.0], // 93 ! EVENT (placeholder) -> 92
+        [19.0, 56.0], // 94 RED -> 93
+        [19.4, 62.6], // 95 ITEM -> 94
+        [19.0, 69.5], // 96 ITEM -> 95
+        [14.5, 76.0]  // 97 -> 96 (KEY GATE #1 on 47->97)
       ];
       // Directed edges that are RAILROAD TRACKS (important for the future train event!)
       const RY_RAIL_EDGES = [
@@ -33297,11 +33297,12 @@
       const RY_RAIL_EDGE_SET = new Set(RY_RAIL_EDGES.map(([u, v]) => `${u}-${v}`));
       const RY_NODES = RY_RAW_NODES.map(([px, py], i) => {
         let next = [];
-        if (i === 0) next = [1];
+        if (i === 0) next = [2]; // START skips Coin Farm (+10) on Turn 1!
         else if (i === 5) next = [6, 49];
         else if (i === 11) next = [12, 61];
         else if (i === 32) next = [33, 65];
-        else if (i === 41) next = [42, 91];
+        else if (i === 41) next = [42];
+        else if (i === 47) next = [48, 97];
         else if (i === 48) next = [1];
         else if (i === 51) next = [52, 58];
         else if (i === 57) next = [35];
@@ -33315,7 +33316,8 @@
         else if (i === 81) next = [19];
         else if (i === 85) next = [88];
         else if (i === 90) next = [31];
-        else if (i === 97) next = [47];
+        else if (i === 91) next = [41];
+        else if (i >= 92 && i <= 97) next = [i - 1];
         else next = [i + 1];
         const pos = pt(px, py);
         const type = i === 0
@@ -33342,12 +33344,13 @@
         78: 73, 79: 78, 80: 79, 81: 80,
         82: 76, 83: 82, 84: 83, 85: 84,
         86: 60, 87: 86, 88: 87, 89: 88, 90: 89,
-        91: 41, 92: 91, 93: 92, 94: 93, 95: 94, 96: 95, 97: 96
+        91: 92, 92: 93, 93: 94, 94: 95, 95: 96, 96: 97, 97: 47
       };
-      const RY_HELIPADS = [
-        { id: 'sw',     edge: [97, 47], pos: pt(10.5, 76.1), label: 'H1' },
-        { id: 'center', edge: [60, 86], pos: pt(56.1, 57.4), label: 'H2' }
-      ];
+      // 2 Key Gate Doors on Railroad Yard (require a Key item in inventory!)
+      const RY_KEY_GATES = {
+        leftGate:   { from: 47, to: 97, pos: pt(10.5, 76.1), label: '🔑 INNER ROAD' },
+        centerGate: { from: 60, to: 86, pos: pt(56.0, 59.2), label: '🔑 CENTER ROAD' }
+      };
       // 4 Train Tunnels / Engines replacing the blimps in the reference
       const RY_TUNNELS = [
         { id: 'topLeft',  anchor: pt(28.0, 16.5), pos: pt(27.2, 6.6),  rot: Math.PI / 2,  body: '#1e293b', stripe: '#84cc16', label: 'EXPRESS' },
@@ -33387,11 +33390,11 @@
             { to: 65, label: '↙ East Rail',   short: '↓', arrowPos: { x: d.x, y: d.y }, angle: d.angle, dirKeys: ['down', 'right'] }
           ]};
         })(),
-        41: (() => {
-          const d = ryBranchArrow(41, 42), r = ryBranchArrow(41, 91);
-          return { anchor: RY_NODES[41], options: [
-            { to: 42, label: '↓ Outer Rail',  short: '↓', arrowPos: { x: d.x, y: d.y }, angle: d.angle, dirKeys: ['down', 'left'] },
-            { to: 91, label: '↘ Inner Road',  short: '→', arrowPos: { x: r.x, y: r.y }, angle: r.angle, dirKeys: ['right'] }
+        47: (() => {
+          const d = ryBranchArrow(47, 48), r = ryBranchArrow(47, 97);
+          return { anchor: RY_NODES[47], options: [
+            { to: 48, label: '↙ Outer Rail',  short: '↓', arrowPos: { x: d.x, y: d.y }, angle: d.angle, dirKeys: ['down', 'left'] },
+            { to: 97, label: '🔑 Inner Road', short: '→', arrowPos: { x: r.x, y: r.y }, angle: r.angle, dirKeys: ['right', 'up'], keyGate: 'leftGate' }
           ]};
         })(),
         51: (() => {
@@ -33405,7 +33408,7 @@
           const r = ryBranchArrow(60, 71), u = ryBranchArrow(60, 86);
           return { anchor: RY_NODES[60], options: [
             { to: 71, label: '→ East Rail',   short: '→', arrowPos: { x: r.x, y: r.y }, angle: r.angle, dirKeys: ['right', 'down'] },
-            { to: 86, label: '↑ Helipad Rd',  short: '↑', arrowPos: { x: u.x, y: u.y }, angle: u.angle, dirKeys: ['up', 'left'] }
+            { to: 86, label: '🔑 Center Road', short: '↑', arrowPos: { x: u.x, y: u.y }, angle: u.angle, dirKeys: ['up', 'left'], keyGate: 'centerGate' }
           ]};
         })(),
         73: (() => {
@@ -35620,28 +35623,7 @@
           }
         }
 
-        // 5. Two Helipad dashed circles (for the future helicopter event!)
-        RY_HELIPADS.forEach((hp) => {
-          ctx.save();
-          ctx.translate(hp.pos.x, hp.pos.y);
-          ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
-          ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 3;
-          ctx.setLineDash([5, 4]);
-          ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = '#f8fafc';
-          ctx.lineWidth = 1.6;
-          ctx.lineDashOffset = 4.5;
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.font = '900 11px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = '#0f172a';
-          ctx.fillText('H', 0, 0.5);
-          ctx.restore();
-        });
+        // 5. Key Gate doors (between 47->97 and 60->86) render dynamically in drawPartyBoard()
 
         // 6. Subtle Red Dashed Highlight Rings around the 2 future train-event zones
         RY_RED_HIGHLIGHTS.forEach((rh) => {
@@ -35828,7 +35810,7 @@
           ctx.restore();
         };
         drawEngAnimal(11.8, 61.8, '🐶', '#fef3c7', 'TECH',   true);   // Dog Engineer
-        drawEngAnimal(50.2, 11.2, '🦬', '#fed7aa', 'SWITCH', false);  // Bison Conductor
+        drawEngAnimal(50.2, 11.2, '🦬', '#fed7aa', 'BUFFALO', false); // Buffalo
         drawEngAnimal(39.4, 44.5, '🦔', '#e2e8f0', 'WRENCH', true);   // Hedgehog Mechanic
         drawEngAnimal(51.4, 42.6, '🦊', '#ffedd5', 'CHEM',   false);  // Fox Chemist
         drawEngAnimal(67.8, 52.0, '🐻', '#fde68a', 'BOSS',   true);   // Bear Foreman
@@ -35839,6 +35821,61 @@
         drawEngAnimal(78.2, 85.4, '🐱', '#dbeafe', 'DRONE',  true);   // Cat Tech
         drawEngAnimal(84.0, 56.5, '🐢', '#ccfbf1', 'TURTLE', true);   // Turtle Tank
         drawEngAnimal(44.2, 74.8, '🐭', '#fef9c3', 'BOT',    false);  // Mouse Bot
+
+        // Mortar weapon + animal operator right beside spaces 79 & 80
+        (() => {
+          const c = pt(79.4, 70.0);
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          // Shadow
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+          ctx.beginPath(); ctx.ellipse(0, 15, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+          // Heavy mortar base plate
+          ctx.fillStyle = '#334155';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.roundRect(-19, 3, 28, 13, 5); ctx.fill(); ctx.stroke();
+          // Triple yellow/black striped mortar barrel angled up
+          ctx.save();
+          ctx.translate(-7, 6);
+          ctx.rotate(-0.32);
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-7, -20, 14, 22, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(-6.5, -13, 13, 4);
+          ctx.fillRect(-6.5, -5, 13, 4);
+          // Muzzle glow spark
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(0, -21, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath(); ctx.arc(0, -21, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          // Animal operator badge (Raccoon with hard hat)
+          ctx.fillStyle = '#e2e8f0';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(11, -1, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '15px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🦝', 11, 0.5);
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#713f12';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(11, -9.5, 6.2, Math.PI, 0); ctx.fill(); ctx.stroke();
+          ctx.fillRect(3.5, -9.5, 15, 2.4);
+          // Label pill
+          ctx.font = '900 6.8px system-ui, sans-serif';
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect(-21, 13.5, 42, 11, 5.5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fed7aa';
+          ctx.fillText('MORTAR', 0, 19.3);
+          ctx.restore();
+        })();
 
         // 11. Draw all numbered spaces 0..97
         const ryStarSet = new Set(RY_STAR_CANDIDATES);
@@ -35885,7 +35922,6 @@
           if (n.type === 'evil')  { fillA = '#475569'; fillB = '#0f172a'; stroke = '#ef4444'; }
           if (n.type === 'bank')  { fillA = '#4ade80'; fillB = '#15803d'; stroke = '#fef08a'; }
           if (n.type === 'item')  { fillA = '#c084fc'; fillB = '#7e22ce'; stroke = '#f3e8ff'; }
-          if (n.type === 'lucky') { fillA = '#fde047'; fillB = '#ca8a04'; stroke = '#fef9c3'; }
           if (n.type === 'event') { fillA = '#34d399'; fillB = '#047857'; stroke = '#d1fae5'; }
           const g = ctx.createRadialGradient(n.x - 3, n.y - 4, 2, n.x, n.y, r);
           g.addColorStop(0, fillA); g.addColorStop(1, fillB);
@@ -35897,7 +35933,7 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           if (n.type === 'lucky') {
-            drawClover(n.x, n.y, 5.2);
+            drawFourLeafClover(ctx, n.x, n.y - 1.5, 7.6);
           } else if (n.type === 'evil') {
             // Vector crimson evil face (zero emoji font dependency!)
             ctx.fillStyle = '#ef4444';
@@ -38381,15 +38417,15 @@
           return;
         }
         if (chosen.keyGate) {
+          const gateDict = partyState.board === 'railroad-yard' ? RY_KEY_GATES : SG_KEY_GATES;
+          const gate = gateDict[chosen.keyGate];
           const keyIdx = Array.isArray(p.items) ? p.items.indexOf('key') : -1;
           if (keyIdx === -1) {
-            const gate = SG_KEY_GATES[chosen.keyGate];
             if (gate) spawnPartyFloat(gate.pos.x, gate.pos.y - 36, '🔑 Need Key!', '#fca5a5');
             playBackSound();
             return;
           }
           p.items.splice(keyIdx, 1);
-          const gate = SG_KEY_GATES[chosen.keyGate];
           if (gate) {
             spawnPartyPuff(gate.pos.x, gate.pos.y, '#fde047');
             spawnPartyFloat(gate.pos.x, gate.pos.y - 38, '🔓 UNLOCKED!', '#fde047');
@@ -40514,7 +40550,7 @@
           else if (it.id === 'mirror') sc += myDist > 12 ? 16 : 6;
           else if (it.id === 'cursedDice') sc += 10;
           else if (it.id === 'itemThief') sc += 9;
-          else if (it.id === 'key') sc += partyState.board === 'sunflower-garden' && !playerHasPartyKey(p) ? 18 : 2;
+          else if (it.id === 'key') sc += (partyState.board === 'sunflower-garden' || partyState.board === 'railroad-yard') && !playerHasPartyKey(p) ? 18 : 2;
           else if (it.id === 'dirSwitch') sc += isCaveStarBoard() && isEvilCaveStar() ? 18 : 5;
           else if (it.id === 'bombTrap' || it.id === 'coinTrap' || it.id === 'tornadoTrap') sc += 8;
           else if (it.id === 'shopWarp') sc += p.coins >= 36 ? 9 : 2;
@@ -42646,8 +42682,38 @@
           ctx.restore();
         }
 
-        // Railroad Yard dynamic overlays: 4 Shops (3 regular + Backpack Shop) & 3 Pass-by Events (Coin Farm, Bat, Sentry)
+        // Railroad Yard dynamic overlays: 2 Key Doors, 4 Shops (3 regular + Backpack Shop) & 3 Pass-by Events (Coin Farm, Bat, Sentry)
         if (def.id === 'railroad-yard') {
+          Object.values(RY_KEY_GATES).forEach((gate) => {
+            const gx = gate.pos.x, gy = gate.pos.y;
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.2);
+            ctx.save();
+            ctx.translate(gx, gy);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+            ctx.beginPath(); ctx.roundRect(-16, -15, 34, 34, 6); ctx.fill();
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.roundRect(-16, -17, 32, 32, 6); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2.2;
+            for (const bx of [-8, 0, 8]) {
+              ctx.beginPath(); ctx.moveTo(bx, -13); ctx.lineTo(bx, 11); ctx.stroke();
+            }
+            ctx.font = '14px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔑', 0, -1 + pulse * 0.5);
+            ctx.font = '900 7.2px system-ui, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.roundRect(-20, -29, 40, 12, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.fillText('KEY', 0, -22.5);
+            ctx.restore();
+          });
+
           Object.values(RY_SHOPS).forEach((ss) => {
             const sp = ss.spot, ip = ss.iconPos;
             const pulse = 0.5 + 0.5 * Math.sin(t * 4.4);
@@ -44123,8 +44189,9 @@
           return !n || n.isToll || n.isStarSpot || n.isShopSpot || isStarNonSpace(nid);
         };
         const isKeyEdge = (u, v) => {
-          if (boardId !== 'sunflower-garden') return false;
-          for (const g of Object.values(SG_KEY_GATES)) {
+          const gateDict = boardId === 'sunflower-garden' ? SG_KEY_GATES : (boardId === 'railroad-yard' ? RY_KEY_GATES : null);
+          if (!gateDict) return false;
+          for (const g of Object.values(gateDict)) {
             if (g.from === u && g.to === v) return true;
           }
           return false;
