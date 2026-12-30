@@ -9144,15 +9144,24 @@
   <div id="gamepadConfigOverlay" class="gp-modal-backdrop hidden" role="dialog" aria-label="USB Controller Button Mapping">
     <div class="gp-modal-card">
       <div class="gp-modal-head">
-        <h3 class="screen-title font-arcade" style="font-size:15px;margin:0;">🕹️ P1 USB Controller</h3>
+        <h3 class="screen-title font-arcade" style="font-size:15px;margin:0;">🕹️ USB Controllers (P1 &amp; P2)</h3>
         <button id="gpConfigCloseTopBtn" class="btn-secondary font-arcade" type="button" style="padding:5px 10px;font-size:10px;">✕ Close</button>
       </div>
       <div class="gp-status-bar">
-        <div class="gp-status-left">
-          <span id="gpStatusDot" class="gp-status-dot"></span>
-          <span id="gpStatusName" class="gp-status-name">No controller detected — plug in USB &amp; press any button</span>
+        <div class="gp-status-left" style="flex-direction:column;align-items:flex-start;gap:4px;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span id="gpStatusDot" class="gp-status-dot"></span>
+            <span id="gpStatusName" class="gp-status-name">P1: No controller detected — plug in USB &amp; press any button</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span id="gpStatusDot2" class="gp-status-dot"></span>
+            <span id="gpStatusName2" class="gp-status-name" style="opacity:0.85;">P2: No 2nd controller detected</span>
+          </div>
         </div>
-        <span id="gpLastInput" class="gp-last-input">Last: —</span>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span id="gpLastInput" class="gp-last-input">Last: —</span>
+          <button id="gpSwapPadsBtn" class="btn-secondary font-arcade hidden" type="button" style="padding:3px 8px;font-size:9px;">⇄ Swap P1/P2</button>
+        </div>
       </div>
       <div class="gp-diagram-wrap">
         <div class="gp-shoulders">
@@ -9453,39 +9462,39 @@
           flipStepMin: 0.28, flipStepSpan: 0.22, flipThinkSec: 1.25, flipErrFrames: 2, flipWrongChance: 0.24, flipOvershoot: 0.35
         },
         medium: {
-          laserTickMult: 1.0, laserFreezeChance: 0.14,
-          reactBaseAdd: 70, reactJitterAdd: 120, reactWrong: 0.12,
-          swipeMin: 380, swipeSpan: 280, swipeWrong: 0.10,
-          bombSpeedMult: 0.94, bombMinY: 110, bombRadius: 60, bombDriftChance: 0.015, bombHesitate: 0.04,
-          memRememberMin: 5, memRememberSpan: 4, memSlip: 0.10, memMoveMin: 0.19, memMoveSpan: 0.14, memFlipMin: 0.58, memFlipSpan: 0.50,
-          likeMin: 0.145, likeSpan: 0.085,
-          towerDeadzone: 8, towerPauseChance: 0.018, towerPauseMin: 0.07, towerPauseSpan: 0.10, towerSpeedMult: 0.98,
-          bikeDeadzone: 0.12, bikeSlipMin: 0.05, bikeSlipSpan: 0.07, bikeEarlySlip: 0.015, bikeSlipDurMin: 0.22, bikeSlipDurSpan: 0.22,
-          catchActTimer: 0.11, catchMistakes: [0.014, 0.022, 0.030, 0.038], catchDodgeDist: 195,
-          raceWobbleAmp: 0.11, raceDriftChance: 0.010, raceLaneSpread: 26, raceDeadzone: 0.08,
-          balloonMinPct: 0.74, balloonMaxPct: 0.94, balloonPopChance: 0.18, balloonStopEarly: 0.20, balloonHesitate: 0.22,
-          traceErrorChance: 0.14, traceMissRadius: 20, traceDriftFrames: 10, traceCornerLag: 0.10,
-          fireDodgeR: 92, fireWallPad: 46, fireNoise: 0.36, fireMistakeChance: 0.014,
-          platSpeedMult: 0.88, platMistake: 0.055, platShortHop: 0.10, platWaitMargin: 28, platShortcutChance: 0.25, platJumpDelay: 0.05,
-          spinMin: 0.165, spinSpan: 0.085, spinMistake: 0.06, spinRecover: 0.22,
-          chopMin: 0.22, chopSpan: 0.11, chopMistake: 0.06, chopRecover: 0.24,
-          shockMin: 0.36, shockSpan: 0.20, shockMistake: 0.09,
-          tossAngleErr: 11, tossPowMin: 0.68, tossPowSpan: 0.24,
-          clockErrMin: 0.16, clockErrSpan: 0.48,
-          ghostSpeedMult: 0.94, ghostPhaseChance: 0.62, ghostJumpMistake: 0.045,
-          bugComboMin: 0.21, bugComboSpan: 0.11, bugMashMin: 0.14, bugMashSpan: 0.07, bugAltMin: 0.145, bugAltSpan: 0.07, bugMistake: 0.06,
-          beetleTargetMin: 0.68, beetleTargetMax: 0.90, beetleLateResetChance: 0.08,
-          flapErr: 13, flapMistake: 0.10, flapCdMin: 0.13, flapCdSpan: 0.10,
-          areaAcc: 0.68, areaMin: 1.7, areaSpan: 1.7,
-          dogSmart: 0.76, dogErrDeg: 14, dogWaitMin: 0.35, dogWaitSpan: 0.42,
-          dropMinPct: 0.04, dropMaxPct: 0.19, dropSplatChance: 0.12,
-          dizzySpeedMult: 0.90, dizzyConfuseSec: 0.95, dizzySlipChance: 0.22, dizzyWobble: 0.22,
-          cupAccBase: 0.74, cupAccDrop: 0.075, cupWaitMin: 0.9, cupWaitSpan: 1.6,
-          bowErrPx: 20, bowBombChance: 0.14, bowShotCd: 0.85, bowHoldTarget: 0.65,
-          pathStepMin: 0.26, pathStepSpan: 0.18, pathMemLen: 6, pathErrChance: 0.065, pathLateErr: 0.13,
-          brawlSpeedMult: 0.92, brawlAimErr: 0.14, brawlShotCd: 0.56, brawlDodgeR: 62, brawlPowErr: 0.12, brawlBirdAvoidY: 130,
-          hurdleReactNoise: 0.025, hurdleMissChance: 0.035, hurdleTargetX: 430, hurdlePadX: 4, hurdlePadY: 4, hurdleSmartHop: true, hurdleLookAhead: true, hurdleMidAirSave: true,
-          flipStepMin: 0.16, flipStepSpan: 0.13, flipThinkSec: 0.65, flipErrFrames: 1, flipWrongChance: 0.10, flipOvershoot: 0.16
+          laserTickMult: 1.28, laserFreezeChance: 0.24,
+          reactBaseAdd: 175, reactJitterAdd: 190, reactWrong: 0.19,
+          swipeMin: 490, swipeSpan: 310, swipeWrong: 0.15,
+          bombSpeedMult: 0.76, bombMinY: 135, bombRadius: 54, bombDriftChance: 0.036, bombHesitate: 0.14,
+          memRememberMin: 4, memRememberSpan: 3, memSlip: 0.20, memMoveMin: 0.31, memMoveSpan: 0.19, memFlipMin: 0.88, memFlipSpan: 0.60,
+          likeMin: 0.195, likeSpan: 0.12,
+          towerDeadzone: 11, towerPauseChance: 0.045, towerPauseMin: 0.13, towerPauseSpan: 0.13, towerSpeedMult: 0.90,
+          bikeDeadzone: 0.145, bikeSlipMin: 0.080, bikeSlipSpan: 0.048, bikeEarlySlip: 0.042, bikeSlipDurMin: 0.22, bikeSlipDurSpan: 0.19,
+          catchActTimer: 0.18, catchMistakes: [0.032, 0.042, 0.052, 0.062], catchDodgeDist: 202,
+          raceWobbleAmp: 0.16, raceDriftChance: 0.018, raceLaneSpread: 29, raceDeadzone: 0.09,
+          balloonMinPct: 0.68, balloonMaxPct: 0.88, balloonPopChance: 0.26, balloonStopEarly: 0.26, balloonHesitate: 0.32,
+          traceErrorChance: 0.20, traceMissRadius: 22, traceDriftFrames: 12, traceCornerLag: 0.13,
+          fireDodgeR: 88, fireWallPad: 42, fireNoise: 0.52, fireMistakeChance: 0.024,
+          platSpeedMult: 0.82, platMistake: 0.088, platShortHop: 0.16, platWaitMargin: 31, platShortcutChance: 0.28, platJumpDelay: 0.068,
+          spinMin: 0.215, spinSpan: 0.125, spinMistake: 0.088, spinRecover: 0.25,
+          chopMin: 0.28, chopSpan: 0.145, chopMistake: 0.088, chopRecover: 0.26,
+          shockMin: 0.46, shockSpan: 0.27, shockMistake: 0.13,
+          tossAngleErr: 14, tossPowMin: 0.62, tossPowSpan: 0.26,
+          clockErrMin: 0.25, clockErrSpan: 0.68,
+          ghostSpeedMult: 0.89, ghostPhaseChance: 0.52, ghostJumpMistake: 0.075,
+          bugComboMin: 0.27, bugComboSpan: 0.145, bugMashMin: 0.168, bugMashSpan: 0.088, bugAltMin: 0.178, bugAltSpan: 0.090, bugMistake: 0.090,
+          beetleTargetMin: 0.61, beetleTargetMax: 0.86, beetleLateResetChance: 0.10,
+          flapErr: 15, flapMistake: 0.13, flapCdMin: 0.145, flapCdSpan: 0.11,
+          areaAcc: 0.62, areaMin: 1.95, areaSpan: 1.75,
+          dogSmart: 0.68, dogErrDeg: 17, dogWaitMin: 0.44, dogWaitSpan: 0.46,
+          dropMinPct: 0.072, dropMaxPct: 0.24, dropSplatChance: 0.16,
+          dizzySpeedMult: 0.86, dizzyConfuseSec: 1.15, dizzySlipChance: 0.34, dizzyWobble: 0.28,
+          cupAccBase: 0.66, cupAccDrop: 0.052, cupWaitMin: 1.05, cupWaitSpan: 1.55,
+          bowErrPx: 25, bowBombChance: 0.20, bowShotCd: 0.92, bowHoldTarget: 0.62,
+          pathStepMin: 0.31, pathStepSpan: 0.20, pathMemLen: 6, pathErrChance: 0.092, pathLateErr: 0.15,
+          brawlSpeedMult: 0.88, brawlAimErr: 0.28, brawlShotCd: 0.92, brawlDodgeR: 48, brawlPowErr: 0.20, brawlBirdAvoidY: 112,
+          hurdleReactNoise: 0.035, hurdleMissChance: 0.065, hurdleTargetX: 410, hurdlePadX: 3, hurdlePadY: 3, hurdleSmartHop: true, hurdleLookAhead: false, hurdleMidAirSave: false,
+          flipStepMin: 0.195, flipStepSpan: 0.145, flipThinkSec: 0.78, flipErrFrames: 1, flipWrongChance: 0.135, flipOvershoot: 0.20
         },
         hard: {
           laserTickMult: 0.56, laserFreezeChance: 0.02,
@@ -45431,6 +45440,7 @@
 
       let gpMap = loadGpMap();
       let gpPreferredIndex = -1;
+      let gpSwapPads = false;
       let gpListenAction = null;
       let gpCaptureBaseline = null;
       let gpCaptureCooldownUntil = 0;
@@ -45446,11 +45456,26 @@
       const gpRepeatInfo = {
         up: { nextAt: 0 }, down: { nextAt: 0 }, left: { nextAt: 0 }, right: { nextAt: 0 }
       };
+      // Player 2 independent USB controller state
+      const gp2HeldKeys = new Set();
+      let gp2AJumpHeldW = false;
+      let gp2BHeldS = false;
+      const gp2PrevState = {
+        up: false, down: false, left: false, right: false,
+        a: false, b: false, x: false, y: false,
+        start: false, select: false, l: false, r: false
+      };
+      const gp2RepeatInfo = {
+        up: { nextAt: 0 }, down: { nextAt: 0 }, left: { nextAt: 0 }, right: { nextAt: 0 }
+      };
 
       const gpOverlayEl = $('gamepadConfigOverlay');
       const gpBindGridEl = $('gpBindGrid');
       const gpStatusDotEl = $('gpStatusDot');
       const gpStatusNameEl = $('gpStatusName');
+      const gpStatusDot2El = $('gpStatusDot2');
+      const gpStatusName2El = $('gpStatusName2');
+      const gpSwapPadsBtnEl = $('gpSwapPadsBtn');
       const gpLastInputEl = $('gpLastInput');
       const titlePadDotEl = $('titlePadDot');
 
@@ -45476,28 +45501,35 @@
         }
         return false;
       }
-      function getActiveGamepad() {
-        if (!navigator.getGamepads) return null;
+      function getConnectedGamepads() {
+        if (!navigator.getGamepads) return [];
         let pads;
-        try { pads = navigator.getGamepads(); } catch (err) { return null; }
-        if (!pads) return null;
+        try { pads = navigator.getGamepads(); } catch (err) { return []; }
+        if (!pads) return [];
         const connected = [];
         for (let i = 0; i < pads.length; i++) {
           if (pads[i] && pads[i].connected) connected.push(pads[i]);
         }
+        connected.sort((a, b) => a.index - b.index);
+        return connected;
+      }
+      function getActiveGamepad() {
+        const connected = getConnectedGamepads();
         if (!connected.length) return null;
-        // Prefer whichever pad has active input right now (avoids ghost dongle on slot 0)
-        for (let i = 0; i < connected.length; i++) {
-          const p = connected[i];
-          const anyBtn = p.buttons && p.buttons.some((b) => b && (b.pressed || b.value > 0.5));
-          const anyAxis = p.axes && p.axes.some((a) => typeof a === 'number' && Math.abs(a) > GP_CAPTURE_THRESHOLD);
-          if (anyBtn || anyAxis) {
-            gpPreferredIndex = p.index;
-            return p;
-          }
+        if (connected.length === 1) {
+          gpPreferredIndex = connected[0].index;
+          return connected[0];
         }
+        // With 2+ controllers plugged in, keep stable P1/P2 pairing (with optional Swap)
+        if (gpSwapPads) return connected[1];
         const pref = connected.find((p) => p.index === gpPreferredIndex);
         return pref || connected[0];
+      }
+      function getP2Gamepad(p1Pad) {
+        const connected = getConnectedGamepads();
+        if (connected.length < 2) return null;
+        const p1Idx = p1Pad ? p1Pad.index : -1;
+        return connected.find((p) => p.index !== p1Idx) || null;
       }
       function gpHasConnectedPad() {
         return !!(gpLastConnectedSig && gpLastConnectedSig.startsWith('1:'));
@@ -45556,19 +45588,30 @@
           if (typeof refreshFlipLegend === 'function') refreshFlipLegend();
         }
       }
-      function syncGpStatusUi(pad) {
+      function syncGpStatusUi(pad, pad2 = null) {
         const isConn = !!pad;
-        if (titlePadDotEl) titlePadDotEl.classList.toggle('connected', isConn);
+        const isConn2 = !!pad2;
+        if (titlePadDotEl) titlePadDotEl.classList.toggle('connected', isConn || isConn2);
         if (gpStatusDotEl) gpStatusDotEl.classList.toggle('connected', isConn);
-        const sig = isConn ? `1:${pad.index}:${pad.id || 'USB'}` : '0';
+        if (gpStatusDot2El) gpStatusDot2El.classList.toggle('connected', isConn2);
+        if (gpSwapPadsBtnEl) gpSwapPadsBtnEl.classList.toggle('hidden', !(isConn && isConn2));
+        const sig = `${isConn ? `1:${pad.index}:${pad.id || 'USB'}` : '0'}|${isConn2 ? `1:${pad2.index}:${pad2.id || 'USB'}` : '0'}`;
         if (sig !== gpLastConnectedSig) {
           gpLastConnectedSig = sig;
           if (gpStatusNameEl) {
             if (isConn) {
               const cleanName = String(pad.id || 'USB Gamepad').replace(/\s*\(STANDARD GAMEPAD.*?\)/i, '').trim();
-              gpStatusNameEl.textContent = `Connected (P1): ${cleanName || 'USB Gamepad'}`;
+              gpStatusNameEl.textContent = `P1 Connected: ${cleanName || 'USB Gamepad'} (slot ${pad.index})`;
             } else {
-              gpStatusNameEl.textContent = 'No controller detected — plug in USB & press any button';
+              gpStatusNameEl.textContent = 'P1: No controller detected — plug in USB & press any button';
+            }
+          }
+          if (gpStatusName2El) {
+            if (isConn2) {
+              const cleanName2 = String(pad2.id || 'USB Gamepad').replace(/\s*\(STANDARD GAMEPAD.*?\)/i, '').trim();
+              gpStatusName2El.textContent = `P2 Connected: ${cleanName2 || 'USB Gamepad'} (slot ${pad2.index})`;
+            } else {
+              gpStatusName2El.textContent = 'P2: No 2nd controller detected — plug in 2nd USB & press a button';
             }
           }
           refreshP1ControlLabels();
@@ -46086,11 +46129,257 @@
         return true;
       }
 
+      // ===== PLAYER 2 INDEPENDENT USB GAMEPAD ROUTING =====
+      const GP2_DIR_KEYS = [
+        { k: 'up',    key: 'w' },
+        { k: 'down',  key: 's' },
+        { k: 'left',  key: 'a' },
+        { k: 'right', key: 'd' }
+      ];
+      function setGp2HeldKey(key, held) {
+        if (held) {
+          gp2HeldKeys.add(key);
+          heldKeys.add(key);
+        } else {
+          gp2HeldKeys.delete(key);
+          if (key === 'w' && gp2AJumpHeldW) return;
+          if (key === 's' && gp2BHeldS) return;
+          heldKeys.delete(key);
+        }
+      }
+      function releaseAllGp2Inputs() {
+        gp2HeldKeys.forEach((k) => {
+          heldKeys.delete(k);
+          dispatchKeyUp(k);
+        });
+        gp2HeldKeys.clear();
+        if (gp2AJumpHeldW) {
+          gp2AJumpHeldW = false;
+          if (!gp2HeldKeys.has('w')) heldKeys.delete('w');
+        }
+        if (gp2BHeldS) {
+          gp2BHeldS = false;
+          if (!gp2HeldKeys.has('s')) heldKeys.delete('s');
+        }
+        Object.keys(gp2PrevState).forEach((k) => { gp2PrevState[k] = false; });
+      }
+      function isPartyP2TurnActive() {
+        if (currentScreenId !== 'screen-party-board' || !partyState) return false;
+        if (partyState.paused) return true;
+        if (partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash') return true;
+        const cur = typeof getCurrentPartyPlayer === 'function' ? getCurrentPartyPlayer() : null;
+        return !!(cur && cur.id === 1 && cur.isHuman);
+      }
+      function isPartyP1TurnBlockedByP2(hasPad2) {
+        if (!hasPad2 || currentScreenId !== 'screen-party-board' || !partyState) return false;
+        if (partyState.paused || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash') return false;
+        const cur = typeof getCurrentPartyPlayer === 'function' ? getCurrentPartyPlayer() : null;
+        return !!(cur && cur.id === 1 && cur.isHuman);
+      }
+      function triggerGp2AEdge() {
+        if (typeof mgPaused !== 'undefined' && mgPaused) { confirmMgPauseMenu(); return; }
+        if (currentScreenId === 'screen-party-board' && partyState && partyState.paused) { confirmPartyPauseMenu(); return; }
+        if (isCountingDown) return;
+        if (currentScreenId === 'screen-character-select') {
+          if (pickingPlayerIndex === 1 || pickingPlayerIndex >= selectedHumanCount) dispatchKeyEx('Enter', false);
+          return;
+        }
+        if (currentScreenId === 'screen-party-board') {
+          if (isPartyP2TurnActive()) dispatchKeyEx(' ', false);
+          return;
+        }
+        const onMinigame = GP_MINIGAME_SCREENS.has(currentScreenId);
+        if (onMinigame && getVisibleResultsCard && getVisibleResultsCard()) {
+          confirmVisibleResultsCard(320);
+          return;
+        }
+        if (onMinigame && selectedHumanCount >= 2) {
+          if (currentScreenId === 'screen-spin') {
+            if (spinState && spinState.phase === 'inter' && spinState.players[spinState.turnIdx]?.id === 1) {
+              playSelectSound();
+              launchSpinTurnCountdown(spinState.turnIdx);
+            } else handleSpinPress(0, false, 1);
+            return;
+          }
+          if (currentScreenId === 'screen-chop') { handleChopPress(0, 1, false); return; }
+          if (currentScreenId === 'screen-bug') {
+            if (bugState && bugState.phase === 'pick' && bugState.pickerId === 1) confirmBugPick(bugState.pickCursor);
+            else handleBugInput(0, 1, false);
+            return;
+          }
+          if (currentScreenId === 'screen-area') { handleAreaPick(0, 1, false); return; }
+          if (currentScreenId === 'screen-plat') { gp2AJumpHeldW = true; heldKeys.add('w'); triggerPlatJump(1); return; }
+          if (currentScreenId === 'screen-hurdle') { gp2AJumpHeldW = true; heldKeys.add('w'); triggerHurdleJump(1); return; }
+          if (currentScreenId === 'screen-ghost') { gp2AJumpHeldW = true; heldKeys.add('w'); triggerGhostJump(1); return; }
+          if (currentScreenId === 'screen-brawl') { handleBrawlDown(1, false); return; }
+          if (currentScreenId === 'screen-bow') { handleBowDown(1, false); return; }
+          if (currentScreenId === 'screen-flip') { handleFlipConfirm(1, false); return; }
+          if (currentScreenId === 'screen-cups') { handleCupsConfirm(1); return; }
+          if (currentScreenId === 'screen-swipe') { handleSwipeInput(1, 'right'); return; }
+          if (currentScreenId === 'screen-memflip') { attemptMemFlip(1); return; }
+          if (currentScreenId === 'screen-flap') { handleFlapPress(1, false); return; }
+          if (currentScreenId === 'screen-dog') { handleDogAction(1, false); return; }
+          if (currentScreenId === 'screen-drop') { handleDropStop(1, false); return; }
+          setGp2HeldKey('e', true);
+          dispatchKeyEx('e', false);
+        }
+      }
+      function releaseGp2AEdge() {
+        if (gp2AJumpHeldW) {
+          gp2AJumpHeldW = false;
+          if (!gp2HeldKeys.has('w')) heldKeys.delete('w');
+        }
+        if (currentScreenId === 'screen-brawl') handleBrawlRelease(1, false);
+        if (currentScreenId === 'screen-bow') handleBowRelease(1, false);
+        if (gp2HeldKeys.has('e')) {
+          setGp2HeldKey('e', false);
+          dispatchKeyUp('e');
+        }
+      }
+      function triggerGp2BEdge() {
+        if (typeof mgPaused !== 'undefined' && mgPaused) { closeMgPauseMenu(); return; }
+        if (isCountingDown) return;
+        if (currentScreenId === 'screen-character-select' && pickingPlayerIndex === 1) { dispatchKeyEx('Escape', false); return; }
+        if (currentScreenId === 'screen-party-board' && partyState) {
+          if (partyState.paused) closePartyPauseMenu();
+          else if (isPartyP2TurnActive() && isPartyBlockingModalOpen() && !(typeof isAnyPartyModalMinimized === 'function' && isAnyPartyModalMinimized())) {
+            dispatchKeyEx('Escape', false);
+          }
+          return;
+        }
+        if (GP_MINIGAME_SCREENS.has(currentScreenId) && selectedHumanCount >= 2) {
+          if (getVisibleResultsCard && getVisibleResultsCard()) return;
+          if (currentScreenId === 'screen-spin') handleSpinPress(1, false, 1);
+          else if (currentScreenId === 'screen-chop') handleChopPress(1, 1, false);
+          else if (currentScreenId === 'screen-bug') handleBugInput(1, 1, false);
+          else if (currentScreenId === 'screen-area') handleAreaPick(1, 1, false);
+          else if (currentScreenId === 'screen-plat') { gp2AJumpHeldW = true; heldKeys.add('w'); triggerPlatJump(1); }
+          else if (currentScreenId === 'screen-hurdle') { gp2AJumpHeldW = true; heldKeys.add('w'); triggerHurdleJump(1); }
+          else if (currentScreenId === 'screen-ghost') { gp2BHeldS = true; heldKeys.add('s'); triggerGhostDrop(1); }
+          else if (currentScreenId === 'screen-brawl') handleBrawlDown(1, false);
+          else if (currentScreenId === 'screen-memflip') moveMemCursor(1, 1, 0);
+          else if (currentScreenId === 'screen-flap') handleFlapPress(1, false);
+          else if (currentScreenId === 'screen-dog') handleDogAction(1, false);
+          else if (currentScreenId === 'screen-drop') handleDropStop(1, false);
+          else if (GB_4WAY_SCREENS.has(currentScreenId)) {
+            gp2BHeldS = true;
+            heldKeys.add('s');
+          }
+        }
+      }
+      function releaseGp2BEdge() {
+        if (gp2AJumpHeldW) {
+          gp2AJumpHeldW = false;
+          if (!gp2HeldKeys.has('w')) heldKeys.delete('w');
+        }
+        if (gp2BHeldS) {
+          gp2BHeldS = false;
+          if (!gp2HeldKeys.has('s')) heldKeys.delete('s');
+        }
+        if (currentScreenId === 'screen-brawl') handleBrawlRelease(1, false);
+      }
+      function triggerGp2XEdge() {
+        if ((typeof mgPaused !== 'undefined' && mgPaused) || isCountingDown) return;
+        if (GP_MINIGAME_SCREENS.has(currentScreenId) && selectedHumanCount >= 2) {
+          if (currentScreenId === 'screen-spin') handleSpinPress(3, false, 1);
+          else if (currentScreenId === 'screen-chop') handleChopPress(3, 1, false);
+          else if (currentScreenId === 'screen-bug') {
+            if (bugState && bugState.phase === 'pick' && bugState.pickerId === 1) shiftBugPickCursor(1);
+            else handleBugInput(3, 1, false);
+          } else if (currentScreenId === 'screen-area') handleAreaPick(3, 1, false);
+          else if (currentScreenId === 'screen-memflip') moveMemCursor(1, -1, 0);
+          else if (currentScreenId === 'screen-flap') handleFlapPress(1, false);
+          else if (currentScreenId === 'screen-dog') handleDogAction(1, false);
+          else if (currentScreenId === 'screen-drop') handleDropStop(1, false);
+          else if (currentScreenId === 'screen-ghost') { gp2AJumpHeldW = true; heldKeys.add('w'); triggerGhostJump(1); }
+        }
+      }
+      function releaseGp2XEdge() {
+        if (currentScreenId === 'screen-ghost' && gp2AJumpHeldW) {
+          gp2AJumpHeldW = false;
+          if (!gp2HeldKeys.has('w')) heldKeys.delete('w');
+        }
+      }
+      function triggerGp2YEdge() {
+        if ((typeof mgPaused !== 'undefined' && mgPaused) || isCountingDown) return;
+        if (GP_MINIGAME_SCREENS.has(currentScreenId) && selectedHumanCount >= 2) {
+          if (currentScreenId === 'screen-spin') handleSpinPress(2, false, 1);
+          else if (currentScreenId === 'screen-chop') handleChopPress(2, 1, false);
+          else if (currentScreenId === 'screen-bug') {
+            if (bugState && bugState.phase === 'pick' && bugState.pickerId === 1) shiftBugPickCursor(-1);
+            else handleBugInput(2, 1, false);
+          } else if (currentScreenId === 'screen-area') handleAreaPick(2, 1, false);
+          else if (currentScreenId === 'screen-swipe') handleSwipeInput(1, 'left');
+          else if (currentScreenId === 'screen-memflip') moveMemCursor(1, 0, -1);
+        }
+      }
+      function pollGamepad2(pad2, now, dt) {
+        if (!pad2) {
+          if (gp2HeldKeys.size > 0 || gp2AJumpHeldW || gp2BHeldS) releaseAllGp2Inputs();
+          return;
+        }
+        const st2 = readGpActionState(pad2);
+        applyGpRightStickScroll(pad2, dt);
+
+        const allowP2Dirs = (currentScreenId === 'screen-character-select' && pickingPlayerIndex === 1)
+          || isPartyP2TurnActive()
+          || (GP_MINIGAME_SCREENS.has(currentScreenId) && selectedHumanCount >= 2);
+        const canRepeat = shouldGpRepeatDir();
+        for (let i = 0; i < GP2_DIR_KEYS.length; i++) {
+          const { k, key } = GP2_DIR_KEYS[i];
+          const pressed = !!st2[k];
+          const prev = !!gp2PrevState[k];
+          if (allowP2Dirs) {
+            if (pressed && !prev) {
+              setGp2HeldKey(key, true);
+              dispatchKeyEx(key, false);
+              gp2RepeatInfo[k].nextAt = now + 320;
+            } else if (pressed && prev && canRepeat && now >= gp2RepeatInfo[k].nextAt) {
+              dispatchKeyEx(key, true);
+              gp2RepeatInfo[k].nextAt = now + 170;
+            } else if (!pressed && prev) {
+              setGp2HeldKey(key, false);
+              dispatchKeyUp(key);
+            }
+          } else if (prev && !pressed) {
+            setGp2HeldKey(key, false);
+            dispatchKeyUp(key);
+          }
+          gp2PrevState[k] = pressed;
+        }
+
+        if (st2.a && !gp2PrevState.a) triggerGp2AEdge();
+        else if (!st2.a && gp2PrevState.a) releaseGp2AEdge();
+
+        if (st2.b && !gp2PrevState.b) triggerGp2BEdge();
+        else if (!st2.b && gp2PrevState.b) releaseGp2BEdge();
+
+        if (st2.x && !gp2PrevState.x) triggerGp2XEdge();
+        else if (!st2.x && gp2PrevState.x) releaseGp2XEdge();
+
+        if (st2.y && !gp2PrevState.y) triggerGp2YEdge();
+        if (st2.start && !gp2PrevState.start) triggerGpStartEdge();
+        if (st2.select && !gp2PrevState.select) triggerGpSelectEdge();
+
+        if (st2.l && !gp2PrevState.l && isPartyP2TurnActive()) dispatchKeyEx('z', false);
+        if (st2.r && !gp2PrevState.r && isPartyP2TurnActive()) dispatchKeyEx('i', false);
+
+        gp2PrevState.a = st2.a;
+        gp2PrevState.b = st2.b;
+        gp2PrevState.x = st2.x;
+        gp2PrevState.y = st2.y;
+        gp2PrevState.start = st2.start;
+        gp2PrevState.select = st2.select;
+        gp2PrevState.l = st2.l;
+        gp2PrevState.r = st2.r;
+      }
+
       function pollGamepadLoop(now) {
         const dt = gpLastScrollPollTs > 0 ? Math.min(0.05, Math.max(0.001, (now - gpLastScrollPollTs) / 1000)) : 0.016;
         gpLastScrollPollTs = now;
         const pad = getActiveGamepad();
-        syncGpStatusUi(pad);
+        const pad2 = getP2Gamepad(pad);
+        syncGpStatusUi(pad, pad2);
 
         if (gpIsConfigOpen()) {
           if (pad) {
@@ -46159,6 +46448,7 @@
 
         if (pad && now >= gpCaptureCooldownUntil) {
           const st = readGpActionState(pad);
+          const p1BoardBlocked = isPartyP1TurnBlockedByP2(!!pad2);
 
           // Right Joystick smoothly scrolls any active menu, list, overlay, or page
           applyGpRightStickScroll(pad, dt);
@@ -46169,13 +46459,18 @@
             const { k, arrow } = GP_DIR_KEYS[i];
             const pressed = !!st[k];
             const prev = !!gpPrevState[k];
-            if (pressed && !prev) {
-              setGpHeldKey(arrow, true);
-              dispatchKeyEx(arrow, false);
-              gpRepeatInfo[k].nextAt = now + 320;
-            } else if (pressed && prev && canRepeat && now >= gpRepeatInfo[k].nextAt) {
-              dispatchKeyEx(arrow, true);
-              gpRepeatInfo[k].nextAt = now + 170;
+            if (!p1BoardBlocked) {
+              if (pressed && !prev) {
+                setGpHeldKey(arrow, true);
+                dispatchKeyEx(arrow, false);
+                gpRepeatInfo[k].nextAt = now + 320;
+              } else if (pressed && prev && canRepeat && now >= gpRepeatInfo[k].nextAt) {
+                dispatchKeyEx(arrow, true);
+                gpRepeatInfo[k].nextAt = now + 170;
+              } else if (!pressed && prev) {
+                setGpHeldKey(arrow, false);
+                dispatchKeyUp(arrow);
+              }
             } else if (!pressed && prev) {
               setGpHeldKey(arrow, false);
               dispatchKeyUp(arrow);
@@ -46183,39 +46478,41 @@
             gpPrevState[k] = pressed;
           }
 
-          // Nintendo face buttons + system/shoulders
-          if (st.a && !gpPrevState.a) triggerGpAEdge();
-          else if (!st.a && gpPrevState.a) releaseGpAEdge();
+          // Nintendo face buttons + system/shoulders (P1 respects P2's board turn when 2 pads connected)
+          if (!p1BoardBlocked) {
+            if (st.a && !gpPrevState.a) triggerGpAEdge();
+            else if (!st.a && gpPrevState.a) releaseGpAEdge();
 
-          if (st.b && !gpPrevState.b) triggerGpBEdge();
-          else if (!st.b && gpPrevState.b) releaseGpBEdge();
+            if (st.b && !gpPrevState.b) triggerGpBEdge();
+            else if (!st.b && gpPrevState.b) releaseGpBEdge();
 
-          if (st.x && !gpPrevState.x) triggerGpXEdge();
-          else if (!st.x && gpPrevState.x) releaseGpXEdge();
+            if (st.x && !gpPrevState.x) triggerGpXEdge();
+            else if (!st.x && gpPrevState.x) releaseGpXEdge();
 
-          if (st.y && !gpPrevState.y) triggerGpYEdge();
+            if (st.y && !gpPrevState.y) triggerGpYEdge();
+
+            if (st.l && !gpPrevState.l) {
+              if (currentScreenId === 'screen-party-board' && partyState) dispatchKeyEx('z', false);
+              else if (currentScreenId === 'screen-title') scrollItemsGuide(-72);
+              else if (currentScreenId === 'screen-bug' && bugState && bugState.isTrial && bugState.phase === 'play') {
+                const tabs = Array.from(document.querySelectorAll('.bug-trial-tab'));
+                const cur = tabs.findIndex((t) => t.classList.contains('is-active'));
+                if (tabs.length) tabs[(cur + tabs.length - 1) % tabs.length].click();
+              }
+            }
+            if (st.r && !gpPrevState.r) {
+              if (currentScreenId === 'screen-party-board' && partyState) dispatchKeyEx('i', false);
+              else if (currentScreenId === 'screen-title') scrollItemsGuide(72);
+              else if (currentScreenId === 'screen-bug' && bugState && bugState.isTrial && bugState.phase === 'play') {
+                const tabs = Array.from(document.querySelectorAll('.bug-trial-tab'));
+                const cur = tabs.findIndex((t) => t.classList.contains('is-active'));
+                if (tabs.length) tabs[(cur + 1) % tabs.length].click();
+              }
+            }
+          }
 
           if (st.start && !gpPrevState.start) triggerGpStartEdge();
           if (st.select && !gpPrevState.select) triggerGpSelectEdge();
-
-          if (st.l && !gpPrevState.l) {
-            if (currentScreenId === 'screen-party-board' && partyState) dispatchKeyEx('z', false);
-            else if (currentScreenId === 'screen-title') scrollItemsGuide(-72);
-            else if (currentScreenId === 'screen-bug' && bugState && bugState.isTrial && bugState.phase === 'play') {
-              const tabs = Array.from(document.querySelectorAll('.bug-trial-tab'));
-              const cur = tabs.findIndex((t) => t.classList.contains('is-active'));
-              if (tabs.length) tabs[(cur + tabs.length - 1) % tabs.length].click();
-            }
-          }
-          if (st.r && !gpPrevState.r) {
-            if (currentScreenId === 'screen-party-board' && partyState) dispatchKeyEx('i', false);
-            else if (currentScreenId === 'screen-title') scrollItemsGuide(72);
-            else if (currentScreenId === 'screen-bug' && bugState && bugState.isTrial && bugState.phase === 'play') {
-              const tabs = Array.from(document.querySelectorAll('.bug-trial-tab'));
-              const cur = tabs.findIndex((t) => t.classList.contains('is-active'));
-              if (tabs.length) tabs[(cur + 1) % tabs.length].click();
-            }
-          }
 
           gpPrevState.a = st.a;
           gpPrevState.b = st.b;
@@ -46229,6 +46526,11 @@
           releaseAllGpInputs();
         }
 
+        // Poll Player 2 USB Controller right alongside Player 1!
+        if (now >= gpCaptureCooldownUntil) {
+          pollGamepad2(pad2, now, dt);
+        }
+
         requestAnimationFrame(pollGamepadLoop);
       }
 
@@ -46236,20 +46538,33 @@
       if ($('gpConfigCloseTopBtn')) $('gpConfigCloseTopBtn').addEventListener('click', closeGamepadConfig);
       if ($('gpDoneBtn')) $('gpDoneBtn').addEventListener('click', closeGamepadConfig);
       if ($('gpResetBtn')) $('gpResetBtn').addEventListener('click', resetGpDefaults);
+      if (gpSwapPadsBtnEl) {
+        gpSwapPadsBtnEl.addEventListener('click', () => {
+          gpSwapPads = !gpSwapPads;
+          releaseAllGpInputs();
+          releaseAllGp2Inputs();
+          const p1 = getActiveGamepad();
+          syncGpStatusUi(p1, getP2Gamepad(p1));
+          playSelectSound();
+        });
+      }
       if (gpOverlayEl) {
         gpOverlayEl.addEventListener('click', (e) => {
           if (e.target === gpOverlayEl) closeGamepadConfig();
         });
       }
       window.addEventListener('gamepadconnected', (e) => {
-        if (e.gamepad) gpPreferredIndex = e.gamepad.index;
-        syncGpStatusUi(e.gamepad || getActiveGamepad());
+        if (e.gamepad && gpPreferredIndex < 0) gpPreferredIndex = e.gamepad.index;
+        const p1 = getActiveGamepad();
+        syncGpStatusUi(p1, getP2Gamepad(p1));
       });
       window.addEventListener('gamepaddisconnected', () => {
         releaseAllGpInputs();
-        syncGpStatusUi(getActiveGamepad());
+        releaseAllGp2Inputs();
+        const p1 = getActiveGamepad();
+        syncGpStatusUi(p1, getP2Gamepad(p1));
       });
-      window.addEventListener('blur', releaseAllGpInputs);
+      window.addEventListener('blur', () => { releaseAllGpInputs(); releaseAllGp2Inputs(); });
       requestAnimationFrame(pollGamepadLoop);
 
       renderTitleParade();
