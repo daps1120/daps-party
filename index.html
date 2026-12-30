@@ -43092,9 +43092,10 @@
         confirmPartyTollPayment(tm.gateId, tm.optionIdx, tm.amount);
       });
       $('partyStartTurnBtn').addEventListener('click', dismissPartyTurnOrder);
-      $('partyCpuSpeedBtn').addEventListener('click', () => {
+      function stepPartySpeed(delta = 1) {
         const idx = PARTY_SPEED_ORDER.indexOf(partySpeedMode);
-        partySpeedMode = PARTY_SPEED_ORDER[(idx + 1) % PARTY_SPEED_ORDER.length];
+        const len = PARTY_SPEED_ORDER.length;
+        partySpeedMode = PARTY_SPEED_ORDER[((idx + delta) % len + len) % len];
         const sp = getPartySpeed();
         if (partyState) {
           partyState.cpuWait = Math.min(partyState.cpuWait, sp.cpuWait);
@@ -43118,7 +43119,8 @@
         }
         playMoveSound();
         renderPartyHud();
-      });
+      }
+      $('partyCpuSpeedBtn').addEventListener('click', () => stepPartySpeed(1));
       $('partyPauseBtn').addEventListener('click', () => {
         if (!partyState) return;
         if (partyState.paused) closePartyPauseMenu();
@@ -45367,6 +45369,8 @@
         select:     { type: 'button', index: 8 }, // - / Select
         l:          { type: 'button', index: 4 }, // L shoulder
         r:          { type: 'button', index: 5 }, // R shoulder
+        zl:         { type: 'button', index: 6 }, // ZL / Left Trigger (P1 Board Speed -)
+        zr:         { type: 'button', index: 7 }, // ZR / Right Trigger (P1 Board Speed +)
         scrollUp:   { type: 'axis',   index: 3, dir: -1 }, // Right Stick Up = Scroll Up
         scrollDown: { type: 'axis',   index: 3, dir: 1 }   // Right Stick Down = Scroll Down
       };
@@ -45389,6 +45393,8 @@
         { key: 'select', label: '- Minus',    role: 'Minimize / Restore Pop-Up' },
         { key: 'l',      label: 'L Shoulder', role: 'Zoom Map / Scroll Up' },
         { key: 'r',      label: 'R Shoulder', role: 'Items Menu / Scroll Down' },
+        { key: 'zl',     label: 'ZL Trigger', role: 'P1 Board Speed (Prev)' },
+        { key: 'zr',     label: 'ZR Trigger', role: 'P1 Board Speed (Next)' },
         { key: 'scrollUp',   label: 'R-Stick ▲', role: 'Scroll Up Menus & Lists' },
         { key: 'scrollDown', label: 'R-Stick ▼', role: 'Scroll Down Menus & Lists' }
       ];
@@ -45451,7 +45457,8 @@
       const gpPrevState = {
         up: false, down: false, left: false, right: false,
         a: false, b: false, x: false, y: false,
-        start: false, select: false, l: false, r: false
+        start: false, select: false, l: false, r: false,
+        zl: false, zr: false
       };
       const gpRepeatInfo = {
         up: { nextAt: 0 }, down: { nextAt: 0 }, left: { nextAt: 0 }, right: { nextAt: 0 }
@@ -45689,6 +45696,8 @@
           select: isGpBindingPressed(pad, gpMap.select),
           l:          isGpBindingPressed(pad, gpMap.l),
           r:          isGpBindingPressed(pad, gpMap.r),
+          zl:         isGpBindingPressed(pad, gpMap.zl),
+          zr:         isGpBindingPressed(pad, gpMap.zr),
           scrollUp:   isGpBindingPressed(pad, gpMap.scrollUp, 0.25),
           scrollDown: isGpBindingPressed(pad, gpMap.scrollDown, 0.25)
         };
@@ -46516,6 +46525,11 @@
 
           if (st.start && !gpPrevState.start) triggerGpStartEdge();
           if (st.select && !gpPrevState.select) triggerGpSelectEdge();
+          // P1-only board speed control via Left Trigger (ZL) / Right Trigger (ZR)
+          if (currentScreenId === 'screen-party-board' && partyState) {
+            if (st.zl && !gpPrevState.zl) stepPartySpeed(-1);
+            if (st.zr && !gpPrevState.zr) stepPartySpeed(1);
+          }
 
           gpPrevState.a = st.a;
           gpPrevState.b = st.b;
@@ -46525,6 +46539,8 @@
           gpPrevState.select = st.select;
           gpPrevState.l = st.l;
           gpPrevState.r = st.r;
+          gpPrevState.zl = st.zl;
+          gpPrevState.zr = st.zr;
         } else if (!pad && gpHeldKeys.size > 0) {
           releaseAllGpInputs();
         }
