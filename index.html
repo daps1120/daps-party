@@ -4270,7 +4270,7 @@
     /* Party Mode Board Select Menu */
     .board-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 280px));
+      grid-template-columns: repeat(2, minmax(220px, 320px));
       justify-content: center;
       gap: 14px;
       margin: 14px auto 10px;
@@ -4324,6 +4324,14 @@
     .board-card.is-sunflower .board-icon-wrap {
       background: radial-gradient(circle at 32% 28%, rgba(254, 240, 138, 0.65), rgba(245, 158, 11, 0.48) 55%, rgba(22, 101, 52, 0.68) 100%);
       border-color: rgba(253, 224, 71, 0.65);
+    }
+    .board-card.is-railroad {
+      background: linear-gradient(160deg, rgba(249, 115, 22, 0.24) 0%, rgba(51, 65, 85, 0.56) 52%, rgba(15, 23, 42, 0.96) 100%);
+      border-color: rgba(251, 146, 60, 0.72);
+    }
+    .board-card.is-railroad .board-icon-wrap {
+      background: radial-gradient(circle at 32% 28%, rgba(254, 215, 170, 0.58), rgba(234, 88, 12, 0.46) 55%, rgba(30, 41, 59, 0.85) 100%);
+      border-color: rgba(251, 146, 60, 0.68);
     }
     .board-title {
       font-size: 14px;
@@ -8020,6 +8028,12 @@
             <span class="board-icon-wrap" aria-hidden="true">🌻</span>
             <span class="board-title font-arcade">Sunflower Garden</span>
             <span class="board-desc">Petal loops, Key Gates, 3 Shops, Sunflower Shop, Bees &amp; Flutterbelle!</span>
+          </button>
+          <button id="btnBoardRailroad" class="board-card is-railroad" type="button" data-board="railroad-yard">
+            <span class="board-play-pill font-arcade">Play</span>
+            <span class="board-icon-wrap" aria-hidden="true">🚂</span>
+            <span class="board-title font-arcade">Railroad Yard</span>
+            <span class="board-desc">Railroads &amp; concrete tracks, 4 train tunnels, helipads &amp; engineering animals!</span>
           </button>
         </div>
         <div id="boardNotice" class="title-notice hidden" role="status"></div>
@@ -33143,9 +33157,338 @@
         return placed;
       }
 
+      // ============================================================
+      // BOARD 4: RAILROAD YARD (98 nodes: 0 Start + 1..97 spaces)
+      // Railroads vs concrete tracks, 4 train tunnels, 2 helipads,
+      // 3 Item Shops + 1 Backpack Shop, Coin Farm (+10), Bat, Sentry Hub
+      // ============================================================
+      const RY_RED_SPACES   = new Set([6, 18, 28, 33, 41, 48, 51, 56, 61, 72, 74, 85, 94]);
+      const RY_EVIL_SPACES  = new Set([21, 44, 57]);
+      const RY_BANK_SPACES  = new Set([3, 34]);
+      const RY_ITEM_SPACES  = new Set([17, 20, 30, 39, 53, 84, 86, 87, 91, 95, 96]);
+      const RY_LUCKY_SPACES = new Set([2, 8, 9, 32, 38, 45, 50, 64, 66, 70, 75, 77, 90]);
+      const RY_EVENT_SPACES = new Set([13, 14, 24, 25, 62, 67, 68, 79, 80, 92, 93]);
+      const RY_STAR_CANDIDATES = [16, 29, 42, 54, 59, 73, 88];
+      const RY_RAW_NODES = [
+        [2.3, 95.8],  // 0: Start pad
+        // Path 1: Bottom concrete left -> right (1..19)
+        [2.6, 88.2],  // 1
+        [10.0, 95.1], // 2 LUCKY (Coin Farm white dot between 1 & 2)
+        [15.2, 93.8], // 3 BANK (shared pot)
+        [19.6, 92.8], // 4
+        [24.2, 92.8], // 5 FORK J1 -> 6, 49
+        [28.8, 93.8], // 6 RED
+        [34.4, 95.1], // 7 (Shop #1 white dot between 6 & 7)
+        [38.9, 96.3], // 8 LUCKY
+        [43.5, 96.3], // 9 LUCKY
+        [48.0, 95.4], // 10
+        [52.6, 95.4], // 11 FORK J2 -> 12, 61
+        [57.8, 96.2], // 12
+        [62.6, 96.2], // 13 ! EVENT (placeholder)
+        [67.4, 96.0], // 14 ! EVENT (placeholder)
+        [72.6, 95.8], // 15
+        [77.4, 94.6], // 16 ★ Star candidate
+        [81.6, 91.4], // 17 ITEM
+        [85.0, 85.4], // 18 RED
+        [87.6, 79.4], // 19 MERGE from 81
+        // Path 2: Right concrete bottom -> top (20..31)
+        [90.6, 73.6], // 20 ITEM
+        [92.4, 59.5], // 21 EVIL (Shop #2 white dot between 20 & 21)
+        [92.4, 48.0], // 22 MERGE from 77
+        [91.8, 41.0], // 23
+        [90.8, 34.4], // 24 ! EVENT (placeholder)
+        [90.4, 28.6], // 25 ! EVENT (placeholder)
+        [87.8, 22.6], // 26
+        [82.8, 17.6], // 27
+        [77.6, 17.6], // 28 RED
+        [72.2, 17.6], // 29 ★ Star candidate
+        [66.8, 18.8], // 30 ITEM
+        [61.5, 19.8], // 31 MERGE from 90
+        // Path 3: Top concrete + top-left railroad right -> left (32..41)
+        [56.4, 18.5], // 32 LUCKY FORK J5 -> 33, 65
+        [49.2, 19.0], // 33 RED
+        [41.2, 16.5], // 34 BANK (Shop #3 white dot between 33 & 34)
+        [35.4, 16.5], // 35 MERGE from 57
+        [28.0, 16.5], // 36 [RR]
+        [22.4, 19.6], // 37 [RR]
+        [17.0, 18.2], // 38 LUCKY [RR]
+        [11.4, 18.6], // 39 ITEM [RR]
+        [7.4, 24.6],  // 40 [RR]
+        [5.8, 32.2],  // 41 RED [RR] FORK J6 -> 42, 91
+        // Path 4: Left edge railroad top -> bottom (42..48)
+        [5.8, 39.8],  // 42 ★ [RR] Star candidate
+        [5.8, 46.8],  // 43 [RR]
+        [6.0, 53.8],  // 44 EVIL [RR]
+        [6.4, 60.6],  // 45 LUCKY [RR]
+        [6.6, 68.2],  // 46 [RR]
+        [6.2, 76.2],  // 47 [RR] (Bat white dot 46->47; merge from 97)
+        [2.3, 81.2],  // 48 RED [RR] -> 1
+        // Path 5: Mid-left railroad B up (49..57)
+        [24.4, 84.4], // 49 [RR]
+        [25.6, 75.2], // 50 LUCKY [RR]
+        [26.8, 67.4], // 51 RED [RR] FORK J7 -> 52, 58
+        [29.8, 59.6], // 52 [RR]
+        [31.6, 52.0], // 53 ITEM [RR]
+        [32.6, 44.5], // 54 ★ [RR] Star candidate
+        [33.4, 38.0], // 55 [RR]
+        [34.2, 30.8], // 56 RED [RR]
+        [35.2, 23.6], // 57 EVIL [RR] -> 35
+        // Path 6: Center concrete bridge (58..60)
+        [31.8, 68.5], // 58
+        [46.8, 69.2], // 59 ★ Star candidate (Backpack shop white dot 58->59)
+        [55.8, 64.4], // 60 FORK J8 (5-way cross -> 71, 86; merges 59, 64, 70)
+        // Path 7: Bottom-center concrete up (61..64)
+        [52.7, 88.8], // 61 RED
+        [53.0, 82.6], // 62 ! EVENT (placeholder)
+        [53.2, 76.2], // 63
+        [53.2, 70.6], // 64 LUCKY -> 60
+        // Path 8: Center-east railroad C down & right (65..77)
+        [52.0, 26.2], // 65 [RR]
+        [49.4, 32.6], // 66 LUCKY [RR]
+        [46.8, 39.8], // 67 ! EVENT [RR] (placeholder)
+        [46.8, 47.0], // 68 ! EVENT [RR] (placeholder)
+        [47.2, 54.0], // 69 [RR]
+        [49.6, 61.2], // 70 LUCKY [RR] -> 60
+        [61.5, 64.4], // 71 [RR]
+        [66.2, 63.6], // 72 RED [RR]
+        [71.0, 61.2], // 73 ★ [RR] Star candidate FORK J9 -> 74, 78
+        [75.0, 56.2], // 74 RED [RR]
+        [78.4, 51.6], // 75 LUCKY [RR]
+        [81.8, 48.0], // 76 [RR] FORK J10 -> 77, 82
+        [86.8, 48.0], // 77 LUCKY [RR] -> 22
+        // Path 9: Lower-right railroad D down-right (78..81)
+        [72.4, 68.0], // 78 [RR]
+        [74.2, 73.8], // 79 ! EVENT [RR] (placeholder)
+        [78.0, 78.2], // 80 ! EVENT [RR] (placeholder)
+        [82.2, 79.8], // 81 [RR] -> 19
+        // Path 10: Engineer concrete bar (82..85)
+        [78.0, 42.6], // 82
+        [72.4, 39.2], // 83 (Sentry white dot 82->83)
+        [67.2, 39.2], // 84 ITEM
+        [62.0, 39.8], // 85 RED -> 88
+        // Path 11: Center vertical concrete + Helipad #2 (86..90)
+        [56.5, 50.8], // 86 ITEM (Helipad #2 on 60->86)
+        [56.8, 44.4], // 87 ITEM
+        [57.0, 39.0], // 88 ★ Star candidate (merge from 85)
+        [57.8, 32.4], // 89
+        [58.5, 26.8], // 90 LUCKY -> 31
+        // Path 12: Left inner concrete shortcut + Helipad #1 (91..97)
+        [11.6, 36.2], // 91 ITEM
+        [15.2, 43.2], // 92 ! EVENT (placeholder)
+        [17.2, 49.0], // 93 ! EVENT (placeholder)
+        [19.0, 56.0], // 94 RED
+        [19.4, 62.6], // 95 ITEM
+        [19.0, 69.5], // 96 ITEM
+        [14.5, 76.0]  // 97 -> 47 (Helipad #1 on 97->47)
+      ];
+      // Directed edges that are RAILROAD TRACKS (important for the future train event!)
+      const RY_RAIL_EDGES = [
+        // Top-left & Left-edge Railroad A
+        [36, 37], [37, 38], [38, 39], [39, 40], [40, 41],
+        [41, 42], [42, 43], [43, 44], [44, 45], [45, 46], [46, 47], [47, 48],
+        // Mid-left Railroad B
+        [5, 49], [49, 50], [50, 51], [51, 52], [52, 53], [53, 54], [54, 55], [55, 56], [56, 57], [57, 35],
+        // Center-east Railroad C
+        [32, 65], [65, 66], [66, 67], [67, 68], [68, 69], [69, 70], [70, 60],
+        [60, 71], [71, 72], [72, 73], [73, 74], [74, 75], [75, 76], [76, 77], [77, 22],
+        // Lower-right Railroad D
+        [73, 78], [78, 79], [79, 80], [80, 81], [81, 19]
+      ];
+      const RY_RAIL_EDGE_SET = new Set(RY_RAIL_EDGES.map(([u, v]) => `${u}-${v}`));
+      const RY_NODES = RY_RAW_NODES.map(([px, py], i) => {
+        let next = [];
+        if (i === 0) next = [1];
+        else if (i === 5) next = [6, 49];
+        else if (i === 11) next = [12, 61];
+        else if (i === 32) next = [33, 65];
+        else if (i === 41) next = [42, 91];
+        else if (i === 48) next = [1];
+        else if (i === 51) next = [52, 58];
+        else if (i === 57) next = [35];
+        else if (i === 59) next = [60];
+        else if (i === 60) next = [71, 86];
+        else if (i === 64) next = [60];
+        else if (i === 70) next = [60];
+        else if (i === 73) next = [74, 78];
+        else if (i === 76) next = [77, 82];
+        else if (i === 77) next = [22];
+        else if (i === 81) next = [19];
+        else if (i === 85) next = [88];
+        else if (i === 90) next = [31];
+        else if (i === 97) next = [47];
+        else next = [i + 1];
+        const pos = pt(px, py);
+        const type = i === 0
+          ? 'start'
+          : (RY_BANK_SPACES.has(i) ? 'bank'
+          : (RY_EVENT_SPACES.has(i) ? 'event'
+          : (RY_EVIL_SPACES.has(i) ? 'evil'
+          : (RY_ITEM_SPACES.has(i) ? 'item'
+          : (RY_LUCKY_SPACES.has(i) ? 'lucky'
+          : (RY_RED_SPACES.has(i) ? 'red' : 'blue'))))));
+        return { id: i, x: pos.x, y: pos.y, isStart: i === 0, isToll: false, isStarSpot: false, isShopSpot: false, type, next };
+      });
+      const RY_PREV_NODE = {
+        1: 48, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9, 11: 10,
+        12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16, 18: 17, 19: 18,
+        20: 19, 21: 20, 22: 21, 23: 22, 24: 23, 25: 24, 26: 25, 27: 26, 28: 27, 29: 28, 30: 29, 31: 30,
+        32: 31, 33: 32, 34: 33, 35: 34, 36: 35, 37: 36, 38: 37, 39: 38, 40: 39, 41: 40,
+        42: 41, 43: 42, 44: 43, 45: 44, 46: 45, 47: 46, 48: 47,
+        49: 5, 50: 49, 51: 50, 52: 51, 53: 52, 54: 53, 55: 54, 56: 55, 57: 56,
+        58: 51, 59: 58, 60: 59,
+        61: 11, 62: 61, 63: 62, 64: 63,
+        65: 32, 66: 65, 67: 66, 68: 67, 69: 68, 70: 69,
+        71: 60, 72: 71, 73: 72, 74: 73, 75: 74, 76: 75, 77: 76,
+        78: 73, 79: 78, 80: 79, 81: 80,
+        82: 76, 83: 82, 84: 83, 85: 84,
+        86: 60, 87: 86, 88: 87, 89: 88, 90: 89,
+        91: 41, 92: 91, 93: 92, 94: 93, 95: 94, 96: 95, 97: 96
+      };
+      const RY_HELIPADS = [
+        { id: 'sw',     edge: [97, 47], pos: pt(10.5, 76.1), label: 'H1' },
+        { id: 'center', edge: [60, 86], pos: pt(56.1, 57.4), label: 'H2' }
+      ];
+      // 4 Train Tunnels / Engines replacing the blimps in the reference
+      const RY_TUNNELS = [
+        { id: 'topLeft',  anchor: pt(28.0, 16.5), pos: pt(27.2, 6.6),  rot: Math.PI / 2,  body: '#1e293b', stripe: '#84cc16', label: 'EXPRESS' },
+        { id: 'topMid',   anchor: pt(35.4, 16.5), pos: pt(35.6, 6.6),  rot: Math.PI / 2,  body: '#1d4ed8', stripe: '#93c5fd', label: 'STEAM' },
+        { id: 'rightUp',  anchor: pt(92.4, 48.0), pos: pt(97.2, 48.0), rot: Math.PI,      body: '#b91c1c', stripe: '#fecaca', label: 'CARGO' },
+        { id: 'rightLow', anchor: pt(87.6, 79.4), pos: pt(97.2, 79.4), rot: Math.PI,      body: '#dc2626', stripe: '#fde047', label: 'BULLET' }
+      ];
+      // 2 Red-highlighted circle markers for upcoming train events
+      const RY_RED_HIGHLIGHTS = [
+        { pos: pt(96.8, 48.0), r: 30 },
+        { pos: pt(96.8, 79.4), r: 30 }
+      ];
+      const ryBranchArrow = (fromId, toId, dist = 26) => {
+        const a = RY_NODES[fromId], b = RY_NODES[toId];
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        return { x: a.x + Math.cos(ang) * dist, y: a.y + Math.sin(ang) * dist, angle: ang };
+      };
+      const RY_BRANCHES = {
+        5: (() => {
+          const r = ryBranchArrow(5, 6), u = ryBranchArrow(5, 49);
+          return { anchor: RY_NODES[5], options: [
+            { to: 6,  label: '→ Bottom Road', short: '→', arrowPos: { x: r.x, y: r.y }, angle: r.angle, dirKeys: ['right'] },
+            { to: 49, label: '↑ West Rail',   short: '↑', arrowPos: { x: u.x, y: u.y }, angle: u.angle, dirKeys: ['up'] }
+          ]};
+        })(),
+        11: (() => {
+          const r = ryBranchArrow(11, 12), u = ryBranchArrow(11, 61);
+          return { anchor: RY_NODES[11], options: [
+            { to: 12, label: '→ East Road',   short: '→', arrowPos: { x: r.x, y: r.y }, angle: r.angle, dirKeys: ['right'] },
+            { to: 61, label: '↑ Center Road', short: '↑', arrowPos: { x: u.x, y: u.y }, angle: u.angle, dirKeys: ['up'] }
+          ]};
+        })(),
+        32: (() => {
+          const l = ryBranchArrow(32, 33), d = ryBranchArrow(32, 65);
+          return { anchor: RY_NODES[32], options: [
+            { to: 33, label: '← Top Road',    short: '←', arrowPos: { x: l.x, y: l.y }, angle: l.angle, dirKeys: ['left', 'up'] },
+            { to: 65, label: '↙ East Rail',   short: '↓', arrowPos: { x: d.x, y: d.y }, angle: d.angle, dirKeys: ['down', 'right'] }
+          ]};
+        })(),
+        41: (() => {
+          const d = ryBranchArrow(41, 42), r = ryBranchArrow(41, 91);
+          return { anchor: RY_NODES[41], options: [
+            { to: 42, label: '↓ Outer Rail',  short: '↓', arrowPos: { x: d.x, y: d.y }, angle: d.angle, dirKeys: ['down', 'left'] },
+            { to: 91, label: '↘ Inner Road',  short: '→', arrowPos: { x: r.x, y: r.y }, angle: r.angle, dirKeys: ['right'] }
+          ]};
+        })(),
+        51: (() => {
+          const u = ryBranchArrow(51, 52), r = ryBranchArrow(51, 58);
+          return { anchor: RY_NODES[51], options: [
+            { to: 52, label: '↑ West Rail',   short: '↑', arrowPos: { x: u.x, y: u.y }, angle: u.angle, dirKeys: ['up', 'left'] },
+            { to: 58, label: '→ Center Span', short: '→', arrowPos: { x: r.x, y: r.y }, angle: r.angle, dirKeys: ['right', 'down'] }
+          ]};
+        })(),
+        60: (() => {
+          const r = ryBranchArrow(60, 71), u = ryBranchArrow(60, 86);
+          return { anchor: RY_NODES[60], options: [
+            { to: 71, label: '→ East Rail',   short: '→', arrowPos: { x: r.x, y: r.y }, angle: r.angle, dirKeys: ['right', 'down'] },
+            { to: 86, label: '↑ Helipad Rd',  short: '↑', arrowPos: { x: u.x, y: u.y }, angle: u.angle, dirKeys: ['up', 'left'] }
+          ]};
+        })(),
+        73: (() => {
+          const u = ryBranchArrow(73, 74), d = ryBranchArrow(73, 78);
+          return { anchor: RY_NODES[73], options: [
+            { to: 74, label: '↗ Upper Rail',  short: '↑', arrowPos: { x: u.x, y: u.y }, angle: u.angle, dirKeys: ['up', 'right'] },
+            { to: 78, label: '↘ Lower Rail',  short: '↓', arrowPos: { x: d.x, y: d.y }, angle: d.angle, dirKeys: ['down', 'left'] }
+          ]};
+        })(),
+        76: (() => {
+          const r = ryBranchArrow(76, 77), u = ryBranchArrow(76, 82);
+          return { anchor: RY_NODES[76], options: [
+            { to: 77, label: '→ Rail Tunnel', short: '→', arrowPos: { x: r.x, y: r.y }, angle: r.angle, dirKeys: ['right', 'down'] },
+            { to: 82, label: '↖ Sentry Road', short: '↑', arrowPos: { x: u.x, y: u.y }, angle: u.angle, dirKeys: ['up', 'left'] }
+          ]};
+        })()
+      };
+      // Pass-by Item Shops on Railroad Yard (non-space white dots)
+      const RY_SHOPS = {
+        bottom:   { id: 'bottom',   edge: [6, 7],   spot: pt(31.6, 94.5), iconPos: pt(31.8, 86.2), r: 6.8, mode: 'regular',  title: '🏪 Item Shop',     label: 'SHOP' },
+        right:    { id: 'right',    edge: [20, 21], spot: pt(91.5, 66.5), iconPos: pt(83.2, 66.2), r: 6.8, mode: 'regular',  title: '🏪 Item Shop',     label: 'SHOP' },
+        top:      { id: 'top',      edge: [33, 34], spot: pt(45.2, 17.7), iconPos: pt(45.2, 25.4), r: 6.8, mode: 'regular',  title: '🏪 Item Shop',     label: 'SHOP' },
+        backpack: { id: 'backpack', edge: [58, 59], spot: pt(39.3, 68.8), iconPos: pt(39.3, 59.8), r: 7.2, mode: 'backpack', title: '🎒 Backpack Shop', label: 'PACK SHOP' }
+      };
+      // Pass-by Events on Railroad Yard (non-space white dots)
+      const RY_PASS_EVENTS = {
+        coins10: { id: 'coins10', edge: [1, 2],   type: 'coins10', spot: pt(6.2, 91.6),  iconPos: pt(10.6, 84.0), r: 6.8 },
+        bat:     { id: 'bat',     edge: [46, 47], type: 'bat',     spot: pt(6.4, 72.2),  iconPos: pt(12.8, 69.2), r: 7.0 },
+        sentry:  { id: 'sentry',  edge: [82, 83], type: 'sentry',  spot: pt(75.2, 40.9), iconPos: pt(73.4, 31.8), r: 6.8 }
+      };
+      function getRyShopBetween(fromId, toId) {
+        for (const s of Object.values(RY_SHOPS)) {
+          if (s.edge[0] === fromId && s.edge[1] === toId) return s;
+        }
+        return null;
+      }
+      function getRyPassEventBetween(fromId, toId) {
+        for (const ev of Object.values(RY_PASS_EVENTS)) {
+          if (ev.edge[0] === fromId && ev.edge[1] === toId) return ev;
+        }
+        return null;
+      }
+      function shuffleRyStarCycle() {
+        const arr = [...RY_STAR_CANDIDATES];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+      function advanceRyStar(advanceFirst = true) {
+        if (!partyState || partyState.board !== 'railroad-yard') return null;
+        if (!Array.isArray(partyState.ryStarCycle) || !partyState.ryStarCycle.length) {
+          partyState.ryStarCycle = shuffleRyStarCycle();
+          partyState.ryStarIdx = 0;
+        }
+        const len = partyState.ryStarCycle.length;
+        let idx = partyState.ryStarIdx || 0;
+        if (advanceFirst) idx = (idx + 1) % len;
+        let chosen = partyState.ryStarCycle[idx];
+        let chosenIdx = idx;
+        for (let tries = 0; tries < len; tries++) {
+          const nextIdx = (idx + tries) % len;
+          const cand = partyState.ryStarCycle[nextIdx];
+          if (!isNodeOccupiedByPlayer(cand)) {
+            chosenIdx = nextIdx;
+            chosen = cand;
+            break;
+          }
+        }
+        partyState.ryStarIdx = chosenIdx;
+        partyState.starSpot = chosen;
+        if (partyState.traps && partyState.traps[chosen]) {
+          delete partyState.traps[chosen];
+          const sNd = RY_NODES[chosen];
+          if (sNd) spawnPartyFloat(sNd.x, sNd.y - 38, '⭐ TRAP CLEARED!', '#fef08a');
+        }
+        return chosen;
+      }
+
       let selectedPartyBoard = 'tropical-island';
       let partyBoardSelectIdx = 0;
-      const PARTY_BOARD_ORDER = ['tropical-island', 'underground-cave', 'sunflower-garden'];
+      const PARTY_BOARD_ORDER = ['tropical-island', 'underground-cave', 'sunflower-garden', 'railroad-yard'];
       const PARTY_BOARDS = {
         'tropical-island': {
           id: 'tropical-island',
@@ -33203,6 +33546,25 @@
           shopEntries: [24, 31, 56],
           startStarSpot: null,
           buildBg: () => buildSunflowerGardenBg()
+        },
+        'railroad-yard': {
+          id: 'railroad-yard',
+          name: 'Railroad Yard',
+          icon: '🚂',
+          nodes: RY_NODES,
+          branches: RY_BRANCHES,
+          prevNode: RY_PREV_NODE,
+          tollGates: new Set(),
+          starSpots: new Set(RY_STAR_CANDIDATES),
+          starEntry: {},
+          starPrevEntry: {},
+          shopSpots: new Set(),
+          shopEntry: {},
+          shopPrevEntry: {},
+          shopStallOffsets: {},
+          shopEntries: [6, 20, 33, 58],
+          startStarSpot: null,
+          buildBg: () => buildRailroadYardBg()
         }
       };
       // Exact transpose of UC_NODES (every directed edge among 1..66 reversed for CCW!)
@@ -35047,6 +35409,534 @@
         return cv;
       }
 
+      function buildRailroadYardBg() {
+        const cv = document.createElement('canvas');
+        cv.width = PARTY_W;
+        cv.height = PARTY_H;
+        const ctx = cv.getContext('2d');
+
+        // 1. Lush sunlit meadow base matching the engineering rail yard theme
+        const bgGrad = ctx.createRadialGradient(PARTY_W * 0.48, PARTY_H * 0.44, 40, PARTY_W * 0.5, PARTY_H * 0.5, 680);
+        bgGrad.addColorStop(0, '#9be15d');
+        bgGrad.addColorStop(0.55, '#72c235');
+        bgGrad.addColorStop(1, '#4f9a21');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, PARTY_W, PARTY_H);
+
+        // Soft mowed stripes
+        ctx.save();
+        ctx.globalAlpha = 0.07;
+        ctx.fillStyle = '#fef9c3';
+        for (let sx = -40; sx < PARTY_W + 80; sx += 72) {
+          ctx.fillRect(sx, 0, 34, PARTY_H);
+        }
+        ctx.restore();
+
+        // Warm yellow-olive highlight zones matching the reference
+        const drawSoftZone = (px, py, rx, ry, col = 'rgba(234, 214, 72, 0.34)') => {
+          const c = pt(px, py);
+          ctx.save();
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.ellipse(c.x, c.y, rx * PARTY_W / 100, ry * PARTY_H / 100, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawSoftZone(13.5, 84.5, 11.5, 12.5, 'rgba(234, 206, 68, 0.36)'); // Bottom-left Coin Farm zone
+        drawSoftZone(72.5, 29.0, 14.5, 15.0, 'rgba(234, 206, 68, 0.32)'); // Top-right Engineer Sentry zone
+
+        // Small wildflowers & meadow pebbles
+        for (let i = 0; i < 65; i++) {
+          const fx = ((i * 157 + 29) % 940) + 42;
+          const fy = ((i * 97 + 41) % 600) + 38;
+          if (i % 4 === 0) {
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+            ctx.beginPath(); ctx.ellipse(fx, fy, 4.5, 3, 0.4, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillStyle = i % 3 === 0 ? '#fef08a' : '#f8fafc';
+            ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Helpers: lush corner trees
+        const drawCornerTree = (tx, ty, r = 34, tone = '#15803d') => {
+          ctx.save();
+          ctx.fillStyle = 'rgba(20, 83, 45, 0.35)';
+          ctx.beginPath(); ctx.arc(tx + 4, ty + 6, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = tone;
+          ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.arc(tx - r * 0.22, ty - r * 0.22, r * 0.62, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath(); ctx.arc(tx - r * 0.34, ty - r * 0.34, r * 0.28, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        };
+        // Top-left, Top-right, Bottom-right forest framing
+        [[18, 22, 34], [58, 18, 30], [104, 10, 32], [148, 20, 26], [38, 66, 28],
+         [990, 22, 36], [932, 20, 32], [886, 46, 26], [984, 72, 30],
+         [982, 650, 42], [928, 656, 36], [872, 658, 28], [992, 594, 30]].forEach(([x, y, r], idx) => {
+          drawCornerTree(x, y, r, idx % 2 === 0 ? '#15803d' : '#166534');
+        });
+
+        // Low wooden fence border
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, PARTY_W - 8, PARTY_H - 8);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(7, 7, PARTY_W - 14, PARTY_H - 14);
+
+        // Helpers: draw CONCRETE road segment vs RAILROAD TRACK segment
+        const drawConcreteSeg = (x1, y1, x2, y2) => {
+          const dx = x2 - x1, dy = y2 - y1;
+          const dist = Math.hypot(dx, dy) || 1;
+          const steps = Math.max(2, Math.round(dist / 13));
+          // Outer dark rim shadow
+          ctx.save();
+          ctx.strokeStyle = 'rgba(30, 41, 59, 0.34)';
+          ctx.lineWidth = 26;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x1, y1 + 2); ctx.lineTo(x2, y2 + 2); ctx.stroke();
+          // Cobblestone slabs
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const cx = x1 + dx * t, cy = y1 + dy * t;
+            const ox = Math.sin(i * 2.1) * 2.6;
+            const oy = Math.cos(i * 1.7) * 2.6;
+            ctx.fillStyle = i % 2 === 0 ? '#cbd5e1' : '#e2e8f0';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(cx + ox, cy + oy, 11.5, 9.2, Math.atan2(dy, dx), 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+          }
+          // Warm peach centerline ribbon
+          ctx.strokeStyle = 'rgba(253, 186, 116, 0.72)';
+          ctx.lineWidth = 8.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.restore();
+        };
+
+        const drawRailSeg = (x1, y1, x2, y2) => {
+          const dx = x2 - x1, dy = y2 - y1;
+          const dist = Math.hypot(dx, dy) || 1;
+          const ang = Math.atan2(dy, dx);
+          const nx = -dy / dist, ny = dx / dist;
+          ctx.save();
+          // Gravel ballast undertrack
+          ctx.strokeStyle = 'rgba(71, 85, 105, 0.38)';
+          ctx.lineWidth = 28;
+          ctx.lineCap = 'butt';
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          // Wooden sleepers (ties)
+          const ties = Math.max(2, Math.round(dist / 11.5));
+          for (let i = 0; i <= ties; i++) {
+            const t = i / ties;
+            const tx = x1 + dx * t, ty = y1 + dy * t;
+            ctx.save();
+            ctx.translate(tx, ty);
+            ctx.rotate(ang);
+            ctx.fillStyle = 'rgba(20, 12, 8, 0.38)';
+            ctx.fillRect(-3.4, -14.2, 6.8, 30);
+            ctx.fillStyle = i % 2 === 0 ? '#78350f' : '#92400e';
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 0.9;
+            ctx.fillRect(-3.4, -15, 6.8, 30);
+            ctx.strokeRect(-3.4, -15, 6.8, 30);
+            ctx.restore();
+          }
+          // Twin steel rails
+          [-8.5, 8.5].forEach((off) => {
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 4.6;
+            ctx.beginPath();
+            ctx.moveTo(x1 + nx * off, y1 + ny * off);
+            ctx.lineTo(x2 + nx * off, y2 + ny * off);
+            ctx.stroke();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.9;
+            ctx.beginPath();
+            ctx.moveTo(x1 + nx * off, y1 + ny * off);
+            ctx.lineTo(x2 + nx * off, y2 + ny * off);
+            ctx.stroke();
+          });
+          // Warm amber directional ribbon down center
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.56)';
+          ctx.lineWidth = 5.5;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.restore();
+        };
+
+        const drawDirChevron = (x1, y1, x2, y2, frac = 0.5, col = '#7c2d12') => {
+          const dist = Math.hypot(x2 - x1, y2 - y1);
+          if (dist < 30) return;
+          const mx = x1 + (x2 - x1) * frac;
+          const my = y1 + (y2 - y1) * frac;
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(ang);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(5.5, 0);
+          ctx.lineTo(-3.5, -4.4);
+          ctx.lineTo(-1.5, 0);
+          ctx.lineTo(-3.5, 4.4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        // 2. Draw rail edge stubs connecting to the 4 Train Tunnels + bottom edge stub
+        const botStubA = pt(24.2, 92.8), botStubB = pt(24.2, 100);
+        drawRailSeg(botStubA.x, botStubA.y, botStubB.x, botStubB.y);
+        RY_TUNNELS.forEach((tn) => {
+          drawRailSeg(tn.anchor.x, tn.anchor.y, tn.pos.x, tn.pos.y);
+        });
+
+        // 3. Draw all CONCRETE edges first, then RAILROAD edges on top so tracks pop clearly!
+        for (let u = 0; u < RY_NODES.length; u++) {
+          const a = RY_NODES[u];
+          for (const v of a.next) {
+            const b = RY_NODES[v];
+            if (!b) continue;
+            if (!RY_RAIL_EDGE_SET.has(`${u}-${v}`)) {
+              drawConcreteSeg(a.x, a.y, b.x, b.y);
+            }
+          }
+        }
+        RY_RAIL_EDGES.forEach(([u, v]) => {
+          const a = RY_NODES[u], b = RY_NODES[v];
+          if (a && b) drawRailSeg(a.x, a.y, b.x, b.y);
+        });
+
+        // 4. Tiny brown direction triangles between every consecutive node
+        for (let u = 1; u < RY_NODES.length; u++) {
+          const a = RY_NODES[u];
+          for (const v of a.next) {
+            const b = RY_NODES[v];
+            if (b) drawDirChevron(a.x, a.y, b.x, b.y, 0.5, RY_RAIL_EDGE_SET.has(`${u}-${v}`) ? '#fef08a' : '#7c2d12');
+          }
+        }
+
+        // 5. Two Helipad dashed circles (for the future helicopter event!)
+        RY_HELIPADS.forEach((hp) => {
+          ctx.save();
+          ctx.translate(hp.pos.x, hp.pos.y);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
+          ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 1.6;
+          ctx.lineDashOffset = 4.5;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '900 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText('H', 0, 0.5);
+          ctx.restore();
+        });
+
+        // 6. Subtle Red Dashed Highlight Rings around the 2 future train-event zones
+        RY_RED_HIGHLIGHTS.forEach((rh) => {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+          ctx.lineWidth = 3.2;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath(); ctx.arc(rh.pos.x, rh.pos.y, rh.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        });
+
+        // 7. Railroad Crossing Signals
+        const drawCrossing = (px, py) => {
+          const c = pt(px, py);
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, -10); ctx.stroke();
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-6, -12); ctx.lineTo(6, -2); ctx.moveTo(6, -12); ctx.lineTo(-6, -2); ctx.stroke();
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(-6, -12); ctx.lineTo(6, -2); ctx.moveTo(6, -12); ctx.lineTo(-6, -2); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-7, -19, 14, 7);
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(-3.5, -15.5, 2.2, 0, Math.PI * 2); ctx.arc(3.5, -15.5, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        };
+        drawCrossing(59.6, 15.2);
+        drawCrossing(20.6, 86.2);
+
+        // 8. Four Train Tunnels / Locomotives replacing the blimps
+        RY_TUNNELS.forEach((tn) => {
+          ctx.save();
+          ctx.translate(tn.pos.x, tn.pos.y);
+          ctx.rotate(tn.rot);
+          // Shadow
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+          ctx.beginPath(); ctx.roundRect(-24, -14, 48, 30, 10); ctx.fill();
+          // Locomotive body
+          ctx.fillStyle = tn.body;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.roundRect(-22, -16, 44, 30, 10); ctx.fill(); ctx.stroke();
+          // Accent racing stripe
+          ctx.fillStyle = tn.stripe;
+          ctx.fillRect(-14, -14, 7, 26);
+          ctx.fillRect(0, -14, 4, 26);
+          // Nose windshield
+          ctx.fillStyle = '#bae6fd';
+          ctx.beginPath(); ctx.roundRect(8, -10, 9, 18, 4); ctx.fill();
+          // Headlight glow
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(20, -6, 3, 0, Math.PI * 2); ctx.arc(20, 4, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        // 9. Engineering Props: 2 Bank Buildings, Coin Farm, Big Red Button, 4 Mini Sentry Turrets
+        const drawBankBuilding = (px, py) => {
+          const c = pt(px, py);
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+          ctx.beginPath(); ctx.roundRect(-16, -10, 36, 32, 5); ctx.fill();
+          ctx.fillStyle = '#60a5fa';
+          ctx.strokeStyle = '#1e3a8a';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.roundRect(-16, -14, 32, 30, 4); ctx.fill(); ctx.stroke();
+          // Windows
+          ctx.fillStyle = '#fde047';
+          for (let r = 0; r < 2; r++) {
+            for (let col = 0; col < 3; col++) {
+              ctx.fillRect(-11 + col * 8, -8 + r * 8, 5, 5);
+            }
+          }
+          // Roof coin emblem
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#854d0e';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(0, -14, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#78350f';
+          ctx.font = '900 8px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('$', 0, -13.5);
+          ctx.restore();
+        };
+        drawBankBuilding(16.8, 84.5); // near Bank #3
+        drawBankBuilding(40.2, 27.6); // near Bank #34
+
+        // Big Red Button (left-center meadow next to ! events)
+        (() => {
+          const c = pt(20.6, 47.0);
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.roundRect(-15, -4, 30, 16, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e293b';
+          for (let s = -10; s <= 10; s += 8) ctx.fillRect(s - 2, -3, 4, 14);
+          ctx.fillStyle = '#ef4444';
+          ctx.strokeStyle = '#7f1d1d';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, -7, 11, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fca5a5';
+          ctx.beginPath(); ctx.ellipse(-3, -10, 4, 2.2, -0.3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        })();
+
+        // Mini Colored Sentry Turrets in top-right Engineer Yard
+        const drawSentry = (px, py, col) => {
+          const c = pt(px, py);
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-6, 9); ctx.lineTo(0, 2); ctx.lineTo(6, 9); ctx.stroke();
+          ctx.fillStyle = col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.roundRect(-7, -7, 14, 11, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(5, -4, 7, 5);
+          ctx.restore();
+        };
+        drawSentry(66.8, 32.0, '#64748b');
+        drawSentry(71.5, 25.0, '#94a3b8');
+        drawSentry(79.4, 28.0, '#ef4444');
+        drawSentry(78.8, 36.8, '#22c55e');
+        drawSentry(85.0, 42.2, '#f59e0b');
+
+        // Bottom-left Coin Farm orchard bed (next to +10 coins white dot)
+        (() => {
+          const c = pt(9.8, 84.5);
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.fillStyle = '#92400e';
+          ctx.strokeStyle = '#451a03';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-18, -8, 36, 20, 5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath(); ctx.arc(-9, -6, 9, 0, Math.PI * 2); ctx.arc(9, -6, 9, 0, Math.PI * 2); ctx.arc(0, -11, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047';
+          [[-8, -5], [8, -4], [0, -10], [-2, -2]].forEach(([cx, cy]) => {
+            ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+        })();
+
+        // 10. Cute Diverse Engineering Animals (zero monkeys!)
+        const drawEngAnimal = (px, py, emoji, badgeBg, label = '', hat = false) => {
+          const c = pt(px, py);
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+          ctx.beginPath(); ctx.ellipse(0, 14, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = badgeBg;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '19px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(emoji, 0, 1.5);
+          if (hat) {
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#713f12';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(0, -11, 8, Math.PI, 0); ctx.fill(); ctx.stroke();
+            ctx.fillRect(-10, -11, 20, 3);
+          }
+          if (label) {
+            ctx.font = '900 6.8px system-ui, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 1.3;
+            const tw = Math.max(30, label.length * 4.8 + 8);
+            ctx.beginPath(); ctx.roundRect(-tw / 2, 13, tw, 11, 5.5); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef9c3';
+            ctx.fillText(label, 0, 19);
+          }
+          ctx.restore();
+        };
+        drawEngAnimal(11.8, 61.8, '🐶', '#fef3c7', 'TECH',   true);   // Dog Engineer
+        drawEngAnimal(50.2, 11.2, '🦬', '#fed7aa', 'SWITCH', false);  // Bison Conductor
+        drawEngAnimal(39.4, 44.5, '🦔', '#e2e8f0', 'WRENCH', true);   // Hedgehog Mechanic
+        drawEngAnimal(51.4, 42.6, '🦊', '#ffedd5', 'CHEM',   false);  // Fox Chemist
+        drawEngAnimal(67.8, 52.0, '🐻', '#fde68a', 'BOSS',   true);   // Bear Foreman
+        drawEngAnimal(85.2, 29.0, '🐸', '#dcfce7', 'FROG',   false);  // Frog Tech
+        drawEngAnimal(95.6, 33.0, '🦉', '#e0f2fe', 'PILOT',  true);   // Owl Helicopter Pilot
+        drawEngAnimal(64.8, 72.5, '🐦', '#f3e8ff', 'SCOUT',  false);  // Kiwi/Bird Scout
+        drawEngAnimal(28.5, 77.6, '🦩', '#fce7f3', 'FLAM',   false);  // Flamingo
+        drawEngAnimal(78.2, 85.4, '🐱', '#dbeafe', 'DRONE',  true);   // Cat Tech
+        drawEngAnimal(84.0, 56.5, '🐢', '#ccfbf1', 'TURTLE', true);   // Turtle Tank
+        drawEngAnimal(44.2, 74.8, '🐭', '#fef9c3', 'BOT',    false);  // Mouse Bot
+
+        // 11. Draw all numbered spaces 0..97
+        const ryStarSet = new Set(RY_STAR_CANDIDATES);
+        const drawClover = (cx, cy, r = 6.2) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#14532d';
+          ctx.lineWidth = 1.1;
+          [[0, -r * 0.48], [r * 0.48, 0], [0, r * 0.48], [-r * 0.48, 0]].forEach(([lx, ly]) => {
+            ctx.beginPath(); ctx.arc(lx, ly, r * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          ctx.restore();
+        };
+
+        RY_NODES.forEach((n) => {
+          ctx.save();
+          if (n.isStart) {
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#713f12';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.roundRect(n.x - 19, n.y - 10, 38, 20, 9); ctx.fill(); ctx.stroke();
+            ctx.font = '900 7.5px system-ui, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#422006';
+            ctx.fillText('START', n.x, n.y + 0.5);
+            ctx.restore();
+            return;
+          }
+          // Subtle star ring on candidate spots so players recognize potential star spawns
+          if (ryStarSet.has(n.id)) {
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.arc(n.x, n.y, 17, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          const r = 13.0;
+          // Shadow
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+          ctx.beginPath(); ctx.arc(n.x, n.y + 2, r, 0, Math.PI * 2); ctx.fill();
+          let fillA = '#60a5fa', fillB = '#1d4ed8', stroke = '#e0f2fe';
+          if (n.type === 'red')   { fillA = '#f87171'; fillB = '#b91c1c'; stroke = '#fee2e2'; }
+          if (n.type === 'evil')  { fillA = '#475569'; fillB = '#0f172a'; stroke = '#ef4444'; }
+          if (n.type === 'bank')  { fillA = '#4ade80'; fillB = '#15803d'; stroke = '#fef08a'; }
+          if (n.type === 'item')  { fillA = '#c084fc'; fillB = '#7e22ce'; stroke = '#f3e8ff'; }
+          if (n.type === 'lucky') { fillA = '#fde047'; fillB = '#ca8a04'; stroke = '#fef9c3'; }
+          if (n.type === 'event') { fillA = '#34d399'; fillB = '#047857'; stroke = '#d1fae5'; }
+          const g = ctx.createRadialGradient(n.x - 3, n.y - 4, 2, n.x, n.y, r);
+          g.addColorStop(0, fillA); g.addColorStop(1, fillB);
+          ctx.fillStyle = g;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = n.type === 'evil' ? 2.6 : 2.1;
+          ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (n.type === 'lucky') {
+            drawClover(n.x, n.y, 5.2);
+          } else if (n.type === 'evil') {
+            // Vector crimson evil face (zero emoji font dependency!)
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(n.x - 5.5, n.y - 6.5); ctx.lineTo(n.x - 2, n.y - 3.2); ctx.lineTo(n.x - 5.5, n.y - 1.5); ctx.closePath();
+            ctx.moveTo(n.x + 5.5, n.y - 6.5); ctx.lineTo(n.x + 2, n.y - 3.2); ctx.lineTo(n.x + 5.5, n.y - 1.5); ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(n.x - 3.4, n.y - 1, 2.0, 0, Math.PI * 2); ctx.arc(n.x + 3.4, n.y - 1, 2.0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(n.x - 5, n.y + 4.5); ctx.lineTo(n.x - 2, n.y + 2.5); ctx.lineTo(n.x, n.y + 4.8); ctx.lineTo(n.x + 2, n.y + 2.5); ctx.lineTo(n.x + 5, n.y + 4.5); ctx.stroke();
+          } else if (n.type === 'bank') {
+            ctx.font = '11px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
+            ctx.fillText('🏦', n.x, n.y + 0.5);
+          } else if (n.type === 'item') {
+            ctx.font = '10.5px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
+            ctx.fillText('🎒', n.x, n.y + 0.5);
+          } else if (n.type === 'event') {
+            ctx.font = '900 12.5px system-ui, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#064e3b'; ctx.lineWidth = 2;
+            ctx.strokeText('!', n.x, n.y + 0.5);
+            ctx.fillText('!', n.x, n.y + 0.5);
+          }
+          // Space number
+          ctx.font = n.id >= 10 ? '900 9px system-ui, sans-serif' : '900 10px system-ui, sans-serif';
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.96)';
+          ctx.lineWidth = 3.2;
+          ctx.lineJoin = 'round';
+          const numY = (n.type === 'blue' || n.type === 'red') ? n.y + 0.5 : n.y + r - 0.2;
+          ctx.strokeText(String(n.id), n.x, numY);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(String(n.id), n.x, numY);
+          ctx.restore();
+        });
+
+        return cv;
+      }
+
       function getPartyPlayerPos(p) {
         const nodes = getBoardNodes();
         const branches = getBoardBranches();
@@ -35365,7 +36255,7 @@
           }
           return 0;
         }
-        if (def.id === 'sunflower-garden' && partyState.starSpot !== null && partyState.starSpot !== undefined) {
+        if ((def.id === 'sunflower-garden' || def.id === 'railroad-yard') && partyState.starSpot !== null && partyState.starSpot !== undefined) {
           const target = partyState.starSpot;
           if (startNodeId === target) return 0;
           const nodes = def.nodes;
@@ -36330,6 +37220,21 @@
             return;
           }
         }
+        if (!skipStarAndEvents && def.id === 'railroad-yard' && !p.atSgShopId) {
+          const rs = getRyShopBetween(p.node, nextId);
+          if (rs) {
+            const curPos = getPartyPlayerPos(p);
+            partyState.phase = 'toShop';
+            p.anim = {
+              from: { x: curPos.x, y: curPos.groundY }, mid: null,
+              to: { x: rs.spot.x, y: rs.spot.y },
+              toSgShopId: `ry:${rs.id}`, nextAfterShop: nextId,
+              t: 0, dur: getPartySpeed().glideDur, noHop: true
+            };
+            renderPartyDock();
+            return;
+          }
+        }
         if (!skipStarAndEvents && def.id === 'sunflower-garden' && !p.atSgEventId) {
           const sge = getSgPassEventBetween(p.node, nextId);
           if (sge) {
@@ -36345,7 +37250,22 @@
             return;
           }
         }
-        if (!skipStarAndEvents && def.id === 'sunflower-garden' && nextId === partyState.starSpot) {
+        if (!skipStarAndEvents && def.id === 'railroad-yard' && !p.atSgEventId) {
+          const rye = getRyPassEventBetween(p.node, nextId);
+          if (rye) {
+            const curPos = getPartyPlayerPos(p);
+            partyState.phase = 'toSgEvent';
+            p.anim = {
+              from: { x: curPos.x, y: curPos.groundY }, mid: null,
+              to: { x: rye.spot.x, y: rye.spot.y },
+              toSgEventId: `ry:${rye.id}`, nextAfterEvent: nextId,
+              t: 0, dur: getPartySpeed().glideDur, noHop: true
+            };
+            renderPartyDock();
+            return;
+          }
+        }
+        if (!skipStarAndEvents && (def.id === 'sunflower-garden' || def.id === 'railroad-yard') && nextId === partyState.starSpot) {
           const curPos = getPartyPlayerPos(p);
           const sNode = nodes[nextId];
           partyState.phase = 'toSgStar';
@@ -36734,7 +37654,7 @@
             spawnPartyPuff(oldPos.x, oldPos.y - 10, '#fde047');
             spawnPartyFloat(oldPos.x, oldPos.y - 44, '+1 ⭐!', '#fef08a');
           }
-          const nextSpot = advanceSgStar(true);
+          const nextSpot = partyState.board === 'railroad-yard' ? advanceRyStar(true) : advanceSgStar(true);
           const newPos = def.nodes[nextSpot];
           if (newPos) spawnPartyPuff(newPos.x, newPos.y - 10, '#fef08a');
           updatePartyStarDistPill();
@@ -37481,7 +38401,7 @@
         if (!silent) playSelectSound();
         partyState.branchSel = optionIdx;
         const skipStarOnBranch = !!(partyState.activeHammer || partyState.activeRocket);
-        if (!skipStarOnBranch && partyState.board === 'sunflower-garden' && chosen.to === partyState.starSpot) {
+        if (!skipStarOnBranch && (partyState.board === 'sunflower-garden' || partyState.board === 'railroad-yard') && chosen.to === partyState.starSpot) {
           const curPos = getPartyPlayerPos(p);
           const sNode = getBoardNodes()[chosen.to];
           p.atJunctionAnchor = false;
@@ -38038,6 +38958,14 @@
             return;
           }
           partyState.landMsg = 'landed on a <strong>Garden Event!</strong>';
+          partyState.landPill = '! Event';
+          partyState.landColor = '#16a34a';
+          renderPartyHud();
+        } else if (partyState.board === 'railroad-yard') {
+          spawnPartyPuff(pos.x, pos.y, '#86efac');
+          spawnPartyFloat(pos.x, pos.y - 34, '! Event (Soon)', '#86efac');
+          playTone(523, 0.08, 'sine', 0.045, 659);
+          partyState.landMsg = 'landed on a <strong>Railroad Event Space!</strong> (No effect yet.)';
           partyState.landPill = '! Event';
           partyState.landColor = '#16a34a';
           renderPartyHud();
@@ -40044,7 +40972,9 @@
             const caveShopId = p.anim.toCaveShopId || null;
             const cs = caveShopId ? UC_CAVE_SHOPS[caveShopId] : null;
             const sgShopId = p.anim.toSgShopId || null;
-            const ss = sgShopId ? SG_SHOPS[sgShopId] : null;
+            const ss = sgShopId
+              ? (sgShopId.startsWith('ry:') ? RY_SHOPS[sgShopId.slice(3)] : SG_SHOPS[sgShopId])
+              : null;
             const spot = p.anim.toShopSpot;
             const nextNode = p.anim.nextAfterShop;
             p.anim = null;
@@ -40124,8 +41054,32 @@
             const nextAfterEvent = p.anim.nextAfterEvent;
             p.anim = null;
             p.atSgEventId = evId;
-            const ev = SG_PASS_EVENTS[evId];
+            const ev = (typeof evId === 'string' && evId.startsWith('ry:'))
+              ? RY_PASS_EVENTS[evId.slice(3)]
+              : SG_PASS_EVENTS[evId];
             if (!ev) {
+              continueFromCaveEvent(p, nextAfterEvent);
+            } else if (ev.type === 'coins10') {
+              p.coins += 10;
+              clampPartyStats(p);
+              spawnPartyPuff(ev.spot.x, ev.spot.y - 6, '#fde047');
+              spawnPartyPuff(ev.iconPos.x, ev.iconPos.y, '#4ade80');
+              spawnPartyFloat(ev.spot.x, ev.spot.y - 40, '💰 +10 🪙!', '#fde047');
+              playTone(659, 0.08, 'triangle', 0.06, 880);
+              setTimeout(() => playTone(988, 0.14, 'triangle', 0.065, 1319), 75);
+              const c = getCharacterById(selectedCharacters[p.id]);
+              partyState.caveEventMsg = `<strong>P${p.id + 1} ${c.name}</strong> passed the <strong>💰 Coin Farm!</strong> Earned <strong>+10 free Coins!</strong>`;
+              partyState.caveEventPill = '💰 +10 🪙';
+              partyState.caveEventColor = '#16a34a';
+              partyState.caveEventNextNode = nextAfterEvent;
+              partyState.phase = 'caveEventPause';
+              partyState.phaseTimer = Math.max(0.24, getPartySpeed().rollPause * 1.1);
+              renderPartyHud(p.id, '+10 🪙', false);
+              renderPartyDock();
+            } else if (ev.type === 'sentry') {
+              spawnPartyPuff(ev.spot.x, ev.spot.y - 6, '#facc15');
+              spawnPartyFloat(ev.spot.x, ev.spot.y - 38, '🔧 Sentry (Soon)', '#fde047');
+              playTone(523, 0.07, 'sine', 0.045, 659);
               continueFromCaveEvent(p, nextAfterEvent);
             } else if (ev.type === 'bees') {
               const placed = placeBeeTraps(4, p.id);
@@ -41692,7 +42646,127 @@
           ctx.restore();
         }
 
-        // Dynamic Star Spots (Tropical Island: 24 & 42; Sunflower Garden: ONLY the 1 active shuffled space!)
+        // Railroad Yard dynamic overlays: 4 Shops (3 regular + Backpack Shop) & 3 Pass-by Events (Coin Farm, Bat, Sentry)
+        if (def.id === 'railroad-yard') {
+          Object.values(RY_SHOPS).forEach((ss) => {
+            const sp = ss.spot, ip = ss.iconPos;
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.4);
+            const isPack = ss.mode === 'backpack';
+            ctx.save();
+            ctx.strokeStyle = isPack ? 'rgba(250, 204, 21, 0.85)' : 'rgba(56, 189, 248, 0.85)';
+            ctx.lineWidth = 2.1;
+            ctx.setLineDash([4, 4]);
+            ctx.lineDashOffset = -t * 16;
+            ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(ip.x, ip.y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.strokeStyle = isPack ? `rgba(250, 204, 21, ${0.42 + pulse * 0.4})` : `rgba(56, 189, 248, ${0.42 + pulse * 0.42})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, ss.r + 2.8 + pulse * 1.8, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.9;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, ss.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.translate(ip.x, ip.y);
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+            ctx.beginPath(); ctx.roundRect(-16, -9, 32, 23, 5); ctx.fill();
+            ctx.fillStyle = isPack ? '#fef9c3' : '#fef3c7';
+            ctx.strokeStyle = isPack ? '#b45309' : '#0369a1';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.roundRect(-16, -11, 32, 23, 5); ctx.fill(); ctx.stroke();
+            for (let ai = 0; ai < 4; ai++) {
+              ctx.fillStyle = ai % 2 === 0 ? (isPack ? '#d97706' : '#0284c7') : '#f8fafc';
+              ctx.fillRect(-17 + ai * 8.5, -17, 8.5, 8.5);
+            }
+            ctx.strokeStyle = isPack ? '#78350f' : '#0c4a6e';
+            ctx.lineWidth = 1.8;
+            ctx.strokeRect(-17, -17, 34, 8.5);
+            ctx.font = '13px system-ui, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(isPack ? '🎒' : '🛒', 0, 1.5);
+            ctx.font = '900 6.8px system-ui, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = isPack ? '#facc15' : '#38bdf8';
+            ctx.lineWidth = 1.4;
+            const lw = isPack ? 46 : 34;
+            ctx.beginPath(); ctx.roundRect(-lw / 2, 11.5, lw, 11.5, 5.5); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = isPack ? '#fef08a' : '#e0f2fe';
+            ctx.fillText(ss.label, 0, 17.6);
+            ctx.restore();
+          });
+
+          Object.values(RY_PASS_EVENTS).forEach((ev) => {
+            const sp = ev.spot, ip = ev.iconPos;
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.5 + (ev.type === 'bat' ? 1.4 : 0.4));
+            const lineCol = ev.type === 'coins10'
+              ? 'rgba(74, 222, 128, 0.9)'
+              : (ev.type === 'bat' ? 'rgba(249, 115, 22, 0.9)' : 'rgba(250, 204, 21, 0.9)');
+            ctx.save();
+            ctx.strokeStyle = lineCol;
+            ctx.lineWidth = 2.1;
+            ctx.setLineDash([4, 4]);
+            ctx.lineDashOffset = -t * 16;
+            ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(ip.x, ip.y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.strokeStyle = lineCol;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, ev.r + 2.8 + pulse * 1.8, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.9;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, ev.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            ctx.translate(ip.x, ip.y);
+            if (ev.type === 'coins10') {
+              ctx.fillStyle = '#14532d';
+              ctx.strokeStyle = '#4ade80';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.font = '14px system-ui, sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('💰', 0, 1);
+              ctx.font = '900 7px system-ui, sans-serif';
+              ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.roundRect(-22, 12, 44, 11.5, 5.5); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#fde047'; ctx.fillText('+10 🪙', 0, 18);
+            } else if (ev.type === 'bat') {
+              const wing = 0.8 + 0.2 * Math.sin(t * 7.5);
+              ctx.save();
+              ctx.scale(wing, 1);
+              ctx.fillStyle = '#3b0764'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.8;
+              [-1, 1].forEach((side) => {
+                ctx.beginPath();
+                ctx.moveTo(side * 4, 0);
+                ctx.quadraticCurveTo(side * 16, -12, side * 24, -4);
+                ctx.lineTo(side * 16, 7);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+              });
+              ctx.restore();
+              ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#fef08a';
+              ctx.beginPath(); ctx.arc(-3.5, -1.5, 2, 0, Math.PI * 2); ctx.arc(3.5, -1.5, 2, 0, Math.PI * 2); ctx.fill();
+              ctx.font = '900 6.8px system-ui, sans-serif';
+              ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.roundRect(-18, 12, 36, 11.5, 5.5); ctx.fill(); ctx.stroke();
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#fed7aa'; ctx.fillText('BAT', 0, 18);
+            } else if (ev.type === 'sentry') {
+              ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.font = '14px system-ui, sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('🔧', 0, 1);
+              ctx.font = '900 6.8px system-ui, sans-serif';
+              ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.roundRect(-22, 12, 44, 11.5, 5.5); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#fef08a'; ctx.fillText('SENTRY', 0, 18);
+            }
+            ctx.restore();
+          });
+        }
+
+        // Dynamic Star Spots (Tropical Island: 24 & 42; Sunflower Garden & Railroad Yard: ONLY the 1 active shuffled space!)
         const drawStarShape = (c, cx, cy, outerR, innerR, pts = 5) => {
           c.beginPath();
           for (let i = 0; i < pts * 2; i++) {
@@ -41707,7 +42781,7 @@
         Array.from(def.starSpots).forEach((sid) => {
           const sn = def.nodes[sid];
           const isHere = partyState.starSpot === sid;
-          if (!isHere && def.id === 'sunflower-garden') return;
+          if (!isHere && (def.id === 'sunflower-garden' || def.id === 'railroad-yard')) return;
           ctx.save();
           // Subtle pedestal ring on both star spots
           ctx.fillStyle = isHere ? 'rgba(250, 204, 21, 0.28)' : 'rgba(15, 23, 42, 0.16)';
@@ -42751,7 +43825,9 @@
           pendingDiscard: null,
           sgStarCycle: def.id === 'sunflower-garden' ? shuffleSgStarCycle() : [],
           sgStarIdx: 0,
-          starSpot: def.id === 'sunflower-garden' ? null : def.startStarSpot,
+          ryStarCycle: def.id === 'railroad-yard' ? shuffleRyStarCycle() : [],
+          ryStarIdx: 0,
+          starSpot: (def.id === 'sunflower-garden' || def.id === 'railroad-yard') ? null : def.startStarSpot,
           starModal: null,
           shopModal: null,
           targetModal: null,
@@ -42870,6 +43946,7 @@
         // Preload character SVG images
         selectedCharacters.forEach((cid) => getCharImage(cid));
         if (def.id === 'sunflower-garden') advanceSgStar(false);
+        if (def.id === 'railroad-yard') advanceRyStar(false);
         showScreen('screen-party-board');
         updatePartyCaveDirPill();
         renderPartyHud();
@@ -43038,7 +44115,7 @@
         const rev = getBoardRevAdj();
         const boardId = partyState.board;
         const isStarNonSpace = (nid) => (
-          (boardId === 'sunflower-garden' && nid === partyState.starSpot)
+          ((boardId === 'sunflower-garden' || boardId === 'railroad-yard') && nid === partyState.starSpot)
           || (boardId === 'tropical-island' && TI_STAR_SPOTS.has(nid))
         );
         const isZeroCost = (nid) => {
@@ -43123,7 +44200,7 @@
         const n = nodes[nodeId];
         if (!n) return { icon: '🔵', title: 'Space', color: '#60a5fa', desc: '', extra: '' };
         const boardId = partyState ? partyState.board : 'tropical-island';
-        const hasStarHere = (boardId === 'sunflower-garden' && nodeId === partyState.starSpot)
+        const hasStarHere = ((boardId === 'sunflower-garden' || boardId === 'railroad-yard') && nodeId === partyState.starSpot)
           || (boardId === 'underground-cave' && isCaveStarBoard() && partyState.caveStarNode === nodeId);
         const trap = partyState && partyState.traps ? partyState.traps[nodeId] : null;
         let extra = '';
@@ -43172,7 +44249,9 @@
         }
         if (n.type === 'bank') {
           const pot = (partyState && partyState.caveBankCoins) || 0;
-          const sharedNote = boardId === 'sunflower-garden' ? ' (Shared between #4 & #13!)' : '';
+          const sharedNote = boardId === 'sunflower-garden'
+            ? ' (Shared between #4 & #13!)'
+            : (boardId === 'railroad-yard' ? ' (Shared between #3 & #34!)' : '');
           return {
             icon: '🏦',
             title: 'Bank Space',
@@ -43214,6 +44293,9 @@
             if (SG_SUN_SHOP_SPACES.has(nodeId)) {
               return { icon: '🌻', title: 'Sun Shop Event', color: '#fde047', desc: 'Visit the Sun Shop! Buy Magic Wand, Mirror Swap, or Bag of Goodies.', extra };
             }
+          }
+          if (boardId === 'railroad-yard') {
+            return { icon: '❗', title: 'Railroad Event', color: '#4ade80', desc: 'Event effect coming soon! (Currently does nothing.)', extra };
           }
           return { icon: '❗', title: 'Event Space', color: '#4ade80', desc: 'Triggers a special board event!', extra };
         }
@@ -43368,6 +44450,47 @@
                 from, to, x: ev.spot.x, y: ev.spot.y, r: ev.r || 7.6,
                 icon: '🦇', title: 'Vampire Bat', color: '#fb923c',
                 desc: `Steal ${PARTY_BAT_COIN_STEAL} coins free OR pay ${PARTY_BAT_STAR_COST} coins to steal a Star from any player!`,
+                extra: ''
+              });
+            }
+          });
+        } else if (bId === 'railroad-yard') {
+          Object.values(RY_SHOPS).forEach((ss) => {
+            const [from, to] = orientEdge(ss.edge[0], ss.edge[1]);
+            const isPack = ss.mode === 'backpack';
+            out.push({
+              id: `ry-shop-${ss.id}`,
+              from, to, x: ss.spot.x, y: ss.spot.y, r: ss.r || 6.8,
+              icon: isPack ? '🎒' : '🏪',
+              title: isPack ? 'Backpack Shop' : 'Item Shop',
+              color: isPack ? '#fde047' : '#38bdf8',
+              desc: isPack
+                ? 'Special backpack item shop (custom stock coming soon — sells regular items for now).'
+                : 'Buy items when passing by!',
+              extra: ''
+            });
+          });
+          Object.values(RY_PASS_EVENTS).forEach((ev) => {
+            const [from, to] = orientEdge(ev.edge[0], ev.edge[1]);
+            if (ev.type === 'coins10') {
+              out.push({
+                id: `ry-ev-${ev.id}`, from, to, x: ev.spot.x, y: ev.spot.y, r: ev.r || 6.8,
+                icon: '💰', title: 'Coin Farm (+10)', color: '#4ade80',
+                desc: 'Get +10 free coins when passing by!',
+                extra: ''
+              });
+            } else if (ev.type === 'bat') {
+              out.push({
+                id: `ry-ev-${ev.id}`, from, to, x: ev.spot.x, y: ev.spot.y, r: ev.r || 7.0,
+                icon: '🦇', title: 'Vampire Bat', color: '#fb923c',
+                desc: `Steal ${PARTY_BAT_COIN_STEAL} coins free OR pay ${PARTY_BAT_STAR_COST} coins to steal a Star from any player!`,
+                extra: ''
+              });
+            } else if (ev.type === 'sentry') {
+              out.push({
+                id: `ry-ev-${ev.id}`, from, to, x: ev.spot.x, y: ev.spot.y, r: ev.r || 6.8,
+                icon: '🔧', title: 'Engineer Sentry Hub', color: '#facc15',
+                desc: 'Engineering event spot (coming soon — currently does nothing).',
                 extra: ''
               });
             }
@@ -43785,11 +44908,13 @@
             spawnPartyFloat(pos.x, pos.y - 44, '🔔 STAR MOVED!', '#fde047');
             playTone(988, 0.12, 'triangle', 0.075, 1047);
             setTimeout(() => playTone(1319, 0.2, 'triangle', 0.07, 1319), 95);
-          } else if (partyState.board === 'sunflower-garden') {
+          } else if (partyState.board === 'sunflower-garden' || partyState.board === 'railroad-yard') {
             const oldSpot = partyState.starSpot;
-            const newSpot = advanceSgStar(true);
-            const oldS = SG_NODES[oldSpot];
-            const newS = SG_NODES[newSpot];
+            const isRy = partyState.board === 'railroad-yard';
+            const newSpot = isRy ? advanceRyStar(true) : advanceSgStar(true);
+            const curNodes = isRy ? RY_NODES : SG_NODES;
+            const oldS = curNodes[oldSpot];
+            const newS = curNodes[newSpot];
             if (oldS) spawnPartyPuff(oldS.x, oldS.y - 8, '#fde047');
             if (newS) {
               spawnPartyPuff(newS.x, newS.y - 8, '#fef08a');
@@ -44196,7 +45321,7 @@
           const nd = nodes[nid];
           if (!nd || nd.isStart || nd.isToll || nd.isStarSpot || nd.isShopSpot) return;
           if (nd.type !== 'blue' && nd.type !== 'red') return;
-          if (partyState.board === 'sunflower-garden' && nid === partyState.starSpot) return;
+          if ((partyState.board === 'sunflower-garden' || partyState.board === 'railroad-yard') && nid === partyState.starSpot) return;
           if (partyState.traps && partyState.traps[nid]) return;
           out.push({ nodeId: nid, offset, type: nd.type });
         });
@@ -45249,7 +46374,7 @@
       }
 
       function updateBoardSelectActive() {
-        const cards = [$('btnBoardTropical'), $('btnBoardCavern'), $('btnBoardSunflower')];
+        const cards = [$('btnBoardTropical'), $('btnBoardCavern'), $('btnBoardSunflower'), $('btnBoardRailroad')];
         cards.forEach((c, idx) => {
           if (c) c.classList.toggle('active', idx === partyBoardSelectIdx);
         });
@@ -45331,6 +46456,13 @@
         updateBoardSelectActive();
         playSelectSound();
         openPartyTurnSelectScreen('sunflower-garden');
+      });
+      $('btnBoardRailroad').addEventListener('mouseenter', () => { partyBoardSelectIdx = 3; updateBoardSelectActive(); });
+      $('btnBoardRailroad').addEventListener('click', () => {
+        partyBoardSelectIdx = 3;
+        updateBoardSelectActive();
+        playSelectSound();
+        openPartyTurnSelectScreen('railroad-yard');
       });
       $('boardBackBtn').addEventListener('click', () => {
         playBackSound();
@@ -46379,7 +47511,11 @@
           } else if (k === 'Enter' || k === ' ') {
             e.preventDefault();
             const bId = PARTY_BOARD_ORDER[partyBoardSelectIdx];
-            const targetId = bId === 'underground-cave' ? 'btnBoardCavern' : (bId === 'sunflower-garden' ? 'btnBoardSunflower' : 'btnBoardTropical');
+            const targetId = bId === 'underground-cave'
+              ? 'btnBoardCavern'
+              : (bId === 'sunflower-garden'
+                ? 'btnBoardSunflower'
+                : (bId === 'railroad-yard' ? 'btnBoardRailroad' : 'btnBoardTropical'));
             $(targetId).click();
           } else if (k === 'Escape' || k === 'Backspace') {
             e.preventDefault();
