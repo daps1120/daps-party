@@ -5663,7 +5663,7 @@
     }
     .items-guide-scroll-hint.hidden { display: none; }
     .bonus-stats-card {
-      max-width: 960px;
+      max-width: 1020px;
       width: 96vw;
       max-height: 88dvh;
       padding: 16px 16px 14px;
@@ -5719,9 +5719,16 @@
       padding: 0;
       display: block;
     }
+    #titleQuitBtn:disabled,
+    #homeLogoBtn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+      filter: grayscale(0.45);
+    }
     .mp-stats-table {
       width: 100%;
-      min-width: 720px;
+      min-width: 780px;
       border-collapse: separate;
       border-spacing: 0;
       table-layout: fixed;
@@ -10193,7 +10200,10 @@
             if (el) el.classList.add('hidden');
           });
         }
-        if (screenId !== 'screen-party-finale') { const bs = $('bonusStatsOverlay'); if (bs) bs.classList.add('hidden'); }
+        if (screenId !== 'screen-party-finale') {
+          const bs = $('bonusStatsOverlay'); if (bs) bs.classList.add('hidden');
+          if (typeof setFinaleActionsLocked === 'function') setFinaleActionsLocked(false);
+        }
         if (screenId !== 'screen-party-board') { const yt = $('partyYourTurnOverlay'); if (yt) yt.classList.add('hidden'); }
         if (screenId !== 'screen-board-select') {
           const bn = $('boardNotice');
@@ -31912,6 +31922,11 @@
           if (gained > 0) p.totalCoinsEarned = (p.totalCoinsEarned || 0) + gained;
         }
         p._lastCoins = p.coins;
+        if (typeof p._lastStars === 'number') {
+          const starGain = p.stars - p._lastStars;
+          if (starGain > 0) p.totalStarsEarned = (p.totalStarsEarned || 0) + starGain;
+        }
+        p._lastStars = p.stars;
         if (typeof p.peakCoins !== 'number' || p.coins > p.peakCoins) {
           p.peakCoins = p.coins;
         }
@@ -32201,14 +32216,15 @@
         return picked.map((def) => ({ ...computePartyBonusWinners(def, players), awarded: false }));
       }
       const BONUS_STATS_COLUMNS = [
+        { key: 'totalStarsEarned', label: 'Stars',   icon: '⭐', title: 'Stars Collected',  desc: 'Total Stars collected overall (including Bonus Stars).',           bonusId: null,         mode: 'max' },
+        { key: 'totalCoinsEarned', label: 'Coins',   icon: '🪙', title: 'Total Coins',      desc: 'Total coins collected overall throughout the game.',               bonusId: null,         mode: 'max' },
+        { key: 'peakCoins',        label: 'Peak',    icon: '📈', title: 'Peak Coins',       desc: 'Highest coin amount held at any single time.',                     bonusId: 'coin',       mode: 'max' },
         { key: 'blueLanded',       label: 'Blue',    icon: '🔵', title: 'Blue Spaces',      desc: 'Total Blue spaces landed on (+3 coins each).',                    bonusId: null,         mode: 'max' },
         { key: 'redLanded',        label: 'Red',     icon: '🔴', title: 'Red Spaces',       desc: 'Red spaces landed on (counts + Evil toward Misfortune Star).',     bonusId: 'misfortune', mode: 'max', combinedKey: 'redSpaces' },
         { key: 'evilLanded',       label: 'Evil',    icon: '😈', title: 'Evil Spaces',      desc: 'Evil spaces landed on (counts + Red toward Misfortune Star).',     bonusId: 'misfortune', mode: 'max', combinedKey: 'redSpaces' },
         { key: 'eventSpaces',      label: 'Event',   icon: '❗', title: 'Event Spaces',     desc: 'Green Happening/Event spaces landed on.',                          bonusId: 'happening',  mode: 'max' },
         { key: 'minigameWins',     label: 'MG Wins', icon: '🎮', title: 'Minigame Wins',    desc: 'Total minigames won in 1st place.',                                bonusId: 'minigame',   mode: 'max' },
-        { key: 'totalCoinsEarned', label: 'Coins',   icon: '🪙', title: 'Total Coins',      desc: 'Total coins collected overall throughout the game.',               bonusId: null,         mode: 'max' },
-        { key: 'peakCoins',        label: 'Peak',    icon: '📈', title: 'Peak Coins',       desc: 'Highest coin amount held at any single time.',                     bonusId: 'coin',       mode: 'max' },
-        { key: 'spacesMoved',      label: 'Moved',   icon: '👣', title: 'Spaces Moved',     desc: 'Total spaces moved (Running = most, Slowpoke = least).',           bonusId: ['running', 'slowpoke'], mode: 'max' },
+        { key: 'spacesMoved',      label: 'Moved',   icon: '👣', title: 'Movement',         desc: 'Total spaces moved (Running = most, Slowpoke = least).',           bonusId: ['running', 'slowpoke'], mode: 'max' },
         { key: 'itemsBought',      label: 'Bought',  icon: '🛒', title: 'Items Bought',     desc: 'Total items purchased from shops.',                                bonusId: 'shopping',   mode: 'max' },
         { key: 'itemsUsed',        label: 'Used',    icon: '✨', title: 'Items Used',       desc: 'Total items actively used on the board.',                          bonusId: 'item',       mode: 'max' }
       ];
@@ -38457,6 +38473,7 @@
           crowned = true;
           const skipBtn = $('partyFinaleSkipBtn');
           if (skipBtn) skipBtn.classList.add('hidden');
+          setFinaleActionsLocked(false);
           const winners = actors.filter((a) => a.rankIdx === 0);
           winners.forEach((w, idx) => {
             w.state = 'winner';
@@ -38943,6 +38960,10 @@
             if (pl) {
               pl.stars += 1;
               clampPartyStats(pl);
+              if (lastPartyBonusSnapshot && Array.isArray(lastPartyBonusSnapshot.players)) {
+                const snapPl = lastPartyBonusSnapshot.players.find((sp) => sp.id === pid);
+                if (snapPl) snapPl.totalStarsEarned = typeof pl.totalStarsEarned === 'number' ? pl.totalStarsEarned : pl.stars;
+              }
             }
             const a = actors[pid];
             if (a) {
@@ -39269,7 +39290,24 @@
       }
 
       let finaleFocusIdx = 0;
+      let partyFinaleLocked = false;
+      function setFinaleActionsLocked(locked) {
+        partyFinaleLocked = !!locked;
+        const wrap = document.querySelector('#screen-party-finale .tourney-actions');
+        if (wrap) wrap.classList.toggle('hidden', partyFinaleLocked);
+        ['partyFinaleStatsBtn', 'partyFinaleAgainBtn', 'partyFinaleBoardsBtn', 'partyFinaleTitleBtn', 'titleQuitBtn', 'homeLogoBtn'].forEach((id) => {
+          const el = $(id);
+          if (!el) return;
+          el.disabled = partyFinaleLocked;
+          if (partyFinaleLocked) el.classList.remove('is-kb-focus');
+        });
+        if (!partyFinaleLocked) {
+          finaleFocusIdx = 0;
+          syncFinaleFocus();
+        }
+      }
       function getFinaleActionBtns() {
+        if (partyFinaleLocked) return [];
         return ['partyFinaleStatsBtn', 'partyFinaleAgainBtn', 'partyFinaleBoardsBtn', 'partyFinaleTitleBtn']
           .map((id) => $(id))
           .filter((el) => el && !el.classList.contains('hidden') && !el.disabled);
@@ -39281,6 +39319,7 @@
         btns.forEach((b, i) => b.classList.toggle('is-kb-focus', i === finaleFocusIdx));
       }
       function moveFinaleFocus(delta) {
+        if (partyFinaleLocked) return;
         const btns = getFinaleActionBtns();
         if (!btns.length) return;
         finaleFocusIdx = ((finaleFocusIdx + delta) % btns.length + btns.length) % btns.length;
@@ -39288,6 +39327,7 @@
         playMoveSound();
       }
       function confirmFinaleFocus() {
+        if (partyFinaleLocked) return;
         const btns = getFinaleActionBtns();
         if (!btns.length) return;
         const btn = btns[finaleFocusIdx] || btns[0];
@@ -39298,7 +39338,7 @@
         const players = partyState ? partyState.players : [];
         const preStarsById = players.map((p) => p.stars | 0);
         const bonusAwards = players.length ? pickPartyBonusAwards(players, PARTY_BONUS_STAR_COUNT) : [];
-        // Snapshot all bonus stats BEFORE starting (stars are updated during ceremony/skip)
+        // Snapshot all bonus stats BEFORE starting (totalStarsEarned is kept synced as Bonus Stars are awarded)
         const snapBoardDef = getBoardDef();
         lastPartyBonusSnapshot = {
           boardName: snapBoardDef ? snapBoardDef.name : 'DAPS Party',
@@ -39307,6 +39347,7 @@
           awardedIds: bonusAwards.map((a) => a.def.id),
           players: players.map((p) => ({
             id: p.id,
+            totalStarsEarned: typeof p.totalStarsEarned === 'number' ? p.totalStarsEarned : (p.stars || 0),
             minigameWins: p.minigameWins || 0,
             totalCoinsEarned: p.totalCoinsEarned || 0,
             peakCoins: typeof p.peakCoins === 'number' ? p.peakCoins : (p.coins || 0),
@@ -39343,7 +39384,7 @@
           if (skipStraightToEnd) skipPartyFinaleStage();
         };
 
-        // Hide final rows & bonus strip while the Bonus Star ceremony plays!
+        // Hide final rows, bonus strip & lock ALL action buttons while the ceremony & sky-drop play!
         renderPartyFinaleBonusStrip([]);
         $('partyFinaleList').innerHTML = '';
         const skipBtn = $('partyFinaleSkipBtn');
@@ -39353,7 +39394,7 @@
 
         finaleFocusIdx = 0;
         showScreen('screen-party-finale');
-        syncFinaleFocus();
+        setFinaleActionsLocked(true);
         launchPartyBonusCeremony(
           bonusAwards,
           preStarsById,
@@ -42678,6 +42719,8 @@
             stars: PARTY_START_STARS,
             coins: PARTY_START_COINS,
             minigameWins: 0,
+            totalStarsEarned: 0,
+            _lastStars: PARTY_START_STARS,
             totalCoinsEarned: 0,
             _lastCoins: PARTY_START_COINS,
             peakCoins: PARTY_START_COINS,
@@ -46549,7 +46592,8 @@
             e.preventDefault();
             if (!e.repeat) confirmFinaleFocus();
           } else if (k === 'Escape' || k === 'Backspace') {
-            e.preventDefault(); openBoardSelectScreen();
+            e.preventDefault();
+            if (!partyFinaleLocked) openBoardSelectScreen();
           }
         } else if (currentScreenId === 'screen-mg-mode') {
           if (['ArrowLeft','a','ArrowRight','d','ArrowUp','w','ArrowDown','s'].includes(kl)) {
