@@ -5663,29 +5663,271 @@
     }
     .items-guide-scroll-hint.hidden { display: none; }
     .bonus-stats-card {
-      max-width: 720px;
-      max-height: 86dvh;
+      max-width: 960px;
+      width: 96vw;
+      max-height: 88dvh;
+      padding: 16px 16px 14px;
+    }
+    .mp-stats-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .mp-stats-board-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(253, 224, 71, 0.55);
+      color: #fef08a;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+    .mp-stats-turn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border: 2px solid #bfdbfe;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
     }
     .bonus-stats-grid {
       flex: 1 1 auto;
       min-height: 0;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 10px 0 12px;
-      padding-right: 4px;
+      margin: 4px 0 8px;
+      overflow-x: auto;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
+      touch-action: pan-x pan-y;
       overscroll-behavior: contain;
       scrollbar-width: thin;
       scrollbar-color: rgba(253, 224, 71, 0.65) rgba(15, 23, 42, 0.5);
+      border-radius: 14px;
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      background: linear-gradient(180deg, rgba(8, 47, 73, 0.85) 0%, rgba(15, 23, 42, 0.96) 100%);
+      padding: 0;
+      display: block;
+    }
+    .mp-stats-table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+    .mp-stats-table th,
+    .mp-stats-table td {
+      padding: 10px 6px;
+      text-align: center;
+      vertical-align: middle;
+      position: relative;
+    }
+    .mp-stats-table thead th {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      user-select: none;
+      padding: 9px 4px 8px;
+      transition: background 0.14s ease;
+    }
+    .mp-stats-table thead th:hover {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+    }
+    .mp-stats-table th.mp-player-col,
+    .mp-stats-table td.mp-player-col {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      width: 112px;
+      min-width: 104px;
+      text-align: left;
+      padding: 8px 10px;
+      cursor: default;
+      border-right: 2px solid rgba(15, 23, 42, 0.55);
+    }
+    .mp-stats-table thead th.mp-player-col {
+      z-index: 4;
+      background: linear-gradient(180deg, #0369a1 0%, #0c4a6e 100%);
+      text-align: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #e0f2fe;
+      letter-spacing: 0.04em;
+    }
+    .mp-col-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.58);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      font-size: 18px;
+      line-height: 1;
+      margin: 0 auto 3px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+    .mp-col-icon-wrap.is-awarded {
+      border-color: #fde047;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.55), 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+    .mp-col-star-tag {
+      position: absolute;
+      top: -6px;
+      right: -7px;
+      font-size: 12px;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+    }
+    .mp-col-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 900;
+      color: #f0f9ff;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mp-stats-table tbody tr {
+      height: 54px;
+    }
+    .mp-stats-table tbody tr.mp-row-0 td { background: rgba(244, 63, 94, 0.24); }
+    .mp-stats-table tbody tr.mp-row-1 td { background: rgba(59, 130, 246, 0.26); }
+    .mp-stats-table tbody tr.mp-row-2 td { background: rgba(34, 197, 94, 0.24); }
+    .mp-stats-table tbody tr.mp-row-3 td { background: rgba(234, 179, 8, 0.24); }
+    .mp-stats-table tbody tr.mp-row-0 td.mp-player-col { background: linear-gradient(90deg, #9f1239 0%, #be123c 100%); }
+    .mp-stats-table tbody tr.mp-row-1 td.mp-player-col { background: linear-gradient(90deg, #1e40af 0%, #1d4ed8 100%); }
+    .mp-stats-table tbody tr.mp-row-2 td.mp-player-col { background: linear-gradient(90deg, #166534 0%, #15803d 100%); }
+    .mp-stats-table tbody tr.mp-row-3 td.mp-player-col { background: linear-gradient(90deg, #854d0e 0%, #a16207 100%); }
+    .mp-stats-table tbody tr:not(:last-child) td {
+      border-bottom: 1.5px solid rgba(15, 23, 42, 0.45);
+    }
+    .mp-player-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 12px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+    .mp-player-sub {
+      display: block;
+      font-size: 9px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.1;
+      max-width: 58px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mp-stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: -1.5px -1.5px 0 rgba(15, 23, 42, 0.72), 1.5px 1.5px 0 rgba(15, 23, 42, 0.72), 0 3px 6px rgba(0, 0, 0, 0.45);
+      line-height: 1;
+      cursor: pointer;
+    }
+    .mp-stat-num.is-best {
+      color: #fef08a;
+      text-shadow: -1.5px -1.5px 0 #78350f, 1.5px 1.5px 0 #78350f, 0 0 10px rgba(250, 204, 21, 0.55);
+    }
+    .mp-stat-best-dot {
+      display: block;
+      font-size: 9px;
+      color: #fde047;
+      margin-top: 2px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+    }
+    /* Active pink/magenta Mario Party vertical column highlight frame! */
+    .mp-stats-table th.is-active-col {
+      box-shadow: inset 3px 3px 0 #f43f5e, inset -3px 0 0 #f43f5e;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%) !important;
+    }
+    .mp-stats-table td.is-active-col {
+      box-shadow: inset 3px 0 0 #f43f5e, inset -3px 0 0 #f43f5e;
+      filter: brightness(1.16);
+    }
+    .mp-stats-table tbody tr:last-child td.is-active-col {
+      box-shadow: inset 3px 0 0 #f43f5e, inset -3px -3px 0 #f43f5e;
+    }
+    .mp-stats-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 2px 0 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(244, 63, 94, 0.55);
       text-align: left;
     }
-    @media (max-width: 640px) {
-      .bonus-stats-grid { grid-template-columns: 1fr; }
+    .mp-stats-col-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
-    body.gb-mode .bonus-stats-grid { grid-template-columns: 1fr; }
+    .mp-col-arrow {
+      width: 32px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid #f43f5e;
+      background: rgba(190, 18, 60, 0.28);
+      color: #fde047;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mp-col-arrow:hover {
+      background: rgba(244, 63, 94, 0.55);
+      color: #ffffff;
+    }
+    .mp-stats-detail {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      line-height: 1.3;
+    }
+    .mp-stats-detail strong {
+      color: #fde047;
+    }
+    .mp-stats-detail .mp-award-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #422006;
+      font-size: 9px;
+      font-weight: 900;
+      vertical-align: middle;
+    }
+    body.gb-mode .bonus-stats-card { padding: 10px 8px 10px; }
+    body.gb-mode .mp-stats-table { min-width: 660px; }
+    body.gb-mode .mp-stat-num { font-size: 17px; }
     .bonus-stat-box {
       padding: 10px 11px 9px;
       border-radius: 13px;
@@ -8064,12 +8306,22 @@
           <button id="partyFinaleTitleBtn" class="btn-secondary font-arcade" type="button">🏠 Title</button>
         </div>
       </div>
-      <div id="bonusStatsOverlay" class="items-guide-backdrop hidden" role="dialog" aria-label="Bonus Star Stats">
+      <div id="bonusStatsOverlay" class="items-guide-backdrop hidden" role="dialog" aria-label="Game Results & Bonus Star Stats">
         <div class="items-guide-card bonus-stats-card">
-          <h3 class="screen-title font-arcade" style="font-size:17px;">📊 Bonus Star Stats</h3>
-          <p class="screen-sub" style="margin-bottom:2px;">Gold-highlighted categories were awarded this game • Ties both earn ⭐!</p>
+          <div class="mp-stats-topbar">
+            <span id="bonusStatsBoardPill" class="mp-stats-board-pill font-arcade">🏝️ Board</span>
+            <h3 class="screen-title font-arcade" style="font-size:18px;margin:0;">📊 Results Stats</h3>
+            <span id="bonusStatsTurnPill" class="mp-stats-turn-pill font-arcade">20 TURNS</span>
+          </div>
           <div id="bonusStatsGrid" class="bonus-stats-grid"></div>
-          <p id="bonusStatsScrollHint" class="items-guide-scroll-hint hidden">▲ ▼ D-Pad or swipe to scroll</p>
+          <div id="bonusStatsFooter" class="mp-stats-footer">
+            <div id="bonusStatsDetail" class="mp-stats-detail">Use ← / → to inspect each stat column!</div>
+            <div class="mp-stats-col-nav">
+              <button id="bonusStatsPrevColBtn" class="mp-col-arrow" type="button" aria-label="Previous stat">◀</button>
+              <button id="bonusStatsNextColBtn" class="mp-col-arrow" type="button" aria-label="Next stat">▶</button>
+            </div>
+          </div>
+          <p id="bonusStatsScrollHint" class="items-guide-scroll-hint hidden">◀ ▶ D-Pad or swipe to view all stats</p>
           <button id="bonusStatsCloseBtn" class="btn-secondary font-arcade" type="button">Close</button>
         </div>
       </div>
@@ -31655,6 +31907,11 @@
         if (!p) return;
         p.coins = Math.max(0, p.coins | 0);
         p.stars = Math.max(0, p.stars | 0);
+        if (typeof p._lastCoins === 'number') {
+          const gained = p.coins - p._lastCoins;
+          if (gained > 0) p.totalCoinsEarned = (p.totalCoinsEarned || 0) + gained;
+        }
+        p._lastCoins = p.coins;
         if (typeof p.peakCoins !== 'number' || p.coins > p.peakCoins) {
           p.peakCoins = p.coins;
         }
@@ -31943,65 +32200,161 @@
         const picked = pool.slice(0, Math.min(count, pool.length));
         return picked.map((def) => ({ ...computePartyBonusWinners(def, players), awarded: false }));
       }
+      const BONUS_STATS_COLUMNS = [
+        { key: 'blueLanded',       label: 'Blue',    icon: '🔵', title: 'Blue Spaces',      desc: 'Total Blue spaces landed on (+3 coins each).',                    bonusId: null,         mode: 'max' },
+        { key: 'redLanded',        label: 'Red',     icon: '🔴', title: 'Red Spaces',       desc: 'Red spaces landed on (counts + Evil toward Misfortune Star).',     bonusId: 'misfortune', mode: 'max', combinedKey: 'redSpaces' },
+        { key: 'evilLanded',       label: 'Evil',    icon: '😈', title: 'Evil Spaces',      desc: 'Evil spaces landed on (counts + Red toward Misfortune Star).',     bonusId: 'misfortune', mode: 'max', combinedKey: 'redSpaces' },
+        { key: 'eventSpaces',      label: 'Event',   icon: '❗', title: 'Event Spaces',     desc: 'Green Happening/Event spaces landed on.',                          bonusId: 'happening',  mode: 'max' },
+        { key: 'minigameWins',     label: 'MG Wins', icon: '🎮', title: 'Minigame Wins',    desc: 'Total minigames won in 1st place.',                                bonusId: 'minigame',   mode: 'max' },
+        { key: 'totalCoinsEarned', label: 'Coins',   icon: '🪙', title: 'Total Coins',      desc: 'Total coins collected overall throughout the game.',               bonusId: null,         mode: 'max' },
+        { key: 'peakCoins',        label: 'Peak',    icon: '📈', title: 'Peak Coins',       desc: 'Highest coin amount held at any single time.',                     bonusId: 'coin',       mode: 'max' },
+        { key: 'spacesMoved',      label: 'Moved',   icon: '👣', title: 'Spaces Moved',     desc: 'Total spaces moved (Running = most, Slowpoke = least).',           bonusId: ['running', 'slowpoke'], mode: 'max' },
+        { key: 'itemsBought',      label: 'Bought',  icon: '🛒', title: 'Items Bought',     desc: 'Total items purchased from shops.',                                bonusId: 'shopping',   mode: 'max' },
+        { key: 'itemsUsed',        label: 'Used',    icon: '✨', title: 'Items Used',       desc: 'Total items actively used on the board.',                          bonusId: 'item',       mode: 'max' }
+      ];
+      let bonusStatsColIdx = 0;
+
+      function isBonusColAwarded(col, awardedSet) {
+        if (!col || !col.bonusId) return false;
+        if (Array.isArray(col.bonusId)) return col.bonusId.some((id) => awardedSet.has(id));
+        return awardedSet.has(col.bonusId);
+      }
+      function updateBonusStatsDetail() {
+        const det = $('bonusStatsDetail');
+        if (!det) return;
+        const snap = lastPartyBonusSnapshot;
+        const col = BONUS_STATS_COLUMNS[bonusStatsColIdx] || BONUS_STATS_COLUMNS[0];
+        if (!col) return;
+        const awardedSet = new Set((snap && snap.awardedIds) || []);
+        const isAw = isBonusColAwarded(col, awardedSet);
+        let awLabel = 'AWARDED';
+        if (Array.isArray(col.bonusId)) {
+          const hit = col.bonusId.filter((id) => awardedSet.has(id)).map((id) => id === 'running' ? 'RUNNING ★' : 'SLOWPOKE ★');
+          if (hit.length) awLabel = hit.join(' • ');
+        } else if (col.bonusId === 'misfortune' && isAw) {
+          awLabel = 'MISFORTUNE ★';
+        }
+        const badgeHtml = isAw ? `<span class="mp-award-badge font-arcade">${awLabel}</span>` : '';
+        det.innerHTML = `<strong>${col.icon} ${col.title}</strong>${badgeHtml}<br>${col.desc}`;
+      }
+      function applyBonusStatsColHighlight(shouldScroll = true) {
+        const table = $('bonusStatsTable');
+        if (!table) return;
+        table.querySelectorAll('th[data-col-idx], td[data-col-idx]').forEach((el) => {
+          el.classList.toggle('is-active-col', Number(el.dataset.colIdx) === bonusStatsColIdx);
+        });
+        updateBonusStatsDetail();
+        if (shouldScroll) {
+          const wrap = $('bonusStatsGrid');
+          const th = table.querySelector(`thead th[data-col-idx="${bonusStatsColIdx}"]`);
+          if (wrap && th) {
+            const stickyW = 112;
+            const left = th.offsetLeft - stickyW;
+            const right = th.offsetLeft + th.offsetWidth;
+            if (left < wrap.scrollLeft) wrap.scrollLeft = Math.max(0, left - 8);
+            else if (right > wrap.scrollLeft + wrap.clientWidth) wrap.scrollLeft = right - wrap.clientWidth + 8;
+          }
+        }
+      }
+      function selectBonusStatsCol(idx) {
+        const n = BONUS_STATS_COLUMNS.length;
+        bonusStatsColIdx = ((idx % n) + n) % n;
+        applyBonusStatsColHighlight(true);
+        playMoveSound();
+      }
+      function moveBonusStatsCol(delta) {
+        selectBonusStatsCol(bonusStatsColIdx + delta);
+      }
       function renderBonusStatsModal() {
         const grid = $('bonusStatsGrid');
         if (!grid) return;
         const snap = lastPartyBonusSnapshot;
+        const boardPill = $('bonusStatsBoardPill');
+        const turnPill = $('bonusStatsTurnPill');
+        if (boardPill) {
+          const bIcon = (snap && snap.boardIcon) || '🎲';
+          const bName = (snap && snap.boardName) || 'DAPS Party';
+          boardPill.textContent = `${bIcon} ${bName}`;
+        }
+        if (turnPill) {
+          const tot = (snap && snap.totalTurns) || PARTY_TOTAL_TURNS;
+          turnPill.textContent = `${tot} ${tot === 1 ? 'TURN' : 'TURNS'}`;
+        }
         if (!snap || !snap.players || !snap.players.length) {
-          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:18px;">Play a Party game to see Bonus Star stats!</div>`;
+          grid.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:24px;">Play a Party game to see Results Stats!</div>`;
           return;
         }
         const awardedSet = new Set(snap.awardedIds || []);
-        const pColors = ['#38bdf8', '#fb7185', '#4ade80', '#fbbf24'];
-        // Show the 2 awarded categories first for instant readability!
-        const ordered = [
-          ...PARTY_BONUS_STARS.filter((b) => awardedSet.has(b.id)),
-          ...PARTY_BONUS_STARS.filter((b) => !awardedSet.has(b.id))
-        ];
-        grid.innerHTML = ordered.map((bs) => {
-          const res = computePartyBonusWinners(bs, snap.players);
-          const isAwarded = awardedSet.has(bs.id);
-          const maxVal = Math.max(1, ...snap.players.map((p) => Number(p[bs.statKey] || 0)));
-          const rowsHtml = snap.players.map((p) => {
-            const val = Number(p[bs.statKey] || 0);
-            const pct = val <= 0 ? 4 : Math.max(10, Math.round((val / maxVal) * 100));
-            const isWin = res.winnerIds.includes(p.id);
-            const c = getCharacterById(selectedCharacters[p.id]);
-            const col = pColors[p.id] || '#38bdf8';
-            return `<div class="bonus-stat-row${isWin ? ' is-leader' : ''}">
-              <div class="bonus-stat-player" title="P${p.id + 1} ${c.name}">${charIconHtml(c, 16)}<span>P${p.id + 1}</span></div>
-              <div class="bonus-stat-bar-bg"><div class="bonus-stat-bar-fill" style="width:${pct}%;background:${isWin ? 'linear-gradient(90deg,#fde047,#f59e0b)' : col};"></div></div>
-              <div class="bonus-stat-val">${val}${isWin ? ' ⭐' : ''}</div>
-            </div>`;
-          }).join('');
-          return `<div class="bonus-stat-box${isAwarded ? ' is-awarded' : ''}">
-            <div class="bonus-stat-head">
-              <div class="bonus-stat-title"><span>${bs.icon}</span><span class="font-arcade" style="font-size:10px;">${bs.name}</span></div>
-              ${isAwarded ? `<span class="bonus-stat-award-pill font-arcade">★ AWARDED</span>` : `<span style="font-size:9px;color:#94a3b8;font-weight:700;">${bs.mode === 'min' ? 'LOWEST' : 'HIGHEST'}</span>`}
-            </div>
-            <div class="bonus-stat-rule">${bs.shortRule}</div>
-            <div class="bonus-stat-rows">${rowsHtml}</div>
-          </div>`;
+        const colBests = BONUS_STATS_COLUMNS.map((col) => {
+          const vals = snap.players.map((p) => Number(p[col.key] || 0));
+          return Math.max(...vals);
+        });
+        const headCells = BONUS_STATS_COLUMNS.map((col, ci) => {
+          const aw = isBonusColAwarded(col, awardedSet);
+          return `<th data-col-idx="${ci}" class="${ci === bonusStatsColIdx ? 'is-active-col' : ''}" title="${col.title}">
+            <span class="mp-col-icon-wrap${aw ? ' is-awarded' : ''}">${col.icon}${aw ? '<span class="mp-col-star-tag">⭐</span>' : ''}</span>
+            <span class="mp-col-label font-arcade">${col.label}</span>
+          </th>`;
         }).join('');
+
+        // Display P1, P2, P3, P4 in clean left-side order
+        const orderedPlayers = snap.players.slice().sort((a, b) => a.id - b.id);
+        const rowsHtml = orderedPlayers.map((p) => {
+          const c = getCharacterById(selectedCharacters[p.id]);
+          const tds = BONUS_STATS_COLUMNS.map((col, ci) => {
+            const val = Number(p[col.key] || 0);
+            const isBest = val > 0 && val === colBests[ci];
+            return `<td data-col-idx="${ci}" class="${ci === bonusStatsColIdx ? 'is-active-col' : ''}">
+              <span class="mp-stat-num font-arcade${isBest ? ' is-best' : ''}">${val}</span>
+              ${isBest ? '<span class="mp-stat-best-dot">★</span>' : ''}
+            </td>`;
+          }).join('');
+          return `<tr class="mp-row-${p.id}">
+            <td class="mp-player-col">
+              <div class="mp-player-badge" title="P${p.id + 1} ${c.name}">
+                ${charIconHtml(c, 30)}
+                <div>
+                  <div>P${p.id + 1}</div>
+                  <span class="mp-player-sub">${c.name}</span>
+                </div>
+              </div>
+            </td>
+            ${tds}
+          </tr>`;
+        }).join('');
+
+        grid.innerHTML = `<table id="bonusStatsTable" class="mp-stats-table">
+          <thead><tr><th class="mp-player-col font-arcade">PLAYER</th>${headCells}</tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+        const table = $('bonusStatsTable');
+        if (table) {
+          table.querySelectorAll('th[data-col-idx], td[data-col-idx]').forEach((el) => {
+            el.addEventListener('click', () => selectBonusStatsCol(Number(el.dataset.colIdx)));
+          });
+        }
+        updateBonusStatsDetail();
       }
       function syncBonusStatsScrollHint() {
         const grid = $('bonusStatsGrid');
         const hint = $('bonusStatsScrollHint');
         if (!grid || !hint) return;
-        hint.classList.toggle('hidden', !(grid.scrollHeight > grid.clientHeight + 2));
+        hint.classList.toggle('hidden', !(grid.scrollWidth > grid.clientWidth + 4));
       }
       function scrollBonusStatsModal(deltaY) {
         const grid = $('bonusStatsGrid');
         if (!grid) return;
-        const maxTop = Math.max(0, grid.scrollHeight - grid.clientHeight);
-        grid.scrollTop = Math.max(0, Math.min(maxTop, grid.scrollTop + deltaY));
+        const maxLeft = Math.max(0, grid.scrollWidth - grid.clientWidth);
+        grid.scrollLeft = Math.max(0, Math.min(maxLeft, grid.scrollLeft + deltaY));
       }
       function openBonusStatsModal() {
+        bonusStatsColIdx = 0;
         renderBonusStatsModal();
         const ov = $('bonusStatsOverlay');
         if (ov) ov.classList.remove('hidden');
         const grid = $('bonusStatsGrid');
-        if (grid) grid.scrollTop = 0;
+        if (grid) { grid.scrollTop = 0; grid.scrollLeft = 0; }
+        applyBonusStatsColHighlight(false);
         syncBonusStatsScrollHint();
         if (typeof requestAnimationFrame === 'function') {
           requestAnimationFrame(syncBonusStatsScrollHint);
@@ -37761,6 +38114,7 @@
         }
         if (node.type === 'evil') {
           p.redSpaces = (p.redSpaces || 0) + 1; // Counts toward Misfortune Bonus Star!
+          p.evilLanded = (p.evilLanded || 0) + 1;
           startEvilWheel(p);
           return;
         }
@@ -37796,6 +38150,7 @@
         }
         if (node.type === 'red') {
           p.redSpaces = (p.redSpaces || 0) + 1;
+          p.redLanded = (p.redLanded || 0) + 1;
           const lost = Math.min(3, p.coins);
           p.coins = Math.max(0, p.coins - 3);
           clampPartyStats(p);
@@ -37816,6 +38171,7 @@
           return;
         }
         // Default Blue Space (+3 Coins)
+        p.blueLanded = (p.blueLanded || 0) + 1;
         p.coins += PARTY_BLUE_COINS;
         clampPartyStats(p);
         partyState.phase = 'landed';
@@ -38943,12 +39299,20 @@
         const preStarsById = players.map((p) => p.stars | 0);
         const bonusAwards = players.length ? pickPartyBonusAwards(players, PARTY_BONUS_STAR_COUNT) : [];
         // Snapshot all bonus stats BEFORE starting (stars are updated during ceremony/skip)
+        const snapBoardDef = getBoardDef();
         lastPartyBonusSnapshot = {
+          boardName: snapBoardDef ? snapBoardDef.name : 'DAPS Party',
+          boardIcon: snapBoardDef ? snapBoardDef.icon : '🎲',
+          totalTurns: partyState ? (partyState.totalTurns || PARTY_TOTAL_TURNS) : partyTurnCount,
           awardedIds: bonusAwards.map((a) => a.def.id),
           players: players.map((p) => ({
             id: p.id,
             minigameWins: p.minigameWins || 0,
+            totalCoinsEarned: p.totalCoinsEarned || 0,
             peakCoins: typeof p.peakCoins === 'number' ? p.peakCoins : (p.coins || 0),
+            blueLanded: p.blueLanded || 0,
+            redLanded: p.redLanded || 0,
+            evilLanded: p.evilLanded || 0,
             eventSpaces: p.eventSpaces || 0,
             redSpaces: p.redSpaces || 0,
             spacesMoved: p.spacesMoved || 0,
@@ -42314,7 +42678,12 @@
             stars: PARTY_START_STARS,
             coins: PARTY_START_COINS,
             minigameWins: 0,
+            totalCoinsEarned: 0,
+            _lastCoins: PARTY_START_COINS,
             peakCoins: PARTY_START_COINS,
+            blueLanded: 0,
+            redLanded: 0,
+            evilLanded: 0,
             eventSpaces: 0,
             redSpaces: 0,
             spacesMoved: 0,
@@ -44693,6 +45062,8 @@
       });
       $('partyFinaleStatsBtn').addEventListener('click', openBonusStatsModal);
       $('bonusStatsCloseBtn').addEventListener('click', closeBonusStatsModal);
+      $('bonusStatsPrevColBtn').addEventListener('click', () => moveBonusStatsCol(-1));
+      $('bonusStatsNextColBtn').addEventListener('click', () => moveBonusStatsCol(1));
       $('bonusStatsOverlay').addEventListener('click', (e) => {
         if (e.target === $('bonusStatsOverlay')) closeBonusStatsModal();
       });
@@ -46153,8 +46524,10 @@
         } else if (currentScreenId === 'screen-party-finale') {
           const bsOv = $('bonusStatsOverlay');
           if (bsOv && !bsOv.classList.contains('hidden')) {
-            if (k === 'ArrowDown' || kl === 's') { e.preventDefault(); scrollBonusStatsModal(72); }
-            else if (k === 'ArrowUp' || kl === 'w') { e.preventDefault(); scrollBonusStatsModal(-72); }
+            if (k === 'ArrowLeft' || kl === 'a') { e.preventDefault(); moveBonusStatsCol(-1); }
+            else if (k === 'ArrowRight' || kl === 'd') { e.preventDefault(); moveBonusStatsCol(1); }
+            else if (k === 'ArrowDown' || kl === 's') { e.preventDefault(); moveBonusStatsCol(1); }
+            else if (k === 'ArrowUp' || kl === 'w') { e.preventDefault(); moveBonusStatsCol(-1); }
             else if (k === 'PageDown') { e.preventDefault(); scrollBonusStatsModal(180); }
             else if (k === 'PageUp') { e.preventDefault(); scrollBonusStatsModal(-180); }
             else if (k === 'Escape' || k === 'Backspace' || k === 'Enter' || k === ' ') { e.preventDefault(); closeBonusStatsModal(); }
@@ -46481,7 +46854,8 @@
         if (currentScreenId === 'screen-party-finale') {
           const bsOv = $('bonusStatsOverlay');
           if (bsOv && !bsOv.classList.contains('hidden')) {
-            if (dr !== 0) scrollBonusStatsModal(dr > 0 ? 72 : -72);
+            if (dc !== 0) moveBonusStatsCol(dc > 0 ? 1 : -1);
+            else if (dr !== 0) moveBonusStatsCol(dr > 0 ? 1 : -1);
             return;
           }
         }
