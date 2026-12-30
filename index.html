@@ -46167,14 +46167,17 @@
         if (currentScreenId !== 'screen-party-board' || !partyState) return false;
         if (partyState.paused) return true;
         if (partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash') return true;
-        const cur = typeof getCurrentPartyPlayer === 'function' ? getCurrentPartyPlayer() : null;
+        const cur = typeof getPartyActivePlayer === 'function' ? getPartyActivePlayer() : null;
         return !!(cur && cur.id === 1 && cur.isHuman);
       }
       function isPartyP1TurnBlockedByP2(hasPad2) {
         if (!hasPad2 || currentScreenId !== 'screen-party-board' || !partyState) return false;
         if (partyState.paused || partyState.phase === 'turnOrder' || partyState.phase === 'roundMgSplash') return false;
-        const cur = typeof getCurrentPartyPlayer === 'function' ? getCurrentPartyPlayer() : null;
+        const cur = typeof getPartyActivePlayer === 'function' ? getPartyActivePlayer() : null;
         return !!(cur && cur.id === 1 && cur.isHuman);
+      }
+      function isCharSelectP1BlockedByP2(hasPad2) {
+        return !!(hasPad2 && currentScreenId === 'screen-character-select' && pickingPlayerIndex === 1 && selectedHumanCount >= 2);
       }
       function triggerGp2AEdge() {
         if (typeof mgPaused !== 'undefined' && mgPaused) { confirmMgPauseMenu(); return; }
@@ -46448,7 +46451,7 @@
 
         if (pad && now >= gpCaptureCooldownUntil) {
           const st = readGpActionState(pad);
-          const p1BoardBlocked = isPartyP1TurnBlockedByP2(!!pad2);
+          const p1BoardBlocked = isPartyP1TurnBlockedByP2(!!pad2) || isCharSelectP1BlockedByP2(!!pad2);
 
           // Right Joystick smoothly scrolls any active menu, list, overlay, or page
           applyGpRightStickScroll(pad, dt);
