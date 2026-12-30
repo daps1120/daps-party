@@ -9841,19 +9841,72 @@
         }
       }
 
+      function formatLegendChipForPad(idx, rawText) {
+        if (typeof rawText !== 'string') return rawText;
+        const p1Pad = typeof isP1PadUiActive === 'function' && isP1PadUiActive();
+        const p2Pad = typeof isP2PadUiActive === 'function' && isP2PadUiActive();
+        if (rawText === 'P1: Arrows • P2: WASD • P3: IJKL • P4: 8456') {
+          return `${p1Pad ? 'P1: Stick/D-Pad' : 'P1: Arrows'} • ${p2Pad ? 'P2: Stick/D-Pad' : 'P2: WASD'} • P3: IJKL • P4: 8456`;
+        }
+        if (rawText.includes('P1: Space • P2: E')) {
+          return rawText
+            .replace('P1: Space', p1Pad ? 'P1: A' : 'P1: Space')
+            .replace('P2: E', p2Pad ? 'P2: A' : 'P2: E');
+        }
+        if (idx === 0 && !p1Pad) return rawText;
+        if (idx === 1 && !p2Pad) return rawText;
+        if (idx > 1) return rawText;
+        const pfx = idx === 0 ? 'P1' : 'P2';
+        let s = rawText;
+        if (idx === 1 && p2Pad) {
+          if (/^P2:\s*WASD\s*\+\s*E\/Q$/i.test(s)) return 'P2: Stick/D-Pad + A/B';
+          if (/^P2:\s*(W\/A\/S\/D|WASD)$/i.test(s)) return 'P2: Stick / D-Pad';
+          if (/^P2:\s*A\/D\s*\+\s*W$/i.test(s)) return 'P2: Stick/D-Pad + A Jump';
+          if (/^P2:\s*A\/D\s*\+\s*E(\/Q)?$/i.test(s)) return 'P2: Stick/D-Pad + A Confirm';
+          if (/^P2:\s*A\s*\/\s*D$/i.test(s)) return 'P2: Y Left / A Right (or Stick)';
+          if (/^P2:\s*D\s*→\s*S\s*→\s*A\s*→\s*W$/i.test(s)) return 'P2: A→B→Y→X';
+          if (/^P2:\s*D\/S\/A\/W$/i.test(s)) return 'P2: A / B / Y / X';
+          s = s
+            .replace(/\bP2:\s*W\/A\/S\/D\b/g, 'P2: Stick/D-Pad')
+            .replace(/\bP2:\s*WASD\b/g, 'P2: Stick/D-Pad')
+            .replace(/\bP2:\s*E\b/g, 'P2: A')
+            .replace(/\bE\/Q\b/g, 'A/B')
+            .replace(/\bA\/D\b/g, 'Stick/D-Pad');
+        }
+        if (idx === 0 && p1Pad) {
+          s = s
+            .replace(/\bP1:\s*Arrows\b/g, 'P1: Stick/D-Pad')
+            .replace(/\bP1:\s*Space\b/g, 'P1: A')
+            .replace(/\bP1:\s*←\s*\/\s*→\b/g, 'P1: Stick/D-Pad');
+        }
+        return s || `${pfx}: Controller`;
+      }
+
       function renderControlsLegend(containerId, customLabels = null) {
         const el = $(containerId);
+        if (!el) return;
         const labels = customLabels || [
-          selectedHumanCount === 1 ? 'P1: Arrows (or Click / D-Pad)' : 'P1: Arrows',
-          'P2: WASD',
+          (typeof isP1PadUiActive === 'function' && isP1PadUiActive()) ? 'P1: Stick / D-Pad' : (selectedHumanCount === 1 ? 'P1: Arrows (or Click / D-Pad)' : 'P1: Arrows'),
+          (typeof isP2PadUiActive === 'function' && isP2PadUiActive()) ? 'P2: Stick / D-Pad' : 'P2: WASD',
           'P3: IJKL',
           'P4: 8456'
         ];
         el.innerHTML = '';
-        for (let i = 0; i < selectedHumanCount; i++) {
+        const count = customLabels ? Math.min(selectedHumanCount, labels.length) : selectedHumanCount;
+        // Handle single-line multi-player legends (when customLabels[0] bundles all players)
+        if (customLabels && customLabels.length > 0 && /P2:/.test(customLabels[0]) && !/P2:/.test(customLabels[1] || '')) {
+          for (let i = 0; i < Math.min(selectedHumanCount, labels.length); i++) {
+            const span = document.createElement('span');
+            span.className = `legend-chip ${humanClasses[i]}`;
+            span.textContent = formatLegendChipForPad(i, labels[i]);
+            el.appendChild(span);
+          }
+          return;
+        }
+        for (let i = 0; i < count; i++) {
           const span = document.createElement('span');
           span.className = `legend-chip ${humanClasses[i]}`;
-          span.textContent = labels[i];
+          span.textContent = formatLegendChipForPad(i, labels[i]);
           el.appendChild(span);
         }
       }
@@ -9958,14 +10011,20 @@
 
         const hintEl = $('charHintStrip');
         if (hintEl) {
+          const p1Pad = typeof isP1PadUiActive === 'function' && isP1PadUiActive();
+          const p2Pad = typeof isP2PadUiActive === 'function' && isP2PadUiActive();
+          const p1Txt = p1Pad ? 'Stick/D-Pad + A (Undo B)' : 'Arrows + Space (Undo Esc)';
+          const p2Txt = p2Pad ? 'Stick/D-Pad + A (Undo B)' : 'WASD + E (Undo Q)';
           if (selectedHumanCount === 1) {
-            hintEl.innerHTML = 'Move <span class="kbd">Arrows</span> / <span class="kbd">WASD</span> &bull; Pick <span class="kbd">Space</span> / <span class="kbd">A</span> &bull; Undo <span class="kbd">Esc</span> / <span class="kbd">B</span>';
+            hintEl.innerHTML = p1Pad
+              ? 'P1: <span class="kbd">Stick / D-Pad</span> &bull; Pick <span class="kbd">A</span> &bull; Undo <span class="kbd">B</span>'
+              : 'Move <span class="kbd">Arrows</span> / <span class="kbd">WASD</span> &bull; Pick <span class="kbd">Space</span> / <span class="kbd">A</span> &bull; Undo <span class="kbd">Esc</span> / <span class="kbd">B</span>';
           } else if (selectedHumanCount === 2) {
-            hintEl.innerHTML = 'P1: <span class="kbd">Arrows</span> + <span class="kbd">Space</span>/<span class="kbd">A</span> &bull; P2: <span class="kbd">WASD</span> + <span class="kbd">E</span>/<span class="kbd">A</span> &bull; Undo <span class="kbd">B</span>/<span class="kbd">Q</span>/<span class="kbd">Esc</span>';
+            hintEl.innerHTML = `P1: <span class="kbd">${p1Txt}</span> &bull; P2: <span class="kbd">${p2Txt}</span>`;
           } else if (selectedHumanCount === 3) {
-            hintEl.innerHTML = 'P1: <span class="kbd">Arrows+Space</span> &bull; P2: <span class="kbd">WASD+E</span> &bull; P3: <span class="kbd">IJKL+O</span> &bull; Undo <span class="kbd">Esc/Q/U</span>';
+            hintEl.innerHTML = `P1: <span class="kbd">${p1Pad ? 'Stick+A' : 'Arrows+Space'}</span> &bull; P2: <span class="kbd">${p2Pad ? 'Stick+A' : 'WASD+E'}</span> &bull; P3: <span class="kbd">IJKL+O</span>`;
           } else {
-            hintEl.innerHTML = 'P1: <span class="kbd">Arrows+Space</span> &bull; P2: <span class="kbd">WASD+E</span> &bull; P3: <span class="kbd">IJKL+O</span> &bull; P4: <span class="kbd">8456+9</span>';
+            hintEl.innerHTML = `P1: <span class="kbd">${p1Pad ? 'Stick+A' : 'Arrows+Space'}</span> &bull; P2: <span class="kbd">${p2Pad ? 'Stick+A' : 'WASD+E'}</span> &bull; P3: <span class="kbd">IJKL+O</span> &bull; P4: <span class="kbd">8456+9</span>`;
           }
         }
 
@@ -11925,7 +11984,7 @@
           const lane = document.createElement('div');
           lane.className = 'like-lane';
           lane.id = `likeLane-${idx}`;
-          const keyLabel = LIKE_KEY_LABELS[idx];
+          const keyLabel = (typeof isPlayerPadUiActive === 'function' && isPlayerPadUiActive(idx)) ? 'A' : LIKE_KEY_LABELS[idx];
           const btnText = p.isHuman
             ? (idx === 0 && selectedHumanCount === 1 ? `❤️ LIKE (${keyLabel} / Click)` : `❤️ LIKE (${keyLabel})`)
             : `CPU`;
@@ -15071,7 +15130,7 @@
           const lane = document.createElement('div');
           lane.className = 'trace-lane';
           lane.id = `traceLane-${idx}`;
-          const keyLabel = p.isHuman ? ['Arrows', 'WASD', 'IJKL', '8456'][idx] : 'CPU';
+          const keyLabel = p.isHuman ? (isPlayerPadUiActive(idx) ? 'Stick/D-Pad' : ['Arrows', 'WASD', 'IJKL', '8456'][idx]) : 'CPU';
           const initStat = traceState.isTrial ? '0% • 100% acc' : 'Tracing...';
           lane.innerHTML = `
             <div class="trace-lane-head">
@@ -17099,7 +17158,7 @@
           const scoreEl = $('platHudScore' + idx);
           const subEl = $('platHudSub' + idx);
           if (scoreEl) scoreEl.textContent = platState.isTrial ? 'Trial' : (p.finished ? '🚩 WIN' : `S${p.stage} ${p.score}%`);
-          if (subEl) subEl.textContent = p.isHuman ? (idx === 0 && isP1PadUiActive() ? '←/→ + A' : PLAT_KEY_LABELS[idx]) : (p.deaths > 0 && !document.body.classList.contains('gb-mode') ? `CPU (${p.deaths}×)` : 'CPU');
+          if (subEl) subEl.textContent = p.isHuman ? (isPlayerPadUiActive(idx) ? 'Stick + A' : PLAT_KEY_LABELS[idx]) : (p.deaths > 0 && !document.body.classList.contains('gb-mode') ? `CPU (${p.deaths}×)` : 'CPU');
         });
       }
 
@@ -17233,7 +17292,7 @@
       const SPIN_NOTES = [523, 587, 659, 784];
 
       function getSpinLabels(playerIdx) {
-        if (playerIdx === 0 && isP1PadUiActive()) return SPIN_GB_LABELS;
+        if (typeof isPlayerPadUiActive === 'function' && isPlayerPadUiActive(playerIdx)) return SPIN_GB_LABELS;
         return SPIN_KEY_LABELS[playerIdx] || SPIN_KEY_LABELS[0];
       }
 
@@ -17613,7 +17672,7 @@
               <div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</div>
               <div class="hud-stats">
                 <span id="spinHudScore${idx}">${isTrial ? '0 cyc' : 'Waiting'}</span>
-                <span id="spinHudSub${idx}">${isTrial ? (p.isHuman ? '0 hits' : 'CPU Trial') : (p.isHuman ? SPIN_KEY_LABELS[idx].join('') : 'CPU')}</span>
+                <span id="spinHudSub${idx}">${isTrial ? (p.isHuman ? '0 hits' : 'CPU Trial') : (p.isHuman ? getSpinLabels(idx).join('') : 'CPU')}</span>
               </div>
             </div>
           </div>`;
@@ -17742,7 +17801,7 @@
       ];
 
       function getChopLabels(playerIdx) {
-        if (playerIdx === 0 && isP1PadUiActive()) return CHOP_GB_LABELS;
+        if (typeof isPlayerPadUiActive === 'function' && isPlayerPadUiActive(playerIdx)) return CHOP_GB_LABELS;
         return CHOP_KEY_LABELS[playerIdx] || CHOP_KEY_LABELS[0];
       }
 
@@ -18170,7 +18229,7 @@
           const scoreEl = $('chopHudScore' + idx);
           const subEl = $('chopHudSub' + idx);
           if (scoreEl) scoreEl.textContent = chopState.isTrial ? `${p.done}` : `${p.done}/${CHOP_TARGET}`;
-          if (subEl) subEl.textContent = chopState.isTrial ? (p.isHuman ? 'Practice' : 'CPU') : (p.isHuman ? CHOP_KEY_LABELS[idx].join('') : 'CPU');
+          if (subEl) subEl.textContent = chopState.isTrial ? (p.isHuman ? 'Practice' : 'CPU') : (p.isHuman ? getChopLabels(idx).join('') : 'CPU');
         });
       }
 
@@ -18217,7 +18276,7 @@
               <div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</div>
               <div class="hud-stats">
                 <span id="chopHudScore${idx}">${isTrial ? '0' : `0/${CHOP_TARGET}`}</span>
-                <span id="chopHudSub${idx}">${isTrial ? (p.isHuman ? 'Practice' : 'CPU') : (p.isHuman ? CHOP_KEY_LABELS[idx].join('') : 'CPU')}</span>
+                <span id="chopHudSub${idx}">${isTrial ? (p.isHuman ? 'Practice' : 'CPU') : (p.isHuman ? getChopLabels(idx).join('') : 'CPU')}</span>
               </div>
             </div>
           </div>`;
@@ -18670,7 +18729,7 @@
           const scoreEl = $('shockHudScore' + idx);
           const subEl = $('shockHudSub' + idx);
           if (scoreEl) scoreEl.textContent = `${p.score} pts`;
-          if (subEl) subEl.textContent = shockState.isTrial ? (p.isHuman ? 'Practice' : 'CPU') : (p.isHuman ? SHOCK_KEY_LABELS[idx] : 'CPU');
+          if (subEl) subEl.textContent = shockState.isTrial ? (p.isHuman ? 'Practice' : 'CPU') : (p.isHuman ? (isPlayerPadUiActive(idx) ? 'Stick/D-Pad' : SHOCK_KEY_LABELS[idx]) : 'CPU');
         });
       }
 
@@ -18714,7 +18773,7 @@
               <div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</div>
               <div class="hud-stats">
                 <span id="shockHudScore${idx}">0 pts</span>
-                <span id="shockHudSub${idx}">${isTrial ? (p.isHuman ? 'Practice' : 'CPU') : (p.isHuman ? SHOCK_KEY_LABELS[idx] : 'CPU')}</span>
+                <span id="shockHudSub${idx}">${isTrial ? (p.isHuman ? 'Practice' : 'CPU') : (p.isHuman ? (isPlayerPadUiActive(idx) ? 'Stick/D-Pad' : SHOCK_KEY_LABELS[idx]) : 'CPU')}</span>
               </div>
             </div>
           </div>`;
@@ -18894,12 +18953,12 @@
           }
           if (subEl) {
             if (!tossState.isTrial && p.thrown && p.dist > 0 && p.dist === bestDist) subEl.textContent = '★ BEST';
-            else subEl.textContent = p.isHuman ? TOSS_KEY_LABELS[idx] : 'CPU';
+            else subEl.textContent = p.isHuman ? (isPlayerPadUiActive(idx) ? 'A' : TOSS_KEY_LABELS[idx]) : 'CPU';
           }
           const tStat = $('tossTrialStat' + idx);
           if (tStat && tossState.isTrial) {
             const tl = tossState.trialLanes[idx];
-            tStat.textContent = tl && tl.trialBest > 0 ? `Best ${tl.trialBest.toFixed(1)}m` : (p.isHuman ? TOSS_KEY_LABELS[idx] : 'CPU');
+            tStat.textContent = tl && tl.trialBest > 0 ? `Best ${tl.trialBest.toFixed(1)}m` : (p.isHuman ? (isPlayerPadUiActive(idx) ? 'A' : TOSS_KEY_LABELS[idx]) : 'CPU');
           }
         });
       }
@@ -19781,7 +19840,7 @@
               <div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</div>
               <div class="hud-stats">
                 <span id="tossHudScore${idx}">—</span>
-                <span id="tossHudSub${idx}">${p.isHuman ? TOSS_KEY_LABELS[idx] : 'CPU'}</span>
+                <span id="tossHudSub${idx}">${p.isHuman ? (isPlayerPadUiActive(idx) ? 'A' : TOSS_KEY_LABELS[idx]) : 'CPU'}</span>
               </div>
             </div>
           </div>`;
@@ -19796,7 +19855,7 @@
                   <div class="toss-trial-avatar" style="background:${c.color}">${c.svg}</div>
                   <span>P${p.id + 1} ${c.name}</span>
                 </div>
-                <span class="toss-trial-stat" id="tossTrialStat${idx}">${p.isHuman ? TOSS_KEY_LABELS[idx] : 'CPU'}</span>
+                <span class="toss-trial-stat" id="tossTrialStat${idx}">${p.isHuman ? (isPlayerPadUiActive(idx) ? 'A' : TOSS_KEY_LABELS[idx]) : 'CPU'}</span>
               </div>
               <canvas class="toss-trial-canvas" id="tossTrialCanvas${idx}" width="${TOSS_TW}" height="${TOSS_TH}"></canvas>
             </div>`;
@@ -19884,11 +19943,11 @@
           }
           if (subEl) {
             if (clockState.isTrial) {
-              subEl.textContent = p.isHuman ? CLOCK_KEY_LABELS[idx] : 'CPU';
+              subEl.textContent = p.isHuman ? (isPlayerPadUiActive(idx) ? 'A' : CLOCK_KEY_LABELS[idx]) : 'CPU';
             } else {
               subEl.textContent = p.stopped
                 ? (clockState.phase === 'reveal' ? `Δ ${p.lastErr < 9 ? p.lastErr.toFixed(2) + 's' : 'MISS'}` : 'LOCKED')
-                : (p.isHuman ? CLOCK_KEY_LABELS[idx] : 'CPU');
+                : (p.isHuman ? (isPlayerPadUiActive(idx) ? 'A' : CLOCK_KEY_LABELS[idx]) : 'CPU');
             }
           }
         });
@@ -19984,7 +20043,7 @@
             badgeEl.textContent = 'Waiting for reveal...';
           } else if (clockState.phase === 'wait') {
             timeEl.textContent = '00.00s';
-            badgeEl.textContent = p.isHuman ? `Press ${CLOCK_KEY_LABELS[idx]}` : 'CPU Ready';
+            badgeEl.textContent = p.isHuman ? `Press ${isPlayerPadUiActive(idx) ? 'A' : CLOCK_KEY_LABELS[idx]}` : 'CPU Ready';
           } else if (showLiveTimer) {
             timeEl.textContent = `${clockState.elapsed.toFixed(2).padStart(5, '0')}s`;
             badgeEl.textContent = `Counting... (hides soon)`;
@@ -19994,7 +20053,7 @@
           }
 
           if (statEl) {
-            statEl.textContent = clockState.isTrial ? (p.isHuman ? CLOCK_KEY_LABELS[idx] : 'CPU') : `${p.score} pts`;
+            statEl.textContent = clockState.isTrial ? (p.isHuman ? (isPlayerPadUiActive(idx) ? 'A' : CLOCK_KEY_LABELS[idx]) : 'CPU') : `${p.score} pts`;
           }
         });
       }
@@ -20200,7 +20259,7 @@
               <div class="hud-name">P${p.id + 1} ${p.isHuman ? '' : '(CPU) '}${c.name}</div>
               <div class="hud-stats">
                 <span id="clockHudScore${idx}">${isTrial ? '—' : '0 pts'}</span>
-                <span id="clockHudSub${idx}">${p.isHuman ? CLOCK_KEY_LABELS[idx] : 'CPU'}</span>
+                <span id="clockHudSub${idx}">${p.isHuman ? (isPlayerPadUiActive(idx) ? 'A' : CLOCK_KEY_LABELS[idx]) : 'CPU'}</span>
               </div>
             </div>
           </div>`;
@@ -20214,7 +20273,7 @@
                 <div class="clock-lane-avatar" style="background:${c.color}">${c.svg}</div>
                 <span>P${p.id + 1} ${c.name}</span>
               </div>
-              <span class="clock-lane-stat" id="clockLaneStat${idx}">${isTrial ? (p.isHuman ? CLOCK_KEY_LABELS[idx] : 'CPU') : '0 pts'}</span>
+              <span class="clock-lane-stat" id="clockLaneStat${idx}">${isTrial ? (p.isHuman ? (isPlayerPadUiActive(idx) ? 'A' : CLOCK_KEY_LABELS[idx]) : 'CPU') : '0 pts'}</span>
             </div>
             <div class="clock-display" id="clockTime${idx}">00.00s</div>
             <div class="clock-badge" id="clockBadge${idx}">Ready</div>
@@ -21207,13 +21266,12 @@
       function renderBugControlsLegend() {
         const el = $('bugControlsLegend');
         if (!el) return;
-        const usePadUi = isP1PadUiActive();
         const chips = [];
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
           const lbl = getChopLabels(i);
-          if (i === 0 && usePadUi) {
-            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>A</b> <b>B</b> <b>Y</b> <b>X</b></span>`);
+          if (isPlayerPadUiActive(i)) {
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>A</b> <b>B</b> <b>Y</b> <b>X</b></span>`);
           } else {
             chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${lbl[0]}</b>/<b>${lbl[1]}</b>/<b>${lbl[2]}</b>/<b>${lbl[3]}</b></span>`);
           }
@@ -21923,9 +21981,8 @@
         } else {
           const ch = getCharacterById(selectedCharacters[pickerId]);
           const pm = CHOP_KEY_LABELS[pickerId] || CHOP_KEY_LABELS[0];
-          const isGb = document.body.classList.contains('gb-mode');
-          const hint = (pickerId === 0 && isGb)
-            ? 'Stick / Y-A to choose • A to lock in'
+          const hint = isPlayerPadUiActive(pickerId)
+            ? 'Stick / D-Pad / Y-X to choose • A to lock in'
             : `${pm[2]}/${pm[0]} or click to choose • Enter/${pm[1]} to lock in`;
           $('bugPickerTitle').innerHTML = `${charIconHtml(ch, 20)} P${pickerId + 1} ${ch.name} picks the Bug!`;
           $('bugPickerSub').textContent = `One bug for all 4 racers! (${hint})`;
@@ -24967,12 +25024,11 @@
       function renderDizzyLegend() {
         const el = $('dizzyControlsLegend');
         if (!el) return;
-        const isGb = document.body.classList.contains('gb-mode');
         const chips = [];
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
-          if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>360° Stick</b> Move</span>`);
+          if (isPlayerPadUiActive(i)) {
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>Stick / D-Pad</b> Move</span>`);
           } else {
             const labels = ['Arrows', 'WASD', 'IJKL', '8456'];
             chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${labels[i]}</b> Move</span>`);
@@ -25790,12 +25846,11 @@
       function renderCupsLegend() {
         const el = $('cupsControlsLegend');
         if (!el) return;
-        const isGb = document.body.classList.contains('gb-mode');
         const chips = [];
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
-          if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: <b>◀ ▶</b> Choose • <b>A</b> Lock In</span>`);
+          if (isPlayerPadUiActive(i)) {
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>Stick/D-Pad ◀ ▶</b> • <b>A</b> Lock In</span>`);
           } else {
             const extra = (i === 0 && selectedHumanCount === 1) ? ' / Click' : '';
             chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: <b>${CUP_KEY_MAPS[i].label}</b>${extra}</span>`);
@@ -26346,12 +26401,11 @@
       function renderBowLegend() {
         const el = $('bowControlsLegend');
         if (!el) return;
-        const isGb = document.body.classList.contains('gb-mode');
         const chips = [];
         for (let i = 0; i < selectedHumanCount; i++) {
           const c = getCharacterById(selectedCharacters[i]);
-          if (i === 0 && isGb) {
-            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P1: Hold <b>A</b> Draw • Release Shoot</span>`);
+          if (isPlayerPadUiActive(i)) {
+            chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: Hold <b>A</b> Draw • Release Shoot</span>`);
           } else {
             const extra = (i === 0 && selectedHumanCount === 1) ? ' / <b>Space</b> / Hold Click' : '';
             chips.push(`<span class="legend-chip">${charIconHtml(c, 15)} P${i + 1}: Hold <b>${BOW_KEY_LABELS[i]}</b>${extra}</span>`);
@@ -28349,8 +28403,8 @@
           : 'Pop Rival Balloons! Avoid the Top Bird!';
 
         renderControlsLegend('brawlControlsLegend', [
-          'P1: Arrows + Space (or Joy + A)',
-          'P2: WASD + E/Q',
+          (typeof isP1PadUiActive === 'function' && isP1PadUiActive()) ? 'P1: Stick/D-Pad + A/B' : 'P1: Arrows + Space (or Joy + A)',
+          (typeof isP2PadUiActive === 'function' && isP2PadUiActive()) ? 'P2: Stick/D-Pad + A/B' : 'P2: WASD + E/Q',
           'P3: IJKL + O/U',
           'P4: 8456 + 9/7'
         ]);
@@ -28480,7 +28534,7 @@
           const cls = !p.alive ? 'is-out' : (p.stunTimer > 0 ? 'is-stun' : '');
           const isGb = document.body.classList.contains('gb-mode');
           const subTxt = isGb ? '' : (p.isHuman
-            ? (idx === 0 && isP1PadUiActive() ? '←/→ + A' : ['←/→ + ↑', 'A/D + W', 'J/L + I', '4/6 + 8'][idx])
+            ? (isPlayerPadUiActive(idx) ? 'Stick + A' : ['←/→ + ↑', 'A/D + W', 'J/L + I', '4/6 + 8'][idx])
             : (p.alive ? 'CPU' : 'KO'));
           return `<div class="hud-player ${cls}" style="${!p.alive ? 'opacity:0.48;' : ''}">`
             + `<div class="hud-avatar token-p${idx + 1}">${charIconHtml(c, 28)}</div>`
@@ -28492,7 +28546,7 @@
       function refreshHurdleLegend() {
         renderControlsLegend('hurdleControlsLegend', [
           isP1PadUiActive() ? 'P1: Stick/D-Pad Move + A Jump' : (selectedHumanCount === 1 ? 'P1: ←/→ Move + ↑ Jump (or Stick + A)' : 'P1: ←/→ + ↑'),
-          'P2: A/D + W',
+          isP2PadUiActive() ? 'P2: Stick/D-Pad Move + A Jump' : 'P2: A/D + W',
           'P3: J/L + I',
           'P4: 4/6 + 8'
         ]);
@@ -29931,7 +29985,7 @@
       function refreshFlipLegend() {
         renderControlsLegend('flipControlsLegend', [
           isP1PadUiActive() ? 'P1: Stick/D-Pad ◀ ▶ Flip • A Confirm' : (selectedHumanCount === 1 ? 'P1: ← / → Flip • Space Confirm (or click book)' : 'P1: ←/→ + Space'),
-          'P2: A/D + E',
+          isP2PadUiActive() ? 'P2: Stick/D-Pad ◀ ▶ Flip • A Confirm' : 'P2: A/D + E',
           'P3: J/L + O',
           'P4: 4/6 + 9'
         ]);
@@ -34542,7 +34596,7 @@
           const colLbl = cand.type === 'red' ? 'Red' : 'Blue';
           const canPrev = tm.cursor > 0;
           const canNext = tm.cursor < tm.candidates.length - 1;
-          const pKeys = tm.playerId === 1 ? 'WASD • E/Q' : (tm.playerId === 2 ? 'IJKL • O/U' : (tm.playerId === 3 ? '8456 • 9/7' : 'Arrows • Space'));
+          const pKeys = (typeof isPlayerPadUiActive === 'function' && isPlayerPadUiActive(tm.playerId)) ? 'Stick/D-Pad • A/B' : (tm.playerId === 1 ? 'WASD • E/Q' : (tm.playerId === 2 ? 'IJKL • O/U' : (tm.playerId === 3 ? '8456 • 9/7' : 'Arrows • Space')));
           promptEl.innerHTML = `<strong>${tName}</strong> • Space <strong>${cand.nodeId}</strong> (<span style="color:${cand.type === 'red' ? '#fca5a5' : '#93c5fd'};">${offLbl} ${colLbl}</span>) • ${pKeys}`;
           btnsEl.innerHTML = `
             <button id="partyTrapPrevBtn" class="btn-secondary font-arcade" type="button" style="padding:7px 10px;font-size:12px;"${canPrev ? '' : ' disabled'}>◀</button>
@@ -45707,26 +45761,53 @@
       function gpHasConnectedPad() {
         return !!(gpLastConnectedSig && gpLastConnectedSig.startsWith('1:'));
       }
+      function gpHasConnectedPad2() {
+        if (!gpLastConnectedSig) return false;
+        const parts = gpLastConnectedSig.split('|');
+        return !!(parts[1] && parts[1].startsWith('1:'));
+      }
       function isP1PadUiActive() {
         return document.body.classList.contains('gb-mode') || gpHasConnectedPad();
       }
+      function isP2PadUiActive() {
+        return gpHasConnectedPad2();
+      }
+      function isPlayerPadUiActive(idx) {
+        if (idx === 0) return isP1PadUiActive();
+        if (idx === 1) return isP2PadUiActive();
+        return false;
+      }
       function refreshP1ControlLabels() {
-        if (currentScreenId === 'screen-spin' && typeof refreshSpinButtonLabels === 'function') {
+        const p1Pad = isP1PadUiActive();
+        const p2Pad = isP2PadUiActive();
+        if (currentScreenId === 'screen-character-select' && typeof renderCharacterSelect === 'function') {
+          renderCharacterSelect();
+        } else if (currentScreenId === 'screen-party-board' && typeof renderPartyDock === 'function') {
+          renderPartyDock();
+        } else if (currentScreenId === 'screen-spin' && typeof refreshSpinButtonLabels === 'function') {
           refreshSpinButtonLabels();
           if (typeof updateSpinHud === 'function') updateSpinHud();
           renderControlsLegend('spinControlsLegend', [
-            isP1PadUiActive() ? 'P1: A→B→Y→X' : (selectedHumanCount === 1 ? 'P1: Right→Down→Left→Up (or Controller A→B→Y→X)' : 'P1: Right→Down→Left→Up'),
-            'P2: D→S→A→W',
+            p1Pad ? 'P1: A→B→Y→X' : (selectedHumanCount === 1 ? 'P1: Right→Down→Left→Up (or Controller A→B→Y→X)' : 'P1: Right→Down→Left→Up'),
+            p2Pad ? 'P2: A→B→Y→X' : 'P2: D→S→A→W',
             'P3: L→K→J→I',
             'P4: 6→5→4→8'
           ]);
         } else if (currentScreenId === 'screen-chop' && typeof renderChopAll === 'function') {
           renderChopAll();
           renderControlsLegend('chopControlsLegend', [
-            isP1PadUiActive() ? 'P1: A / B / Y / X' : (selectedHumanCount === 1 ? 'P1: →/↓/←/↑ (or Controller A/B/Y/X)' : 'P1: →/↓/←/↑'),
-            'P2: D/S/A/W',
+            p1Pad ? 'P1: A / B / Y / X' : (selectedHumanCount === 1 ? 'P1: →/↓/←/↑ (or Controller A/B/Y/X)' : 'P1: →/↓/←/↑'),
+            p2Pad ? 'P2: A / B / Y / X' : 'P2: D/S/A/W',
             'P3: L/K/J/I',
             'P4: 6/5/4/8'
+          ]);
+        } else if (currentScreenId === 'screen-shock') {
+          if (typeof updateShockHud === 'function') updateShockHud();
+          renderControlsLegend('shockControlsLegend', [
+            p1Pad ? 'P1: Stick / D-Pad' : 'P1: Arrows',
+            p2Pad ? 'P2: Stick / D-Pad' : 'P2: WASD',
+            'P3: IJKL',
+            'P4: 8456'
           ]);
         } else if (currentScreenId === 'screen-bug') {
           if (typeof renderBugCards === 'function') renderBugCards();
@@ -45736,29 +45817,55 @@
         } else if (currentScreenId === 'screen-plat') {
           if (typeof updatePlatHud === 'function') updatePlatHud();
           renderControlsLegend('platControlsLegend', [
-            isP1PadUiActive() ? 'P1: Stick/D-Pad Move + A Jump' : (selectedHumanCount === 1 ? 'P1: ←/→ Move + ↑ Jump (or Stick + A)' : 'P1: ←/→ + ↑'),
-            'P2: A/D + W',
+            p1Pad ? 'P1: Stick/D-Pad Move + A Jump' : (selectedHumanCount === 1 ? 'P1: ←/→ Move + ↑ Jump (or Stick + A)' : 'P1: ←/→ + ↑'),
+            p2Pad ? 'P2: Stick/D-Pad + A Jump' : 'P2: A/D + W',
             'P3: J/L + I',
             'P4: 4/6 + 8'
           ]);
         } else if (currentScreenId === 'screen-ghost') {
           renderControlsLegend('ghostControlsLegend', [
-            isP1PadUiActive() ? 'P1: Stick/D-Pad Move • A Jump • B Drop (Ghost)' : (selectedHumanCount === 1 ? 'Move: ←/→ • Jump: ↑ • Drop (Ghost): ↓ (or Stick/A/B)' : 'P1: Arrows • P2: WASD • P3: IJKL • P4: 8456'),
+            p1Pad ? 'P1: Stick/D-Pad Move • A Jump • B Drop (Ghost)' : (selectedHumanCount === 1 ? 'Move: ←/→ • Jump: ↑ • Drop (Ghost): ↓ (or Stick/A/B)' : 'P1: Arrows • P2: WASD • P3: IJKL • P4: 8456'),
             'Ghost timers stay hidden until 35s ends!'
           ]);
         } else if (currentScreenId === 'screen-swipe') {
           renderControlsLegend('swipeControlsLegend', [
-            isP1PadUiActive() ? 'P1: Y Left / A Right (or Stick)' : (selectedHumanCount === 1 ? 'P1: ← / → (or Buttons)' : 'P1: ← / →'),
-            'P2: A / D',
+            p1Pad ? 'P1: Y Left / A Right (or Stick)' : (selectedHumanCount === 1 ? 'P1: ← / → (or Buttons)' : 'P1: ← / →'),
+            p2Pad ? 'P2: Y Left / A Right (or Stick)' : 'P2: A / D',
             'P3: J / L',
             'P4: 4 / 6'
+          ]);
+        } else if (currentScreenId === 'screen-cups' && typeof renderCupsLegend === 'function') {
+          renderCupsLegend();
+        } else if (currentScreenId === 'screen-bow' && typeof renderBowLegend === 'function') {
+          renderBowLegend();
+        } else if (currentScreenId === 'screen-like' && typeof renderLikeCards === 'function') {
+          renderLikeCards();
+        } else if (currentScreenId === 'screen-clock') {
+          if (typeof updateClockHud === 'function') updateClockHud();
+          if (typeof renderClockLegend === 'function') renderClockLegend();
+        } else if (currentScreenId === 'screen-toss') {
+          if (typeof updateTossHud === 'function') updateTossHud();
+        } else if (currentScreenId === 'screen-brawl') {
+          renderControlsLegend('brawlControlsLegend', [
+            p1Pad ? 'P1: Stick/D-Pad + A/B' : 'P1: Arrows + Space/Enter',
+            p2Pad ? 'P2: Stick/D-Pad + A/B' : 'P2: WASD + E/Q',
+            'P3: IJKL + O/U',
+            'P4: 8456 + 9/7'
           ]);
         } else if (currentScreenId === 'screen-hurdle') {
           if (typeof updateHurdleHud === 'function') updateHurdleHud();
           if (typeof refreshHurdleLegend === 'function') refreshHurdleLegend();
+        } else if (currentScreenId === 'screen-dizzy' && typeof renderDizzyLegend === 'function') {
+          renderDizzyLegend();
         } else if (currentScreenId === 'screen-flip') {
           if (typeof updateFlipHud === 'function') updateFlipHud();
           if (typeof refreshFlipLegend === 'function') refreshFlipLegend();
+        } else if (currentScreenId && currentScreenId.startsWith('screen-')) {
+          const base = currentScreenId.replace(/^screen-/, '');
+          const legEl = $(`${base}ControlsLegend`);
+          if (legEl && legEl.children.length > 0 && /P2:/.test(legEl.textContent || '')) {
+            renderControlsLegend(`${base}ControlsLegend`);
+          }
         }
       }
       function syncGpStatusUi(pad, pad2 = null) {
