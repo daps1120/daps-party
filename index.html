@@ -5583,6 +5583,77 @@
       background: rgba(253, 224, 71, 0.68);
       border-radius: 999px;
     }
+    .extra-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .extra-menu-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 16px 10px;
+      border-radius: 14px;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    .extra-menu-btn:hover,
+    .extra-menu-btn.is-kb-focus {
+      transform: translateY(-2px);
+      border-color: #fde047;
+      background: rgba(30, 41, 59, 0.96);
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35), 0 8px 18px rgba(0, 0, 0, 0.38);
+      outline: none;
+    }
+    .extra-menu-btn[data-extra="items"]:hover,
+    .extra-menu-btn[data-extra="items"].is-kb-focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.38), 0 8px 18px rgba(0, 0, 0, 0.38); }
+    .extra-menu-btn[data-extra="bonus"]:hover,
+    .extra-menu-btn[data-extra="bonus"].is-kb-focus { border-color: #fde047; box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.38), 0 8px 18px rgba(0, 0, 0, 0.38); }
+    .extra-menu-btn[data-extra="lucky"]:hover,
+    .extra-menu-btn[data-extra="lucky"].is-kb-focus { border-color: #4ade80; box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.38), 0 8px 18px rgba(0, 0, 0, 0.38); }
+    .extra-menu-btn[data-extra="evil"]:hover,
+    .extra-menu-btn[data-extra="evil"].is-kb-focus { border-color: #f87171; box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.4), 0 8px 18px rgba(0, 0, 0, 0.38); }
+    .extra-menu-icon {
+      font-size: 30px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4));
+    }
+    .extra-menu-title {
+      font-size: 13px;
+      color: #f8fafc;
+      letter-spacing: 0.03em;
+    }
+    .extra-menu-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .evil-half-chip {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+    .evil-half-chip.is-always {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+    @media (max-width: 480px) {
+      .extra-menu-grid { grid-template-columns: 1fr; }
+    }
     .items-guide-scroll-hint {
       font-size: 10px;
       font-weight: 800;
@@ -7516,12 +7587,40 @@
           </button>
         </div>
         <div class="title-items-row">
-          <button id="titleItemsBtn" class="title-items-btn font-arcade" type="button">🎒 Items</button>
-          <button id="titleBonusBtn" class="title-items-btn font-arcade" type="button">⭐ Bonus Stars</button>
+          <button id="titleExtraBtn" class="title-items-btn font-arcade" type="button">✨ Extra</button>
           <button id="titlePadBtn" class="title-items-btn font-arcade" type="button"><span id="titlePadDot" class="gp-status-dot"></span>🕹️ Controller</button>
         </div>
         <div id="partyNotice" class="title-notice hidden" role="status">Party Mode isn't finished yet! Pick Minigames to play.</div>
         <div class="hint-strip">Use <span class="kbd">↑</span><span class="kbd">↓</span> / <span class="kbd">W</span><span class="kbd">S</span> &amp; <span class="kbd">Enter</span> or click to start</div>
+      </div>
+      <div id="extraGuideOverlay" class="items-guide-backdrop hidden" role="dialog" aria-label="Extra Info Menu">
+        <div class="items-guide-card">
+          <h3 class="screen-title font-arcade" style="font-size:17px;">✨ Extra</h3>
+          <p class="screen-sub" style="margin-bottom:2px;">Browse items, Bonus Stars, Lucky &amp; Evil wheel options!</p>
+          <div class="extra-menu-grid">
+            <button id="extraItemsBtn" class="extra-menu-btn" type="button" data-extra="items">
+              <span class="extra-menu-icon" aria-hidden="true">🎒</span>
+              <span class="extra-menu-title font-arcade">Items</span>
+              <span class="extra-menu-sub">Prices &amp; effects</span>
+            </button>
+            <button id="extraBonusBtn" class="extra-menu-btn" type="button" data-extra="bonus">
+              <span class="extra-menu-icon" aria-hidden="true">⭐</span>
+              <span class="extra-menu-title font-arcade">Bonus Stars</span>
+              <span class="extra-menu-sub">End-of-game awards</span>
+            </button>
+            <button id="extraLuckyBtn" class="extra-menu-btn" type="button" data-extra="lucky">
+              <span class="extra-menu-icon" aria-hidden="true">🍀</span>
+              <span class="extra-menu-title font-arcade">Lucky Spaces</span>
+              <span class="extra-menu-sub">8 wheel rewards</span>
+            </button>
+            <button id="extraEvilBtn" class="extra-menu-btn" type="button" data-extra="evil">
+              <span class="extra-menu-icon" aria-hidden="true">😈</span>
+              <span class="extra-menu-title font-arcade">Evil Spaces</span>
+              <span class="extra-menu-sub">1st &amp; 2nd half wheel</span>
+            </button>
+          </div>
+          <button id="extraGuideCloseBtn" class="btn-secondary font-arcade" type="button">Close</button>
+        </div>
       </div>
       <div id="itemsGuideOverlay" class="items-guide-backdrop hidden" role="dialog" aria-label="Party Items Guide">
         <div class="items-guide-card">
@@ -7529,7 +7628,7 @@
           <p class="screen-sub" style="margin-bottom:4px;">Hold up to 3 items • Use 1 item per turn before rolling!</p>
           <div id="itemsGuideGrid" class="items-guide-grid"></div>
           <p id="itemsGuideScrollHint" class="items-guide-scroll-hint hidden">▲ ▼ D-Pad or swipe to scroll</p>
-          <button id="itemsGuideCloseBtn" class="btn-secondary font-arcade" type="button">Close</button>
+          <button id="itemsGuideCloseBtn" class="btn-secondary font-arcade" type="button">← Extra</button>
         </div>
       </div>
       <div id="bonusStarsGuideOverlay" class="items-guide-backdrop hidden" role="dialog" aria-label="Party Bonus Stars Guide">
@@ -7538,7 +7637,25 @@
           <p class="screen-sub" style="margin-bottom:4px;">2 random Bonus Stars are awarded after the final turn • Ties both win!</p>
           <div id="bonusStarsGuideGrid" class="items-guide-grid"></div>
           <p id="bonusStarsGuideScrollHint" class="items-guide-scroll-hint hidden">▲ ▼ D-Pad or swipe to scroll</p>
-          <button id="bonusStarsGuideCloseBtn" class="btn-secondary font-arcade" type="button">Close</button>
+          <button id="bonusStarsGuideCloseBtn" class="btn-secondary font-arcade" type="button">← Extra</button>
+        </div>
+      </div>
+      <div id="luckyGuideOverlay" class="items-guide-backdrop hidden" role="dialog" aria-label="Lucky Spaces Guide">
+        <div class="items-guide-card" style="border-color:#4ade80;">
+          <h3 class="screen-title font-arcade" style="font-size:17px;color:#86efac;">🍀 Lucky Spaces</h3>
+          <p class="screen-sub" style="margin-bottom:4px;">Spin the 8-slice Lucky Wheel for one of these rewards!</p>
+          <div id="luckyGuideGrid" class="items-guide-grid"></div>
+          <p id="luckyGuideScrollHint" class="items-guide-scroll-hint hidden">▲ ▼ D-Pad or swipe to scroll</p>
+          <button id="luckyGuideCloseBtn" class="btn-secondary font-arcade" type="button">← Extra</button>
+        </div>
+      </div>
+      <div id="evilGuideOverlay" class="items-guide-backdrop hidden" role="dialog" aria-label="Evil Spaces Guide">
+        <div class="items-guide-card" style="border-color:#f87171;">
+          <h3 class="screen-title font-arcade" style="font-size:17px;color:#fca5a5;">😈 Evil Spaces</h3>
+          <p class="screen-sub" style="margin-bottom:4px;">8-slice wheel • Slices #1, #5 &amp; #6 upgrade in the 2nd half (after halfway)!</p>
+          <div id="evilGuideGrid" class="items-guide-grid"></div>
+          <p id="evilGuideScrollHint" class="items-guide-scroll-hint hidden">▲ ▼ D-Pad or swipe to scroll</p>
+          <button id="evilGuideCloseBtn" class="btn-secondary font-arcade" type="button">← Extra</button>
         </div>
       </div>
     </section>
@@ -9680,7 +9797,7 @@
 
       const $ = (id) => document.getElementById(id);
       const screens = Array.from(document.querySelectorAll('.screen'));
-      const titleButtons = [$('btnModeParty'), $('btnModeMinigame'), $('titleItemsBtn'), $('titleBonusBtn'), $('titlePadBtn')];
+      const titleButtons = [$('btnModeParty'), $('btnModeMinigame'), $('titleExtraBtn'), $('titlePadBtn')];
       const partyNotice = $('partyNotice');
       const setupCards = Array.from(document.querySelectorAll('.setup-card'));
       const diffCards = Array.from(document.querySelectorAll('.diff-card'));
@@ -9818,7 +9935,12 @@
           'screen-minigame-select'
         ].includes(screenId));
         if (screenId !== 'screen-title' && partyNotice) partyNotice.classList.add('hidden');
-        if (screenId !== 'screen-title') { const ig = $('itemsGuideOverlay'); if (ig) ig.classList.add('hidden'); const bg = $('bonusStarsGuideOverlay'); if (bg) bg.classList.add('hidden'); }
+        if (screenId !== 'screen-title') {
+          ['extraGuideOverlay', 'itemsGuideOverlay', 'bonusStarsGuideOverlay', 'luckyGuideOverlay', 'evilGuideOverlay'].forEach((id) => {
+            const el = $(id);
+            if (el) el.classList.add('hidden');
+          });
+        }
         if (screenId !== 'screen-party-finale') { const bs = $('bonusStatsOverlay'); if (bs) bs.classList.add('hidden'); }
         if (screenId !== 'screen-party-board') { const yt = $('partyYourTurnOverlay'); if (yt) yt.classList.add('hidden'); }
         if (screenId !== 'screen-board-select') {
@@ -31570,7 +31692,45 @@
         const maxTop = Math.max(0, grid.scrollHeight - grid.clientHeight);
         grid.scrollTop = Math.max(0, Math.min(maxTop, grid.scrollTop + deltaY));
       }
+      let extraMenuIdx = 0;
+      function getExtraMenuButtons() {
+        return [$('extraItemsBtn'), $('extraBonusBtn'), $('extraLuckyBtn'), $('extraEvilBtn'), $('extraGuideCloseBtn')].filter(Boolean);
+      }
+      function updateExtraMenuFocus() {
+        const btns = getExtraMenuButtons();
+        if (!btns.length) return;
+        extraMenuIdx = ((extraMenuIdx % btns.length) + btns.length) % btns.length;
+        btns.forEach((b, i) => b.classList.toggle('is-kb-focus', i === extraMenuIdx));
+      }
+      function hideAllExtraSubGuides() {
+        ['itemsGuideOverlay', 'bonusStarsGuideOverlay', 'luckyGuideOverlay', 'evilGuideOverlay'].forEach((id) => {
+          const el = $(id);
+          if (el) el.classList.add('hidden');
+        });
+      }
+      function openExtraMenu(playSound = true) {
+        hideAllExtraSubGuides();
+        const ov = $('extraGuideOverlay');
+        if (ov) ov.classList.remove('hidden');
+        updateExtraMenuFocus();
+        if (playSound) playSelectSound();
+      }
+      function closeExtraMenu() {
+        const ov = $('extraGuideOverlay');
+        if (ov) ov.classList.add('hidden');
+        playBackSound();
+      }
+      function returnToExtraMenu() {
+        hideAllExtraSubGuides();
+        const ov = $('extraGuideOverlay');
+        if (ov) ov.classList.remove('hidden');
+        updateExtraMenuFocus();
+        playBackSound();
+      }
       function openItemsGuide() {
+        extraMenuIdx = 0;
+        const ex = $('extraGuideOverlay');
+        if (ex) ex.classList.add('hidden');
         renderItemsGuide();
         const ov = $('itemsGuideOverlay');
         if (ov) ov.classList.remove('hidden');
@@ -31583,9 +31743,7 @@
         playSelectSound();
       }
       function closeItemsGuide() {
-        const ov = $('itemsGuideOverlay');
-        if (ov) ov.classList.add('hidden');
-        playBackSound();
+        returnToExtraMenu();
       }
       function renderBonusStarsGuide() {
         const grid = $('bonusStarsGuideGrid');
@@ -31616,6 +31774,9 @@
         grid.scrollTop = Math.max(0, Math.min(maxTop, grid.scrollTop + deltaY));
       }
       function openBonusStarsGuide() {
+        extraMenuIdx = 1;
+        const ex = $('extraGuideOverlay');
+        if (ex) ex.classList.add('hidden');
         renderBonusStarsGuide();
         const ov = $('bonusStarsGuideOverlay');
         if (ov) ov.classList.remove('hidden');
@@ -31628,9 +31789,144 @@
         playSelectSound();
       }
       function closeBonusStarsGuide() {
-        const ov = $('bonusStarsGuideOverlay');
-        if (ov) ov.classList.add('hidden');
-        playBackSound();
+        returnToExtraMenu();
+      }
+      function renderLuckyGuide() {
+        const grid = $('luckyGuideGrid');
+        if (!grid) return;
+        grid.innerHTML = PARTY_LUCKY_OPTIONS.map((opt, idx) => {
+          let desc = opt.text;
+          let badge = 'Reward';
+          if (opt.kind === 'coins') {
+            badge = 'Coins';
+            desc = `Gain +${opt.amount} coins right away!`;
+          } else if (opt.kind === 'steal') {
+            badge = 'Steal';
+            desc = `Take ${opt.amount} coins from every other player (never goes below 0).`;
+          } else if (opt.kind === 'item') {
+            const it = getPartyItemById(opt.itemId);
+            badge = 'Item';
+            desc = it ? `Receive ${it.name} (${it.desc})` : opt.text;
+          }
+          return `
+            <div class="items-guide-entry" style="border-color:${opt.color}88;">
+              <div class="items-guide-head">
+                <span class="items-guide-icon" aria-hidden="true">${opt.icon}</span>
+                <div>
+                  <div class="items-guide-name font-arcade">#${idx + 1} ${opt.label}</div>
+                  <span class="party-item-slot-badge" style="background:${opt.color}2b;color:#f8fafc;border-color:${opt.color}88;">${badge}</span>
+                </div>
+              </div>
+              <div class="items-guide-desc">${desc}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      function syncLuckyGuideScrollHint() {
+        const grid = $('luckyGuideGrid');
+        const hint = $('luckyGuideScrollHint');
+        if (!grid || !hint) return;
+        hint.classList.toggle('hidden', !(grid.scrollHeight > grid.clientHeight + 2));
+      }
+      function scrollLuckyGuide(deltaY) {
+        const grid = $('luckyGuideGrid');
+        if (!grid) return;
+        const maxTop = Math.max(0, grid.scrollHeight - grid.clientHeight);
+        grid.scrollTop = Math.max(0, Math.min(maxTop, grid.scrollTop + deltaY));
+      }
+      function openLuckyGuide() {
+        extraMenuIdx = 2;
+        const ex = $('extraGuideOverlay');
+        if (ex) ex.classList.add('hidden');
+        renderLuckyGuide();
+        const ov = $('luckyGuideOverlay');
+        if (ov) ov.classList.remove('hidden');
+        const grid = $('luckyGuideGrid');
+        if (grid) grid.scrollTop = 0;
+        syncLuckyGuideScrollHint();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(syncLuckyGuideScrollHint);
+        }
+        playSelectSound();
+      }
+      function closeLuckyGuide() {
+        returnToExtraMenu();
+      }
+      function renderEvilGuide() {
+        const grid = $('evilGuideGrid');
+        if (!grid) return;
+        const prevState = partyState;
+        let h1 = [], h2 = [];
+        try {
+          partyState = { turn: 1, totalTurns: 10 };
+          h1 = getPartyEvilOptions();
+          partyState = { turn: 10, totalTurns: 10 };
+          h2 = getPartyEvilOptions();
+        } finally {
+          partyState = prevState;
+        }
+        grid.innerHTML = h1.map((o1, idx) => {
+          const o2 = h2[idx] || o1;
+          const upgrades = o1.id !== o2.id;
+          const detailText = (opt) => {
+            if (opt.kind === 'loseCoins') return `Lose ${opt.amount} coins (never goes negative).`;
+            if (opt.kind === 'loseItem') return 'Lose 1 random item from your bag.';
+            if (opt.kind === 'loseAllItems') return 'Lose every item in your bag.';
+            if (opt.kind === 'loseStar') return 'Lose 1 Star (nothing if you have 0).';
+            if (opt.kind === 'loseHalfCoins') return 'Lose half of your coins.';
+            if (opt.kind === 'allLoseCoins') return `Every player loses up to ${opt.amount} coins.`;
+            if (opt.kind === 'coinRevolution') return 'Pool all coins and split evenly (extra coins removed).';
+            return opt.text;
+          };
+          const chip = upgrades
+            ? `<div class="evil-half-chip">2nd Half: ${o2.icon} ${o2.text}</div>`
+            : `<div class="evil-half-chip is-always">Both halves</div>`;
+          const descHtml = upgrades
+            ? `<strong>1st Half:</strong> ${detailText(o1)}<br><strong>2nd Half:</strong> ${detailText(o2)}`
+            : detailText(o1);
+          return `
+            <div class="items-guide-entry" style="border-color:${upgrades ? '#f87171aa' : 'rgba(148,163,184,0.45)'};">
+              <div class="items-guide-head">
+                <span class="items-guide-icon" aria-hidden="true">${o1.icon}</span>
+                <div>
+                  <div class="items-guide-name font-arcade">#${idx + 1} ${o1.label}</div>
+                  ${chip}
+                </div>
+              </div>
+              <div class="items-guide-desc">${descHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      function syncEvilGuideScrollHint() {
+        const grid = $('evilGuideGrid');
+        const hint = $('evilGuideScrollHint');
+        if (!grid || !hint) return;
+        hint.classList.toggle('hidden', !(grid.scrollHeight > grid.clientHeight + 2));
+      }
+      function scrollEvilGuide(deltaY) {
+        const grid = $('evilGuideGrid');
+        if (!grid) return;
+        const maxTop = Math.max(0, grid.scrollHeight - grid.clientHeight);
+        grid.scrollTop = Math.max(0, Math.min(maxTop, grid.scrollTop + deltaY));
+      }
+      function openEvilGuide() {
+        extraMenuIdx = 3;
+        const ex = $('extraGuideOverlay');
+        if (ex) ex.classList.add('hidden');
+        renderEvilGuide();
+        const ov = $('evilGuideOverlay');
+        if (ov) ov.classList.remove('hidden');
+        const grid = $('evilGuideGrid');
+        if (grid) grid.scrollTop = 0;
+        syncEvilGuideScrollHint();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(syncEvilGuideScrollHint);
+        }
+        playSelectSound();
+      }
+      function closeEvilGuide() {
+        returnToExtraMenu();
       }
       function computePartyBonusWinners(def, players) {
         const vals = players.map((p) => Number(p[def.statKey] || 0));
@@ -44342,15 +44638,33 @@
       $('partyFinaleSkipBtn').addEventListener('click', skipPartyFinaleStage);
       $('partyFinaleStageCanvas').addEventListener('click', skipPartyFinaleStage);
 
-      $('titleItemsBtn').addEventListener('click', openItemsGuide);
+      $('titleExtraBtn').addEventListener('click', () => openExtraMenu(true));
+      $('extraGuideCloseBtn').addEventListener('click', closeExtraMenu);
+      $('extraGuideOverlay').addEventListener('click', (e) => {
+        if (e.target === $('extraGuideOverlay')) closeExtraMenu();
+      });
+      $('extraItemsBtn').addEventListener('click', openItemsGuide);
+      $('extraBonusBtn').addEventListener('click', openBonusStarsGuide);
+      $('extraLuckyBtn').addEventListener('click', openLuckyGuide);
+      $('extraEvilBtn').addEventListener('click', openEvilGuide);
+      getExtraMenuButtons().forEach((b, i) => {
+        b.addEventListener('mouseenter', () => { extraMenuIdx = i; updateExtraMenuFocus(); });
+      });
       $('itemsGuideCloseBtn').addEventListener('click', closeItemsGuide);
       $('itemsGuideOverlay').addEventListener('click', (e) => {
         if (e.target === $('itemsGuideOverlay')) closeItemsGuide();
       });
-      $('titleBonusBtn').addEventListener('click', openBonusStarsGuide);
       $('bonusStarsGuideCloseBtn').addEventListener('click', closeBonusStarsGuide);
       $('bonusStarsGuideOverlay').addEventListener('click', (e) => {
         if (e.target === $('bonusStarsGuideOverlay')) closeBonusStarsGuide();
+      });
+      $('luckyGuideCloseBtn').addEventListener('click', closeLuckyGuide);
+      $('luckyGuideOverlay').addEventListener('click', (e) => {
+        if (e.target === $('luckyGuideOverlay')) closeLuckyGuide();
+      });
+      $('evilGuideCloseBtn').addEventListener('click', closeEvilGuide);
+      $('evilGuideOverlay').addEventListener('click', (e) => {
+        if (e.target === $('evilGuideOverlay')) closeEvilGuide();
       });
       $('partyFinaleStatsBtn').addEventListener('click', openBonusStatsModal);
       $('bonusStatsCloseBtn').addEventListener('click', closeBonusStatsModal);
@@ -45313,6 +45627,51 @@
         }
 
         if (currentScreenId === 'screen-title') {
+          const exOv = $('extraGuideOverlay');
+          if (exOv && !exOv.classList.contains('hidden')) {
+            if (['ArrowLeft', 'a'].includes(kl)) {
+              e.preventDefault();
+              if (extraMenuIdx === 1) extraMenuIdx = 0;
+              else if (extraMenuIdx === 3) extraMenuIdx = 2;
+              else if (extraMenuIdx === 0) extraMenuIdx = 1;
+              else if (extraMenuIdx === 2) extraMenuIdx = 3;
+              updateExtraMenuFocus();
+              playMoveSound();
+            } else if (['ArrowRight', 'd'].includes(kl)) {
+              e.preventDefault();
+              if (extraMenuIdx === 0) extraMenuIdx = 1;
+              else if (extraMenuIdx === 2) extraMenuIdx = 3;
+              else if (extraMenuIdx === 1) extraMenuIdx = 0;
+              else if (extraMenuIdx === 3) extraMenuIdx = 2;
+              updateExtraMenuFocus();
+              playMoveSound();
+            } else if (['ArrowUp', 'w'].includes(kl)) {
+              e.preventDefault();
+              if (extraMenuIdx === 0) extraMenuIdx = 4;
+              else if (extraMenuIdx === 1) extraMenuIdx = 4;
+              else if (extraMenuIdx === 2) extraMenuIdx = 0;
+              else if (extraMenuIdx === 3) extraMenuIdx = 1;
+              else extraMenuIdx = 2;
+              updateExtraMenuFocus();
+              playMoveSound();
+            } else if (['ArrowDown', 's'].includes(kl)) {
+              e.preventDefault();
+              if (extraMenuIdx === 0) extraMenuIdx = 2;
+              else if (extraMenuIdx === 1) extraMenuIdx = 3;
+              else if (extraMenuIdx === 2 || extraMenuIdx === 3) extraMenuIdx = 4;
+              else extraMenuIdx = 0;
+              updateExtraMenuFocus();
+              playMoveSound();
+            } else if (k === 'Enter' || k === ' ') {
+              e.preventDefault();
+              const btns = getExtraMenuButtons();
+              if (btns[extraMenuIdx]) btns[extraMenuIdx].click();
+            } else if (k === 'Escape' || k === 'Backspace') {
+              e.preventDefault();
+              closeExtraMenu();
+            }
+            return;
+          }
           const igOv = $('itemsGuideOverlay');
           if (igOv && !igOv.classList.contains('hidden')) {
             if (k === 'ArrowDown' || kl === 's') {
@@ -45353,6 +45712,46 @@
             }
             return;
           }
+          const lgOv = $('luckyGuideOverlay');
+          if (lgOv && !lgOv.classList.contains('hidden')) {
+            if (k === 'ArrowDown' || kl === 's') {
+              e.preventDefault();
+              scrollLuckyGuide(72);
+            } else if (k === 'ArrowUp' || kl === 'w') {
+              e.preventDefault();
+              scrollLuckyGuide(-72);
+            } else if (k === 'PageDown') {
+              e.preventDefault();
+              scrollLuckyGuide(180);
+            } else if (k === 'PageUp') {
+              e.preventDefault();
+              scrollLuckyGuide(-180);
+            } else if (k === 'Escape' || k === 'Backspace' || k === 'Enter' || k === ' ') {
+              e.preventDefault();
+              closeLuckyGuide();
+            }
+            return;
+          }
+          const evOv = $('evilGuideOverlay');
+          if (evOv && !evOv.classList.contains('hidden')) {
+            if (k === 'ArrowDown' || kl === 's') {
+              e.preventDefault();
+              scrollEvilGuide(72);
+            } else if (k === 'ArrowUp' || kl === 'w') {
+              e.preventDefault();
+              scrollEvilGuide(-72);
+            } else if (k === 'PageDown') {
+              e.preventDefault();
+              scrollEvilGuide(180);
+            } else if (k === 'PageUp') {
+              e.preventDefault();
+              scrollEvilGuide(-180);
+            } else if (k === 'Escape' || k === 'Backspace' || k === 'Enter' || k === ' ') {
+              e.preventDefault();
+              closeEvilGuide();
+            }
+            return;
+          }
           if (['ArrowUp', 'w'].includes(kl)) {
             e.preventDefault();
             if (activeTitleIndex === 0) activeTitleIndex = 2;
@@ -45370,14 +45769,14 @@
           } else if (['ArrowLeft', 'a'].includes(kl)) {
             if (activeTitleIndex >= 2) {
               e.preventDefault();
-              activeTitleIndex = 2 + ((activeTitleIndex - 2 + 2) % 3);
+              activeTitleIndex = activeTitleIndex === 2 ? 3 : 2;
               updateTitleActive();
               playMoveSound();
             }
           } else if (['ArrowRight', 'd'].includes(kl)) {
             if (activeTitleIndex >= 2) {
               e.preventDefault();
-              activeTitleIndex = 2 + ((activeTitleIndex - 2 + 1) % 3);
+              activeTitleIndex = activeTitleIndex === 2 ? 3 : 2;
               updateTitleActive();
               playMoveSound();
             }
@@ -46027,6 +46426,12 @@
       function fireGbStep(dr, dc, isRepeat = false) {
         if (isCountingDown) return;
         if (currentScreenId === 'screen-title') {
+          const exOv = $('extraGuideOverlay');
+          if (exOv && !exOv.classList.contains('hidden')) {
+            if (Math.abs(dr) >= Math.abs(dc) && dr !== 0) dispatchKey(dr < 0 ? 'ArrowUp' : 'ArrowDown');
+            else if (dc !== 0) dispatchKey(dc < 0 ? 'ArrowLeft' : 'ArrowRight');
+            return;
+          }
           const igOv = $('itemsGuideOverlay');
           if (igOv && !igOv.classList.contains('hidden')) {
             if (dr !== 0) scrollItemsGuide(dr > 0 ? 72 : -72);
@@ -46035,6 +46440,16 @@
           const bgOv = $('bonusStarsGuideOverlay');
           if (bgOv && !bgOv.classList.contains('hidden')) {
             if (dr !== 0) scrollBonusStarsGuide(dr > 0 ? 72 : -72);
+            return;
+          }
+          const lgOv = $('luckyGuideOverlay');
+          if (lgOv && !lgOv.classList.contains('hidden')) {
+            if (dr !== 0) scrollLuckyGuide(dr > 0 ? 72 : -72);
+            return;
+          }
+          const evOv = $('evilGuideOverlay');
+          if (evOv && !evOv.classList.contains('hidden')) {
+            if (dr !== 0) scrollEvilGuide(dr > 0 ? 72 : -72);
             return;
           }
         }
@@ -47195,6 +47610,16 @@
           return;
         }
         if (isCountingDown) return;
+        const lgOv = $('luckyGuideOverlay');
+        if (currentScreenId === 'screen-title' && lgOv && !lgOv.classList.contains('hidden')) {
+          closeLuckyGuide();
+          return;
+        }
+        const evOv = $('evilGuideOverlay');
+        if (currentScreenId === 'screen-title' && evOv && !evOv.classList.contains('hidden')) {
+          closeEvilGuide();
+          return;
+        }
         const igOv = $('itemsGuideOverlay');
         if (currentScreenId === 'screen-title' && igOv && !igOv.classList.contains('hidden')) {
           closeItemsGuide();
@@ -47203,6 +47628,11 @@
         const bgOv = $('bonusStarsGuideOverlay');
         if (currentScreenId === 'screen-title' && bgOv && !bgOv.classList.contains('hidden')) {
           closeBonusStarsGuide();
+          return;
+        }
+        const exOv = $('extraGuideOverlay');
+        if (currentScreenId === 'screen-title' && exOv && !exOv.classList.contains('hidden')) {
+          closeExtraMenu();
           return;
         }
         const bsOv = $('bonusStatsOverlay');
@@ -47368,6 +47798,16 @@
         if (bgOv && !bgOv.classList.contains('hidden')) {
           const bgGrid = $('bonusStarsGuideGrid');
           if (isElActuallyScrollableY(bgGrid)) return bgGrid;
+        }
+        const lgOv = $('luckyGuideOverlay');
+        if (lgOv && !lgOv.classList.contains('hidden')) {
+          const lgGrid = $('luckyGuideGrid');
+          if (isElActuallyScrollableY(lgGrid)) return lgGrid;
+        }
+        const evOv = $('evilGuideOverlay');
+        if (evOv && !evOv.classList.contains('hidden')) {
+          const evGrid = $('evilGuideGrid');
+          if (isElActuallyScrollableY(evGrid)) return evGrid;
         }
         const bsOv = $('bonusStatsOverlay');
         if (bsOv && !bsOv.classList.contains('hidden')) {
