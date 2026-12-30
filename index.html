@@ -414,12 +414,29 @@
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
     }
     .char-card > svg { width: 58px; height: 58px; image-rendering: pixelated; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
-    .char-card:hover { transform: scale(1.05); border-color: rgba(255, 230, 0, 0.7); box-shadow: 0 0 20px rgba(255, 230, 0, 0.35); }
-    .char-card.active { transform: scale(1.06); border-color: var(--neon-yellow); box-shadow: 0 0 26px rgba(255, 230, 0, 0.75), inset 0 0 14px rgba(255, 230, 0, 0.2); }
-    .char-card.is-picked { border-color: #4ade80; background: rgba(34, 197, 94, 0.18); box-shadow: 0 0 18px rgba(74, 222, 128, 0.45); }
+    .char-card:hover { transform: scale(1.04); border-color: rgba(255, 230, 0, 0.7); box-shadow: 0 0 18px rgba(255, 230, 0, 0.3); }
+    .char-card.active { transform: scale(1.05); border-color: var(--neon-yellow); box-shadow: 0 0 24px rgba(255, 230, 0, 0.65), inset 0 0 12px rgba(255, 230, 0, 0.16); }
+    .char-card.hover-p1 { border-color: #f87171; box-shadow: 0 0 18px rgba(239, 68, 68, 0.55); transform: scale(1.05); }
+    .char-card.hover-p2 { border-color: #60a5fa; box-shadow: 0 0 18px rgba(59, 130, 246, 0.55); transform: scale(1.05); }
+    .char-card.hover-p3 { border-color: #4ade80; box-shadow: 0 0 18px rgba(34, 197, 94, 0.55); transform: scale(1.05); }
+    .char-card.hover-p4 { border-color: #fbbf24; box-shadow: 0 0 18px rgba(245, 158, 11, 0.55); transform: scale(1.05); }
+    .char-card.hover-multi {
+      border-color: var(--neon-yellow);
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.75), 0 0 22px rgba(96, 165, 250, 0.7), inset 0 0 12px rgba(255, 230, 0, 0.18);
+      transform: scale(1.06);
+    }
+    .char-card.is-picked { border-color: #4ade80; background: rgba(34, 197, 94, 0.22); box-shadow: 0 0 18px rgba(74, 222, 128, 0.5); }
+    .char-card.is-taken-denied { animation: charShakeDenied 0.24s ease; }
+    @keyframes charShakeDenied {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
 
-    .char-badge-row { position: absolute; top: 5px; right: 5px; display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
-    .char-owner-badge { font-size: 10px; font-weight: 900; padding: 2px 5px; border-radius: 6px; color: #fff; border: 1px solid rgba(255, 255, 255, 0.8); line-height: 1; }
+    .char-badge-row { position: absolute; top: 4px; right: 4px; left: 4px; display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; pointer-events: none; }
+    .char-owner-badge { font-size: 9px; font-weight: 900; padding: 2px 5px; border-radius: 6px; color: #fff; border: 1px solid rgba(255, 255, 255, 0.85); line-height: 1; }
+    .char-owner-badge.is-hover { opacity: 0.92; border-style: dashed; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
+    .char-owner-badge.is-locked { border-style: solid; box-shadow: 0 0 8px rgba(255, 255, 255, 0.5); }
 
     .lineup-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; max-width: 760px; margin: 0 auto; }
 
@@ -7425,12 +7442,12 @@
 <body>
   <div class="app-shell">
     <header class="top-bar">
-      <button id="homeLogoBtn" class="brand-btn" type="button" title="Return to Title">
+      <button id="homeLogoBtn" class="brand-btn" type="button" tabindex="-1" title="Return to Title (Mouse / Touch only)">
         <span class="brand-dot"></span>
         <span class="brand-title font-arcade">DAPS Party</span>
       </button>
       <div class="top-bar-actions">
-        <button id="titleQuitBtn" class="icon-btn" type="button" aria-label="Return to Title Screen" title="Return to Title Screen">🏠 Title</button>
+        <button id="titleQuitBtn" class="icon-btn" type="button" tabindex="-1" aria-label="Return to Title Screen (Mouse / Touch only)" title="Return to Title Screen (Mouse / Touch only)">🏠 Title</button>
         <button id="gbToggleBtn" class="icon-btn" type="button" aria-label="Toggle Game Boy Controls" title="Toggle handheld Game Boy touch controls">🎮 Handheld</button>
         <button id="muteBtn" class="icon-btn" type="button" aria-label="Toggle Sound">🔊 Sound On</button>
       </div>
@@ -7560,7 +7577,7 @@
           <button id="charBackBtn" class="btn-secondary font-arcade" type="button">← Players</button>
           <button id="charContinueBtn" class="btn-primary font-arcade hidden" type="button">Continue →</button>
         </div>
-        <div class="hint-strip">Move <span class="kbd">Arrows</span> / <span class="kbd">WASD</span> &bull; Pick <span class="kbd">Space</span> / <span class="kbd">Enter</span> &bull; Undo <span class="kbd">Esc</span></div>
+        <div id="charHintStrip" class="hint-strip">P1: <span class="kbd">Arrows</span> + <span class="kbd">Space</span> / <span class="kbd">A</span> &bull; P2: <span class="kbd">WASD</span> + <span class="kbd">E</span> / <span class="kbd">A</span> &bull; Undo <span class="kbd">B</span> / <span class="kbd">Esc</span></div>
       </div>
     </section>
 
@@ -9537,6 +9554,11 @@
       let pickingPlayerIndex = 0;
       let activeCharIndex = 0;
       let charContinueFocused = false;
+      let charCursors = [0, 1, 2, 3];
+      let charConfirmed = [false, false, false, false];
+      let charReadyAt = 0;
+      let charDeniedCardIdx = -1;
+      let charDeniedTimer = null;
       const GRID_SIZE = 6;
       const LASER_TOTAL_ROUNDS = 15;
 
@@ -9836,57 +9858,198 @@
         }
       }
 
+      function allHumansConfirmed() {
+        for (let i = 0; i < selectedHumanCount; i++) {
+          if (!charConfirmed[i]) return false;
+        }
+        return selectedHumanCount > 0;
+      }
+
+      function firstUnconfirmedHuman() {
+        for (let i = 0; i < selectedHumanCount; i++) {
+          if (!charConfirmed[i]) return i;
+        }
+        return -1;
+      }
+
+      function isCharTakenByOther(charId, pid) {
+        for (let i = 0; i < selectedHumanCount; i++) {
+          if (i !== pid && charConfirmed[i] && selectedCharacters[i] === charId) return true;
+        }
+        return false;
+      }
+
+      function assignCpuCharactersFromConfirmed() {
+        const used = new Set();
+        for (let i = 0; i < selectedHumanCount; i++) {
+          if (charConfirmed[i]) used.add(selectedCharacters[i]);
+        }
+        const available = CHARACTERS.map((c) => c.id).filter((id) => !used.has(id));
+        for (let i = selectedHumanCount; i < 4; i++) {
+          selectedCharacters[i] = available.shift() || CHARACTERS[i % CHARACTERS.length].id;
+        }
+      }
+
+      function syncCharSelectCompatVars() {
+        const nextUn = firstUnconfirmedHuman();
+        pickingPlayerIndex = nextUn === -1 ? selectedHumanCount : nextUn;
+        activeCharIndex = charCursors[0] ?? 0;
+      }
+
+      function resetCharacterSelectState() {
+        charCursors = [0, 1, 2, 3];
+        charConfirmed = [false, false, false, false];
+        charContinueFocused = false;
+        charReadyAt = 0;
+        charDeniedCardIdx = -1;
+        syncCharSelectCompatVars();
+      }
+
       function renderCharacterSelect() {
+        syncCharSelectCompatVars();
+        const allReady = allHumansConfirmed();
         charGrid.innerHTML = '';
         CHARACTERS.forEach((char, idx) => {
-          const owners = [];
-          for (let i = 0; i < 4; i++) {
-            if (selectedCharacters[i] === char.id && i < pickingPlayerIndex) owners.push(i);
+          const lockedOwners = [];
+          const hoverPlayers = [];
+          for (let i = 0; i < selectedHumanCount; i++) {
+            if (charConfirmed[i] && selectedCharacters[i] === char.id) lockedOwners.push(i);
+            else if (!charConfirmed[i] && charCursors[i] === idx) hoverPlayers.push(i);
           }
           const card = document.createElement('button');
           card.type = 'button';
-          const isActive = pickingPlayerIndex < selectedHumanCount && idx === activeCharIndex;
-          card.className = `char-card ${owners.length > 0 ? 'is-picked' : ''} ${isActive ? 'active' : ''}`;
-          card.innerHTML = `<div class="char-badge-row">${owners.map((pIdx) => `<span class="char-owner-badge ${humanClasses[pIdx]}">P${pIdx + 1}</span>`).join('')}</div>${char.svg}<span class="font-arcade text-[10px] text-white">${char.name}</span>`;
+          let hoverCls = '';
+          if (hoverPlayers.length > 1) hoverCls = 'hover-multi';
+          else if (hoverPlayers.length === 1) hoverCls = `hover-p${hoverPlayers[0] + 1}`;
+          const deniedCls = charDeniedCardIdx === idx ? 'is-taken-denied' : '';
+          card.className = `char-card ${lockedOwners.length > 0 ? 'is-picked' : ''} ${hoverCls} ${deniedCls}`.trim();
+          const badgesHtml = [
+            ...lockedOwners.map((pIdx) => `<span class="char-owner-badge is-locked ${humanClasses[pIdx]}">P${pIdx + 1} ✓</span>`),
+            ...hoverPlayers.map((pIdx) => `<span class="char-owner-badge is-hover ${humanClasses[pIdx]}">P${pIdx + 1}</span>`)
+          ].join('');
+          card.innerHTML = `<div class="char-badge-row">${badgesHtml}</div>${char.svg}<span class="font-arcade text-[10px] text-white">${char.name}</span>`;
           card.addEventListener('mouseenter', () => {
-            if (currentScreenId === 'screen-character-select' && pickingPlayerIndex < selectedHumanCount) {
+            if (currentScreenId === 'screen-character-select' && selectedHumanCount === 1 && !charConfirmed[0]) {
               charContinueFocused = false;
-              setCharIndex(idx, true);
+              movePlayerCharCursor(0, idx - charCursors[0], true);
             }
           });
-          card.addEventListener('click', () => pickCharacter(char.id));
+          card.addEventListener('click', () => {
+            const targetPid = firstUnconfirmedHuman();
+            if (targetPid === -1) return;
+            charCursors[targetPid] = idx;
+            confirmPlayerChar(targetPid);
+          });
           charGrid.appendChild(card);
         });
 
         charLineupPreview.innerHTML = '';
         for (let i = 0; i < 4; i++) {
           const isHuman = i < selectedHumanCount;
-          const char = getCharacterById(selectedCharacters[i]);
-          const isActive = i === pickingPlayerIndex && pickingPlayerIndex < selectedHumanCount;
+          const locked = isHuman && charConfirmed[i];
+          const char = getCharacterById(locked || !isHuman ? selectedCharacters[i] : CHARACTERS[charCursors[i]].id);
+          const isPicking = isHuman && !charConfirmed[i];
           const pill = document.createElement('div');
-          pill.className = `flex items-center gap-2 px-3 py-2 rounded-2xl border-2 ${isHuman ? humanClasses[i] : 'cpu-slot'} ${isActive ? 'ring-2 ring-yellow-300' : ''}`;
-          pill.innerHTML = `${charIconHtml(char, 22)}<div class="text-left leading-tight"><div class="font-arcade text-[9px]">P${i + 1} ${isHuman ? '' : '(CPU)'}</div><div class="text-[11px] font-bold">${i < pickingPlayerIndex || !isHuman ? char.name : (isActive ? 'Picking...' : 'Waiting')}</div></div>`;
+          pill.className = `flex items-center gap-2 px-3 py-2 rounded-2xl border-2 ${isHuman ? humanClasses[i] : 'cpu-slot'} ${isPicking ? 'ring-2 ring-yellow-300' : (locked ? 'ring-2 ring-emerald-400' : '')}`;
+          const subText = !isHuman ? char.name : (locked ? `✓ ${char.name}` : `Hover: ${char.name}`);
+          pill.innerHTML = `${charIconHtml(char, 22)}<div class="text-left leading-tight"><div class="font-arcade text-[9px]">P${i + 1} ${isHuman ? (locked ? 'READY' : '') : '(CPU)'}</div><div class="text-[11px] font-bold">${subText}</div></div>`;
           charLineupPreview.appendChild(pill);
         }
 
-        if (pickingPlayerIndex < selectedHumanCount) {
-          charTurnBanner.textContent = `Player ${pickingPlayerIndex + 1} — Pick your animal!`;
+        const hintEl = $('charHintStrip');
+        if (hintEl) {
+          if (selectedHumanCount === 1) {
+            hintEl.innerHTML = 'Move <span class="kbd">Arrows</span> / <span class="kbd">WASD</span> &bull; Pick <span class="kbd">Space</span> / <span class="kbd">A</span> &bull; Undo <span class="kbd">Esc</span> / <span class="kbd">B</span>';
+          } else if (selectedHumanCount === 2) {
+            hintEl.innerHTML = 'P1: <span class="kbd">Arrows</span> + <span class="kbd">Space</span>/<span class="kbd">A</span> &bull; P2: <span class="kbd">WASD</span> + <span class="kbd">E</span>/<span class="kbd">A</span> &bull; Undo <span class="kbd">B</span>/<span class="kbd">Q</span>/<span class="kbd">Esc</span>';
+          } else if (selectedHumanCount === 3) {
+            hintEl.innerHTML = 'P1: <span class="kbd">Arrows+Space</span> &bull; P2: <span class="kbd">WASD+E</span> &bull; P3: <span class="kbd">IJKL+O</span> &bull; Undo <span class="kbd">Esc/Q/U</span>';
+          } else {
+            hintEl.innerHTML = 'P1: <span class="kbd">Arrows+Space</span> &bull; P2: <span class="kbd">WASD+E</span> &bull; P3: <span class="kbd">IJKL+O</span> &bull; P4: <span class="kbd">8456+9</span>';
+          }
+        }
+
+        if (!allReady) {
+          const remaining = [];
+          for (let i = 0; i < selectedHumanCount; i++) {
+            if (!charConfirmed[i]) remaining.push(`P${i + 1}`);
+          }
+          charTurnBanner.textContent = selectedHumanCount === 1
+            ? 'Player 1 — Pick your animal!'
+            : `Pick at the same time! Waiting: ${remaining.join(', ')}`;
           charContinueBtn.classList.add('hidden');
           charContinueBtn.classList.remove('ring-4', 'ring-yellow-300', 'scale-105');
         } else {
-          charTurnBanner.textContent = 'All players ready! Press Space or Enter to continue.';
+          charTurnBanner.textContent = 'All players ready! Press A, Space, or Enter to continue.';
           charContinueBtn.classList.remove('hidden');
           if (charContinueFocused) charContinueBtn.classList.add('ring-4', 'ring-yellow-300', 'scale-105');
           else charContinueBtn.classList.remove('ring-4', 'ring-yellow-300', 'scale-105');
         }
       }
 
-      function setCharIndex(index, playSound = true) {
-        const wrapped = ((index % CHARACTERS.length) + CHARACTERS.length) % CHARACTERS.length;
-        if (wrapped === activeCharIndex) return;
-        activeCharIndex = wrapped;
+      function movePlayerCharCursor(pid, delta, playSound = true) {
+        if (pid < 0 || pid >= selectedHumanCount || charConfirmed[pid]) return false;
+        const next = ((charCursors[pid] + delta) % CHARACTERS.length + CHARACTERS.length) % CHARACTERS.length;
+        if (next === charCursors[pid]) return false;
+        charCursors[pid] = next;
+        charContinueFocused = false;
         renderCharacterSelect();
         if (playSound) playMoveSound();
+        return true;
+      }
+
+      function setCharIndex(index, playSound = true) {
+        return movePlayerCharCursor(0, index - charCursors[0], playSound);
+      }
+
+      function confirmPlayerChar(pid) {
+        if (allHumansConfirmed()) {
+          if (performance.now() >= charReadyAt) continueFromCharacterSelect();
+          return false;
+        }
+        if (pid < 0 || pid >= selectedHumanCount || charConfirmed[pid]) return false;
+        const idx = charCursors[pid];
+        const charId = CHARACTERS[idx].id;
+        if (isCharTakenByOther(charId, pid)) {
+          playTone(185, 0.12, 'sawtooth', 0.06, 130);
+          charDeniedCardIdx = idx;
+          if (charDeniedTimer) clearTimeout(charDeniedTimer);
+          charDeniedTimer = setTimeout(() => {
+            charDeniedCardIdx = -1;
+            if (currentScreenId === 'screen-character-select') renderCharacterSelect();
+          }, 260);
+          renderCharacterSelect();
+          return false;
+        }
+        selectedCharacters[pid] = charId;
+        charConfirmed[pid] = true;
+        playSelectSound();
+        if (allHumansConfirmed()) {
+          assignCpuCharactersFromConfirmed();
+          charContinueFocused = true;
+          charReadyAt = performance.now() + 260;
+        }
+        renderCharacterSelect();
+        return true;
+      }
+
+      function cancelPlayerChar(pid, allowExitScreen = false) {
+        if (pid >= 0 && pid < selectedHumanCount && charConfirmed[pid]) {
+          charConfirmed[pid] = false;
+          charContinueFocused = false;
+          playBackSound();
+          renderCharacterSelect();
+          return true;
+        }
+        if (allowExitScreen) {
+          const anyConfirmed = charConfirmed.slice(0, selectedHumanCount).some(Boolean);
+          if (!anyConfirmed) {
+            if (selectedHumanCount < 4) goToCpuDifficulty();
+            else goToPlayers();
+            return true;
+          }
+        }
+        return false;
       }
 
       function continueFromCharacterSelect() {
@@ -9901,24 +10064,16 @@
       }
 
       function pickCharacter(charId) {
-        if (pickingPlayerIndex >= selectedHumanCount) { playMoveSound(); return; }
-        selectedCharacters[pickingPlayerIndex] = charId;
-        pickingPlayerIndex += 1;
-        playSelectSound();
-        if (pickingPlayerIndex >= selectedHumanCount) {
-          const used = new Set(selectedCharacters.slice(0, selectedHumanCount));
-          const available = CHARACTERS.map((c) => c.id).filter((id) => !used.has(id));
-          for (let i = selectedHumanCount; i < 4; i++) selectedCharacters[i] = available.shift() || CHARACTERS[i % CHARACTERS.length].id;
-          charContinueFocused = true;
-        }
-        renderCharacterSelect();
+        const pid = firstUnconfirmedHuman();
+        if (pid === -1) { playMoveSound(); return false; }
+        const idx = CHARACTERS.findIndex((c) => c.id === charId);
+        if (idx >= 0) charCursors[pid] = idx;
+        return confirmPlayerChar(pid);
       }
 
       function confirmCpuDifficulty() {
         cpuDifficulty = CPU_DIFF_ORDER[activeDiffIndex] || 'medium';
-        pickingPlayerIndex = 0;
-        activeCharIndex = 0;
-        charContinueFocused = false;
+        resetCharacterSelectState();
         playSelectSound();
         updateCpuDiffPills();
         renderCharacterSelect();
@@ -9932,9 +10087,7 @@
           updateDiffActive();
           showScreen('screen-cpu-difficulty');
         } else {
-          pickingPlayerIndex = 0;
-          activeCharIndex = 0;
-          charContinueFocused = false;
+          resetCharacterSelectState();
           playSelectSound();
           updateCpuDiffPills();
           renderCharacterSelect();
@@ -43171,8 +43324,8 @@
       $('bonusStatsOverlay').addEventListener('click', (e) => {
         if (e.target === $('bonusStatsOverlay')) closeBonusStatsModal();
       });
-      $('homeLogoBtn').addEventListener('click', goToTitle);
-      $('titleQuitBtn').addEventListener('click', goToTitle);
+      $('homeLogoBtn').addEventListener('click', (e) => { e.currentTarget.blur(); goToTitle(); });
+      $('titleQuitBtn').addEventListener('click', (e) => { e.currentTarget.blur(); goToTitle(); });
       const syncMuteLabel = () => {
         const isGb = document.body.classList.contains('gb-mode');
         $('muteBtn').textContent = isGb
@@ -44210,33 +44363,46 @@
           else if (k === 'Enter' || k === ' ') { e.preventDefault(); confirmCpuDifficulty(); }
           else if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); goToPlayers(); }
         } else if (currentScreenId === 'screen-character-select') {
-          if (pickingPlayerIndex < selectedHumanCount) {
-            if (['ArrowLeft','a'].includes(kl)) { e.preventDefault(); setCharIndex(activeCharIndex - 1, true); }
-            else if (['ArrowRight','d'].includes(kl)) { e.preventDefault(); setCharIndex(activeCharIndex + 1, true); }
-            else if (['ArrowUp','w'].includes(kl)) { e.preventDefault(); setCharIndex(activeCharIndex - 4, true); }
-            else if (['ArrowDown','s'].includes(kl)) { e.preventDefault(); setCharIndex(activeCharIndex + 4, true); }
-            else if (k === 'Enter' || k === ' ') { e.preventDefault(); pickCharacter(CHARACTERS[activeCharIndex].id); }
-            else if (k === 'Escape' || k === 'Backspace') {
-              e.preventDefault();
-              if (pickingPlayerIndex > 0) {
-                pickingPlayerIndex -= 1;
-                playBackSound();
-                renderCharacterSelect();
-              } else if (selectedHumanCount < 4) {
-                goToCpuDifficulty();
-              } else {
-                goToPlayers();
-              }
-            }
-          } else {
-            if (k === 'Enter' || k === ' ') { e.preventDefault(); continueFromCharacterSelect(); }
-            else if (k === 'Escape' || k === 'Backspace') {
-              e.preventDefault();
-              pickingPlayerIndex = Math.max(0, selectedHumanCount - 1);
-              charContinueFocused = false;
-              playBackSound();
-              renderCharacterSelect();
-            }
+          if (k === 'Enter' || k === ' ') {
+            e.preventDefault();
+            if (!e.repeat) confirmPlayerChar(allHumansConfirmed() ? 0 : 0);
+            return;
+          }
+          if (k === 'Escape' || k === 'Backspace') {
+            e.preventDefault();
+            if (!e.repeat) cancelPlayerChar(0, true);
+            return;
+          }
+          // P1 Arrows (always P1)
+          if (k === 'ArrowLeft') { e.preventDefault(); movePlayerCharCursor(0, -1, true); return; }
+          if (k === 'ArrowRight') { e.preventDefault(); movePlayerCharCursor(0, 1, true); return; }
+          if (k === 'ArrowUp') { e.preventDefault(); movePlayerCharCursor(0, -4, true); return; }
+          if (k === 'ArrowDown') { e.preventDefault(); movePlayerCharCursor(0, 4, true); return; }
+          // P2 WASD + E/Q (controls P1 conveniently when 1 human; P2 independently when 2+ humans!)
+          const wasdPid = selectedHumanCount >= 2 ? 1 : 0;
+          if (kl === 'a') { e.preventDefault(); movePlayerCharCursor(wasdPid, -1, true); return; }
+          if (kl === 'd') { e.preventDefault(); movePlayerCharCursor(wasdPid, 1, true); return; }
+          if (kl === 'w') { e.preventDefault(); movePlayerCharCursor(wasdPid, -4, true); return; }
+          if (kl === 's') { e.preventDefault(); movePlayerCharCursor(wasdPid, 4, true); return; }
+          if (selectedHumanCount >= 2 && kl === 'e' && !e.repeat) { e.preventDefault(); confirmPlayerChar(1); return; }
+          if (selectedHumanCount >= 2 && kl === 'q' && !e.repeat) { e.preventDefault(); cancelPlayerChar(1, false); return; }
+          // P3 IJKL + O/U
+          if (selectedHumanCount >= 3) {
+            if (kl === 'j') { e.preventDefault(); movePlayerCharCursor(2, -1, true); return; }
+            if (kl === 'l') { e.preventDefault(); movePlayerCharCursor(2, 1, true); return; }
+            if (kl === 'i') { e.preventDefault(); movePlayerCharCursor(2, -4, true); return; }
+            if (kl === 'k') { e.preventDefault(); movePlayerCharCursor(2, 4, true); return; }
+            if (kl === 'o' && !e.repeat) { e.preventDefault(); confirmPlayerChar(2); return; }
+            if (kl === 'u' && !e.repeat) { e.preventDefault(); cancelPlayerChar(2, false); return; }
+          }
+          // P4 Numpad 8456 + 9/7
+          if (selectedHumanCount >= 4) {
+            if (kl === '4') { e.preventDefault(); movePlayerCharCursor(3, -1, true); return; }
+            if (kl === '6') { e.preventDefault(); movePlayerCharCursor(3, 1, true); return; }
+            if (kl === '8') { e.preventDefault(); movePlayerCharCursor(3, -4, true); return; }
+            if (kl === '5') { e.preventDefault(); movePlayerCharCursor(3, 4, true); return; }
+            if (kl === '9' && !e.repeat) { e.preventDefault(); confirmPlayerChar(3); return; }
+            if (kl === '7' && !e.repeat) { e.preventDefault(); cancelPlayerChar(3, false); return; }
           }
         } else if (currentScreenId === 'screen-board-select') {
           if (['ArrowLeft', 'a', 'ArrowUp', 'w'].includes(kl)) {
@@ -46185,15 +46351,15 @@
         const cur = typeof getPartyActivePlayer === 'function' ? getPartyActivePlayer() : null;
         return !!(cur && cur.id === 1 && cur.isHuman);
       }
-      function isCharSelectP1BlockedByP2(hasPad2) {
-        return !!(hasPad2 && currentScreenId === 'screen-character-select' && pickingPlayerIndex === 1 && selectedHumanCount >= 2);
+      function isCharSelectP1BlockedByP2() {
+        return false; // Simultaneous Character Select: P1 & P2 pick independently at the same time!
       }
       function triggerGp2AEdge() {
         if (typeof mgPaused !== 'undefined' && mgPaused) { confirmMgPauseMenu(); return; }
         if (currentScreenId === 'screen-party-board' && partyState && partyState.paused) { confirmPartyPauseMenu(); return; }
         if (isCountingDown) return;
         if (currentScreenId === 'screen-character-select') {
-          if (pickingPlayerIndex === 1 || pickingPlayerIndex >= selectedHumanCount) dispatchKeyEx('Enter', false);
+          if (selectedHumanCount >= 2) confirmPlayerChar(1);
           return;
         }
         if (currentScreenId === 'screen-party-board') {
@@ -46251,7 +46417,10 @@
       function triggerGp2BEdge() {
         if (typeof mgPaused !== 'undefined' && mgPaused) { closeMgPauseMenu(); return; }
         if (isCountingDown) return;
-        if (currentScreenId === 'screen-character-select' && pickingPlayerIndex === 1) { dispatchKeyEx('Escape', false); return; }
+        if (currentScreenId === 'screen-character-select') {
+          if (selectedHumanCount >= 2) cancelPlayerChar(1, false);
+          return;
+        }
         if (currentScreenId === 'screen-party-board' && partyState) {
           if (partyState.paused) closePartyPauseMenu();
           else if (isPartyP2TurnActive() && isPartyBlockingModalOpen() && !(typeof isAnyPartyModalMinimized === 'function' && isAnyPartyModalMinimized())) {
@@ -46333,7 +46502,7 @@
         const st2 = readGpActionState(pad2);
         applyGpRightStickScroll(pad2, dt);
 
-        const allowP2Dirs = (currentScreenId === 'screen-character-select' && pickingPlayerIndex === 1)
+        const allowP2Dirs = (currentScreenId === 'screen-character-select' && selectedHumanCount >= 2)
           || isPartyP2TurnActive()
           || (GP_MINIGAME_SCREENS.has(currentScreenId) && selectedHumanCount >= 2);
         const canRepeat = shouldGpRepeatDir();
