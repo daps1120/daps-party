@@ -1643,6 +1643,30 @@
       border-color: var(--neon-yellow);
       box-shadow: 0 0 22px rgba(255, 230, 0, 0.32), 0 10px 24px rgba(0, 0, 0, 0.4);
     }
+    .like-lane.is-revealing {
+      border-color: rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28), 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .like-lane.reveal-stopped {
+      border-color: rgba(148, 163, 184, 0.42);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+      opacity: 0.72;
+      animation: likeStopPop 0.28s ease-out;
+    }
+    @keyframes likeStopPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+    .like-lane.leader.winner-reveal {
+      animation: likeWinnerPop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 30px rgba(255, 230, 0, 0.55), 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+    @keyframes likeWinnerPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
     .like-lane-head {
       display: flex;
       align-items: center;
@@ -1765,6 +1789,22 @@
       font-size: 10px;
       color: #94a3b8;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .like-count-val.is-secret {
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+    }
+    .like-count-val.is-counting {
+      color: #7dd3fc;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+    .like-count-val.is-winner-pop {
+      color: #fde047;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+    }
+    .like-cps.is-secret {
+      color: #64748b;
+      letter-spacing: 0.12em;
     }
     .like-smash-btn {
       width: 100%;
@@ -9580,6 +9620,7 @@
       let bombState = null;
       let memState = null;
       let likeState = null;
+      let likeRevealTimer = null;
       let towerState = null;
       let bikeState = null;
       let catchState = null;
@@ -9697,6 +9738,7 @@
         if (clockRevealTimer) { clearTimeout(clockRevealTimer); clockRevealTimer = null; }
         if (bugPickTimer) { clearTimeout(bugPickTimer); bugPickTimer = null; }
         if (areaRoundTimer) { clearTimeout(areaRoundTimer); areaRoundTimer = null; }
+        if (likeRevealTimer) { clearTimeout(likeRevealTimer); likeRevealTimer = null; }
         const tBanner = $('tossTurnBanner');
         if (tBanner) tBanner.classList.add('hidden');
         bombHoldLeft = false;
@@ -10341,7 +10383,15 @@
           else if (mode === 'bombAlive') statText = p.alive ? '🟢 IN' : `💀 ${p.survivedSec.toFixed(1)}s`;
           else if (mode === 'memPts') statText = p.alive ? `🟢 ${p.score} / 16` : `❌ ${p.score} / 16`;
           else if (mode === 'trialMem') statText = `Trial: ${p.score}/16`;
-          else if (mode === 'likePts') statText = `❤️ ${p.score}`;
+          else if (mode === 'likePts') {
+            if (likeState && !likeState.isTrial) {
+              if (likeState.phase === 'over') statText = `❤️ ${p.score}`;
+              else if (likeState.phase === 'reveal') statText = `❤️ ${p.displayScore ?? 0}`;
+              else statText = '❤️ ???';
+            } else {
+              statText = `❤️ ${p.score}`;
+            }
+          }
           else if (mode === 'trialLike') statText = `Trial: ${p.score}❤️`;
           else if (mode === 'towerPct') statText = `${p.score}% ↓`;
           else if (mode === 'trialTower') statText = `Trial: ${p.score}%`;
@@ -12036,8 +12086,8 @@
                 <div class="like-hearts-layer" id="likeHearts-${idx}"></div>
               </div>
               <div class="like-count-row">
-                <span class="like-count-val" id="likeCount-${idx}">❤️ 0</span>
-                <span class="like-cps" id="likeCps-${idx}">0.0/s</span>
+                <span class="like-count-val${likeState.isTrial ? '' : ' is-secret'}" id="likeCount-${idx}">${likeState.isTrial ? '❤️ 0' : '❤️ ???'}</span>
+                <span class="like-cps${likeState.isTrial ? '' : ' is-secret'}" id="likeCps-${idx}">${likeState.isTrial ? '0.0/s' : '•••'}</span>
               </div>
             </div>
             <button type="button" class="like-smash-btn font-arcade ${p.isHuman ? '' : 'cpu-btn'}" id="likeBtn-${idx}">${btnText}</button>
@@ -12078,6 +12128,9 @@
 
       function updateLikeLeadersAndStats() {
         if (!likeState) return;
+        const isSecret = !likeState.isTrial && (likeState.phase === 'intro' || likeState.phase === 'play');
+        const isRevealing = !likeState.isTrial && likeState.phase === 'reveal';
+        const isOver = !likeState.isTrial && likeState.phase === 'over';
         const maxScore = Math.max(...likeState.players.map((p) => p.score));
         const elapsed = Math.max(0.25, likeState.elapsed);
 
@@ -12085,9 +12138,73 @@
           const lane = $(`likeLane-${idx}`);
           const countEl = $(`likeCount-${idx}`);
           const cpsEl = $(`likeCps-${idx}`);
-          if (lane) lane.classList.toggle('leader', maxScore > 0 && p.score === maxScore);
-          if (countEl) countEl.textContent = `❤️ ${p.score}`;
-          if (cpsEl) cpsEl.textContent = `${(p.score / elapsed).toFixed(1)}/s`;
+
+          if (isSecret) {
+            if (lane) {
+              lane.classList.remove('leader', 'is-revealing', 'reveal-stopped', 'winner-reveal');
+            }
+            if (countEl) {
+              countEl.textContent = '❤️ ???';
+              countEl.classList.add('is-secret');
+              countEl.classList.remove('is-counting', 'is-winner-pop');
+            }
+            if (cpsEl) {
+              cpsEl.textContent = '•••';
+              cpsEl.classList.add('is-secret');
+            }
+          } else if (isRevealing) {
+            const val = p.displayScore ?? 0;
+            if (lane) {
+              lane.classList.remove('leader', 'winner-reveal');
+              lane.classList.toggle('is-revealing', !p.revealDone);
+              lane.classList.toggle('reveal-stopped', !!p.revealDone);
+            }
+            if (countEl) {
+              countEl.textContent = `❤️ ${val}`;
+              countEl.classList.remove('is-secret', 'is-winner-pop');
+              countEl.classList.toggle('is-counting', !p.revealDone);
+            }
+            if (cpsEl) {
+              if (p.revealDone) {
+                cpsEl.textContent = `${(p.score / LIKE_DURATION_SEC).toFixed(1)}/s`;
+                cpsEl.classList.remove('is-secret');
+              } else {
+                cpsEl.textContent = '•••';
+                cpsEl.classList.add('is-secret');
+              }
+            }
+          } else if (isOver) {
+            const isWin = maxScore > 0 ? p.score === maxScore : false;
+            if (lane) {
+              lane.classList.remove('is-revealing');
+              lane.classList.toggle('leader', isWin);
+              lane.classList.toggle('winner-reveal', isWin);
+              lane.classList.toggle('reveal-stopped', !isWin && maxScore > 0);
+            }
+            if (countEl) {
+              countEl.textContent = `❤️ ${p.score}`;
+              countEl.classList.remove('is-secret', 'is-counting');
+              countEl.classList.toggle('is-winner-pop', isWin);
+            }
+            if (cpsEl) {
+              cpsEl.textContent = `${(p.score / LIKE_DURATION_SEC).toFixed(1)}/s`;
+              cpsEl.classList.remove('is-secret');
+            }
+          } else {
+            // Trial mode: keep live feedback for practicing tap speed
+            if (lane) {
+              lane.classList.remove('is-revealing', 'reveal-stopped', 'winner-reveal');
+              lane.classList.toggle('leader', maxScore > 0 && p.score === maxScore);
+            }
+            if (countEl) {
+              countEl.textContent = `❤️ ${p.score}`;
+              countEl.classList.remove('is-secret', 'is-counting', 'is-winner-pop');
+            }
+            if (cpsEl) {
+              cpsEl.textContent = `${(p.score / elapsed).toFixed(1)}/s`;
+              cpsEl.classList.remove('is-secret');
+            }
+          }
         });
       }
 
@@ -12113,13 +12230,140 @@
           btn._unpressTimer = setTimeout(() => btn.classList.remove('pressed'), 65);
         }
 
-        // Play soft rising pop sound (throttle slightly so CPU chaos stays pleasant)
+        // In real mode keep pitch randomized so audio doesn't betray exact tap counts
         if (p.isHuman || Math.random() < 0.25) {
-          playTone(460 + Math.min(360, p.score * 6), 0.045, 'triangle', p.isHuman ? 0.04 : 0.015, 620);
+          const pitch = likeState.isTrial
+            ? (460 + Math.min(360, p.score * 6))
+            : (500 + Math.random() * 140);
+          playTone(pitch, 0.045, 'triangle', p.isHuman ? 0.04 : 0.015, 620);
         }
 
         updateLikeLeadersAndStats();
         renderHud('likeHud', likeState.players, likeState.isTrial ? 'trialLike' : 'likePts');
+      }
+
+      function startLikeRevealSequence() {
+        if (!likeState) return;
+        clearGameLoop();
+        likeState.phase = 'reveal';
+        likeState.players.forEach((p) => {
+          p.displayScore = 0;
+          p.revealDone = false;
+        });
+
+        $('likePhaseText').textContent = '🥁 Counting Likes…';
+        $('likePhaseText').className = 'status-phase safe font-arcade';
+        $('likeTimerText').textContent = 'REVEAL!';
+        $('likeTimerBar').style.width = '0%';
+        updateLikeLeadersAndStats();
+        renderHud('likeHud', likeState.players, 'likePts');
+
+        const maxScore = Math.max(...likeState.players.map((p) => p.score));
+        const baseDelay = maxScore > 75 ? 42 : maxScore > 50 ? 52 : maxScore > 30 ? 64 : 80;
+        let curTick = 0;
+
+        const finishReveal = () => {
+          if (!likeState) return;
+          likeRevealTimer = null;
+          likeState.phase = 'over';
+          const winners = likeState.players.filter((p) => p.score === maxScore && maxScore > 0);
+          updateLikeLeadersAndStats();
+          renderHud('likeHud', likeState.players, 'likePts');
+
+          if (winners.length === 1) {
+            $('likePhaseText').textContent = `👑 P${winners[0].id + 1} Wins!`;
+          } else if (winners.length > 1) {
+            $('likePhaseText').textContent = '🤝 Tie Game!';
+          } else {
+            $('likePhaseText').textContent = 'Time Up!';
+          }
+          $('likeTimerText').textContent = '0.0s';
+
+          winners.forEach((w) => {
+            const wIdx = likeState.players.indexOf(w);
+            for (let k = 0; k < 6; k++) {
+              setTimeout(() => {
+                if (likeState && likeState.phase === 'over') spawnFloatingHeart(wIdx);
+              }, k * 90);
+            }
+          });
+          playTone(523, 0.12, 'triangle', 0.08, 523);
+          setTimeout(() => { if (likeState && likeState.phase === 'over') playTone(659, 0.12, 'triangle', 0.08, 659); }, 95);
+          setTimeout(() => { if (likeState && likeState.phase === 'over') playTone(784, 0.14, 'triangle', 0.08, 784); }, 190);
+          setTimeout(() => { if (likeState && likeState.phase === 'over') playTone(1047, 0.24, 'triangle', 0.09, 1047); }, 300);
+
+          likeRevealTimer = setTimeout(() => {
+            if (!likeState || likeState.phase !== 'over') return;
+            likeRevealTimer = null;
+            const ranked = [...likeState.players].sort((a, b) => b.score - a.score);
+            finishMinigameResults(
+              ranked,
+              $('likeResults'),
+              () => startLikeGame(false),
+              (pl) => `${pl.score} likes`
+            );
+          }, 1300);
+        };
+
+        if (maxScore === 0) {
+          likeRevealTimer = setTimeout(finishReveal, 650);
+          return;
+        }
+
+        const tickReveal = () => {
+          if (!likeState || likeState.phase !== 'reveal') return;
+          curTick += 1;
+          let stoppedThisTick = false;
+
+          likeState.players.forEach((p, idx) => {
+            if (p.revealDone) return;
+            if (p.displayScore < p.score) p.displayScore += 1;
+            if (p.displayScore >= p.score) {
+              if (p.score < maxScore) {
+                p.revealDone = true;
+                stoppedThisTick = true;
+                playTone(280 + idx * 32, 0.14, 'sine', 0.06, 200);
+              }
+            }
+          });
+
+          const allAtMax = curTick >= maxScore;
+          if (allAtMax) {
+            likeState.players.forEach((p) => {
+              p.displayScore = p.score;
+              p.revealDone = true;
+            });
+            updateLikeLeadersAndStats();
+            renderHud('likeHud', likeState.players, 'likePts');
+            finishReveal();
+            return;
+          }
+
+          updateLikeLeadersAndStats();
+          renderHud('likeHud', likeState.players, 'likePts');
+
+          if (!stoppedThisTick) {
+            playTone(340 + Math.min(480, curTick * 7), 0.032, 'triangle', 0.028, 520);
+          }
+
+          const activeCount = likeState.players.filter((p) => !p.revealDone).length;
+          const remaining = maxScore - curTick;
+          let delay = baseDelay;
+          if (activeCount <= 1 && remaining <= 10) {
+            delay = Math.max(baseDelay, 85 + (10 - remaining) * 14);
+          } else if (activeCount === 2 && remaining <= 10) {
+            delay = Math.max(baseDelay, 85 + (10 - remaining) * 8);
+          } else if (remaining <= 6) {
+            delay = Math.max(baseDelay, 90 + (6 - remaining) * 16);
+          }
+          if (stoppedThisTick) {
+            // Dramatic beat whenever someone's counter stops!
+            delay = Math.max(delay, 480);
+          }
+          likeRevealTimer = setTimeout(tickReveal, delay);
+        };
+
+        likeRevealTimer = setTimeout(tickReveal, 650);
       }
 
       function startLikeGame(isTrial = true) {
@@ -12141,6 +12385,8 @@
           players: createPlayers(1).map((p) => ({
             ...p,
             score: 0,
+            displayScore: 0,
+            revealDone: false,
             cpuNextAt: isTrial ? (0.45 + Math.random() * 0.4) : (cpuProf.likeMin + Math.random() * cpuProf.likeSpan),
             cpuRateMin: isTrial ? 0.42 : (cpuProf.likeMin + Math.random() * 0.03),
             cpuRateSpan: isTrial ? 0.36 : cpuProf.likeSpan
@@ -12194,20 +12440,7 @@
             updateLikeLeadersAndStats();
 
             if (!likeState.isTrial && likeState.timer <= 0) {
-              likeState.phase = 'over';
-              clearGameLoop();
-              $('likePhaseText').textContent = 'Time Up!';
-              $('likePhaseText').className = 'status-phase safe font-arcade';
-              $('likeTimerText').textContent = '0.0s';
-              $('likeTimerBar').style.width = '0%';
-              renderHud('likeHud', likeState.players, 'likePts');
-              const ranked = [...likeState.players].sort((a, b) => b.score - a.score);
-              finishMinigameResults(
-                ranked,
-                $('likeResults'),
-                () => startLikeGame(false),
-                (pl) => `${pl.score} likes`
-              );
+              startLikeRevealSequence();
             }
           }, 40);
         };
