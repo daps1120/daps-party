@@ -135,6 +135,16 @@
     }
 
     .icon-btn:hover { border-color: var(--neon-yellow); background: #243247; transform: translateY(-1px); }
+    .icon-btn.is-testing-on {
+      border-color: #4ade80;
+      background: #14532d;
+      color: #dcfce7;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+    }
+    .icon-btn.is-testing-on:hover {
+      border-color: #86efac;
+      background: #166534;
+    }
 
     .screen {
       flex: 1;
@@ -7825,6 +7835,7 @@
         <button id="titleQuitBtn" class="icon-btn" type="button" tabindex="-1" aria-label="Return to Title Screen (Mouse / Touch only)" title="Return to Title Screen (Mouse / Touch only)">🏠 Title</button>
         <button id="gbToggleBtn" class="icon-btn" type="button" aria-label="Toggle Game Boy Controls" title="Toggle handheld Game Boy touch controls">🎮 Handheld</button>
         <button id="muteBtn" class="icon-btn" type="button" aria-label="Toggle Sound">🔊 Sound On</button>
+        <button id="testingToggleBtn" class="icon-btn" type="button" tabindex="-1" aria-pressed="false" aria-label="Toggle Testing Mode (Mouse / Touch only)" title="When ON, board minigames are skipped and every player gets +10 free coins">🧪 Testing Off</button>
       </div>
     </header>
 
@@ -9863,6 +9874,7 @@
       const getCharacterById = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];
 
       let soundMuted = false;
+      let testingModeEnabled = false;
       let audioCtx = null;
       function ensureAudio() {
         if (soundMuted) return null;
@@ -39649,6 +39661,36 @@
 
       function openPartyRoundMinigameSplash() {
         if (!partyState) return;
+        if (testingModeEnabled) {
+          partyState.pendingRoundMgId = null;
+          const ov = $('partyMgLaunchOverlay');
+          if (ov) ov.classList.add('hidden');
+          if (partyMinigameState) partyMinigameState.active = false;
+          partyState.players.forEach((pl) => {
+            pl.coins += 10;
+            clampPartyStats(pl);
+            const pos = getPartyPlayerPos(pl);
+            if (pos) spawnPartyFloat(pos.x, pos.y - 36, '+10 🪙', '#4ade80');
+          });
+          const order = [0, 1, 2, 3];
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+          partyState.turnOrder = order;
+          partyState.lastMgPrizes = [10, 10, 10, 10];
+          partyState.turnIdx = 0;
+          partyState.phase = 'turnOrder';
+          renderPartyTurnOrderOverlay(true);
+          const subEl = $('partyTurnOrderSub');
+          if (subEl) subEl.textContent = '🧪 Testing Mode ON — minigame skipped! Everyone got +10 🪙!';
+          partyState.autoTurnOrderTimer = Math.max(0.35, getPartySpeed().rollPause * 1.8);
+          renderPartyHud();
+          renderPartyDock();
+          updatePartyToolBtns();
+          playTone(587, 0.06, 'triangle', 0.05, 880);
+          return;
+        }
         const mgId = pickRandomPartyMinigameId(partyState.lastRoundMgId || null);
         partyState.lastRoundMgId = mgId;
         const meta = getMgMeta(mgId);
@@ -41434,7 +41476,7 @@
           return;
         }
 
-        if (partyState.phase === 'turnOrder' && isPartyAllCpuTest() && partyState.autoTurnOrderTimer > 0) {
+        if (partyState.phase === 'turnOrder' && (isPartyAllCpuTest() || testingModeEnabled) && partyState.autoTurnOrderTimer > 0) {
           partyState.autoTurnOrderTimer -= dt;
           if (partyState.autoTurnOrderTimer <= 0) {
             partyState.autoTurnOrderTimer = 0;
@@ -47042,6 +47084,33 @@
         syncMuteLabel();
         if (!soundMuted) playSelectSound();
       });
+      const syncTestingLabel = () => {
+        const btn = $('testingToggleBtn');
+        if (!btn) return;
+        const isGb = document.body.classList.contains('gb-mode');
+        btn.textContent = isGb
+          ? (testingModeEnabled ? '🧪 On' : '🧪 Off')
+          : (testingModeEnabled ? '🧪 Testing On' : '🧪 Testing Off');
+        btn.setAttribute('aria-pressed', testingModeEnabled ? 'true' : 'false');
+        btn.classList.toggle('is-testing-on', testingModeEnabled);
+      };
+      $('testingToggleBtn').addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        testingModeEnabled = !testingModeEnabled;
+        syncTestingLabel();
+        if (testingModeEnabled) {
+          playTone(587, 0.06, 'triangle', 0.055, 880);
+          // If turned ON while a round minigame splash is already up, skip it immediately!
+          if (partyState && partyState.phase === 'roundMgSplash') {
+            if (partyState.pendingRoundMgId && Array.isArray(partyState.mgBag)) {
+              partyState.mgBag.push(partyState.pendingRoundMgId);
+            }
+            openPartyRoundMinigameSplash();
+          }
+        } else {
+          playBackSound();
+        }
+      });
 
       titleButtons.forEach((b, i) => {
         b.addEventListener('mouseenter', () => { activeTitleIndex = i; updateTitleActive(); });
@@ -48759,6 +48828,7 @@
           gbToggleBtn.title = enabled ? 'Switch to Desktop layout' : 'Toggle handheld Game Boy touch controls';
         }
         syncMuteLabel();
+        syncTestingLabel();
         if (!enabled) resetGbInputs();
         updateGbLabels();
         if (currentScreenId === 'screen-spin' && typeof refreshSpinButtonLabels === 'function') {
